@@ -16,7 +16,7 @@
   "ios": {
     "bundleId": "app.grane.molten",
     "appStoreId": "",
-    "deviceFamily": "1,2",
+    "deviceFamily": "1",
     "phoneOrientations": [
       "Portrait"
     ],
