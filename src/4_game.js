@@ -232,6 +232,7 @@ const TOGON={endl:()=>lv('robot')>0,rj:()=>stOn('rj'),strang:()=>B_('vv')&&(lv('
 const refItem=k=>({k,t:1,q:k==='ingot'||k==='billet'?qLF():qLF()});
 function prodOn(k){return{pig:pileOn('pig'),ingot:1,billet:B_('strang'),rebar:B_('vv'),tcore:B_('tc'),coil:B_('stel'),mesh:B_('nett'),bent:B_('kob'),ebar:lv('endless')>0,cage:lv('robot')>0}[k]}
 function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'false':'true');$('mSound').textContent=t_(S.mute?'Av':'På');$('mVib').setAttribute('aria-pressed',S.vib?'true':'false');$('mVib').textContent=t_(S.vib?'På':'Av');
+ {const sk=KIT();$('mStatsRow').hidden=$('mFbRow').hidden=!sk;if(sk){const on=sk.stats.enabled();$('mStats').setAttribute('aria-pressed',on?'true':'false');$('mStats').textContent=t_(on?'På':'Av')}}
  $('mLangEn').setAttribute('aria-pressed',NO_()?'false':'true');$('mLangNo').setAttribute('aria-pressed',NO_()?'true':'false');
  $('mCastW').hidden=!B_('strang');for(const b of $('mCast').children)b.setAttribute('aria-checked',b.dataset.c===S.cast?'true':'false');
  $('mMixW').hidden=!B_('stel');for(const b of $('mMix').children)b.setAttribute('aria-checked',b.dataset.m===S.mix?'true':'false');
@@ -253,6 +254,11 @@ function syncDest(){const cur=S.dest||'best';const nm={dock:'Lastebil',tog:'Tog'
  const t=bestSell(null);$('destInfo').textContent=t_('Leveres nå til {0} · ×{1} pris',t_(({dock:'lastebil',tog:'tog',kai:'kai'})[t.sell]),L1(SELLM[t.sell]()))}
 for(const k of DESTS){const b=$('d_'+k);b.addEventListener('click',()=>{if(b.disabled)return;S.dest=k;syncDest();save()})}
 $('mVib').addEventListener('click',()=>{S.vib=!S.vib;syncMenu();save();buzz(20)});
+$('mStats').addEventListener('click',()=>{const sk=KIT();if(!sk)return;sk.stats.setEnabled(!sk.stats.enabled());syncMenu()});
+/* Send feedback: the kit's box (text goes to the shared studio_events table as 'feedback'), in the game's language */
+const FB_TX={no:{title:'Send tilbakemelding',hint:'Hva likte du? Hva var vanskelig, tregt eller feil? (Ikke skriv personlige opplysninger.)',send:'Send',cancel:'Avbryt',thanks:'Takk! Tilbakemeldingen er sendt.',empty:'Skriv noen ord først.'},
+ en:{title:'Send feedback',hint:'What did you like? What was hard, slow or broken? (Please no personal information.)',send:'Send',cancel:'Cancel',thanks:'Thanks! Your feedback was sent.',empty:'Write a few words first.'}};
+$('mFb').addEventListener('click',()=>{const sk=KIT();if(!sk)return;openMenu(false);sk.ui.feedbackTexts=FB_TX[NO_()?'no':'en'];sk.ui.feedback()});
 $('mLangEn').addEventListener('click',()=>setLang('en'));$('mLangNo').addEventListener('click',()=>setLang('no'));
 $('mReset').addEventListener('click',()=>{$('resetRow').hidden=true;$('resetConf').hidden=false;try{$('mResetNo').focus()}catch(e){}});
 $('mResetNo').addEventListener('click',()=>{$('resetRow').hidden=false;$('resetConf').hidden=true});

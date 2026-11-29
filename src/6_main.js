@@ -1,4 +1,8 @@
 
+/* ---------- studio kit hooks (stats: what counts as playing, small progress snapshot) ---------- */
+{const sk=KIT();if(sk){KIT_ERA=era();
+ sk.hooks.isPlaying=()=>G.mode==='play'&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');
+ sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG})}}
 /* ---------- start: the game's title card ----------
    The Studio.grane logo intro comes from the studio kit (studio-kit/runtime/05-intro.js, "intro": true in
    studio.config.json) and runs first; the title card starts when it is gone. */

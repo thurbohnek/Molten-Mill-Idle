@@ -62,6 +62,7 @@
     "tinyCover": true
   },
   "modules": [
-    "intro"
+    "intro",
+    "stats"
   ]
 }

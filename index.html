@@ -5,7 +5,7 @@
 <!--studio-kit:start--><meta name="studio-game" content="molten">
 <meta name="studio-version" content="1.0">
 <meta name="studio-native" content="">
-<meta name="studio-kit" content="1.1.2"><!--studio-kit:end-->
+<meta name="studio-kit" content="1.2.0"><!--studio-kit:end-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
@@ -178,6 +178,8 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow" id="mFbRow" hidden><span data-i="Tilbakemelding">Tilbakemelding</span><button class="mbtn" id="mFb" type="button" data-i="Send">Send</button></div>
     <div id="mCastW" hidden><h2 data-i="Støping">Støping</h2>
     <div class="dest" id="mCast" role="radiogroup" aria-label="Støping" data-ia="Støping">
       <button class="mbtn" type="button" role="radio" data-c="auto" data-i="Auto">Auto</button>
@@ -218,7 +220,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <div id="info" role="status" aria-live="polite"><b id="infoT"></b><p id="infoP"></p><p class="n" id="infoN"></p></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div></div>
-<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"molten","name":"Molten Mill","fullName":"Molten Mill Idle: Steel Tycoon","storagePrefix":"molten.","version":"1.0","background":"#0b0d12","intro":true,"ios":{"bundleId":"app.grane.molten","appStoreId":"","deviceFamily":"1,2","phoneOrientations":["Portrait"],"trackingText":"Your data will be used to show you more relevant ads. The game stays free either way."},"android":{"package":"app.grane.molten","orientation":"portrait"},"urlScheme":"moltenmill","site":{"live":"https://studio.grane.app/molten/","legal":"https://studio.grane.app/molten/"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"revenuecat":{"ios":"","android":""},"products":{"consumable":[],"oneTime":[]},"admob":{"test":false,"iosAppId":"","androidAppId":"","rewardedIos":"","interstitialIos":"","rewardedAndroid":"","interstitialAndroid":""},"screen":{"baseWidth":430,"baseHeight":860,"maxZoom":2.6,"tinyCover":true},"modules":["intro"]};
+<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"molten","name":"Molten Mill","fullName":"Molten Mill Idle: Steel Tycoon","storagePrefix":"molten.","version":"1.0","background":"#0b0d12","intro":true,"ios":{"bundleId":"app.grane.molten","appStoreId":"","deviceFamily":"1,2","phoneOrientations":["Portrait"],"trackingText":"Your data will be used to show you more relevant ads. The game stays free either way."},"android":{"package":"app.grane.molten","orientation":"portrait"},"urlScheme":"moltenmill","site":{"live":"https://studio.grane.app/molten/","legal":"https://studio.grane.app/molten/"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"revenuecat":{"ios":"","android":""},"products":{"consumable":[],"oneTime":[]},"admob":{"test":false,"iosAppId":"","androidAppId":"","rewardedIos":"","interstitialIos":"","rewardedAndroid":"","interstitialAndroid":""},"screen":{"baseWidth":430,"baseHeight":860,"maxZoom":2.6,"tinyCover":true},"modules":["intro","stats"]};
 /* ===== Studio.grane kit: core =====
    One global, `Studio`, shared by every Studio.grane game. The build (build/studio-build.mjs) puts
    window.STUDIO_CONFIG (from studio.config.json) in front of these files.
@@ -227,7 +229,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   const cfg=window.STUDIO_CONFIG||{};
   const S=window.Studio=window.Studio||{};
   S.cfg=cfg;
-  S.kitVersion='1.1.2';
+  S.kitVersion='1.2.0';
   S.demo=!!window.STUDIO_DEMO;
 
   /* ---- platform ---- */
@@ -260,7 +262,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     keys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(P)===0)a.push(k);}}catch(e){}return a;}
   };
   /* keys the kit keeps for itself under the prefix and never sends to the cloud save */
-  S.KIT_KEYS=['kit.session','kit.iap-tx','kit.iap-pending','kit.flags','kit.age','kit.wn-max','kit.dev','kit.iap-checked','kit.channel','kit.offline'];
+  S.KIT_KEYS=['kit.session','kit.iap-tx','kit.iap-pending','kit.flags','kit.age','kit.wn-max','kit.dev','kit.iap-checked','kit.channel','kit.offline','kit.statsOff','kit.statsId'];
 
   /* ---- events: Studio.on('adClosed', fn) ... ---- */
   const L={};
@@ -389,6 +391,104 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   S.introBack=()=>{if(I.active){I.end();return true;}return false;};
 })();
 
+/* ===== Studio.grane kit: anonymous play stats + feedback =====
+   Shared table studio_events in the Studio.grane Supabase project (cfg.supabase, insert only, nobody can read it through
+   the API; rows older than 24 months are deleted by the cron studio-events-cleanup). Same rows as Dirtshot v296:
+   { game, player, session, kind, ver, device, data }. Read with SQL: select * from studio_daily where game='<id>'.
+   Why: Google Play's production application wants proof that closed-test players were active (Stable: "14 testers
+   used it on 5 or more days"), and the numbers show where a game is too hard or slow.
+
+   Automatic: 'start' (device, language, screen, host), 'beat' every 60 s of visible time (play = seconds visible,
+   game = seconds with hooks.isPlaying() true, plus hooks.statsInfo()), 'hide' when the app goes to the background,
+   'error' (uncaught errors, max 20 per session). The game adds its own: Studio.stats.event('level', {n:3}).
+   Studio.hooks.statsInfo = () => ({ era: 2, money: 1234 })   small object sent with start/beat/hide (progress)
+   Studio.stats.enabled() / Studio.stats.setEnabled(false)   the player's "Share anonymous play stats" switch
+   Studio.ui.feedback()   a small "Send feedback" box; the text goes to studio_events as kind 'feedback' (sent also
+                          when stats are off, because the player chose to send it)
+   Off: in automated browsers (navigator.webdriver) and on localhost/file: pages outside the apps, unless
+   window.STUDIO_STATS=1. "stats": false in studio.config.json turns the whole module off; "stats": "feedback-only" keeps
+   only Studio.ui.feedback() and Studio.stats.event() (for a game that sends its own stats, like Dirtshot). */
+(function(){
+  const S=window.Studio,cfg=S.cfg,sb=cfg.supabase||{};
+  const OFF_KEY='kit.statsOff',ID_KEY='kit.statsId';
+  const rid=()=>{try{return crypto.randomUUID();}catch(e){return 'r'+Math.random().toString(36).slice(2)+Date.now().toString(36);}};
+  let pid=S.store.get(ID_KEY,'');if(!pid){pid=rid();S.store.set(ID_KEY,pid);}
+  const sid=rid(),Q=[];
+  const ua=navigator.userAgent||'';
+  const os=(ua.match(/Android [\d.]+/)||ua.match(/iPhone OS [\d_]+|iPad|CPU OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+|CrOS|Linux/)||['?'])[0];
+  const br=S.native?('app-'+S.platform):((ua.match(/SamsungBrowser\/\d+|Firefox\/\d+|EdgA?\/\d+|CriOS\/\d+|Chrome\/\d+|Version\/[\d.]+ Mobile/)||['?'])[0]);
+  const model=((ua.match(/Android [\d.]+; ([^;)]+)/)||[])[1]||'').trim();
+  const dev=(os+' · '+br+(model&&model!=='K'?' · '+model:'')+' · '+Math.round(screen.width)+'x'+Math.round(screen.height)).slice(0,118);
+  const host=S.native?('app-'+S.platform):(location.hostname||'file');
+  const forced=window.STUDIO_STATS===1;
+  const blocked=()=>!forced&&(!!navigator.webdriver||(!S.native&&(/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)||location.protocol==='file:')));
+  const usable=()=>cfg.stats!==false&&!!sb.url&&!!sb.key&&!S.demo;
+  const on=()=>usable()&&!blocked()&&S.store.get(OFF_KEY,'')!=='1';
+  const auto=cfg.stats!=='feedback-only';
+  const info=()=>{const r=S.hook('statsInfo');return r&&typeof r==='object'?r:{};};
+  function push(kind,data,force){
+    if(!(force?(usable()&&!blocked()):on()))return;
+    let d={};try{d=JSON.parse(JSON.stringify(data||{}));}catch(e){}
+    Q.push({game:cfg.id||'game',player:pid,session:sid,kind:String(kind).slice(0,40),ver:String(S.version),device:dev,data:d});
+    if(Q.length>60)Q.splice(0,Q.length-60);
+    if(Q.length>=12)flush();
+  }
+  function flush(final){
+    if(!Q.length||!usable())return;
+    const body=JSON.stringify(Q.splice(0,Q.length));
+    try{fetch(sb.url.replace(/\/$/,'')+'/rest/v1/studio_events',{method:'POST',keepalive:!!final&&body.length<60000,
+      headers:{apikey:sb.key,Authorization:'Bearer '+sb.key,'Content-Type':'application/json',Prefer:'return=minimal'},body}).catch(()=>{});}catch(e){}
+  }
+  let vis=0,game=0,lastBeat=0,last=performance.now(),errs=0,lastErr='';
+  const T=S.stats={
+    pid:()=>pid,session:()=>sid,
+    enabled:()=>S.store.get(OFF_KEY,'')!=='1',
+    setEnabled(v){if(v){S.store.set(OFF_KEY,null);push('stats-on',{});flush();}else{push('stats-off',{});flush();S.store.set(OFF_KEY,'1');Q.length=0;}},
+    event(kind,data){push(kind,data);},
+    flush,
+    active:()=>on(),
+    _q:Q
+  };
+  /* time: visible seconds and seconds in play (hooks.isPlaying) */
+  if(auto)setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-last)/1000);last=now;
+    if(document.hidden)return;vis+=dt;if(S.hook('isPlaying'))game+=dt;
+    if(vis-lastBeat>=60){lastBeat=vis;push('beat',Object.assign({play:Math.round(vis),game:Math.round(game)},info()));flush();}},1000);
+  const start=()=>{push('start',Object.assign({lang:navigator.language,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,host,native:S.native?1:0},info()));flush();};
+  if(auto){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,800),{once:true});else setTimeout(start,800);}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(auto)push('hide',Object.assign({play:Math.round(vis),game:Math.round(game)},info()));flush(true);}});
+  addEventListener('pagehide',()=>flush(true));
+  setInterval(()=>flush(),30000);
+  const err=msg=>{msg=String(msg||'').slice(0,300);if(!msg||msg===lastErr||errs>=20)return;lastErr=msg;errs++;push('error',{msg});};
+  if(auto)addEventListener('error',e=>err((e&&e.message)+' @'+((e&&e.filename)||'').split('/').pop()+':'+(e&&e.lineno)));
+  if(auto)addEventListener('unhandledrejection',e=>err('promise: '+((e&&e.reason&&(e.reason.message||e.reason))||'')));
+
+  /* ---- "Send feedback" box ---- */
+  S.ui=S.ui||{};
+  const TX=Object.assign({title:'Send feedback',hint:'What did you like? What was hard, slow or broken? (Please no personal information.)',
+    send:'Send',cancel:'Cancel',thanks:'Thanks! Your feedback was sent.',empty:'Write a few words first.',stats:'Share anonymous play stats'},S.ui.feedbackTexts||{});
+  S.ui.feedback=()=>{
+    if(document.getElementById('studioFeedback'))return;
+    Object.assign(TX,S.ui.feedbackTexts||{});
+    const w=document.createElement('div');w.id='studioFeedback';
+    w.style.cssText='position:fixed;inset:0;z-index:2147483200;background:rgba(5,7,12,.72);display:flex;align-items:center;justify-content:center;padding:16px;font:500 15px/1.4 system-ui,sans-serif';
+    w.innerHTML='<div style="background:#151a24;color:#eef1f6;border-radius:16px;max-width:440px;width:100%;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5)">'
+      +'<div style="font-weight:800;font-size:19px;margin-bottom:6px" class="t"></div><div class="h" style="opacity:.75;font-size:14px;margin-bottom:10px"></div>'
+      +'<textarea maxlength="2000" rows="6" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #39424f;background:#0d1118;color:#fff;padding:10px;font:15px/1.4 system-ui,sans-serif;resize:vertical;-webkit-user-select:text;user-select:text"></textarea>'
+      +'<div class="m" style="min-height:20px;font-size:13px;color:#ffb347;margin-top:4px"></div>'
+      +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px"><button class="c" style="border:0;border-radius:10px;padding:10px 16px;background:#2a3140;color:#fff;font:700 15px system-ui,sans-serif"></button>'
+      +'<button class="s" style="border:0;border-radius:10px;padding:10px 18px;background:#c6ff3d;color:#0E1330;font:800 15px system-ui,sans-serif"></button></div></div>';
+    w.querySelector('.t').textContent=TX.title;w.querySelector('.h').textContent=TX.hint;
+    w.querySelector('.c').textContent=TX.cancel;w.querySelector('.s').textContent=TX.send;
+    const wasPlaying=!!S.hook('isPlaying'),ta=w.querySelector('textarea'),close=()=>{w.remove();if(wasPlaying)S.hook('resume');};
+    ['pointerdown','touchstart','mousedown','keydown','keyup'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()));
+    w.addEventListener('click',e=>{e.stopPropagation();if(e.target===w)close();});
+    w.querySelector('.c').onclick=close;
+    w.querySelector('.s').onclick=()=>{const t=ta.value.trim();if(t.length<2){w.querySelector('.m').textContent=TX.empty;return;}
+      push('feedback',Object.assign({text:t.slice(0,2000),screen:innerWidth+'x'+innerHeight,play:Math.round(vis)},info()),true);flush();close();S.toast(TX.thanks,2600);};
+    if(wasPlaying)S.hook('pause');document.body.appendChild(w);setTimeout(()=>{try{ta.focus();}catch(e){}},50);
+  };
+})();
+
 </script><!--studio-kit:end-->
 <script>
 /* Molten Mill Idle: Steel Tycoon — Copyright (c) 2026 Studio.grane. All rights reserved. */
@@ -411,6 +511,11 @@ const rgba=(c,a)=>{const A=hx(c);return`rgba(${A[0]},${A[1]},${A[2]},${a})`};
 /* language: English (default) or Norwegian bokmål, chosen in the menu and remembered per device */
 let LANG='en';try{const l=localStorage.getItem('molten.lang');if(l==='no'||l==='en')LANG=l}catch(e){}
 const NO_=()=>LANG==='no';
+/* studio kit (studio-kit/runtime): anonymous play stats + Send feedback. Only when the kit is in the page – the Node
+   test harness and game.html have no window.Studio, and then this does nothing. */
+const KIT=()=>{try{return window.Studio&&window.Studio.stats?window.Studio:null}catch(e){return null}};
+let KIT_ERA=-1;
+function kitEv(k,d){const s=KIT();if(s)try{s.stats.event(k,d||{})}catch(e){}}
 /* number format — Norwegian: 9 999 · 12,5k · 3,2 mill · 1,1 mrd · English: 9,999 · 12.5k · 3.2M · 1.1B */
 const dsep=s=>NO_()?s.replace('.',','):s;
 const dec=v=>{let s=v>=100?floor(v)+'':v>=10?(floor(v*10)/10).toFixed(1):(floor(v*100)/100).toFixed(2);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return dsep(s)};
@@ -1373,6 +1478,7 @@ const EN={
  'Du bygger et nytt stålverk fra bunnen. Du får <b>+{0} ekspertise</b> – all inntekt blir <b>×{1}</b> for alltid.<br>Penger, stasjoner og oppgraderinger nullstilles.':'You build a new steel mill from scratch. You get <b>+{0} expertise</b> – all income becomes <b>×{1}</b> for good.<br>Money, stations and upgrades are reset.',
  /* start card + how to play */
  'Slik spiller du':'How to play','Vis':'Show','Start':'Start',
+ 'Del anonym spillstatistikk':'Share anonymous play stats','Tilbakemelding':'Feedback','Send':'Send',
  '{0}. Du overtar et lite jernverk: en koksmasovn og en Bessemer-konverter.':'{0}. You take over a small ironworks: a coke blast furnace and a Bessemer converter.',
  'Bær malm og skrap, stå på rutene for å kjøpe oppgraderinger og ansette hjelpere.':'Carry ore and scrap, stand on the pads to buy upgrades and hire helpers.',
  'Bygg verket ut gjennom over hundre år med stålproduksjon – helt fram til moderne lysbueovn og valseverk.':'Grow the works through more than a century of steelmaking – all the way to a modern arc furnace and rolling mill.',
@@ -2853,7 +2959,7 @@ function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';
  else if(d.kind==='restart'){S.paid[key]=0;restartUnit(d.u);return}
  S.paid[key]=0;syncHelpers();syncLadles();layoutPads();sfx('buy');buzz([20,30,20]);confetti(d.x,d.y);
  ftext(nm+'!',d.x,d.y-50,C.good);if(d.kind!=='build')toast(t_('{0} – kjøpt!',nm));save()}
-function onBuild(b){S.st.eraT[b.id]=S.st.play;const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();
+function onBuild(b){S.st.eraT[b.id]=S.st.play;kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitEv('era',{era:e,id:b.id,heats:S.heats,min:Math.round((S.st.play||0)/60)});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();
  if(b.era){const E=E_();if(F.state==='tapping')finishTap();
   if(F.ch){const c=F.ch;if(c.hm!=null){F.solid+=c.s+c.hm;F.scIn+=c.s;F.hmIn+=c.hm}else if(!c.done)addSolid(c.amt)}if(F.hmCh){F.bath+=F.hmCh.amt;F.hmIn+=F.hmCh.amt;F.hmCh=null}
   F.ch=null;F.roof=0;F.smDoor=-1;F.tilt=0;F.lance=0;F.bath=min(F.bath,fcap());F.solid=min(F.solid,max(0,fcap()-F.bath));
@@ -2987,8 +3093,8 @@ function bottlenecks(){const o=[];for(const z of ZONES){const s=status(z.id);if(
 
 /* ---------- prestige / reset ---------- */
 function doPrestige(){const g=presGain();if(g<1)return;const keep={mute:S.mute,vib:S.vib,moved:true,infoHint:S.infoHint,life:S.life,st:S.st,pres:{pts:S.pres.pts+g,n:S.pres.n+1}};
- S=Object.assign(freshS(),keep);initRun();save();toast(t_('Nytt verk! Inntekt ×{0}',L1(gm())),true);confetti(P.x,P.y-30,70);sfx('mile')}
-function doReset(){const keep={mute:S.mute,vib:S.vib,infoHint:S.infoHint};S=Object.assign(freshS(),keep);initRun();save();toast(t_('Nytt spill startet'));/* a reset is a new game: show the start card */showStart()}
+ S=Object.assign(freshS(),keep);initRun();save();kitEv('prestige',{works:S.pres.n+1,gain:g});KIT_ERA=era();toast(t_('Nytt verk! Inntekt ×{0}',L1(gm())),true);confetti(P.x,P.y-30,70);sfx('mile')}
+function doReset(){const keep={mute:S.mute,vib:S.vib,infoHint:S.infoHint};S=Object.assign(freshS(),keep);initRun();save();kitEv('reset',{});KIT_ERA=era();toast(t_('Nytt spill startet'));/* a reset is a new game: show the start card */showStart()}
 
 /* ---------- useful-work check (idle stats) ---------- */
 function canAfford(){return PADS.some(d=>payable(d)&&S.money+(S.paid[paidKey(d)]||0)>=cost(d))}
@@ -3438,6 +3544,7 @@ const TOGON={endl:()=>lv('robot')>0,rj:()=>stOn('rj'),strang:()=>B_('vv')&&(lv('
 const refItem=k=>({k,t:1,q:k==='ingot'||k==='billet'?qLF():qLF()});
 function prodOn(k){return{pig:pileOn('pig'),ingot:1,billet:B_('strang'),rebar:B_('vv'),tcore:B_('tc'),coil:B_('stel'),mesh:B_('nett'),bent:B_('kob'),ebar:lv('endless')>0,cage:lv('robot')>0}[k]}
 function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'false':'true');$('mSound').textContent=t_(S.mute?'Av':'På');$('mVib').setAttribute('aria-pressed',S.vib?'true':'false');$('mVib').textContent=t_(S.vib?'På':'Av');
+ {const sk=KIT();$('mStatsRow').hidden=$('mFbRow').hidden=!sk;if(sk){const on=sk.stats.enabled();$('mStats').setAttribute('aria-pressed',on?'true':'false');$('mStats').textContent=t_(on?'På':'Av')}}
  $('mLangEn').setAttribute('aria-pressed',NO_()?'false':'true');$('mLangNo').setAttribute('aria-pressed',NO_()?'true':'false');
  $('mCastW').hidden=!B_('strang');for(const b of $('mCast').children)b.setAttribute('aria-checked',b.dataset.c===S.cast?'true':'false');
  $('mMixW').hidden=!B_('stel');for(const b of $('mMix').children)b.setAttribute('aria-checked',b.dataset.m===S.mix?'true':'false');
@@ -3459,6 +3566,11 @@ function syncDest(){const cur=S.dest||'best';const nm={dock:'Lastebil',tog:'Tog'
  const t=bestSell(null);$('destInfo').textContent=t_('Leveres nå til {0} · ×{1} pris',t_(({dock:'lastebil',tog:'tog',kai:'kai'})[t.sell]),L1(SELLM[t.sell]()))}
 for(const k of DESTS){const b=$('d_'+k);b.addEventListener('click',()=>{if(b.disabled)return;S.dest=k;syncDest();save()})}
 $('mVib').addEventListener('click',()=>{S.vib=!S.vib;syncMenu();save();buzz(20)});
+$('mStats').addEventListener('click',()=>{const sk=KIT();if(!sk)return;sk.stats.setEnabled(!sk.stats.enabled());syncMenu()});
+/* Send feedback: the kit's box (text goes to the shared studio_events table as 'feedback'), in the game's language */
+const FB_TX={no:{title:'Send tilbakemelding',hint:'Hva likte du? Hva var vanskelig, tregt eller feil? (Ikke skriv personlige opplysninger.)',send:'Send',cancel:'Avbryt',thanks:'Takk! Tilbakemeldingen er sendt.',empty:'Skriv noen ord først.'},
+ en:{title:'Send feedback',hint:'What did you like? What was hard, slow or broken? (Please no personal information.)',send:'Send',cancel:'Cancel',thanks:'Thanks! Your feedback was sent.',empty:'Write a few words first.'}};
+$('mFb').addEventListener('click',()=>{const sk=KIT();if(!sk)return;openMenu(false);sk.ui.feedbackTexts=FB_TX[NO_()?'no':'en'];sk.ui.feedback()});
 $('mLangEn').addEventListener('click',()=>setLang('en'));$('mLangNo').addEventListener('click',()=>setLang('no'));
 $('mReset').addEventListener('click',()=>{$('resetRow').hidden=true;$('resetConf').hidden=false;try{$('mResetNo').focus()}catch(e){}});
 $('mResetNo').addEventListener('click',()=>{$('resetRow').hidden=false;$('resetConf').hidden=true});
@@ -5426,6 +5538,10 @@ function p5Hit(wx,wy){const o=(id,x,y)=>({type:'p5',key:'p5:'+id,id,x,y}),g5=P5G
  for(const u of['esf','dri','moe','pls'])if(mbOn(u)&&inZone(ZN[MBU[u].own],wx,wy,0)){const c=ownC(u);return{type:'mb',key:'mb:'+u,u,x:c.cx,y:c.cy}}
  return null}
 
+/* ---------- studio kit hooks (stats: what counts as playing, small progress snapshot) ---------- */
+{const sk=KIT();if(sk){KIT_ERA=era();
+ sk.hooks.isPlaying=()=>G.mode==='play'&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');
+ sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG})}}
 /* ---------- start: the game's title card ----------
    The Studio.grane logo intro comes from the studio kit (studio-kit/runtime/05-intro.js, "intro": true in
    studio.config.json) and runs first; the title card starts when it is gone. */

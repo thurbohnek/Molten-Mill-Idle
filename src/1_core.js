@@ -18,6 +18,11 @@ const rgba=(c,a)=>{const A=hx(c);return`rgba(${A[0]},${A[1]},${A[2]},${a})`};
 /* language: English (default) or Norwegian bokmål, chosen in the menu and remembered per device */
 let LANG='en';try{const l=localStorage.getItem('molten.lang');if(l==='no'||l==='en')LANG=l}catch(e){}
 const NO_=()=>LANG==='no';
+/* studio kit (studio-kit/runtime): anonymous play stats + Send feedback. Only when the kit is in the page – the Node
+   test harness and game.html have no window.Studio, and then this does nothing. */
+const KIT=()=>{try{return window.Studio&&window.Studio.stats?window.Studio:null}catch(e){return null}};
+let KIT_ERA=-1;
+function kitEv(k,d){const s=KIT();if(s)try{s.stats.event(k,d||{})}catch(e){}}
 /* number format — Norwegian: 9 999 · 12,5k · 3,2 mill · 1,1 mrd · English: 9,999 · 12.5k · 3.2M · 1.1B */
 const dsep=s=>NO_()?s.replace('.',','):s;
 const dec=v=>{let s=v>=100?floor(v)+'':v>=10?(floor(v*10)/10).toFixed(1):(floor(v*100)/100).toFixed(2);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return dsep(s)};
