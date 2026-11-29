@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="72%" r="75%">
+      <stop offset="0" stop-color="#3a1a08"/><stop offset=".45" stop-color="#140c0a"/><stop offset="1" stop-color="#0b0d12"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5c6470"/><stop offset=".5" stop-color="#2c323b"/><stop offset="1" stop-color="#1a1e24"/>
+    </linearGradient>
+    <linearGradient id="melt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffc23a"/><stop offset="1" stop-color="#ff6a12"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#fff6c8"/><stop offset=".4" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff5a0a"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- glow -->
+  <ellipse cx="640" cy="820" rx="300" ry="90" fill="#ff7a1a" opacity=".55" filter="url(#glow)"/>
+  <path d="M606 380 C 660 470, 650 640, 640 800" stroke="#ff8a1e" stroke-width="90" fill="none" opacity=".6" filter="url(#glow)"/>
+  <!-- ladle, tilted -->
+  <g transform="rotate(28 330 380)">
+    <path d="M200 230 L600 230 L560 520 Q 400 560 240 520 Z" fill="url(#steel)" stroke="#0b0d12" stroke-width="14"/>
+    <rect x="176" y="206" width="448" height="46" rx="14" fill="#6d7681" stroke="#0b0d12" stroke-width="12"/>
+    <rect x="236" y="300" width="330" height="26" rx="8" fill="#20252c" opacity=".7"/>
+    <rect x="248" y="400" width="306" height="26" rx="8" fill="#20252c" opacity=".7"/>
+    <ellipse cx="400" cy="222" rx="200" ry="20" fill="url(#pool)"/>
+    <circle cx="190" cy="330" r="30" fill="#4a525c" stroke="#0b0d12" stroke-width="10"/>
+    <circle cx="610" cy="330" r="30" fill="#4a525c" stroke="#0b0d12" stroke-width="10"/>
+  </g>
+  <!-- pouring stream -->
+  <path d="M606 372 C 664 468, 652 640, 642 800" stroke="url(#melt)" stroke-width="54" stroke-linecap="round" fill="none"/>
+  <path d="M612 384 C 662 474, 648 640, 640 790" stroke="#fffbe0" stroke-width="16" stroke-linecap="round" fill="none" opacity=".85"/>
+  <!-- mold / pool -->
+  <path d="M410 800 L870 800 L840 900 L440 900 Z" fill="#20252c" stroke="#0b0d12" stroke-width="12"/>
+  <ellipse cx="640" cy="806" rx="214" ry="34" fill="url(#pool)"/>
+  <ellipse cx="640" cy="806" rx="214" ry="34" fill="#ffd36a" opacity=".5" filter="url(#glow2)"/>
+  <!-- sparks -->
+  <g fill="#ffd25a" transform="translate(80 0)">
+    <circle cx="690" cy="742" r="11"/><circle cx="742" cy="690" r="8"/><circle cx="420" cy="738" r="9"/>
+    <circle cx="380" cy="690" r="7"/><circle cx="640" cy="660" r="7"/><circle cx="790" cy="752" r="6"/><circle cx="470" cy="700" r="6"/>
+  </g>
+</svg>
