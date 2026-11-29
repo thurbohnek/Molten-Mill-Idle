@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "locales": {
+    "en-US": {
+      "description": "Run a steel mill from the first Bessemer converter in 1880 all the way to hydrogen and electric steelmaking of the future.\n\nYou start with a small ironworks: a blast furnace and a Bessemer converter. Carry ore and scrap, charge the furnace, tap the hot metal and sell the steel. Step on the pads to buy upgrades, hire helpers and build new parts of the plant.\n\nGROW YOUR MILL\n• 11 steelmaking eras: Bessemer, open-hearth, LD converter, electric arc furnace, conveyor-fed arc furnace and five future technologies up to 2050\n• 22 buildings: ladle furnace, continuous caster, rolling mill, quench line, wire rod, mesh welding, cut & bend, railway, quay and more\n• Almost 100 upgrades for every station\n• Hire helpers for each part of the plant and let the mill run itself\n• Drive the scrap crane yourself or leave it to the crane driver\n\nA REAL STEEL PROCESS\nHot metal, scrap, slag, ladles and temperatures: the game follows how steel is actually made, step by step. Find the bottleneck, fix it and watch the money flow. The map shows how products and money move through the whole plant.\n\nIDLE OR HANDS-ON\nPlay actively and carry every load yourself, or build up helpers and automation and come back later to collect what the mill made while you were away. Start a new mill with a bonus when you are ready for the next challenge.\n\n• No ads and no in-app purchases\n• Plays offline\n• Phone, tablet and foldable support\n",
+      "keywords": "steel,mill,idle,tycoon,factory,furnace,foundry,metal,industry,manager,builder,simulator,incremental",
+      "promotionalText": "Carry scrap, tap hot metal and grow a small ironworks into a modern steel mill – through 11 eras of steelmaking, from 1880 to 2050.",
+      "subtitle": "Build a steel mill",
+      "supportUrl": "https://studio.grane.app/contact.html",
+      "marketingUrl": "https://studio.grane.app/",
+      "privacyPolicyUrl": "https://thurbohnek.github.io/Molten-Mill-Idle/privacy.html"
+    }
+  },
+  "primaryCategory": "GAMES",
+  "primarySubcategoryOne": "GAMES_SIMULATION",
+  "primarySubcategoryTwo": "GAMES_CASUAL",
+  "copyright": "2026 Studio.grane",
+  "age": {}
+}
