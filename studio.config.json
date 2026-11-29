@@ -46,7 +46,7 @@
     "oneTime": []
   },
   "admob": {
-    "test": true,
+    "test": false,
     "iosAppId": "",
     "androidAppId": "",
     "rewardedIos": "",
