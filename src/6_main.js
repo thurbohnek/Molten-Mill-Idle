@@ -1,16 +1,10 @@
 
-/* ---------- intro (Studio.grane) ---------- */
-function branch(x,y,len,a,d,g){const p=clamp(g*5-d,0,1);if(p<=0)return;const x2=x+Math.cos(a)*len*p,y2=y+Math.sin(a)*len*p;
- ctx.strokeStyle=C.ui;ctx.lineWidth=max(1.2,6-d*1.2);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
- if(p>=1&&d<4){branch(x2,y2,len*.7,a-.48,d+1,g);branch(x2,y2,len*.7,a+.48,d+1,g);if(d<1)branch(x2,y2,len*.62,a,d+1,g)}else if(p>=1){ctx.fillStyle=C.molten;circ(x2,y2,2.6);ctx.fill()}}
-function drawIntro(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH);const t=G.introT,cx=cssW/2,cy=cssH/2-20;
- ctx.lineCap='round';branch(cx,cy+10,40,-PI/2,0,RM?1:clamp(t/1.1,0,1));
- const ta=clamp((t-.5)/.5,0,1);ctx.globalAlpha=ta;ctx.font=`800 30px ${FONT}`;ctx.textBaseline='middle';const w1=ctx.measureText('Studio').width,w2=ctx.measureText('.grane').width,x0=cx-(w1+w2)/2;
- ctx.textAlign='left';ctx.fillStyle=C.ui;ctx.fillText('Studio',x0,cy+50);ctx.fillStyle=C.molten;ctx.fillText('.grane',x0+w1,cy+50);
- txt(t_('presenterer'),cx,cy+82,12,C.uidim,600);ctx.globalAlpha=1;
- if(t>1.45){ctx.fillStyle=`rgba(11,13,18,${clamp((t-1.45)/.35,0,1)})`;ctx.fillRect(0,0,cssW,cssH)}
- if(t>=1.8)drawTitle(t-1.8)}
-/* second beat: the game's title card, glowing like a fresh tap */
+/* ---------- start: the game's title card ----------
+   The Studio.grane logo intro comes from the studio kit (studio-kit/runtime/05-intro.js, "intro": true in
+   studio.config.json) and runs first; the title card starts when it is gone. */
+function drawIntro(){ctx.setTransform(dpr,0,0,dpr,0,0);drawTitle(G.introT)}
+const kitIntroOn=()=>{try{return !!(window.Studio&&Studio.intro&&Studio.intro.active)}catch(e){return false}};
+/* the game's title card, glowing like a fresh tap */
 function drawTitle(t){ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH);const cx=cssW/2,cy=cssH/2-10,a=clamp(t/.35,0,1)*(1-clamp((t-1.25)/.35,0,1));
  ctx.globalAlpha=a;const fs=min(54,cssW*.13),g=ctx.createRadialGradient(cx,cy,10,cx,cy,cssW*.6);g.addColorStop(0,'rgba(255,122,26,.28)');g.addColorStop(1,'rgba(255,122,26,0)');ctx.fillStyle=g;ctx.fillRect(0,0,cssW,cssH);
  ctx.font=`800 ${fs}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';const lg=ctx.createLinearGradient(0,cy-fs*1.1,0,cy+fs*.4);lg.addColorStop(0,C.moltenhi);lg.addColorStop(1,C.molten);
@@ -76,7 +70,7 @@ applyLangDom();resize();setUZ(UZ);addEventListener('resize',resize);try{new Resi
 syncMenu();
 let last=performance.now();
 function frame(now){const dt=min(.05,max(0,(now-last)/1000));last=now;
- try{if(G.mode==='intro'){G.introT+=dt;drawIntro();if(G.introT>=3.4)endIntro()}else{if(!G.dbgPause&&dt>0)update(dt);draw()}}catch(err){console.error(err)}
+ try{if(G.mode==='intro'){if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}}else{if(!G.dbgPause&&dt>0)update(dt);draw()}}catch(err){console.error(err)}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* test hook (harmless in production) */

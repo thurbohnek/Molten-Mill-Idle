@@ -3,3 +3,6 @@ node_modules/
 *.log
 .DS_Store
 game.html
+.studio/
+dist/
+studio-kit/node_modules/
