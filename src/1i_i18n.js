@@ -1,5 +1,5 @@
 
-/* ---------- i18n: English (default) and Norwegian bokmål ----------
+/* ---------- i18n: the game shows English only; the Norwegian source texts are the dictionary keys ----------
    Game data and code keep the Norwegian text; t_(key,…args) returns the English text for it.
    {0},{1}… in a key are filled with the args. "ctx§text" keys disambiguate words that translate differently
    (Norwegian shows the part after §). Keys that are missing in English are collected in I18N_MISS (tests check it). */
@@ -319,6 +319,6 @@ const EN={
 function applyLangDom(){try{for(const e of document.querySelectorAll('[data-i]'))e.textContent=t_(e.dataset.i);for(const e of document.querySelectorAll('[data-ia]'))e.setAttribute('aria-label',t_(e.dataset.ia));
  document.documentElement.lang=NO_()?'nb':'en';$('cur').hidden=!NO_()}catch(e){}}
 /* switch language at once: DOM, HUD caches, cached canvas labels, the baked floor (zone plates), menu, map, info bubble */
-function setLang(l){if(l!=='en'&&l!=='no')return;LANG=l;try{localStorage.setItem('molten.lang',l)}catch(e){}
+function setLang(l){if(l!=='en'&&l!=='no')return;LANG=l;/* tests only: not remembered, players always get English */
  applyLangDom();for(const k in lastHud)delete lastHud[k];gCache={};hudT=0;for(const k in LABC)delete LABC[k];
  try{bakeFloor()}catch(e){}syncMenu();if(G.mapOn)renderMap();refreshInfo();sfx('tick',300)}

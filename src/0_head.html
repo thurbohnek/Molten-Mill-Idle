@@ -139,7 +139,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 <div id="app"><div id="stage" class="intro">
   <canvas id="c" tabindex="0" aria-label="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring." data-ia="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring."></canvas>
   <div class="hud">
-    <div class="chip" id="money"><span class="coin"></span><b id="mv">0</b><small id="cur">kr</small></div>
+    <div class="chip" id="money"><span class="coin"></span><b id="mv">0</b><small id="cur" hidden>kr</small></div>
     <div class="chip heat" id="phase"><span id="cv">Fase 1</span><b id="pv">Blokkstøping</b><span class="bar"><i id="lvb"></i></span></div>
     <button id="mapBtn" type="button" aria-label="Kart over linja" data-ia="Kart over linja" aria-expanded="false" aria-controls="mapov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span data-i="KART">KART</span><i id="mapDot"></i></button>
     <button id="menuBtn" type="button" aria-label="Meny" data-ia="Meny" aria-expanded="false" aria-controls="menu">
@@ -151,7 +151,6 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <div id="stat" class="chip"><i id="sdot"></i><span id="st"></span></div>
   <div id="ord" role="status" aria-live="polite"></div>
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
-    <div class="mrow"><span lang="en">Language / Språk</span><div class="seg" role="group" aria-label="Language / Språk"><button class="mbtn" id="mLangEn" type="button" aria-pressed="true" lang="en" aria-label="English">EN</button><button class="mbtn" id="mLangNo" type="button" aria-pressed="false" lang="nb" aria-label="Norsk">NO</button></div></div>
     <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
     <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>

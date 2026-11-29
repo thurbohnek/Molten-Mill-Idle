@@ -3,6 +3,7 @@
 // Then the LD converter is laid down on a reserve plot (or torn down when none is free), the ESF and the DRI plant are laid down where
 // they stand, and transfer cars take liquid steel from the hall up the corridor and along the old torpedo tracks to the holding furnace.
 // Bottlenecks are attributed (the hall itself, the transfer cars, the melt shop); O₂ is sold; save/load keeps everything.
+// Status texts are compared through the game's own t_() (the game shows English only; the keys are the Norwegian source texts).
 // usage: node tests/era8test.js
 const H=require('./harness6.js');const DT=1/30;let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)bad++};
 const fresh=()=>{H.store.clear();const W=H.boot();W.S.heats=99;W.S.st.slagT=999;W.S.money=1e14;return W};
@@ -14,7 +15,7 @@ const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;d.lock=false;W.G.go=null;for(let i
  W.toEra(7);const nb=W.nextBuild();ok(W.era()===7&&nb&&nb.id==='moe'&&W.vis(W.PAD.build)&&W.inZone(W.ZN.moe,W.PAD.build.x,W.PAD.build.y,26),'era 7: the next build is the cell hall, on its new plot');
  ok(W.WH===1560,'the MOE plot fits in the 1560-tall world');
  W.S.money=1e14;stand(W,W.PAD.build,20);ok(W.B_('moe')&&W.era()===7,'cell hall built – still era 7 (no outlet yet)');
- const st=W.status('moe');ok(st&&st.lv===1&&st.t==='Klar – venter på holdeovnen','the hall waits for the holding furnace: '+(st&&st.t));
+ const st=W.status('moe');ok(st&&st.lv===1&&st.t===W.t_('Klar – venter på holdeovnen'),'the hall waits for the holding furnace: '+(st&&st.t));
  ok(['cells','rect','anode','o2c'].every(id=>W.upAvail(W.UPm[id])&&W.vis(W.PAD['u_'+id])),'the hall\'s upgrade pads are open while it waits');
  const nb2=W.nextBuild();ok(nb2&&nb2.id==='hold'&&W.PAD.build.x===990&&W.PAD.build.y===1040,'next build: the holding furnace, in the melt shop');
  const h0=W.S.heats;W.S.money=1e14;stand(W,W.PAD.build,20);
@@ -35,12 +36,12 @@ const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;d.lock=false;W.G.go=null;for(let i
  let ex=0;const h1=W2.S.heats;for(let i=0;i<30*90;i++){try{W2.update(DT);if(i%30===0)W2.draw()}catch(e){ex++;if(ex<2)console.log(e.stack)}}ok(ex===0&&W2.S.heats>h1,'runs on after the reload ('+(W2.S.heats-h1)+' heats)')}
 /* bottlenecks in era 8 */
 {const W=fresh();W.toEra(8);maxAll(W);W.setLv('ltc',0);W.setLv('ltcn',0);run(W,180);const a=W.status('moe'),o=W.status('ovn');
- ok(a.lv===2&&a.t==='Flaskehals: overføringsvogner'&&o.lv===2&&o.t==='Flaskehals: overføringsvogner','too few transfer cars: hall "'+a.t+'" · melt shop "'+o.t+'"');
+ ok(a.lv===2&&a.t===W.t_('Flaskehals: overføringsvogner')&&o.lv===2&&o.t===W.t_('Flaskehals: overføringsvogner'),'too few transfer cars: hall "'+a.t+'" · melt shop "'+o.t+'"');
  ok(W.urgentIds('ovn').indexOf('ltcn')>=0,'the extra-car pad is flagged')}
 {const W=fresh();W.toEra(8);maxAll(W);W.setLv('rect',0);W.setLv('cells',0);run(W,120);const a=W.status('moe');
  ok(a.lv===0&&W.P5.held<.3&&W.urgentIds('moe').indexOf('rect')>=0,'a small hall is the limit: nothing holds it back, its own pads are flagged ("'+a.t+'")')}
 {const W=fresh();W.toEra(8);maxAll(W);W.S.cast='strang';run(W,360);const a=W.status('moe'),o=W.status('ovn');
- ok(a.lv===1&&a.t==='Venter på stålverket'&&o.lv===2,'caster only: the melt shop holds the hall back – hall "'+a.t+'" · melt shop "'+o.t+'"')}
+ ok(a.lv===1&&a.t===W.t_('Venter på stålverket')&&o.lv===2,'caster only: the melt shop holds the hall back – hall "'+a.t+'" · melt shop "'+o.t+'"')}
 /* demolish the laid-down plants of era 7 */
 {const W=fresh();W.toEra(8);const n0=W.SOLIDS().length;W.demolish('esf');ok(W.S.mb.esf.st==='gone'&&W.SOLIDS().length<n0&&!W.vis(W.PAD.dem_esf),'the ESF can be torn down (solids freed)');
  let ex=0;for(let i=0;i<30*20;i++){try{W.update(DT);if(i%30===0)W.draw()}catch(e){ex++}}ok(ex===0,'runs without it')}

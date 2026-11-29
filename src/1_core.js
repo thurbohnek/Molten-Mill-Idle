@@ -15,8 +15,11 @@ const hsh=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}
 const HX={};const hx=c=>{if(HX[c])return HX[c];let h=c.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16)||0;return HX[c]=[n>>16&255,n>>8&255,n&255]};
 const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
 const rgba=(c,a)=>{const A=hx(c);return`rgba(${A[0]},${A[1]},${A[2]},${a})`};
-/* language: English (default) or Norwegian bokmål, chosen in the menu and remembered per device */
-let LANG='en';try{const l=localStorage.getItem('molten.lang');if(l==='no'||l==='en')LANG=l}catch(e){}
+/* language: the game is English only (Studio.grane games are for an international audience). The Norwegian texts
+   stay in the code as the keys of the English dictionary (i18n), but players never see them: no language choice,
+   and an old saved choice (molten.lang='no' from earlier versions) is ignored and removed. setLang() is only used
+   by the developer tests. */
+let LANG='en';try{localStorage.removeItem('molten.lang')}catch(e){}
 const NO_=()=>LANG==='no';
 /* studio kit (studio-kit/runtime): anonymous play stats + Send feedback. Only when the kit is in the page – the Node
    test harness and game.html have no window.Studio, and then this does nothing. */

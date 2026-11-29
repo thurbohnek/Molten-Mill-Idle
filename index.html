@@ -5,7 +5,7 @@
 <!--studio-kit:start--><meta name="studio-game" content="molten">
 <meta name="studio-version" content="1.0">
 <meta name="studio-native" content="">
-<meta name="studio-kit" content="1.2.0"><!--studio-kit:end-->
+<meta name="studio-kit" content="1.2.1"><!--studio-kit:end-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
@@ -161,7 +161,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 <div id="app"><div id="stage" class="intro">
   <canvas id="c" tabindex="0" aria-label="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring." data-ia="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring."></canvas>
   <div class="hud">
-    <div class="chip" id="money"><span class="coin"></span><b id="mv">0</b><small id="cur">kr</small></div>
+    <div class="chip" id="money"><span class="coin"></span><b id="mv">0</b><small id="cur" hidden>kr</small></div>
     <div class="chip heat" id="phase"><span id="cv">Fase 1</span><b id="pv">Blokkstøping</b><span class="bar"><i id="lvb"></i></span></div>
     <button id="mapBtn" type="button" aria-label="Kart over linja" data-ia="Kart over linja" aria-expanded="false" aria-controls="mapov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span data-i="KART">KART</span><i id="mapDot"></i></button>
     <button id="menuBtn" type="button" aria-label="Meny" data-ia="Meny" aria-expanded="false" aria-controls="menu">
@@ -173,7 +173,6 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <div id="stat" class="chip"><i id="sdot"></i><span id="st"></span></div>
   <div id="ord" role="status" aria-live="polite"></div>
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
-    <div class="mrow"><span lang="en">Language / Språk</span><div class="seg" role="group" aria-label="Language / Språk"><button class="mbtn" id="mLangEn" type="button" aria-pressed="true" lang="en" aria-label="English">EN</button><button class="mbtn" id="mLangNo" type="button" aria-pressed="false" lang="nb" aria-label="Norsk">NO</button></div></div>
     <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
     <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
@@ -229,7 +228,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   const cfg=window.STUDIO_CONFIG||{};
   const S=window.Studio=window.Studio||{};
   S.cfg=cfg;
-  S.kitVersion='1.2.0';
+  S.kitVersion='1.2.1';
   S.demo=!!window.STUDIO_DEMO;
 
   /* ---- platform ---- */
@@ -332,6 +331,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
    +"@font-face{font-family:'StudioIntroB';font-weight:700;font-display:block;src:url(data:font/woff;base64,"+FB+") format('woff')}"
    +"#studioIntro{position:fixed;inset:0;z-index:2147483600;background:radial-gradient(120% 80% at 50% 42%,#1a2152 0%,#0E1330 55%,#070a1c 100%);background-color:#0E1330;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none;margin:0;padding:0;box-sizing:border-box;}"
    +"#studioIntro *,#studioIntro *::after{box-sizing:border-box;}"
+   +"#studioIntro:not(.go) *,#studioIntro:not(.go) *::after{animation-play-state:paused !important;}"
    +"#studioIntro.out{animation:siOut .5s cubic-bezier(.6,0,.9,.4) forwards;pointer-events:none;}"
    +"@keyframes siOut{to{opacity:0;transform:scale(1.08);filter:blur(6px)}}"
    +"#studioIntro .si-stage{position:relative;width:min(56vw,240px);aspect-ratio:1;}"
@@ -382,7 +382,11 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   let gone=false;
   I.end=()=>{if(gone)return;gone=true;sp.classList.add('out');finish();setTimeout(()=>{sp.remove();st.remove();},520);};
   let rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
-  setTimeout(I.end,rm?1200:3100);
+  /* The animation and its 3.1 s start when the page has loaded (window load): on a slow phone the game's big script can
+     hold the page for many seconds, and the intro should not play (or time out) behind that. At most 15 s waiting. */
+  let started=false;const go=()=>{if(started||gone)return;started=true;sp.classList.add('go');setTimeout(I.end,rm?1200:3100);};
+  if(document.readyState==='complete')setTimeout(go,0);else addEventListener('load',()=>setTimeout(go,0),{once:true});
+  setTimeout(go,15000);
   /* the tap that skips must not reach the game */
   const eat=ev=>{ev.stopPropagation();if(ev.cancelable)ev.preventDefault();};
   sp.addEventListener('pointerdown',ev=>{eat(ev);I.end();});
@@ -508,8 +512,11 @@ const hsh=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}
 const HX={};const hx=c=>{if(HX[c])return HX[c];let h=c.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16)||0;return HX[c]=[n>>16&255,n>>8&255,n&255]};
 const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
 const rgba=(c,a)=>{const A=hx(c);return`rgba(${A[0]},${A[1]},${A[2]},${a})`};
-/* language: English (default) or Norwegian bokmål, chosen in the menu and remembered per device */
-let LANG='en';try{const l=localStorage.getItem('molten.lang');if(l==='no'||l==='en')LANG=l}catch(e){}
+/* language: the game is English only (Studio.grane games are for an international audience). The Norwegian texts
+   stay in the code as the keys of the English dictionary (i18n), but players never see them: no language choice,
+   and an old saved choice (molten.lang='no' from earlier versions) is ignored and removed. setLang() is only used
+   by the developer tests. */
+let LANG='en';try{localStorage.removeItem('molten.lang')}catch(e){}
 const NO_=()=>LANG==='no';
 /* studio kit (studio-kit/runtime): anonymous play stats + Send feedback. Only when the kit is in the page – the Node
    test harness and game.html have no window.Studio, and then this does nothing. */
@@ -1203,7 +1210,7 @@ const parts=[],flyers=[],texts=[],coins=[],helpers=[],movers=[];
 const cam={x:P.x,y:P.y};let zoom=1,cssW=380,cssH=700,dpr=1,T=0,shake=0,shx=0,shy=0;
 const G={idleS:0,hOff:0,fullHint:0,mode:'intro',introT:0,tapHint:0,earnWin:0,winT:0,offline:0,idleT:0,vSrcLoaded:0,trips:0,modal:null,presT:0,lvlFx:0,swIn:{},chFx:0,slagT:0,slagRecover:0,crane:null,mapOn:false};
 
-/* ---------- i18n: English (default) and Norwegian bokmål ----------
+/* ---------- i18n: the game shows English only; the Norwegian source texts are the dictionary keys ----------
    Game data and code keep the Norwegian text; t_(key,…args) returns the English text for it.
    {0},{1}… in a key are filled with the args. "ctx§text" keys disambiguate words that translate differently
    (Norwegian shows the part after §). Keys that are missing in English are collected in I18N_MISS (tests check it). */
@@ -1523,7 +1530,7 @@ const EN={
 function applyLangDom(){try{for(const e of document.querySelectorAll('[data-i]'))e.textContent=t_(e.dataset.i);for(const e of document.querySelectorAll('[data-ia]'))e.setAttribute('aria-label',t_(e.dataset.ia));
  document.documentElement.lang=NO_()?'nb':'en';$('cur').hidden=!NO_()}catch(e){}}
 /* switch language at once: DOM, HUD caches, cached canvas labels, the baked floor (zone plates), menu, map, info bubble */
-function setLang(l){if(l!=='en'&&l!=='no')return;LANG=l;try{localStorage.setItem('molten.lang',l)}catch(e){}
+function setLang(l){if(l!=='en'&&l!=='no')return;LANG=l;/* tests only: not remembered, players always get English */
  applyLangDom();for(const k in lastHud)delete lastHud[k];gCache={};hudT=0;for(const k in LABC)delete LABC[k];
  try{bakeFloor()}catch(e){}syncMenu();if(G.mapOn)renderMap();refreshInfo();sfx('tick',300)}
 
@@ -3545,7 +3552,6 @@ const refItem=k=>({k,t:1,q:k==='ingot'||k==='billet'?qLF():qLF()});
 function prodOn(k){return{pig:pileOn('pig'),ingot:1,billet:B_('strang'),rebar:B_('vv'),tcore:B_('tc'),coil:B_('stel'),mesh:B_('nett'),bent:B_('kob'),ebar:lv('endless')>0,cage:lv('robot')>0}[k]}
 function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'false':'true');$('mSound').textContent=t_(S.mute?'Av':'På');$('mVib').setAttribute('aria-pressed',S.vib?'true':'false');$('mVib').textContent=t_(S.vib?'På':'Av');
  {const sk=KIT();$('mStatsRow').hidden=$('mFbRow').hidden=!sk;if(sk){const on=sk.stats.enabled();$('mStats').setAttribute('aria-pressed',on?'true':'false');$('mStats').textContent=t_(on?'På':'Av')}}
- $('mLangEn').setAttribute('aria-pressed',NO_()?'false':'true');$('mLangNo').setAttribute('aria-pressed',NO_()?'true':'false');
  $('mCastW').hidden=!B_('strang');for(const b of $('mCast').children)b.setAttribute('aria-checked',b.dataset.c===S.cast?'true':'false');
  $('mMixW').hidden=!B_('stel');for(const b of $('mMix').children)b.setAttribute('aria-checked',b.dataset.m===S.mix?'true':'false');
  const tg=Object.keys(TOGN).filter(k=>TOGON[k]());$('mTogW').hidden=!tg.length;
@@ -3567,11 +3573,8 @@ function syncDest(){const cur=S.dest||'best';const nm={dock:'Lastebil',tog:'Tog'
 for(const k of DESTS){const b=$('d_'+k);b.addEventListener('click',()=>{if(b.disabled)return;S.dest=k;syncDest();save()})}
 $('mVib').addEventListener('click',()=>{S.vib=!S.vib;syncMenu();save();buzz(20)});
 $('mStats').addEventListener('click',()=>{const sk=KIT();if(!sk)return;sk.stats.setEnabled(!sk.stats.enabled());syncMenu()});
-/* Send feedback: the kit's box (text goes to the shared studio_events table as 'feedback'), in the game's language */
-const FB_TX={no:{title:'Send tilbakemelding',hint:'Hva likte du? Hva var vanskelig, tregt eller feil? (Ikke skriv personlige opplysninger.)',send:'Send',cancel:'Avbryt',thanks:'Takk! Tilbakemeldingen er sendt.',empty:'Skriv noen ord først.'},
- en:{title:'Send feedback',hint:'What did you like? What was hard, slow or broken? (Please no personal information.)',send:'Send',cancel:'Cancel',thanks:'Thanks! Your feedback was sent.',empty:'Write a few words first.'}};
-$('mFb').addEventListener('click',()=>{const sk=KIT();if(!sk)return;openMenu(false);sk.ui.feedbackTexts=FB_TX[NO_()?'no':'en'];sk.ui.feedback()});
-$('mLangEn').addEventListener('click',()=>setLang('en'));$('mLangNo').addEventListener('click',()=>setLang('no'));
+/* Send feedback: the kit's box (English texts; the text goes to the shared studio_events table as 'feedback') */
+$('mFb').addEventListener('click',()=>{const sk=KIT();if(!sk)return;openMenu(false);sk.ui.feedback()});
 $('mReset').addEventListener('click',()=>{$('resetRow').hidden=true;$('resetConf').hidden=false;try{$('mResetNo').focus()}catch(e){}});
 $('mResetNo').addEventListener('click',()=>{$('resetRow').hidden=false;$('resetConf').hidden=true});
 $('mResetYes').addEventListener('click',()=>{doReset();openMenu(false)});

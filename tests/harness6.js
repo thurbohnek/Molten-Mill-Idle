@@ -13,8 +13,8 @@ const ctxProxy=()=>new Proxy({},{get(t,k){if(k in t)return t[k];if(k==='measureT
 function el(id){return{id,style:{},dataset:{},hidden:false,children:[],closest:()=>null,querySelector:()=>null,classList:{_s:new Set(),add(c){this._s.add(c)},remove(c){this._s.delete(c)},toggle(c,f){(f===undefined?!this._s.has(c):f)?this._s.add(c):this._s.delete(c)},contains(c){return this._s.has(c)}},innerHTML:'',textContent:'',
  getBoundingClientRect:()=>({left:0,top:0,width:390,height:780,right:390,bottom:780}),addEventListener(){},focus(){},setAttribute(){},setPointerCapture(){},getContext:()=>ctxProxy(),width:0,height:0,offsetWidth:1,clientWidth:390,scrollLeft:0}}
 let els={};const store=new Map();
-/* game language for node tests: GLANG=en|no (default Norwegian, which the older string checks expect) */
-const GLANG=process.env.GLANG==='en'?'en':'no';
+/* game language for node tests: the game is English only (default); GLANG=no switches to the Norwegian dictionary keys */
+const GLANG=process.env.GLANG==='no'?'no':'en';
 global.window=global;
 global.document={getElementById:i=>els[i]||(els[i]=el(i)),createElement:()=>el('canvas'),addEventListener(){},documentElement:{},hidden:false};
 global.getComputedStyle=()=>({getPropertyValue:()=>''});
@@ -26,7 +26,7 @@ Object.defineProperty(global,'navigator',{value:{vibrate(){}},configurable:true}
 global.AudioContext=undefined;
 let errors=0;const origErr=console.error;console.error=(...a)=>{errors++;if(errors<5)origErr('[console.error]',...a)};
 if(process.env.SEED){let sd=+process.env.SEED;global.__sdGet=()=>sd;global.__sdSet=v=>{sd=v};Math.random=()=>(sd=(sd*16807)%2147483647)/2147483647}
-function boot(){delete global.__smeltOn;els={};store.set('molten.lang',GLANG);new Function(code)();const W=global.__smelt;W.endIntro();return W}
+function boot(){delete global.__smeltOn;els={};new Function(code)();const W=global.__smelt;if(GLANG==='no')W.setLang('no');W.endIntro();return W}
 module.exports={boot,store,TW,DT,errorsRef:()=>errors};
 if(require.main!==module)return;
 

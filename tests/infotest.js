@@ -13,7 +13,7 @@ fs.writeFileSync(require('path').join(require('os').tmpdir(),'info_page.html'),'
 await p.goto('file://'+require('path').join(require('os').tmpdir(),'info_page.html'));await p.waitForTimeout(700);
 await p.evaluate(()=>{const W=window.__smelt;W.endIntro();W.S.moved=true;W.S.heats=99;W.build('strang');W.setLv('kanal',1);W.setLv('hette',1);W.setLv('kalk',2);W.setLv('o2',2);W.hire('skrap',1);
  W.addPile({k:'ingot',t:2,q:1});W.S.money=0;for(let i=0;i<600;i++)W.update(1/60)});
-ok(await p.evaluate(()=>window.__smelt.LANG)===LANG,LANG+': language from localStorage');
+ok(await p.evaluate(()=>window.__smelt.LANG==='en'&&localStorage.getItem('molten.lang')===null),LANG+': English only – a saved language ('+LANG+') is ignored and removed');
 /* place the camera on a world point (player parked nearby, off pads and rings), return page coords of the point */
 const aim=async(wx,wy,px,py)=>{await p.evaluate(([wx,wy,px,py])=>{const W=window.__smelt;W.P.stack=[];W.P.x=px;W.P.y=py;W.P.vx=W.P.vy=0;W.cam.x=px;W.cam.y=py},[wx,wy,px,py]);await p.waitForTimeout(250);
  return p.evaluate(([wx,wy])=>{const W=window.__smelt,c=document.getElementById('c').getBoundingClientRect(),s=W.ws(wx,wy);return[c.left+s[0],c.top+s[1]]},[wx,wy])};
@@ -69,10 +69,9 @@ for(let [lab,type,wx,wy,px,py] of O){let[x,y]=await aim(wx,wy,px,py);
 {const[x,y]=await aim(800,300,800,140);await lp(x,y);await p.waitForTimeout(80);await p.evaluate(()=>{const W=window.__smelt;W.G.mode='play'});
  await p.evaluate(()=>{window.__smelt.update(0.01)});const o=await p.evaluate(()=>{const W=window.__smelt;const e=document.getElementById('toast');e.textContent='Test toast';e.classList.add('on');const a=document.getElementById('info').getBoundingClientRect(),t=e.getBoundingClientRect();return{a:a.toJSON(),t:t.toJSON(),on:document.getElementById('info').classList.contains('on')}});
  const ov=o.on&&o.a.left<o.t.right&&o.t.left<o.a.right&&o.a.top<o.t.bottom&&o.t.top<o.a.bottom;ok(o.on&&!ov,LANG+': bubble and toast do not overlap');await p.evaluate(()=>document.getElementById('toast').classList.remove('on'))}
-/* language switch from the menu keeps the game state and re-renders text */
-{const before=await p.evaluate(()=>({m:window.__smelt.S.money,b:JSON.stringify(window.__smelt.S.b),x:window.__smelt.P.x}));await p.click('#menuBtn');await p.click(LANG==='en'?'#mLangNo':'#mLangEn');await p.waitForTimeout(300);
- const after=await p.evaluate(()=>({m:window.__smelt.S.money,b:JSON.stringify(window.__smelt.S.b),x:window.__smelt.P.x,lang:window.__smelt.LANG,ls:localStorage.getItem('molten.lang'),map:document.querySelector('#mapBtn span').textContent,stat:document.getElementById('st').textContent,menu:document.querySelector('#menu h2').textContent}));
- ok(after.lang!==LANG&&after.ls===after.lang&&after.b===before.b&&Math.abs(after.m-before.m)<1e3,LANG+': menu switches language at once, state kept ('+after.lang+', map button "'+after.map+'", "'+after.stat.slice(0,30)+'")');
- ok((after.lang==='no')===(after.map==='KART'),LANG+': DOM text follows the language');await p.click('#menuBtn')}
+/* English only: the menu has no language switch, and the DOM text is English */
+{await p.click('#menuBtn');await p.waitForTimeout(200);
+ const m=await p.evaluate(()=>({sw:!!document.getElementById('mLangNo')||!!document.getElementById('mLangEn'),map:document.querySelector('#mapBtn span').textContent,lang:document.documentElement.lang,txt:document.getElementById('menu').textContent}));
+ ok(!m.sw&&m.map==='MAP'&&m.lang==='en'&&!/Språk|Lyd|Vibrasjon/.test(m.txt),LANG+': no language switch in the menu, English DOM text (map button "'+m.map+'")');await p.click('#menuBtn')}
 ok(errs.length===0,LANG+': no page errors '+JSON.stringify(errs.slice(0,3)));await ctx.close()}
 await b.close();console.log(bad?'FAIL '+bad:'PASS');process.exitCode=bad?1:0})();

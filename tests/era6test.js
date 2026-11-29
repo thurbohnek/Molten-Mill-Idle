@@ -2,6 +2,7 @@
 // The world grows left when the hydrogen plant is the next build; the chain electrolysis → H₂ store → shaft furnace ← pellets →
 // DRI conveyor → charging conveyor works; the DRI share follows its switch and lowers CO₂ / raises the price; the bottleneck is
 // attributed to the right part of the chain; save/load keeps the new state.
+// Status texts are compared through the game's own t_() (the game shows English only; the keys are the Norwegian source texts).
 // usage: node tests/era6test.js
 const H=require('./harness6.js');const DT=1/30;let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)bad++};
 const fresh=()=>{H.store.clear();const W=H.boot();W.S.heats=99;W.S.st.slagT=999;W.S.money=1e13;return W};
@@ -33,6 +34,6 @@ const maxAll=W=>{for(let k=0;k<2;k++)for(const u of W.UP)if(W.upOpen(u))W.setLv(
 /* bottleneck attribution: one part of the chain held back at a time */
 const cases=[['elyz',{elyz:0},'Flaskehals: elektrolyse'],['h2st',{h2st:0},'Flaskehals: H₂-lager'],['pellet',{pellet:0},'Flaskehals: pellettilførsel'],['shaft',{shaft:0},'Flaskehals: sjaktovn'],['dribelt',{dribelt:0},'Flaskehals: DRI-bånd']];
 for(const[id,lvs,txt]of cases){const W=fresh();W.build('h2');maxAll(W);for(const k in lvs)W.setLv(k,lvs[k]);W.S.drimix=.7;W.S.dri.bin=0;W.S.dri.h2=0;W.S.dri.pel=0;run(W,180);
- const st=W.status('dri');ok(st&&st.lv===2&&st.t===txt,id+' held back → '+(st&&st.t));ok(W.padUrgent(W.PAD['u_'+id])&&W.curUp('dri').id===id,id+': its pad is flagged and suggested');
+ const st=W.status('dri');ok(st&&st.lv===2&&st.t===W.t_(txt),id+' held back → '+(st&&st.t));ok(W.padUrgent(W.PAD['u_'+id])&&W.curUp('dri').id===id,id+': its pad is flagged and suggested');
  ok(W.status('ovn').lv!==2||!/DRI/.test(W.status('ovn').t),'the furnace itself keeps melting (scrap fills the rest)')}
 console.log(bad?'FAIL '+bad:'PASS');process.exitCode=bad?1:0;

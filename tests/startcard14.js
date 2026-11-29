@@ -12,7 +12,7 @@ for(const [lang,w,h] of [['en',390,800],['no',390,800],['en',800,390],['no',800,
  await p.evaluate(()=>window.__smelt.endIntro0());await p.waitForTimeout(300);
  const on=await p.evaluate(()=>document.getElementById('modal').classList.contains('on')&&document.getElementById('modal').classList.contains('start'));
  ok(on,`${lang} ${w}x${h}: start card shown on a new game`);
- const txt=await p.evaluate(()=>document.getElementById('mdP').textContent);ok(/^1880\./.test(txt),`${lang}: card starts with the year: "${txt.slice(0,40)}…"`);
+ const txt=await p.evaluate(()=>document.getElementById('mdP').textContent);ok(/^1880\./.test(txt),`${lang}: card starts with the year: "${txt.slice(0,40)}…"`);ok(/^1880\. You take over/.test(txt),`${lang}: card is in English (English only, also with a saved '${lang}')`);
  const box=await p.locator('#modal .box').boundingBox();ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=w&&box.y+box.height<=h,`${lang} ${w}x${h}: card fits the screen (${box&&Math.round(box.width)}x${box&&Math.round(box.height)})`);
  await p.screenshot({path:require('os').tmpdir()+`/startcard_${lang}_${w}x${h}.png`});
  ok(await p.evaluate(()=>document.getElementById('mdNo').hidden&&document.getElementById('mdYes').textContent==='Start'),`${lang}: only a Start button`);
