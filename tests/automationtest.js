@@ -10,7 +10,7 @@ for(const b of['eaf1','uhp','consteel','kai']){const W=setup(b),S=W.S,P=W.P;cons
  const sold0=Object.assign({},S.st.soldK),pick={};let carry=0,offPost=0,frames=0,goalCarry=0,statusCarry=0;
  for(let i=0;i<30*240;i++){W.update(DT);if(i%30===0)W.draw();if(i<30)continue;frames++;
   for(const h of W.helpers){if(h.agv)continue;if(h.stack.length)carry++;if(h.state!=='post'&&h.state!=='toPost')offPost++}
-  if(i%60===0){const g=W.goal();if(/Bær |Hent /.test(g.sub||'')&&!P.stack.length)goalCarry++;for(const s of W.status_all())if(s&&/Bær /.test(s.t))statusCarry++}}
+  if(i%60===0){const g=W.goal();if(/(Carry|Fetch|Collect|Pick up) /.test(g.sub||'')&&!P.stack.length)goalCarry++;for(const s of W.status_all())if(s&&/Carry /.test(s.t))statusCarry++}}
  ok(carry===0,tag+': no operator carries anything ('+carry+')');ok(offPost===0,tag+': operators stay at desks / cabs ('+offPost+')');
  ok(goalCarry===0,tag+': the goal never asks the player to carry ('+goalCarry+')');ok(statusCarry===0,tag+': no "carry here" status ('+statusCarry+')');
  ok(W.carryTask()===null,tag+': no carry task');

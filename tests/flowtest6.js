@@ -17,7 +17,7 @@ for(let ph=0;ph<=B.length;ph++)for(const help of[0,1])for(const legs of[0,1])for
  const done={};let lfSeen=0;
  for(let k=0;k<30*240;k++){W.update(DT);if(W.LADLES.some(l=>l.state==='lf'))lfSeen=1;if(k%15===0){for(const id of STN){const key=outKey[id];if(key&&W.RT.acc[key]>0)done[id]=1}}if(k%30===0)W.draw()}
  if(lfSeen)done.lf=1;
- if(W.rjClosed()){for(const id in W.ZN){const st=W.status(id);if(st&&/råjern/i.test(st.t))problems.push('ph'+ph+': after Omlegging '+id+' still waits for råjern ('+st.t+')')}if(W.era()<7&&(W.S.hm>0||W.TORPS.some(t=>t.load>0)))/* (eras 7–10 run their own lines: hot metal from the ESF, steel / plates from the Phase 5 plants) */problems.push('ph'+ph+': råjern left in the steel plant after Omlegging')}
+ if(W.rjClosed()){for(const id in W.ZN){const st=W.status(id);if(st&&/hot metal/i.test(st.t))problems.push('ph'+ph+': after Omlegging '+id+' still waits for råjern ('+st.t+')')}if(W.era()<7&&(W.S.hm>0||W.TORPS.some(t=>t.load>0)))/* (eras 7–10 run their own lines: hot metal from the ESF, steel / plates from the Phase 5 plants) */problems.push('ph'+ph+': råjern left in the steel plant after Omlegging')}
  for(const id of STN){const z=W.ZN[id];if(W.status(id)===null&&!done[id])continue;checks++;
   if(done[id])continue;const st=W.status(id);
   /* Phase 5: from era 8 the steel is made from ore – the scrap yard rests (its chip says so) */

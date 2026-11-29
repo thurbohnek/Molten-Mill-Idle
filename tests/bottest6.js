@@ -9,7 +9,7 @@ for(const era of['ld','eaf1','uhp','consteel']){H.store.clear();const W=H.boot()
  const a=run(W,90,keep);const lim=W.F.lim,st=W.status('ovn'),ss=W.status('sup');const rp=W.Rpow();
  console.log(era,'limit',rp.toFixed(2),'t/s · measured',a.avgRate.toFixed(2),'t/s · limiter',lim,'·',JSON.stringify(st),JSON.stringify(ss));
  ok(!!lim,era+': limited by a supply plant ('+lim+')');ok(a.avgRate<rp*.6,era+': rate '+a.avgRate.toFixed(2)+' < 60 % of '+rp.toFixed(2));
- ok(st&&st.lv===2&&/Flaskehals/.test(st.t),era+': furnace shows "'+(st&&st.t)+'"');ok(ss&&ss.lv===2,era+': supply zone flagged ('+(ss&&ss.t)+')');
+ ok(st&&st.lv===2&&/Bottleneck/.test(st.t),era+': furnace shows "'+(st&&st.t)+'"');ok(ss&&ss.lv===2,era+': supply zone flagged ('+(ss&&ss.t)+')');
  const pd=W.PAD['u_'+lim];ok(pd&&W.vis(pd)&&W.padUrgent(pd),era+': the limiter has its own pad, flagged FLASKEHALS (u_'+lim+')');
  for(const id of['kalk','o2','kull'])if(W.ERA[W.era()].req.includes(id))W.setLv(id,21);W.setLv('lans',W.era()>=4?2:W.era()===3?1:0);
  const b=run(W,90,keep);console.log(era,'after upgrades',b.avgRate.toFixed(2),'t/s · limiter',W.F.lim||'(power)');
@@ -23,7 +23,7 @@ for(const era of['ld','eaf1','uhp','consteel']){H.store.clear();const W=H.boot()
  ok(!W.RJ.lim&&r2>r1*2,'masovn ×'+(r2/r1).toFixed(2)+' after upgrades, no supply limit');delete global.__smeltOn}
 /* (3) LD with a big converter but a small blast furnace: the converter waits for råjern, the råjernsverk is flagged */
 {H.store.clear();const W=H.boot();const S=W.S;S.heats=99;S.st.slagT=99;W.build('ld');for(const[id,n]of Object.entries({operator:1,furnace:8,power:10,kalk:21,o2:21,ladle:2,osekran:6,slaggbil:1,strands:7,caster:10,turret:1,koks:21,cowper:21,malmkran:10,malmtog:12,skip:8,torp:6,torpn:2}))W.setLv(id,n);
- const keep=()=>{S.chg=W.chgCap();S.yard.ore=200};let flagged=0,ovnWait=0,rjUrg=0;for(let k=0;k<30*180;k++){keep();W.update(DT);if(k%30===0){W.draw();const st=W.status('rj'),so=W.status('ovn');if(st&&st.lv===2&&/Flaskehals/.test(st.t))flagged++;if(so&&/råjern/.test(so.t))ovnWait++;if(W.padUrgent(W.PAD.u_rjsize))rjUrg++}}
+ const keep=()=>{S.chg=W.chgCap();S.yard.ore=200};let flagged=0,ovnWait=0,rjUrg=0;for(let k=0;k<30*180;k++){keep();W.update(DT);if(k%30===0){W.draw();const st=W.status('rj'),so=W.status('ovn');if(st&&st.lv===2&&/Bottleneck/.test(st.t))flagged++;if(so&&/hot metal/i.test(so.t))ovnWait++;if(W.padUrgent(W.PAD.u_rjsize))rjUrg++}}
  const st=W.status('rj');console.log('LD vs small masovn: rj status',JSON.stringify(st),'· ovn',JSON.stringify(W.status('ovn')),'· flagged',flagged,'s · bottlenecks',JSON.stringify(W.bottlenecks()));
  ok(flagged>60,'råjernsverk flagged as bottleneck while LD waits ('+flagged+' s)');ok(ovnWait>60,'converter says it waits for råjern ('+ovnWait+' s)');
  ok(W.vis(W.PAD.u_rjsize)&&rjUrg>60,'the Større masovn pad is flagged FLASKEHALS while the LD waits ('+rjUrg+' s)');delete global.__smeltOn}
