@@ -6,3 +6,5 @@ game.html
 .studio/
 dist/
 studio-kit/node_modules/
+
+!app-assets/**/*.png
