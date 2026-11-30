@@ -1,19 +1,79 @@
 {
-  "version": "1.0",
-  "locales": {
-    "en-US": {
-      "description": "Run a steel mill from the first Bessemer converter in 1880 all the way to hydrogen and electric steelmaking of the future.\n\nYou start with a small ironworks: a blast furnace and a Bessemer converter. Carry ore and scrap, charge the furnace, tap the hot metal and sell the steel. Step on the pads to buy upgrades, hire helpers and build new parts of the plant.\n\nGROW YOUR MILL\n• 11 steelmaking eras: Bessemer, open-hearth, LD converter, electric arc furnace, conveyor-fed arc furnace and five future technologies up to 2050\n• 22 buildings: ladle furnace, continuous caster, rolling mill, quench line, wire rod, mesh welding, cut & bend, railway, quay and more\n• Almost 100 upgrades for every station\n• Hire helpers for each part of the plant and let the mill run itself\n• Drive the scrap crane yourself or leave it to the crane driver\n\nA REAL STEEL PROCESS\nHot metal, scrap, slag, ladles and temperatures: the game follows how steel is actually made, step by step. Find the bottleneck, fix it and watch the money flow. The map shows how products and money move through the whole plant.\n\nIDLE OR HANDS-ON\nPlay actively and carry every load yourself, or build up helpers and automation and come back later to collect what the mill made while you were away. Start a new mill with a bonus when you are ready for the next challenge.\n\n• No ads and no in-app purchases\n• Plays offline\n• Phone, tablet and foldable support\n",
-      "keywords": "steel,mill,idle,tycoon,factory,furnace,foundry,metal,industry,manager,builder,simulator,incremental",
-      "promotionalText": "Carry scrap, tap hot metal and grow a small ironworks into a modern steel mill – through 11 eras of steelmaking, from 1880 to 2050.",
-      "subtitle": "Build a steel mill",
-      "supportUrl": "https://studio.grane.app/contact.html",
-      "marketingUrl": "https://studio.grane.app/",
-      "privacyPolicyUrl": "https://thurbohnek.github.io/Molten-Mill-Idle/privacy.html"
-    }
+ "version": "1.0",
+ "locales": {
+  "en-US": {
+   "description": "Run a steel mill from the first Bessemer converter in 1880 all the way to hydrogen and electric steelmaking of the future.\n\nYou start with a small ironworks: a blast furnace and a Bessemer converter. Carry ore and scrap, charge the furnace, tap the hot metal and sell the steel. Step on the pads to buy upgrades, hire helpers and build new parts of the plant.\n\nGROW YOUR MILL\n• 11 steelmaking eras: Bessemer, open-hearth, LD converter, electric arc furnace, conveyor-fed arc furnace and five future technologies up to 2050\n• 22 buildings: ladle furnace, continuous caster, rolling mill, quench line, wire rod, mesh welding, cut & bend, railway, quay and more\n• Almost 100 upgrades for every station\n• Hire helpers for each part of the plant and let the mill run itself\n• Drive the scrap crane yourself or leave it to the crane driver\n\nA REAL STEEL PROCESS\nHot metal, scrap, slag, ladles and temperatures: the game follows how steel is actually made, step by step. Find the bottleneck, fix it and watch the money flow. The map shows how products and money move through the whole plant.\n\nIDLE OR HANDS-ON\nPlay actively and carry every load yourself, or build up helpers and automation and come back later to collect what the mill made while you were away. Start a new mill with a bonus when you are ready for the next challenge.\n\n• No ads and no in-app purchases\n• Plays offline\n",
+   "keywords": "steel,mill,idle,tycoon,factory,furnace,foundry,metal,industry,manager,builder,simulator,incremental",
+   "promotionalText": "Carry scrap, tap hot metal and grow a small ironworks into a modern steel mill – through 11 eras of steelmaking, from 1880 to 2050.",
+   "subtitle": "Build a steel mill",
+   "supportUrl": "https://studio.grane.app/contact.html",
+   "marketingUrl": "https://studio.grane.app/",
+   "privacyPolicyUrl": "https://thurbohnek.github.io/Molten-Mill-Idle/privacy.html"
   },
-  "primaryCategory": "GAMES",
-  "primarySubcategoryOne": "GAMES_SIMULATION",
-  "primarySubcategoryTwo": "GAMES_CASUAL",
-  "copyright": "2026 Studio.grane",
-  "age": {}
+  "no": {
+   "name": "Molten Mill Idle: Stålmagnat",
+   "subtitle": "Bygg ditt eget stålverk",
+   "description": "Spillet er på engelsk.\n\nDriv et stålverk fra den første Bessemer-konverteren i 1880 helt fram til fremtidens hydrogen- og elektriske stålproduksjon.\n\nDu starter med et lite jernverk: en masovn og en Bessemer-konverter. Bær malm og skrap, chargér ovnen, tapp det flytende metallet og selg stålet. Stå på rutene for å kjøpe oppgraderinger, ansette hjelpere og bygge nye deler av verket.\n\nBYGG UT VERKET\n• 11 epoker med stålproduksjon: Bessemer, Siemens-Martin, LD-konverter, lysbueovn, transportbåndmatet lysbueovn og fem fremtidsteknologier fram til 2050\n• 22 bygg: øseovn, stranstøping, valseverk, herdelinje, valstråd, nettsveising, kapp og bøy, jernbane, kai og mer\n• Nesten 100 oppgraderinger\n• Ansett hjelpere til hver del av verket og la det gå av seg selv\n• Kjør skrapkranen selv eller la kranføreren gjøre det\n\nEN EKTE STÅLPROSESS\nRåjern, skrap, slagg, øser og temperaturer: spillet følger hvordan stål faktisk lages, steg for steg. Finn flaskehalsen, løs den og se pengene strømme inn. Kartet viser hvordan produkter og penger går gjennom hele verket.\n\nIDLE ELLER AKTIVT\nSpill aktivt og bær hvert lass selv, eller bygg opp hjelpere og automatikk og kom tilbake senere for å hente det verket har tjent mens du var borte. Start et nytt verk med bonus når du er klar for neste utfordring.\n\n• Ingen reklame og ingen kjøp i appen\n• Kan spilles uten nett\n",
+   "keywords": "stål,stålverk,idle,tycoon,fabrikk,ovn,smelteverk,metall,industri,bygg,simulator,jern,magnat",
+   "promotionalText": "Bær skrap, tapp råjern og gjør et lite jernverk om til et moderne stålverk – gjennom 11 epoker med stålproduksjon, fra 1880 til 2050.",
+   "supportUrl": "https://studio.grane.app/contact.html",
+   "marketingUrl": "https://studio.grane.app/",
+   "privacyPolicyUrl": "https://thurbohnek.github.io/Molten-Mill-Idle/privacy.html"
+  },
+  "de-DE": {
+   "name": "Molten Mill Idle: Stahlbaron",
+   "subtitle": "Baue dein eigenes Stahlwerk",
+   "description": "Das Spiel ist auf Englisch.\n\nLeite ein Stahlwerk – vom ersten Bessemer-Konverter 1880 bis zur Wasserstoff- und Elektrostahlherstellung der Zukunft.\n\nDu beginnst mit einem kleinen Eisenwerk: einem Hochofen und einem Bessemer-Konverter. Trage Erz und Schrott, beschicke den Ofen, stich das flüssige Metall ab und verkaufe den Stahl. Tritt auf die Felder, um Upgrades zu kaufen, Helfer einzustellen und neue Teile des Werks zu bauen.\n\nBAU DEIN WERK AUS\n• 11 Epochen der Stahlherstellung: Bessemer, Siemens-Martin, LD-Konverter, Lichtbogenofen, bandgespeister Lichtbogenofen und fünf Zukunftstechnologien bis 2050\n• 22 Gebäude: Pfannenofen, Stranggießanlage, Walzwerk, Abschrecklinie, Walzdraht, Mattenschweißen, Schneiden & Biegen, Eisenbahn, Kai und mehr\n• Fast 100 Upgrades\n• Stelle Helfer für jeden Teil des Werks ein und lass es von selbst laufen\n• Fahre den Schrottkran selbst oder überlass es dem Kranführer\n\nEIN ECHTER STAHLPROZESS\nRoheisen, Schrott, Schlacke, Pfannen und Temperaturen: Das Spiel folgt Schritt für Schritt der echten Stahlherstellung. Finde den Engpass, löse ihn und sieh dem Geld beim Fließen zu.\n\nIDLE ODER AKTIV\nSpiele aktiv und trage jede Ladung selbst, oder baue Helfer und Automatik auf und hole später ab, was das Werk in deiner Abwesenheit verdient hat. Starte ein neues Werk mit Bonus, wenn du bereit bist.\n\n• Keine Werbung und keine In-App-Käufe\n• Offline spielbar\n",
+   "keywords": "stahl,stahlwerk,idle,tycoon,fabrik,hochofen,giesserei,metall,industrie,manager,aufbau,simulator",
+   "promotionalText": "Schrott tragen, Roheisen abstechen und ein kleines Eisenwerk zum modernen Stahlwerk ausbauen – durch 11 Epochen der Stahlherstellung, 1880 bis 2050.",
+   "supportUrl": "https://studio.grane.app/contact.html",
+   "marketingUrl": "https://studio.grane.app/",
+   "privacyPolicyUrl": "https://thurbohnek.github.io/Molten-Mill-Idle/privacy.html"
+  },
+  "fr-FR": {
+   "name": "Molten Mill Idle: Magnat acier",
+   "subtitle": "Bâtis ta propre aciérie",
+   "description": "Le jeu est en anglais.\n\nDirige une aciérie, du premier convertisseur Bessemer de 1880 jusqu'à la sidérurgie à l'hydrogène et électrique du futur.\n\nTu commences avec une petite forge : un haut fourneau et un convertisseur Bessemer. Transporte le minerai et la ferraille, charge le four, coule le métal en fusion et vends l'acier. Marche sur les dalles pour acheter des améliorations, embaucher des aides et construire de nouvelles parties de l'usine.\n\nDÉVELOPPE TON USINE\n• 11 époques de sidérurgie : Bessemer, Siemens-Martin, convertisseur LD, four à arc électrique, four à arc alimenté par convoyeur et cinq technologies du futur jusqu'en 2050\n• 22 bâtiments : four-poche, coulée continue, laminoir, ligne de trempe, fil machine, soudage de treillis, coupe et pliage, chemin de fer, quai et plus\n• Près de 100 améliorations\n• Embauche des aides pour chaque partie de l'usine et laisse-la tourner seule\n• Conduis le pont à ferraille toi-même ou laisse faire le grutier\n\nUN VRAI PROCÉDÉ SIDÉRURGIQUE\nFonte, ferraille, laitier, poches et températures : le jeu suit la vraie fabrication de l'acier, étape par étape. Trouve le goulot d'étranglement, règle-le et regarde l'argent affluer.\n\nIDLE OU ACTIF\nJoue activement et porte chaque charge toi-même, ou développe aides et automatisation et reviens plus tard récolter ce que l'usine a produit en ton absence. Lance une nouvelle usine avec un bonus quand tu es prêt.\n\n• Pas de publicité ni d'achats intégrés\n• Jouable hors ligne\n",
+   "keywords": "acier,aciérie,idle,tycoon,usine,haut fourneau,fonderie,métal,industrie,gestion,simulation",
+   "promotionalText": "Transporte la ferraille, coule la fonte et transforme une petite forge en aciérie moderne – à travers 11 époques de sidérurgie, de 1880 à 2050.",
+   "supportUrl": "https://studio.grane.app/contact.html",
+   "marketingUrl": "https://studio.grane.app/",
+   "privacyPolicyUrl": "https://thurbohnek.github.io/Molten-Mill-Idle/privacy.html"
+  },
+  "es-ES": {
+   "name": "Molten Mill Idle: Acería",
+   "subtitle": "Construye tu propia acería",
+   "description": "El juego está en inglés.\n\nDirige una acería, desde el primer convertidor Bessemer de 1880 hasta la siderurgia de hidrógeno y eléctrica del futuro.\n\nEmpiezas con una pequeña ferrería: un alto horno y un convertidor Bessemer. Lleva mineral y chatarra, carga el horno, cuela el metal fundido y vende el acero. Pisa las casillas para comprar mejoras, contratar ayudantes y construir nuevas partes de la planta.\n\nAMPLÍA TU ACERÍA\n• 11 épocas de la siderurgia: Bessemer, Siemens-Martin, convertidor LD, horno de arco eléctrico, horno de arco alimentado por cinta y cinco tecnologías del futuro hasta 2050\n• 22 edificios: horno cuchara, colada continua, laminador, línea de temple, alambrón, soldadura de mallas, corte y doblado, ferrocarril, muelle y más\n• Casi 100 mejoras\n• Contrata ayudantes para cada parte de la planta y deja que funcione sola\n• Maneja la grúa de chatarra tú mismo o déjasela al gruista\n\nUN PROCESO SIDERÚRGICO REAL\nArrabio, chatarra, escoria, cucharas y temperaturas: el juego sigue cómo se fabrica de verdad el acero, paso a paso. Encuentra el cuello de botella, resuélvelo y mira cómo entra el dinero.\n\nIDLE O ACTIVO\nJuega activamente y lleva cada carga tú mismo, o crea ayudantes y automatización y vuelve más tarde a recoger lo que la planta ganó mientras no estabas. Empieza una nueva acería con bonificación cuando estés listo.\n\n• Sin anuncios ni compras dentro de la app\n• Se puede jugar sin conexión\n",
+   "keywords": "acero,acería,idle,tycoon,fábrica,horno,fundición,metal,industria,gestión,simulador",
+   "promotionalText": "Carga chatarra, cuela el arrabio y convierte una pequeña ferrería en una acería moderna, a través de 11 épocas de la siderurgia, de 1880 a 2050.",
+   "supportUrl": "https://studio.grane.app/contact.html",
+   "marketingUrl": "https://studio.grane.app/",
+   "privacyPolicyUrl": "https://thurbohnek.github.io/Molten-Mill-Idle/privacy.html"
+  },
+  "es-MX": {
+   "name": "Molten Mill Idle: Acería",
+   "subtitle": "Construye tu propia acería",
+   "description": "El juego está en inglés.\n\nDirige una acería, desde el primer convertidor Bessemer de 1880 hasta la siderurgia de hidrógeno y eléctrica del futuro.\n\nEmpiezas con una pequeña ferrería: un alto horno y un convertidor Bessemer. Lleva mineral y chatarra, carga el horno, cuela el metal fundido y vende el acero. Pisa las casillas para comprar mejoras, contratar ayudantes y construir nuevas partes de la planta.\n\nAMPLÍA TU ACERÍA\n• 11 épocas de la siderurgia: Bessemer, Siemens-Martin, convertidor LD, horno de arco eléctrico, horno de arco alimentado por cinta y cinco tecnologías del futuro hasta 2050\n• 22 edificios: horno cuchara, colada continua, laminador, línea de temple, alambrón, soldadura de mallas, corte y doblado, ferrocarril, muelle y más\n• Casi 100 mejoras\n• Contrata ayudantes para cada parte de la planta y deja que funcione sola\n• Maneja la grúa de chatarra tú mismo o déjasela al gruista\n\nUN PROCESO SIDERÚRGICO REAL\nArrabio, chatarra, escoria, cucharas y temperaturas: el juego sigue cómo se fabrica de verdad el acero, paso a paso. Encuentra el cuello de botella, resuélvelo y mira cómo entra el dinero.\n\nIDLE O ACTIVO\nJuega activamente y lleva cada carga tú mismo, o crea ayudantes y automatización y vuelve más tarde a recoger lo que la planta ganó mientras no estabas. Empieza una nueva acería con bonificación cuando estés listo.\n\n• Sin anuncios ni compras dentro de la app\n• Se puede jugar sin conexión\n",
+   "keywords": "acero,acería,idle,tycoon,fábrica,horno,fundición,metal,industria,gestión,simulador",
+   "promotionalText": "Carga chatarra, cuela el arrabio y convierte una pequeña ferrería en una acería moderna, a través de 11 épocas de la siderurgia, de 1880 a 2050.",
+   "supportUrl": "https://studio.grane.app/contact.html",
+   "marketingUrl": "https://studio.grane.app/",
+   "privacyPolicyUrl": "https://thurbohnek.github.io/Molten-Mill-Idle/privacy.html"
+  },
+  "pt-BR": {
+   "name": "Molten Mill Idle: Magnata Aço",
+   "subtitle": "Construa sua siderúrgica",
+   "description": "O jogo está em inglês.\n\nComande uma siderúrgica, do primeiro conversor Bessemer de 1880 até a produção de aço a hidrogênio e elétrica do futuro.\n\nVocê começa com uma pequena forja: um alto-forno e um conversor Bessemer. Carregue minério e sucata, abasteça o forno, vaze o metal líquido e venda o aço. Pise nas placas para comprar melhorias, contratar ajudantes e construir novas partes da usina.\n\nEXPANDA SUA USINA\n• 11 eras da produção de aço: Bessemer, Siemens-Martin, conversor LD, forno elétrico a arco, forno a arco alimentado por esteira e cinco tecnologias do futuro até 2050\n• 22 construções: forno-panela, lingotamento contínuo, laminador, linha de têmpera, fio-máquina, solda de telas, corte e dobra, ferrovia, cais e mais\n• Quase 100 melhorias\n• Contrate ajudantes para cada parte da usina e deixe-a funcionar sozinha\n• Opere a ponte rolante de sucata você mesmo ou deixe com o operador\n\nUM PROCESSO SIDERÚRGICO REAL\nFerro-gusa, sucata, escória, panelas e temperaturas: o jogo segue como o aço é feito de verdade, passo a passo. Encontre o gargalo, resolva e veja o dinheiro entrar.\n\nIDLE OU ATIVO\nJogue ativamente e carregue cada carga você mesmo, ou monte ajudantes e automação e volte depois para coletar o que a usina ganhou enquanto você estava fora. Comece uma nova usina com bônus quando estiver pronto.\n\n• Sem anúncios e sem compras no app\n• Joga offline\n",
+   "keywords": "aço,siderúrgica,idle,tycoon,fábrica,forno,fundição,metal,indústria,gestão,simulador",
+   "promotionalText": "Carregue sucata, vaze o ferro-gusa e transforme uma pequena forja em uma siderúrgica moderna, em 11 eras da produção de aço, de 1880 a 2050.",
+   "supportUrl": "https://studio.grane.app/contact.html",
+   "marketingUrl": "https://studio.grane.app/",
+   "privacyPolicyUrl": "https://thurbohnek.github.io/Molten-Mill-Idle/privacy.html"
+  }
+ },
+ "primaryCategory": "GAMES",
+ "primarySubcategoryOne": "GAMES_SIMULATION",
+ "primarySubcategoryTwo": "GAMES_CASUAL",
+ "copyright": "2026 Studio.grane",
+ "age": {}
 }
