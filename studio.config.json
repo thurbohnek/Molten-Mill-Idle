@@ -64,5 +64,6 @@
   "modules": [
     "intro",
     "stats"
-  ]
+  ],
+  "iconBackground": "#180D0A"
 }

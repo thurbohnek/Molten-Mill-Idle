@@ -1,44 +1,198 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="72%" r="75%">
-      <stop offset="0" stop-color="#3a1a08"/><stop offset=".45" stop-color="#140c0a"/><stop offset="1" stop-color="#0b0d12"/>
-    </radialGradient>
-    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5c6470"/><stop offset=".5" stop-color="#2c323b"/><stop offset="1" stop-color="#1a1e24"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0d14"/>
+      <stop offset=".55" stop-color="#1a1210"/>
+      <stop offset="1" stop-color="#2a1206"/>
     </linearGradient>
-    <linearGradient id="melt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffc23a"/><stop offset="1" stop-color="#ff6a12"/>
-    </linearGradient>
-    <radialGradient id="pool" cx="50%" cy="40%" r="60%">
-      <stop offset="0" stop-color="#fff6c8"/><stop offset=".4" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff5a0a"/>
+    <radialGradient id="bigglow" cx="560" cy="800" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff8a1c" stop-opacity=".85"/>
+      <stop offset=".35" stop-color="#d4500c" stop-opacity=".45"/>
+      <stop offset=".7" stop-color="#5a1c06" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
     </radialGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
-    <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <!-- ladle shell: lit from lower right by the melt -->
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b1f26"/>
+      <stop offset=".45" stop-color="#3a414c"/>
+      <stop offset=".8" stop-color="#5b4a40"/>
+      <stop offset="1" stop-color="#c8621e"/>
+    </linearGradient>
+    <linearGradient id="shellV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#ff6a12" stop-opacity=".0"/>
+      <stop offset="1" stop-color="#ff6a12" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14171c"/>
+      <stop offset=".5" stop-color="#4b5460"/>
+      <stop offset=".85" stop-color="#7a6050"/>
+      <stop offset="1" stop-color="#ff8a2a"/>
+    </linearGradient>
+    <radialGradient id="melt" cx="60%" cy="45%" r="65%">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset=".3" stop-color="#ffe07a"/>
+      <stop offset=".7" stop-color="#ffa21e"/>
+      <stop offset="1" stop-color="#e2500a"/>
+    </radialGradient>
+    <linearGradient id="stream" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7a10"/>
+      <stop offset=".25" stop-color="#ffc040"/>
+      <stop offset=".5" stop-color="#fff6c8"/>
+      <stop offset=".75" stop-color="#ffc040"/>
+      <stop offset="1" stop-color="#ff6a0c"/>
+    </linearGradient>
+    <linearGradient id="mold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a3a10"/>
+      <stop offset=".18" stop-color="#3a2a24"/>
+      <stop offset="1" stop-color="#121418"/>
+    </linearGradient>
+    <linearGradient id="moldSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".55"/>
+      <stop offset=".3" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7a10" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff4b0"/>
+    </linearGradient>
+    <filter id="b40" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1224" height="1224"><feGaussianBlur stdDeviation="40"/></filter>
+    <filter id="b18" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1224" height="1224"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="b6" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1224" height="1224"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="haze" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="40"/>
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
   </defs>
-  <rect width="1024" height="1024" fill="url(#bg)"/>
-  <!-- glow -->
-  <ellipse cx="640" cy="820" rx="300" ry="90" fill="#ff7a1a" opacity=".55" filter="url(#glow)"/>
-  <path d="M606 380 C 660 470, 650 640, 640 800" stroke="#ff8a1e" stroke-width="90" fill="none" opacity=".6" filter="url(#glow)"/>
-  <!-- ladle, tilted -->
-  <g transform="rotate(28 330 380)">
-    <path d="M200 230 L600 230 L560 520 Q 400 560 240 520 Z" fill="url(#steel)" stroke="#0b0d12" stroke-width="14"/>
-    <rect x="176" y="206" width="448" height="46" rx="14" fill="#6d7681" stroke="#0b0d12" stroke-width="12"/>
-    <rect x="236" y="300" width="330" height="26" rx="8" fill="#20252c" opacity=".7"/>
-    <rect x="248" y="400" width="306" height="26" rx="8" fill="#20252c" opacity=".7"/>
-    <ellipse cx="400" cy="222" rx="200" ry="20" fill="url(#pool)"/>
-    <circle cx="190" cy="330" r="30" fill="#4a525c" stroke="#0b0d12" stroke-width="10"/>
-    <circle cx="610" cy="330" r="30" fill="#4a525c" stroke="#0b0d12" stroke-width="10"/>
+
+  <!-- background -->
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="1024" fill="url(#bigglow)"/>
+
+  <!-- industrial silhouettes -->
+  <g fill="#07080c" opacity=".92">
+    <!-- chimneys -->
+    <path d="M770 120 L800 120 L812 640 L758 640 Z"/>
+    <rect x="764" y="112" width="42" height="16" rx="3"/>
+    <path d="M868 210 L890 210 L900 640 L858 640 Z"/>
+    <rect x="862" y="204" width="34" height="12" rx="3"/>
+    <!-- plant building -->
+    <path d="M640 520 L1024 450 L1024 700 L640 700 Z"/>
+    <path d="M0 610 L60 590 L60 520 L90 520 L90 600 L200 640 L200 700 L0 700 Z"/>
   </g>
-  <!-- pouring stream -->
-  <path d="M606 372 C 664 468, 652 640, 642 800" stroke="url(#melt)" stroke-width="54" stroke-linecap="round" fill="none"/>
-  <path d="M612 384 C 662 474, 648 640, 640 790" stroke="#fffbe0" stroke-width="16" stroke-linecap="round" fill="none" opacity=".85"/>
-  <!-- mold / pool -->
-  <path d="M410 800 L870 800 L840 900 L440 900 Z" fill="#20252c" stroke="#0b0d12" stroke-width="12"/>
-  <ellipse cx="640" cy="806" rx="214" ry="34" fill="url(#pool)"/>
-  <ellipse cx="640" cy="806" rx="214" ry="34" fill="#ffd36a" opacity=".5" filter="url(#glow2)"/>
-  <!-- sparks -->
-  <g fill="#ffd25a" transform="translate(80 0)">
-    <circle cx="690" cy="742" r="11"/><circle cx="742" cy="690" r="8"/><circle cx="420" cy="738" r="9"/>
-    <circle cx="380" cy="690" r="7"/><circle cx="640" cy="660" r="7"/><circle cx="790" cy="752" r="6"/><circle cx="470" cy="700" r="6"/>
+  <!-- floor -->
+  <rect x="0" y="700" width="1024" height="324" fill="#0c0807"/>
+  <ellipse cx="575" cy="850" rx="520" ry="200" fill="#c2480c" opacity=".55" filter="url(#b40)"/>
+  <path d="M0 700 L1024 700" stroke="#ff8a2a" stroke-width="3" opacity=".18"/>
+  <!-- chimney rim light -->
+  <path d="M806 300 L812 640" stroke="#ff8a2a" stroke-width="4" opacity=".35"/>
+  <path d="M896 360 L900 640" stroke="#ff8a2a" stroke-width="3" opacity=".3"/>
+  <!-- smoke -->
+  <g fill="#3a3030" opacity=".35" filter="url(#b18)">
+    <ellipse cx="800" cy="90" rx="70" ry="40"/><ellipse cx="860" cy="50" rx="90" ry="40"/>
+    <ellipse cx="900" cy="180" rx="50" ry="30"/>
   </g>
+  <!-- crane girder (truss) across the top -->
+  <g stroke="#0d1016" stroke-width="16" fill="none">
+    <path d="M-20 60 L1044 60"/>
+    <path d="M-20 140 L1044 140"/>
+    <path d="M0 140 L80 60 L160 140 L240 60 L320 140 L400 60 L480 140 L560 60 L640 140 L720 60 L800 140 L880 60 L960 140 L1040 60"/>
+  </g>
+  <path d="M-20 148 L1044 148" stroke="#5a2a10" stroke-width="3" opacity=".6"/>
+
+  <!-- big warm glow behind pour -->
+  <ellipse cx="560" cy="800" rx="330" ry="150" fill="#ff7a14" opacity=".55" filter="url(#b40)"/>
+  <path d="M560 440 C 620 480, 600 640, 586 810" stroke="#ff8a1e" stroke-width="170" fill="none" opacity=".45" filter="url(#b40)"/>
+
+  <!-- LADLE (pivot ~ trunnion) -->
+  <g transform="translate(347 316) rotate(38) scale(.82)">
+    <!-- body -->
+    <path d="M-235 -20 L235 -20 L190 380 Q 0 420 -190 380 Z" fill="url(#shell)" stroke="#07080b" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M-235 -20 L235 -20 L190 380 Q 0 420 -190 380 Z" fill="url(#shellV)"/>
+    <!-- reinforcement bands -->
+    <path d="M-226 70 L226 70 L220 116 L-220 116 Z" fill="url(#band)" stroke="#07080b" stroke-width="8"/>
+    <path d="M-208 250 L208 250 L203 290 L-203 290 Z" fill="url(#band)" stroke="#07080b" stroke-width="8"/>
+    <!-- vertical ribs -->
+    <path d="M-110 120 L-100 248" stroke="#0d1015" stroke-width="12" stroke-linecap="round" opacity=".7"/>
+    <path d="M110 120 L100 248" stroke="#0d1015" stroke-width="12" stroke-linecap="round" opacity=".7"/>
+    <!-- top rim -->
+    <rect x="-256" y="-48" width="512" height="44" rx="14" fill="url(#band)" stroke="#07080b" stroke-width="12"/>
+    <!-- pour spout lip -->
+    <path d="M236 -46 L296 -60 L300 -20 L240 -6 Z" fill="#5d5048" stroke="#07080b" stroke-width="10" stroke-linejoin="round"/>
+    <!-- trunnion -->
+    <circle cx="0" cy="170" r="46" fill="#2f353e" stroke="#07080b" stroke-width="12"/>
+    <circle cx="0" cy="170" r="18" fill="#12151a"/>
+    <path d="M28 150 A 36 36 0 0 1 36 192" stroke="#ff9a40" stroke-width="6" fill="none" opacity=".7" stroke-linecap="round"/>
+    <!-- underside heat rim light -->
+    <path d="M190 380 Q 0 420 -190 380" stroke="#ff8a2a" stroke-width="6" fill="none" opacity=".75"/>
+    <path d="M235 -20 L190 380" stroke="#ffb050" stroke-width="7" fill="none" opacity=".8"/>
+  </g>
+
+  <!-- melt surface glimpsed at rim + overflow over spout -->
+  <g transform="translate(347 316) rotate(38) scale(.82)">
+    <path d="M-220 -40 Q 0 -62 236 -40 L 290 -56 Q 300 -50 296 -42 Q 10 -10 -220 -30 Z" fill="url(#melt)"/>
+  </g>
+
+  <!-- POUR STREAM -->
+  <g>
+    <path d="M536 418 C 604 430, 636 492, 632 580 L 624 812 L 540 812 L 552 590 C 556 528, 540 482, 508 452 Z"
+          fill="#ff9a24" opacity=".85" filter="url(#b18)"/>
+    <path d="M536 418 C 604 430, 636 492, 632 580 L 624 812 L 540 812 L 552 590 C 556 528, 540 482, 508 452 Z"
+          fill="url(#stream)"/>
+    <path d="M540 436 C 586 452, 600 510, 596 590 L 588 812" stroke="#fffdf0" stroke-width="16" fill="none" stroke-linecap="round" opacity=".92"/>
+    <g stroke="#ff8a1c" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round">
+      <path d="M562 640 q 12 6 26 0"/><path d="M558 720 q 14 6 30 0"/><path d="M566 560 q 12 6 24 0"/>
+    </g>
+  </g>
+
+  <!-- MOLD / crucible -->
+  <g>
+    <path d="M290 820 L830 820 L800 990 L320 990 Z" fill="url(#mold)" stroke="#06070a" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M290 820 L830 820 L800 990 L320 990 Z" fill="url(#moldSide)"/>
+    <path d="M312 900 L808 900" stroke="#06070a" stroke-width="10" opacity=".8"/>
+    <path d="M300 868 L820 868" stroke="#ff8a2a" stroke-width="3" opacity=".35"/>
+    <g stroke="#06070a" stroke-width="12" stroke-linecap="round" opacity=".85">
+      <path d="M420 870 L426 980"/><path d="M700 870 L694 980"/>
+    </g>
+    <g fill="#5a4a44"><circle cx="340" cy="930" r="7"/><circle cx="780" cy="930" r="7"/><circle cx="560" cy="930" r="7"/></g>
+    <!-- molten pool -->
+    <ellipse cx="560" cy="822" rx="260" ry="40" fill="url(#melt)"/>
+    <ellipse cx="560" cy="818" rx="250" ry="34" fill="#fff3b0" opacity=".45" filter="url(#b18)"/>
+    <!-- rim -->
+    <path d="M282 822 Q 560 880 838 822" stroke="#3a2418" stroke-width="12" fill="none"/>
+    <path d="M282 822 Q 560 880 838 822" stroke="#ffb050" stroke-width="4" fill="none" opacity=".6"/>
+  </g>
+
+  <!-- splash crown at impact -->
+  <g>
+    <ellipse cx="584" cy="814" rx="100" ry="26" fill="#fffbe0" filter="url(#b6)"/>
+    <path d="M508 816 Q 516 772 536 792 Q 548 748 566 788 Q 584 736 600 788 Q 620 752 628 792 Q 652 770 660 816 Z" fill="#ffe27a"/>
+    <path d="M532 812 Q 550 784 568 800 Q 584 772 600 800 Q 616 784 636 812 Z" fill="#fffbe6"/>
+  </g>
+
+  <!-- heat haze above pool -->
+  <g filter="url(#haze)" opacity=".35" fill="none" stroke="#ffb35a" stroke-width="24" stroke-linecap="round">
+    <path d="M380 760 C 380 700, 420 680, 410 620"/>
+    <path d="M720 770 C 730 700, 690 670, 710 600"/>
+    <path d="M660 740 C 670 690, 640 660, 655 610"/>
+  </g>
+
+  <!-- sparks: tapered streaks from impact -->
+  <g opacity=".55" filter="url(#b6)"><path d="M729.9 732.0 L813.6 677.2 A14.3 14.3 0 0 0 825.7 703.1 Z" fill="#ff8a1c"/><path d="M678.2 720.9 L730.1 663.0 A11.0 11.0 0 0 0 744.3 679.9 Z" fill="#ff8a1c"/><path d="M676.9 667.3 L716.6 587.6 A13.200000000000001 13.200000000000001 0 0 0 738.2 602.8 Z" fill="#ff8a1c"/><path d="M622.3 682.1 L633.3 616.2 A9.9 9.9 0 0 0 652.1 622.4 Z" fill="#ff8a1c"/><path d="M531.7 656.2 L495.0 587.6 A11.0 11.0 0 0 0 515.7 580.1 Z" fill="#ff8a1c"/><path d="M472.6 657.4 L400.3 588.2 A14.3 14.3 0 0 0 422.9 570.6 Z" fill="#ff8a1c"/><path d="M475.1 723.7 L405.7 688.6 A11.0 11.0 0 0 0 418.3 670.5 Z" fill="#ff8a1c"/><path d="M394.2 730.9 L307.4 712.2 A12.100000000000001 12.100000000000001 0 0 0 315.6 689.4 Z" fill="#ff8a1c"/><path d="M835.1 718.4 L895.1 689.7 A8.8 8.8 0 0 0 900.6 706.4 Z" fill="#ff8a1c"/><path d="M584.0 555.0 L575.2 500.0 A8.8 8.8 0 0 0 592.8 500.0 Z" fill="#ff8a1c"/><path d="M818.3 636.0 L849.9 604.4 A7.700000000000001 7.700000000000001 0 0 0 858.7 617.0 Z" fill="#ff8a1c"/><path d="M328.5 652.5 L276.5 632.6 A8.8 8.8 0 0 0 285.3 617.4 Z" fill="#ff8a1c"/><path d="M711.0 527.7 L724.9 479.5 A7.700000000000001 7.700000000000001 0 0 0 738.9 486.0 Z" fill="#ff8a1c"/><path d="M447.6 543.5 L417.6 503.4 A7.700000000000001 7.700000000000001 0 0 0 431.2 496.2 Z" fill="#ff8a1c"/></g>
+  <g><path d="M738.1 728.2 L816.9 684.2 A6.5 6.5 0 0 0 822.4 696.0 Z" fill="#fff4c0"/><path d="M683.6 716.4 L734.0 667.6 A5 5 0 0 0 740.4 675.3 Z" fill="#ffd86a"/><path d="M681.5 660.7 L722.5 591.8 A6 6 0 0 0 732.3 598.7 Z" fill="#ffe9a0"/><path d="M624.2 676.4 L638.4 617.9 A4.5 4.5 0 0 0 647.0 620.7 Z" fill="#ffc848"/><path d="M529.3 649.6 L500.6 585.6 A5 5 0 0 0 510.0 582.2 Z" fill="#fff4c0"/><path d="M467.0 650.3 L406.5 583.4 A6.5 6.5 0 0 0 416.7 575.4 Z" fill="#ffd86a"/><path d="M469.3 719.7 L409.1 683.6 A5 5 0 0 0 414.8 675.5 Z" fill="#ffe9a0"/><path d="M386.7 728.2 L309.6 706.0 A5.5 5.5 0 0 0 313.4 695.6 Z" fill="#ffc848"/><path d="M840.8 716.6 L896.6 694.2 A4 4 0 0 0 899.1 701.8 Z" fill="#fff4c0"/><path d="M584.0 550.0 L580.0 500.0 A4 4 0 0 0 588.0 500.0 Z" fill="#ffd86a"/><path d="M821.6 633.7 L852.3 607.9 A3.5 3.5 0 0 0 856.3 613.6 Z" fill="#ffe9a0"/><path d="M324.2 650.0 L278.9 628.5 A4 4 0 0 0 282.9 621.5 Z" fill="#ffc848"/><path d="M712.9 523.6 L728.7 481.3 A3.5 3.5 0 0 0 735.1 484.3 Z" fill="#fff4c0"/><path d="M445.5 539.5 L421.3 501.4 A3.5 3.5 0 0 0 427.5 498.2 Z" fill="#ffd86a"/></g>
+  <g fill="#ffe08a">
+    <circle cx="760" cy="560" r="4"/><circle cx="410" cy="560" r="4"/><circle cx="845" cy="640" r="3"/>
+    <circle cx="335" cy="620" r="3"/><circle cx="700" cy="500" r="3"/><circle cx="480" cy="520" r="3"/>
+  </g>
+  <g fill="#ffb030" opacity=".9">
+    <circle cx="650" cy="470" r="5"/><circle cx="668" cy="520" r="4"/><circle cx="615" cy="400" r="4"/><circle cx="690" cy="430" r="3"/>
+  </g>
+  <!-- vignette -->
+  <radialGradient id="vig" cx="50%" cy="55%" r="75%">
+    <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".55"/>
+  </radialGradient>
+  <rect width="1024" height="1024" fill="url(#vig)"/>
 </svg>
