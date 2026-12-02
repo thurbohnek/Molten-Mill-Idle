@@ -9,6 +9,14 @@ function t_(s,...a){let o=s==null?'':''+s;
  else{const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}
  return a.length?o.replace(/\{(\d)\}/g,(m,i)=>a[+i]):o}
 const EN={
+ /* --- the ending --- */
+ 'Verket er komplett':'The mill is complete','170 år med stål – fra Bessemer til kald elektrolyse':'170 years of steel – from Bessemer to electrowinning','Hopp over':'Skip',
+ 'Charger':'Heats','Stål støpt':'Steel cast','Varer solgt':'Products sold','CO₂ per tonn stål':'CO₂ per tonne of steel',
+ 'Verk nr. {0}':'Mill no. {0}','Ditt stålverk':'Your steel mill','Fortsett':'Keep running','Avslutningen':'The ending','{0} t {1} min':'{0} h {1} min','{0} min':'{0} min',
+ 'CO₂: {0} t per tonn stål':'CO₂: {0} t per tonne of steel',
+ 'Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050.':'Every furnace you built is still standing – from the Bessemer converter of 1880 to the induction furnace of 2050.',
+ 'Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.':'Start a new mill and get <b>+{0} expertise</b>: all income becomes ×{1}.',
+ 'Tjen {0} totalt for å starte et nytt verk.':'Earn {0} in total to start a new mill.',
  /* --- Phase 5: molten oxide electrolysis (2040), hydrogen plasma (2045), low-temperature electrowinning (2050) --- */
  'SMELTEELEKTROLYSE':'MOLTEN OXIDE ELECTROLYSIS','PLASMAREAKTOR':'PLASMA REACTOR','KALD ELEKTROLYSE':'ELECTROWINNING','HOLDEOVN':'HOLDING FURNACE','INDUKSJONSOVN':'INDUCTION FURNACE',
  'Smelteelektrolyse':'Molten oxide electrolysis','Hydrogenplasma':'Hydrogen plasma','Kald elektrolyse':'Low-temperature electrowinning','Hydrogenplasma-reaktor':'Hydrogen plasma reactor',

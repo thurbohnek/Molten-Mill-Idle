@@ -829,13 +829,13 @@ function draw(){
  ctx.restore();
  /* screen space */
  ctx.setTransform(dpr,0,0,dpr,0,0);
- if(gCache.x!=null&&!G.crane)arrow(gCache.x,gCache.y);
- drawPin();
+ if(gCache.x!=null&&!G.crane&&!END.on)arrow(gCache.x,gCache.y);
+ if(!END.on)drawPin();
  for(const c of coins){const t=ease(min(1,c.t)),x=lerp(c.x0,c.tx,t),y=lerp(c.y0,c.ty,t)-Math.sin(PI*t)*60;ctx.fillStyle=C.coin;circ(x,y,7);ctx.fill();ctx.fillStyle='#fff3b0';circ(x-2,y-2,2.5);ctx.fill();ctx.strokeStyle='#c98a00';ctx.lineWidth=1.5;circ(x,y,7);ctx.stroke()}
  if(G.lvlFx>0&&!RM){ctx.globalAlpha=clamp(G.lvlFx,0,1)*.35;ctx.strokeStyle=C.good;ctx.lineWidth=10;ctx.strokeRect(5,5,cssW-10,cssH-10);ctx.globalAlpha=1}
  if(G.chFx>0&&!RM){ctx.globalAlpha=clamp(G.chFx,0,1)*.4;ctx.strokeStyle=C.hazard;ctx.lineWidth=12;ctx.strokeRect(6,6,cssW-12,cssH-12);ctx.globalAlpha=1}
  if(false){ctx.fillStyle='rgba(255,255,255,.08)';circ(J.ox,J.oy,JR);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.stroke();const dx=J.x-J.ox,dy=J.y-J.oy,m=hyp(dx,dy),k=m>JR?JR/m:1;ctx.fillStyle=G.crane?'rgba(224,176,32,.9)':'rgba(245,197,24,.85)';circ(J.ox+dx*k,J.oy+dy*k,22);ctx.fill()}
- else if(!S.moved){const a=.6+.4*Math.sin(T*4);ctx.globalAlpha=a;txt(t_('Trykk for å gå · sveip for å se deg rundt'),cssW/2,cssH-80,15,C.ui,800,'center',4);ctx.globalAlpha=1}}
+ else if(!S.moved&&!END.on){const a=.6+.4*Math.sin(T*4);ctx.globalAlpha=a;txt(t_('Trykk for å gå · sveip for å se deg rundt'),cssW/2,cssH-80,15,C.ui,800,'center',4);ctx.globalAlpha=1}}
 /* goal arrow: above pads and their labels, or at the screen edge pointing the way */
 /* where am I: when the player is off screen (after a swipe, or while steering a crane), a small bubble with his
    picture sits at the screen edge and points to him; tap it to bring the camera back */

@@ -5,7 +5,7 @@
 <!--studio-kit:start--><meta name="studio-game" content="molten">
 <meta name="studio-version" content="1.0">
 <meta name="studio-native" content="">
-<meta name="studio-kit" content="1.2.2"><!--studio-kit:end-->
+<meta name="studio-kit" content="1.2.7"><!--studio-kit:end-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
@@ -145,6 +145,37 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 /* tap-to-explain bubble: dark panel, hazard border; placed above or below the play area, whichever is farther from the object */
 #info{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:min(88%,440px);box-sizing:border-box;background:var(--panel2);border:2px solid var(--hazard);border-radius:16px;padding:10px 14px 11px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:4;pointer-events:none;font-size:13.5px;line-height:1.4;display:none}
 #info.on{display:block}
+#ending{position:absolute;inset:0;z-index:7;opacity:0;pointer-events:none;transition:opacity .8s}
+#ending.on{opacity:1;pointer-events:auto}
+#ending .enTop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 26px) 18px 46px;background:linear-gradient(rgba(5,7,11,.94),rgba(5,7,11,.7) 62%,rgba(5,7,11,0));text-align:center}
+#ending .enTop small{display:block;color:#7fe0ff;font-weight:800;letter-spacing:.14em;font-size:12px}
+#ending .enTop b{display:block;font-size:27px;font-weight:800;color:#fff;margin:6px 0 4px;line-height:1.15}
+#ending .enTop p{margin:0 auto;max-width:330px;color:#c9d2e0;font-size:14px;line-height:1.4}
+#ending.on .enTop{animation:enDrop 1.2s ease-out both}
+@keyframes enDrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+#enBot{position:absolute;left:0;right:0;bottom:0;padding:54px 18px calc(env(safe-area-inset-bottom,0px) + 26px);background:linear-gradient(rgba(5,7,11,0),rgba(5,7,11,.72) 40%,rgba(5,7,11,.94));text-align:center;transition:opacity .6s}
+#enBot.off{opacity:0}
+#enEra span{display:block;font-size:38px;font-weight:800;color:#ffc93c;font-variant-numeric:tabular-nums;line-height:1}
+#enEra b{display:block;font-size:18px;color:#fff;font-weight:800;margin-top:6px}
+#enEra i{display:block;font-style:normal;color:#9fe3a8;font-size:13px;margin-top:4px}
+#enEra.sw{animation:enIn .7s ease-out both}
+@keyframes enIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#enDots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+#enDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .4s}
+#enDots i.on{background:#ffc93c}
+#enSkip{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);font-size:12px;padding:6px 10px;opacity:.8}
+#enCard{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%) scale(.94);width:min(88%,380px);box-sizing:border-box;background:#10131a;border:2px solid #ffc93c;border-radius:18px;padding:14px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s}
+#enCard.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+#enCard small{display:block;color:#ffc93c;font-weight:800;font-size:12px;letter-spacing:.06em;margin:0 0 3px}
+#enCard>b{display:block;font-size:20px;font-weight:800;color:var(--ui);margin:0 0 8px}
+#enRows{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:13.5px;color:var(--uidim);margin:0 0 8px}
+#enRows b{color:var(--ui);text-align:right;font-variant-numeric:tabular-nums}
+#enCard p{margin:0 0 10px;color:var(--ui);font-size:13px;line-height:1.45}
+#enCard .enBtns{display:flex;gap:8px}
+#enCard .enBtns .mbtn{flex:1;padding:10px 8px;font-size:14px}
+#enNew{background:#ffc93c!important;color:#151515!important;border-color:#ffc93c!important}
+#enNew:disabled{opacity:.45}
+#stage.cine #money,#stage.cine #phase,#stage.cine #mapBtn,#stage.cine #menuBtn,#stage.cine #goal,#stage.cine #stat,#stage.cine #ord,#stage.cine #craneBtn,#stage.cine #info,#stage.cine #toast{opacity:0!important;pointer-events:none!important;transition:opacity .6s}
 #eracard{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) scale(.94);width:min(86%,380px);box-sizing:border-box;background:#10131a;border:2px solid #7fe0ff;border-radius:18px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.6);z-index:5;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 #eracard.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
 #eracard small{display:block;color:#7fe0ff;font-weight:800;font-size:12px;letter-spacing:.06em;margin:0 0 4px}
@@ -175,6 +206,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
     <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
     <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
+    <div class="mrow" id="mEndRow" hidden><span data-i="Avslutningen">Avslutningen</span><button class="mbtn" id="mEnd" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
     <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
@@ -216,10 +248,11 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div id="mapPanel" class="mpanel" aria-live="polite"></div>
   </div>
   <div id="eracard" role="status" aria-live="polite"><small id="ecY"></small><b id="ecT"></b><p id="ecP"></p><p id="ecQ"></p><p class="dim" id="ecD"></p></div>
+  <div id="ending" role="dialog" aria-live="polite"><div class="enTop"><small id="enY"></small><b id="enT"></b><p id="enS"></p></div><div id="enBot"><div id="enEra"><span id="enEy"></span><b id="enEn"></b><i id="enEc"></i></div><div id="enDots"></div></div><div id="enCard"><small id="enCy"></small><b id="enCt"></b><div id="enRows"></div><p id="enCp"></p><div class="enBtns"><button class="mbtn" id="enKeep" type="button"></button><button class="mbtn" id="enNew" type="button"></button></div></div><button class="mbtn" id="enSkip" type="button"></button></div>
   <div id="info" role="status" aria-live="polite"><b id="infoT"></b><p id="infoP"></p><p class="n" id="infoN"></p></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div></div>
-<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"molten","name":"Molten Mill","fullName":"Molten Mill Idle: Steel Tycoon","storagePrefix":"molten.","version":"1.0","background":"#0b0d12","intro":true,"ios":{"bundleId":"app.grane.molten","appStoreId":"","deviceFamily":"1","phoneOrientations":["Portrait"],"trackingText":"Your data will be used to show you more relevant ads. The game stays free either way."},"android":{"package":"app.grane.molten","orientation":"portrait"},"urlScheme":"moltenmill","site":{"live":"https://studio.grane.app/molten/","legal":"https://studio.grane.app/molten/"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"revenuecat":{"ios":"","android":""},"products":{"consumable":[],"oneTime":[]},"admob":{"test":false,"iosAppId":"","androidAppId":"","rewardedIos":"","interstitialIos":"","rewardedAndroid":"","interstitialAndroid":""},"screen":{"baseWidth":430,"baseHeight":860,"maxZoom":2.6,"tinyCover":true},"modules":["intro","stats"]};
+<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"molten","name":"Molten Mill","fullName":"Molten Mill Idle: Steel Tycoon","storagePrefix":"molten.","version":"1.0","background":"#0b0d12","intro":true,"ios":{"bundleId":"app.grane.molten","appStoreId":"","deviceFamily":"1","phoneOrientations":["Portrait"],"trackingText":"Your data will be used to show you more relevant ads. The game stays free either way."},"android":{"package":"app.grane.molten","orientation":"portrait"},"urlScheme":"moltenmill","site":{"live":"https://studio.grane.app/molten/","legal":"https://studio.grane.app/molten/"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"revenuecat":{"ios":"","android":""},"products":{"consumable":[],"oneTime":[]},"admob":{"test":false,"iosAppId":"","androidAppId":"","rewardedIos":"","interstitialIos":"","rewardedAndroid":"","interstitialAndroid":""},"screen":{"baseWidth":430,"baseHeight":860,"maxZoom":2.6,"tinyCover":true},"modules":["intro","stats"],"iconBackground":"#180D0A"};
 /* ===== Studio.grane kit: core =====
    One global, `Studio`, shared by every Studio.grane game. The build (build/studio-build.mjs) puts
    window.STUDIO_CONFIG (from studio.config.json) in front of these files.
@@ -1220,6 +1253,14 @@ function t_(s,...a){let o=s==null?'':''+s;
  else{const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}
  return a.length?o.replace(/\{(\d)\}/g,(m,i)=>a[+i]):o}
 const EN={
+ /* --- the ending --- */
+ 'Verket er komplett':'The mill is complete','170 år med stål – fra Bessemer til kald elektrolyse':'170 years of steel – from Bessemer to electrowinning','Hopp over':'Skip',
+ 'Charger':'Heats','Stål støpt':'Steel cast','Varer solgt':'Products sold','CO₂ per tonn stål':'CO₂ per tonne of steel',
+ 'Verk nr. {0}':'Mill no. {0}','Ditt stålverk':'Your steel mill','Fortsett':'Keep running','Avslutningen':'The ending','{0} t {1} min':'{0} h {1} min','{0} min':'{0} min',
+ 'CO₂: {0} t per tonn stål':'CO₂: {0} t per tonne of steel',
+ 'Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050.':'Every furnace you built is still standing – from the Bessemer converter of 1880 to the induction furnace of 2050.',
+ 'Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.':'Start a new mill and get <b>+{0} expertise</b>: all income becomes ×{1}.',
+ 'Tjen {0} totalt for å starte et nytt verk.':'Earn {0} in total to start a new mill.',
  /* --- Phase 5: molten oxide electrolysis (2040), hydrogen plasma (2045), low-temperature electrowinning (2050) --- */
  'SMELTEELEKTROLYSE':'MOLTEN OXIDE ELECTROLYSIS','PLASMAREAKTOR':'PLASMA REACTOR','KALD ELEKTROLYSE':'ELECTROWINNING','HOLDEOVN':'HOLDING FURNACE','INDUKSJONSOVN':'INDUCTION FURNACE',
  'Smelteelektrolyse':'Molten oxide electrolysis','Hydrogenplasma':'Hydrogen plasma','Kald elektrolyse':'Low-temperature electrowinning','Hydrogenplasma-reaktor':'Hydrogen plasma reactor',
@@ -2666,7 +2707,7 @@ function updPit(dt){const K=S.kok;if(kokSpare()&&K.slots+K.hot+K.ready+K.cool.le
   if(f>=1){PIT.ingT=PIT.pourTot/(1+RUNNER)/PIT.n;S.st.castB++;if(near(P,POS.pit.x,POS.pit.y,450)&&T-(G.benT||-99)>20){G.benT=T;ftext(t_('Ben i kanalene: −{0} %',Math.round(RUNNER*100)),POS.pit.x,POS.pit.y+60,C.uidim)}PIT.state='solid';PIT.t=0;const L=PIT.L;if(L.steel<.02){L.steel=0;L.state='await';L.next='park'}}break}
  case'solid':PIT.t+=dt;if(PIT.t>=pt.solid){PIT.state='strip';PIT.t=0}break;
  case'strip':PIT.t+=dt;if(PIT.t>=pt.strip){K.hot+=PIT.n;const q=PIT.L?PIT.L.q:1;
-  for(let i=0;i<PIT.n;i++){const it={k:'ingot',t:PIT.ingT*(1-crop(PIT.hette)),q};S.st.prod.ingot=(S.st.prod.ingot||0)+1;rec('o:blokk',it.t);addPile(it)}
+  for(let i=0;i<PIT.n;i++){const it={k:'ingot',t:PIT.ingT*(1-crop(PIT.hette)),q};S.st.prod.ingot=(S.st.prod.ingot||0)+1;rec('o:blokk',it.t);S.st.steelT=(S.st.steelT||0)+it.t;addPile(it)}
   if(near(P,POS.pit.x,POS.pit.y,500)){ftext(t_('{0} støpeblokker',PIT.n),POS.pit.x,POS.pit.y-110,C.ui);sfx('clank')}
   PIT.n=0;PIT.fill=0;PIT.state='idle';PIT.L=null}break}}
 
@@ -2762,7 +2803,7 @@ function updCaster(dt){updTurret(dt);CAST.rot=max(0,CAST.rot-dt);CAST.gap=max(0,
  CAST.flow=CAST.on;CAST.tlev=min(1,CAST.tm/tc);const vs=CAST.on?CAST.spd:0;CAST.v=vs;CAST.pos=(CAST.pos||0)+vs*dt;
  const v=110*(1+.1*lv('caster'));
  for(let i=CAST.run.length-1;i>=0;i--){const r=CAST.run[i];r.x+=(r.x<CUTX()?v*(CAST.on?max(.2,CAST.spd):1):v)*dt;if(r.x>=CUTX()&&!r.cut){r.cut=1;CAST.cut.push({lane:r.lane,t:0});if(near(P,1600,SY(r.lane),420)&&!lv('torch')&&Math.random()<.3)sfx('clank')}
-  if(r.x>=1652){CAST.run.splice(i,1);CAST.bed.push({it:{k:'billet',t:r.t,q:r.q,hot:1,dd:r.dd?1:0},y:SY(r.lane),age:0});S.st.prod.billet=(S.st.prod.billet||0)+1;rec('o:strang',r.t)}}
+  if(r.x>=1652){CAST.run.splice(i,1);CAST.bed.push({it:{k:'billet',t:r.t,q:r.q,hot:1,dd:r.dd?1:0},y:SY(r.lane),age:0});S.st.prod.billet=(S.st.prod.billet||0)+1;rec('o:strang',r.t);S.st.steelT=(S.st.steelT||0)+r.t}}
  for(let i=CAST.cut.length-1;i>=0;i--){CAST.cut[i].t+=dt;if(CAST.cut[i].t>.6)CAST.cut.splice(i,1)}
  for(let i=CAST.bed.length-1;i>=0;i--){const b=CAST.bed[i];b.age+=dt;b.va=(b.va||0)+dt;/* va: visual cooling only */b.y=lerp(b.y,990,dt*.25);
   /* a flagged billet (inspection arch) is ground on the bed by the grinding robot before it goes on */
@@ -2854,7 +2895,7 @@ function updEndless(dt){const f=EL.in;EL.in=0;if(!elOn()){EL.v=0;return}const n=
  EL.v=take/max(dt,1e-6)/max(.01,elRate());EL.pos+=EL.v*dt;
  const t=ebT();while(EL.acc>=t){EL.acc-=t;mkEbar(t)}}
 function mkEbar(t){const it={k:'ebar',t,q:CAST.q||1};if(shOn()&&Math.random()<defRate()){S.st.def++;if(lv('insp')){it.t*=.97;S.st.ground++}else it.q*=.75}
- S.st.prod.ebar=(S.st.prod.ebar||0)+1;rec('o:endl',t);
+ S.st.prod.ebar=(S.st.prod.ebar||0)+1;rec('o:endl',t);S.st.steelT=(S.st.steelT||0)+t;
  if(lv('robot')&&S.tg.endl!==0&&nodeRoom('rob')>0)send('endl','rob',it);else{addPile(it);rec('o2:endl',t)}}
 /* share of the endless strand that is diverted to billets (rolling average) */
 const elDiv=()=>EL.feedE>.01?clamp(EL.divE/EL.feedE,0,1):0;
@@ -3334,9 +3375,9 @@ function ws(x,y){return[(x-cam.x)*zoom+cssW/2+shx,(y-cam.y)*zoom+cssH/2+shy]}
 const J={on:false,id:0,ox:0,oy:0,x:0,y:0,lx:0,ly:0,drag:false,lp:false};const JR=48;const keys={};
 const HUDM={t:-9,top:0,bot:0};
 function update(dt){
- T+=dt;S.st.play+=dt;
+ T+=dt;S.st.play+=dt;endTick(dt);
  let ix=0,iy=0;
- if(!G.modal&&!G.mapOn){
+ if(!G.modal&&!G.mapOn&&!END.on){
   /* hold still on something = explanation bubble */
   if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&G.mode==='play'&&!G.modal&&showInfo(J.hit)){G.go=null;buzz(8)}}
   /* analog stick for scripted input (tests/bots): J.virt */
@@ -3382,11 +3423,11 @@ function update(dt){
  /* camera: follows the player, or the crane hook while you steer a crane */
  const vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),fx=cr?cr.x:P.x+P.vx*.15,fy=cr?cr.y:P.y+P.vy*.15;
  /* after a swipe the camera stays where you put it, until you walk again */
- if(!G.free){cam.x=lerp(cam.x,fx,lk);cam.y=lerp(cam.y,fy,lk)}
+ if(!G.free&&!END.on){cam.x=lerp(cam.x,fx,lk);cam.y=lerp(cam.y,fy,lk)}
  if(T-HUDM.t>.5){HUDM.t=T;try{const st=$('stage').getBoundingClientRect(),g=$('goal').getBoundingClientRect(),s=$('stat').getBoundingClientRect();
    if(g.height>0)HUDM.top=g.bottom-st.top+10;if(s.height>0)HUDM.bot=st.bottom-s.top+10}catch(e){}}
  const pt=max(150,HUDM.top/zoom),pb=max(90,HUDM.bot/zoom);
- cam.x=vw>=WW-WXL?(WW+WXL)/2:clamp(cam.x,WXL+vw/2-40,WW-vw/2+40);cam.y=vh>=WH+pt+pb?WH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,WH-vh/2+pb);
+ if(END.on)endCam();else{cam.x=vw>=WW-WXL?(WW+WXL)/2:clamp(cam.x,WXL+vw/2-40,WW-vw/2+40);cam.y=vh>=WH+pt+pb?WH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,WH-vh/2+pb);}
  shake=max(0,shake-dt*10);shx=shake?rnd(-shake,shake):0;shy=shake?rnd(-shake,shake):0;
  setLoops();
  if(tOn>0){tOn-=dt;if(tOn<=0)$('toast').classList.remove('on')}else if(qT.length&&tOn<=0&&!G.modal&&!(ecT>0)){const e=$('toast'),[m,b]=qT.shift();e.textContent=m;e.classList.toggle('big',b);e.classList.add('on');tOn=b?2.6:2.2}
@@ -3732,6 +3773,54 @@ $('mProd').addEventListener('click',()=>{MMODE='prod';$('mProd').setAttribute('a
 $('mMoney').addEventListener('click',()=>{MMODE='money';$('mProd').setAttribute('aria-pressed','false');$('mMoney').setAttribute('aria-pressed','true');renderMap()});
 {const pick=e=>{const n=e.target.closest&&e.target.closest('.node');if(!n)return;MSEL=n.dataset.id;renderMap();const m=$('mapSvg').querySelector('.node[data-id="'+MSEL+'"]');if(m)try{m.focus({preventScroll:true})}catch(_){}};
  $('mapSvg').addEventListener('click',pick);$('mapSvg').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}})}
+/* ---------- the ending: once the 2050 plant is complete and has run for a while, a camera flight over the whole works
+   tells the story from 1880 to 2050, then a card sums up the run and offers New Mill. It plays once per mill (S.endSeen)
+   and can be watched again from the menu. The plant keeps running underneath; only the camera and the HUD are taken over. ---------- */
+const END={on:false,t:0,k:null,ei:-1,card:false,w0:0},END_DUR=30,END_ERA=2.55;
+const endDone=()=>S.ph>=BUILDS.length&&era()===10;
+function endKeys(){const cx=(WW+WXL)/2,wAll=(WW-WXL)*1.04;
+ return[{t:0,x:cam.x,y:cam.y,w:cssW/zoom},{t:4,x:-1150,y:1760,w:1500},{t:9,x:-1020,y:820,w:1600},{t:14,x:1150,y:950,w:1650},
+  {t:19,x:2650,y:560,w:1800},{t:24,x:3560,y:720,w:1600},{t:END_DUR,x:cx,y:null,w:wAll}]}
+function endCam(){const k=END.k;if(!k)return;let i=0;while(i<k.length-2&&END.t>=k[i+1].t)i++;const a=k[i],b=k[i+1];
+ const u=clamp((END.t-a.t)/(b.t-a.t),0,1),e=u*u*(3-2*u),w=a.w*Math.pow(b.w/a.w,e);zoom=cssW/w;
+ /* the last shot shows the whole works high in the picture, with the summary card under it */
+ const vh=cssH/zoom,yEnd=WH/2+vh*.2,ay=a.y==null?yEnd:a.y,by=b.y==null?yEnd:b.y;
+ cam.x=lerp(a.x,b.x,e);cam.y=lerp(ay,by,e)}
+const tons=v=>v>=1e6?dsep((v/1e6).toFixed(1))+' Mt':v>=1e4?Math.round(v/1e3)+' kt':Math.round(v)+' t';
+const dec2=v=>dsep(v.toFixed(2));
+function durTxt(s){const h=floor(s/3600),m=floor(s%3600/60);return h?t_('{0} t {1} min',h,m):t_('{0} min',m)}
+function startEnding(){if(END.on)return;try{openMenu(false)}catch(e){}if(G.mapOn)try{openMap(false)}catch(e){}
+ G.go=null;S.endSeen=1;END.on=true;END.t=0;END.ei=-1;END.card=false;END.k=endKeys();G.endW=0;
+ try{kitEv('ending',{min:Math.round((S.st.play||0)/60),works:(S.pres&&S.pres.n||0)+1})}catch(e){}
+ try{const d=$('enDots');d.innerHTML='';for(let i=0;i<ERA.length;i++)d.appendChild(document.createElement('i'));
+  $('enY').textContent=ERA[0].yr+' – '+ERA[ERA.length-1].yr;$('enT').textContent=t_('Verket er komplett');
+  $('enS').textContent=t_('170 år med stål – fra Bessemer til kald elektrolyse');$('enSkip').textContent=t_('Hopp over');
+  $('enCard').classList.remove('on');$('ending').classList.add('on');$('stage').classList.add('cine')}catch(e){}
+ save()}
+function endShowCard(){if(END.card)return;END.card=true;try{
+ const rows=[[t_('Spilletid'),durTxt(S.st.play||0)],[t_('Charger'),String(S.st.heats||S.heats||0)]];
+ if(S.st.steelT>0)rows.push([t_('Stål støpt'),tons(S.st.steelT)]);
+ rows.push([t_('Varer solgt'),String(S.st.sold||0)],[t_('Tjent totalt'),kr(S.life)],[t_('CO₂ per tonn stål'),dec2(CO2E[0])+' → '+dec2(co2t())+' t']);
+ $('enRows').innerHTML=rows.map(r=>'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('');
+ $('enCy').textContent=(S.pres&&S.pres.n?t_('Verk nr. {0}',S.pres.n+1)+' · ':'')+ERA[ERA.length-1].yr;$('enCt').textContent=t_('Ditt stålverk');
+ const g=presGain();$('enCp').innerHTML=t_('Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050.')+'<br>'+
+  (g>0?t_('Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.',g,L1(1+.5*(S.pres.pts+g))):t_('Tjen {0} totalt for å starte et nytt verk.',kr(PRES_NEED)));
+ $('enKeep').textContent=t_('Fortsett');$('enNew').textContent=t_('Nytt verk');$('enNew').disabled=g<1;
+ $('enSkip').style.visibility='hidden';$('enCard').classList.add('on')}catch(e){}}
+function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
+function endTick(dt){try{$('mEndRow').hidden=!S.endSeen}catch(e){}
+ if(!END.on){if(endDone()&&!S.endSeen&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
+   if(!busy){G.endW=(G.endW||0)+dt;if(G.endW>40)startEnding()}}return}
+ END.t+=dt;const i=min(ERA.length-1,floor(END.t/END_ERA));
+ if(i!==END.ei&&END.t<END_DUR){END.ei=i;try{const e=ERA[i],el=$('enEra');$('enEy').textContent=e.yr;$('enEn').textContent=t_(e.n);
+   $('enEc').textContent=t_('CO₂: {0} t per tonn stål',dec2(i===ERA.length-1?co2t():CO2E[i]));el.classList.remove('sw');void el.offsetWidth;el.classList.add('sw');
+   const d=$('enDots').children;for(let j=0;j<d.length;j++)d[j].className=j<=i?'on':''}catch(e){}}
+ if(END.t>=END_DUR-.6){try{$('enBot').classList.add('off')}catch(e){}endShowCard()}else try{$('enBot').classList.remove('off')}catch(e){}
+ if(END.t>END_DUR)END.t=END_DUR}
+$('enSkip').addEventListener('click',()=>{END.t=END_DUR;endShowCard()});
+$('enKeep').addEventListener('click',endClose);
+$('enNew').addEventListener('click',()=>{endClose();openPresModal()});
+$('mEnd').addEventListener('click',()=>{openMenu(false);startEnding()});
 /* ---------- draw ---------- */
 let VX0=0,VY0=0,VX1=0,VY1=0;
 const inView=(x,y,r)=>x+r>VX0&&x-r<VX1&&y+r>VY0&&y-r<VY1;
@@ -4563,13 +4652,13 @@ function draw(){
  ctx.restore();
  /* screen space */
  ctx.setTransform(dpr,0,0,dpr,0,0);
- if(gCache.x!=null&&!G.crane)arrow(gCache.x,gCache.y);
- drawPin();
+ if(gCache.x!=null&&!G.crane&&!END.on)arrow(gCache.x,gCache.y);
+ if(!END.on)drawPin();
  for(const c of coins){const t=ease(min(1,c.t)),x=lerp(c.x0,c.tx,t),y=lerp(c.y0,c.ty,t)-Math.sin(PI*t)*60;ctx.fillStyle=C.coin;circ(x,y,7);ctx.fill();ctx.fillStyle='#fff3b0';circ(x-2,y-2,2.5);ctx.fill();ctx.strokeStyle='#c98a00';ctx.lineWidth=1.5;circ(x,y,7);ctx.stroke()}
  if(G.lvlFx>0&&!RM){ctx.globalAlpha=clamp(G.lvlFx,0,1)*.35;ctx.strokeStyle=C.good;ctx.lineWidth=10;ctx.strokeRect(5,5,cssW-10,cssH-10);ctx.globalAlpha=1}
  if(G.chFx>0&&!RM){ctx.globalAlpha=clamp(G.chFx,0,1)*.4;ctx.strokeStyle=C.hazard;ctx.lineWidth=12;ctx.strokeRect(6,6,cssW-12,cssH-12);ctx.globalAlpha=1}
  if(false){ctx.fillStyle='rgba(255,255,255,.08)';circ(J.ox,J.oy,JR);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.stroke();const dx=J.x-J.ox,dy=J.y-J.oy,m=hyp(dx,dy),k=m>JR?JR/m:1;ctx.fillStyle=G.crane?'rgba(224,176,32,.9)':'rgba(245,197,24,.85)';circ(J.ox+dx*k,J.oy+dy*k,22);ctx.fill()}
- else if(!S.moved){const a=.6+.4*Math.sin(T*4);ctx.globalAlpha=a;txt(t_('Trykk for å gå · sveip for å se deg rundt'),cssW/2,cssH-80,15,C.ui,800,'center',4);ctx.globalAlpha=1}}
+ else if(!S.moved&&!END.on){const a=.6+.4*Math.sin(T*4);ctx.globalAlpha=a;txt(t_('Trykk for å gå · sveip for å se deg rundt'),cssW/2,cssH-80,15,C.ui,800,'center',4);ctx.globalAlpha=1}}
 /* goal arrow: above pads and their labels, or at the screen edge pointing the way */
 /* where am I: when the player is off screen (after a swipe, or while steering a crane), a small bubble with his
    picture sits at the screen edge and points to him; tap it to bring the camera back */
@@ -5620,7 +5709,7 @@ function frame(now){const dt=min(.05,max(0,(now-last)/1000));last=now;
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* test hook (harmless in production) */
-window.__smelt={get S(){return S},t_,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
+window.__smelt={get S(){return S},t_,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
  build:id=>{const i=BUILDS.findIndex(b=>b.id===id);for(let k=S.ph;k<=i;k++){S.b[BUILDS[k].id]=1;S.ph=k+1;onBuild(BUILDS[k])}},
  hire:(st,n)=>{S.lv[HIRE[st].id]=n;syncHelpers()},setLv:(id,n)=>{const k0=lv('kokup');S.lv[id]=n;syncHelpers();syncLadles();if(id==='kokup')S.kok.ready=max(0,S.kok.ready+n-k0);/* as buying: one mould per level */if(id==='yard2'||id==='magkran'||id==='varm')bakeFloor()},
  collide,SOLIDS:()=>SOLIDS,blockedPt,field,rebuildNav,rebuildSolids,bakeFloor,POS,WW,QX,QY,START:POS.start,SUPN,PR,PRK,ROUTES,startTap,tapLadle,potMax,slotsMax,cam,setZoom:z=>{zoom=z},padLab,zonePlate,plateW,B_,lv,CY,cashAt,prodOn,ROLL,get zoom(){return zoom},ws,nextBuild,nodeRoom,yardT,PADPOS,inZone,SY,layoutPads,padShown,padMaks,padUrgent,upOpen,upAvail,routeWork,POSTS,inCab,postCrane,TAPDESK,UPROW,HIREPOS,padTitle,TUR,armPt,setUZ,CSB,CSG,CSN,TROB:()=>TROB,csSum,csLim,csCap,csX,csI,CSI1,csGasT,craneLift,beltRate,kwh,eraLayout,LAY5,TROBP,CS:()=>({chg:+S.chg.toFixed(1),cap:+chgCap().toFixed(1),v:+CSB.v.toFixed(1),vmax:+CSB.vmax.toFixed(1),feed:+CSB.feed.toFixed(2),pre:Math.round(CSB.pre),lim:csLim(),rob:TROB.n,crane:CRm.skrap.state}),pause:v=>{G.dbgPause=!!v},get RM(){return RM},setRM:v=>{RM=!!v}};

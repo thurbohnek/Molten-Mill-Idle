@@ -123,6 +123,37 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 /* tap-to-explain bubble: dark panel, hazard border; placed above or below the play area, whichever is farther from the object */
 #info{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:min(88%,440px);box-sizing:border-box;background:var(--panel2);border:2px solid var(--hazard);border-radius:16px;padding:10px 14px 11px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:4;pointer-events:none;font-size:13.5px;line-height:1.4;display:none}
 #info.on{display:block}
+#ending{position:absolute;inset:0;z-index:7;opacity:0;pointer-events:none;transition:opacity .8s}
+#ending.on{opacity:1;pointer-events:auto}
+#ending .enTop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 26px) 18px 46px;background:linear-gradient(rgba(5,7,11,.94),rgba(5,7,11,.7) 62%,rgba(5,7,11,0));text-align:center}
+#ending .enTop small{display:block;color:#7fe0ff;font-weight:800;letter-spacing:.14em;font-size:12px}
+#ending .enTop b{display:block;font-size:27px;font-weight:800;color:#fff;margin:6px 0 4px;line-height:1.15}
+#ending .enTop p{margin:0 auto;max-width:330px;color:#c9d2e0;font-size:14px;line-height:1.4}
+#ending.on .enTop{animation:enDrop 1.2s ease-out both}
+@keyframes enDrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+#enBot{position:absolute;left:0;right:0;bottom:0;padding:54px 18px calc(env(safe-area-inset-bottom,0px) + 26px);background:linear-gradient(rgba(5,7,11,0),rgba(5,7,11,.72) 40%,rgba(5,7,11,.94));text-align:center;transition:opacity .6s}
+#enBot.off{opacity:0}
+#enEra span{display:block;font-size:38px;font-weight:800;color:#ffc93c;font-variant-numeric:tabular-nums;line-height:1}
+#enEra b{display:block;font-size:18px;color:#fff;font-weight:800;margin-top:6px}
+#enEra i{display:block;font-style:normal;color:#9fe3a8;font-size:13px;margin-top:4px}
+#enEra.sw{animation:enIn .7s ease-out both}
+@keyframes enIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#enDots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+#enDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .4s}
+#enDots i.on{background:#ffc93c}
+#enSkip{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);font-size:12px;padding:6px 10px;opacity:.8}
+#enCard{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%) scale(.94);width:min(88%,380px);box-sizing:border-box;background:#10131a;border:2px solid #ffc93c;border-radius:18px;padding:14px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s}
+#enCard.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+#enCard small{display:block;color:#ffc93c;font-weight:800;font-size:12px;letter-spacing:.06em;margin:0 0 3px}
+#enCard>b{display:block;font-size:20px;font-weight:800;color:var(--ui);margin:0 0 8px}
+#enRows{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:13.5px;color:var(--uidim);margin:0 0 8px}
+#enRows b{color:var(--ui);text-align:right;font-variant-numeric:tabular-nums}
+#enCard p{margin:0 0 10px;color:var(--ui);font-size:13px;line-height:1.45}
+#enCard .enBtns{display:flex;gap:8px}
+#enCard .enBtns .mbtn{flex:1;padding:10px 8px;font-size:14px}
+#enNew{background:#ffc93c!important;color:#151515!important;border-color:#ffc93c!important}
+#enNew:disabled{opacity:.45}
+#stage.cine #money,#stage.cine #phase,#stage.cine #mapBtn,#stage.cine #menuBtn,#stage.cine #goal,#stage.cine #stat,#stage.cine #ord,#stage.cine #craneBtn,#stage.cine #info,#stage.cine #toast{opacity:0!important;pointer-events:none!important;transition:opacity .6s}
 #eracard{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) scale(.94);width:min(86%,380px);box-sizing:border-box;background:#10131a;border:2px solid #7fe0ff;border-radius:18px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.6);z-index:5;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 #eracard.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
 #eracard small{display:block;color:#7fe0ff;font-weight:800;font-size:12px;letter-spacing:.06em;margin:0 0 4px}
@@ -153,6 +184,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
     <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
     <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
+    <div class="mrow" id="mEndRow" hidden><span data-i="Avslutningen">Avslutningen</span><button class="mbtn" id="mEnd" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
     <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
@@ -194,6 +226,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div id="mapPanel" class="mpanel" aria-live="polite"></div>
   </div>
   <div id="eracard" role="status" aria-live="polite"><small id="ecY"></small><b id="ecT"></b><p id="ecP"></p><p id="ecQ"></p><p class="dim" id="ecD"></p></div>
+  <div id="ending" role="dialog" aria-live="polite"><div class="enTop"><small id="enY"></small><b id="enT"></b><p id="enS"></p></div><div id="enBot"><div id="enEra"><span id="enEy"></span><b id="enEn"></b><i id="enEc"></i></div><div id="enDots"></div></div><div id="enCard"><small id="enCy"></small><b id="enCt"></b><div id="enRows"></div><p id="enCp"></p><div class="enBtns"><button class="mbtn" id="enKeep" type="button"></button><button class="mbtn" id="enNew" type="button"></button></div></div><button class="mbtn" id="enSkip" type="button"></button></div>
   <div id="info" role="status" aria-live="polite"><b id="infoT"></b><p id="infoP"></p><p class="n" id="infoN"></p></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div></div>

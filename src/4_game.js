@@ -15,9 +15,9 @@ function ws(x,y){return[(x-cam.x)*zoom+cssW/2+shx,(y-cam.y)*zoom+cssH/2+shy]}
 const J={on:false,id:0,ox:0,oy:0,x:0,y:0,lx:0,ly:0,drag:false,lp:false};const JR=48;const keys={};
 const HUDM={t:-9,top:0,bot:0};
 function update(dt){
- T+=dt;S.st.play+=dt;
+ T+=dt;S.st.play+=dt;endTick(dt);
  let ix=0,iy=0;
- if(!G.modal&&!G.mapOn){
+ if(!G.modal&&!G.mapOn&&!END.on){
   /* hold still on something = explanation bubble */
   if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&G.mode==='play'&&!G.modal&&showInfo(J.hit)){G.go=null;buzz(8)}}
   /* analog stick for scripted input (tests/bots): J.virt */
@@ -63,11 +63,11 @@ function update(dt){
  /* camera: follows the player, or the crane hook while you steer a crane */
  const vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),fx=cr?cr.x:P.x+P.vx*.15,fy=cr?cr.y:P.y+P.vy*.15;
  /* after a swipe the camera stays where you put it, until you walk again */
- if(!G.free){cam.x=lerp(cam.x,fx,lk);cam.y=lerp(cam.y,fy,lk)}
+ if(!G.free&&!END.on){cam.x=lerp(cam.x,fx,lk);cam.y=lerp(cam.y,fy,lk)}
  if(T-HUDM.t>.5){HUDM.t=T;try{const st=$('stage').getBoundingClientRect(),g=$('goal').getBoundingClientRect(),s=$('stat').getBoundingClientRect();
    if(g.height>0)HUDM.top=g.bottom-st.top+10;if(s.height>0)HUDM.bot=st.bottom-s.top+10}catch(e){}}
  const pt=max(150,HUDM.top/zoom),pb=max(90,HUDM.bot/zoom);
- cam.x=vw>=WW-WXL?(WW+WXL)/2:clamp(cam.x,WXL+vw/2-40,WW-vw/2+40);cam.y=vh>=WH+pt+pb?WH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,WH-vh/2+pb);
+ if(END.on)endCam();else{cam.x=vw>=WW-WXL?(WW+WXL)/2:clamp(cam.x,WXL+vw/2-40,WW-vw/2+40);cam.y=vh>=WH+pt+pb?WH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,WH-vh/2+pb);}
  shake=max(0,shake-dt*10);shx=shake?rnd(-shake,shake):0;shy=shake?rnd(-shake,shake):0;
  setLoops();
  if(tOn>0){tOn-=dt;if(tOn<=0)$('toast').classList.remove('on')}else if(qT.length&&tOn<=0&&!G.modal&&!(ecT>0)){const e=$('toast'),[m,b]=qT.shift();e.textContent=m;e.classList.toggle('big',b);e.classList.add('on');tOn=b?2.6:2.2}
@@ -413,3 +413,51 @@ $('mProd').addEventListener('click',()=>{MMODE='prod';$('mProd').setAttribute('a
 $('mMoney').addEventListener('click',()=>{MMODE='money';$('mProd').setAttribute('aria-pressed','false');$('mMoney').setAttribute('aria-pressed','true');renderMap()});
 {const pick=e=>{const n=e.target.closest&&e.target.closest('.node');if(!n)return;MSEL=n.dataset.id;renderMap();const m=$('mapSvg').querySelector('.node[data-id="'+MSEL+'"]');if(m)try{m.focus({preventScroll:true})}catch(_){}};
  $('mapSvg').addEventListener('click',pick);$('mapSvg').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}})}
+/* ---------- the ending: once the 2050 plant is complete and has run for a while, a camera flight over the whole works
+   tells the story from 1880 to 2050, then a card sums up the run and offers New Mill. It plays once per mill (S.endSeen)
+   and can be watched again from the menu. The plant keeps running underneath; only the camera and the HUD are taken over. ---------- */
+const END={on:false,t:0,k:null,ei:-1,card:false,w0:0},END_DUR=30,END_ERA=2.55;
+const endDone=()=>S.ph>=BUILDS.length&&era()===10;
+function endKeys(){const cx=(WW+WXL)/2,wAll=(WW-WXL)*1.04;
+ return[{t:0,x:cam.x,y:cam.y,w:cssW/zoom},{t:4,x:-1150,y:1760,w:1500},{t:9,x:-1020,y:820,w:1600},{t:14,x:1150,y:950,w:1650},
+  {t:19,x:2650,y:560,w:1800},{t:24,x:3560,y:720,w:1600},{t:END_DUR,x:cx,y:null,w:wAll}]}
+function endCam(){const k=END.k;if(!k)return;let i=0;while(i<k.length-2&&END.t>=k[i+1].t)i++;const a=k[i],b=k[i+1];
+ const u=clamp((END.t-a.t)/(b.t-a.t),0,1),e=u*u*(3-2*u),w=a.w*Math.pow(b.w/a.w,e);zoom=cssW/w;
+ /* the last shot shows the whole works high in the picture, with the summary card under it */
+ const vh=cssH/zoom,yEnd=WH/2+vh*.2,ay=a.y==null?yEnd:a.y,by=b.y==null?yEnd:b.y;
+ cam.x=lerp(a.x,b.x,e);cam.y=lerp(ay,by,e)}
+const tons=v=>v>=1e6?dsep((v/1e6).toFixed(1))+' Mt':v>=1e4?Math.round(v/1e3)+' kt':Math.round(v)+' t';
+const dec2=v=>dsep(v.toFixed(2));
+function durTxt(s){const h=floor(s/3600),m=floor(s%3600/60);return h?t_('{0} t {1} min',h,m):t_('{0} min',m)}
+function startEnding(){if(END.on)return;try{openMenu(false)}catch(e){}if(G.mapOn)try{openMap(false)}catch(e){}
+ G.go=null;S.endSeen=1;END.on=true;END.t=0;END.ei=-1;END.card=false;END.k=endKeys();G.endW=0;
+ try{kitEv('ending',{min:Math.round((S.st.play||0)/60),works:(S.pres&&S.pres.n||0)+1})}catch(e){}
+ try{const d=$('enDots');d.innerHTML='';for(let i=0;i<ERA.length;i++)d.appendChild(document.createElement('i'));
+  $('enY').textContent=ERA[0].yr+' – '+ERA[ERA.length-1].yr;$('enT').textContent=t_('Verket er komplett');
+  $('enS').textContent=t_('170 år med stål – fra Bessemer til kald elektrolyse');$('enSkip').textContent=t_('Hopp over');
+  $('enCard').classList.remove('on');$('ending').classList.add('on');$('stage').classList.add('cine')}catch(e){}
+ save()}
+function endShowCard(){if(END.card)return;END.card=true;try{
+ const rows=[[t_('Spilletid'),durTxt(S.st.play||0)],[t_('Charger'),String(S.st.heats||S.heats||0)]];
+ if(S.st.steelT>0)rows.push([t_('Stål støpt'),tons(S.st.steelT)]);
+ rows.push([t_('Varer solgt'),String(S.st.sold||0)],[t_('Tjent totalt'),kr(S.life)],[t_('CO₂ per tonn stål'),dec2(CO2E[0])+' → '+dec2(co2t())+' t']);
+ $('enRows').innerHTML=rows.map(r=>'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('');
+ $('enCy').textContent=(S.pres&&S.pres.n?t_('Verk nr. {0}',S.pres.n+1)+' · ':'')+ERA[ERA.length-1].yr;$('enCt').textContent=t_('Ditt stålverk');
+ const g=presGain();$('enCp').innerHTML=t_('Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050.')+'<br>'+
+  (g>0?t_('Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.',g,L1(1+.5*(S.pres.pts+g))):t_('Tjen {0} totalt for å starte et nytt verk.',kr(PRES_NEED)));
+ $('enKeep').textContent=t_('Fortsett');$('enNew').textContent=t_('Nytt verk');$('enNew').disabled=g<1;
+ $('enSkip').style.visibility='hidden';$('enCard').classList.add('on')}catch(e){}}
+function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
+function endTick(dt){try{$('mEndRow').hidden=!S.endSeen}catch(e){}
+ if(!END.on){if(endDone()&&!S.endSeen&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
+   if(!busy){G.endW=(G.endW||0)+dt;if(G.endW>40)startEnding()}}return}
+ END.t+=dt;const i=min(ERA.length-1,floor(END.t/END_ERA));
+ if(i!==END.ei&&END.t<END_DUR){END.ei=i;try{const e=ERA[i],el=$('enEra');$('enEy').textContent=e.yr;$('enEn').textContent=t_(e.n);
+   $('enEc').textContent=t_('CO₂: {0} t per tonn stål',dec2(i===ERA.length-1?co2t():CO2E[i]));el.classList.remove('sw');void el.offsetWidth;el.classList.add('sw');
+   const d=$('enDots').children;for(let j=0;j<d.length;j++)d[j].className=j<=i?'on':''}catch(e){}}
+ if(END.t>=END_DUR-.6){try{$('enBot').classList.add('off')}catch(e){}endShowCard()}else try{$('enBot').classList.remove('off')}catch(e){}
+ if(END.t>END_DUR)END.t=END_DUR}
+$('enSkip').addEventListener('click',()=>{END.t=END_DUR;endShowCard()});
+$('enKeep').addEventListener('click',endClose);
+$('enNew').addEventListener('click',()=>{endClose();openPresModal()});
+$('mEnd').addEventListener('click',()=>{openMenu(false);startEnding()});

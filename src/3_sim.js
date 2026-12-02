@@ -640,7 +640,7 @@ function updPit(dt){const K=S.kok;if(kokSpare()&&K.slots+K.hot+K.ready+K.cool.le
   if(f>=1){PIT.ingT=PIT.pourTot/(1+RUNNER)/PIT.n;S.st.castB++;if(near(P,POS.pit.x,POS.pit.y,450)&&T-(G.benT||-99)>20){G.benT=T;ftext(t_('Ben i kanalene: −{0} %',Math.round(RUNNER*100)),POS.pit.x,POS.pit.y+60,C.uidim)}PIT.state='solid';PIT.t=0;const L=PIT.L;if(L.steel<.02){L.steel=0;L.state='await';L.next='park'}}break}
  case'solid':PIT.t+=dt;if(PIT.t>=pt.solid){PIT.state='strip';PIT.t=0}break;
  case'strip':PIT.t+=dt;if(PIT.t>=pt.strip){K.hot+=PIT.n;const q=PIT.L?PIT.L.q:1;
-  for(let i=0;i<PIT.n;i++){const it={k:'ingot',t:PIT.ingT*(1-crop(PIT.hette)),q};S.st.prod.ingot=(S.st.prod.ingot||0)+1;rec('o:blokk',it.t);addPile(it)}
+  for(let i=0;i<PIT.n;i++){const it={k:'ingot',t:PIT.ingT*(1-crop(PIT.hette)),q};S.st.prod.ingot=(S.st.prod.ingot||0)+1;rec('o:blokk',it.t);S.st.steelT=(S.st.steelT||0)+it.t;addPile(it)}
   if(near(P,POS.pit.x,POS.pit.y,500)){ftext(t_('{0} støpeblokker',PIT.n),POS.pit.x,POS.pit.y-110,C.ui);sfx('clank')}
   PIT.n=0;PIT.fill=0;PIT.state='idle';PIT.L=null}break}}
 
@@ -736,7 +736,7 @@ function updCaster(dt){updTurret(dt);CAST.rot=max(0,CAST.rot-dt);CAST.gap=max(0,
  CAST.flow=CAST.on;CAST.tlev=min(1,CAST.tm/tc);const vs=CAST.on?CAST.spd:0;CAST.v=vs;CAST.pos=(CAST.pos||0)+vs*dt;
  const v=110*(1+.1*lv('caster'));
  for(let i=CAST.run.length-1;i>=0;i--){const r=CAST.run[i];r.x+=(r.x<CUTX()?v*(CAST.on?max(.2,CAST.spd):1):v)*dt;if(r.x>=CUTX()&&!r.cut){r.cut=1;CAST.cut.push({lane:r.lane,t:0});if(near(P,1600,SY(r.lane),420)&&!lv('torch')&&Math.random()<.3)sfx('clank')}
-  if(r.x>=1652){CAST.run.splice(i,1);CAST.bed.push({it:{k:'billet',t:r.t,q:r.q,hot:1,dd:r.dd?1:0},y:SY(r.lane),age:0});S.st.prod.billet=(S.st.prod.billet||0)+1;rec('o:strang',r.t)}}
+  if(r.x>=1652){CAST.run.splice(i,1);CAST.bed.push({it:{k:'billet',t:r.t,q:r.q,hot:1,dd:r.dd?1:0},y:SY(r.lane),age:0});S.st.prod.billet=(S.st.prod.billet||0)+1;rec('o:strang',r.t);S.st.steelT=(S.st.steelT||0)+r.t}}
  for(let i=CAST.cut.length-1;i>=0;i--){CAST.cut[i].t+=dt;if(CAST.cut[i].t>.6)CAST.cut.splice(i,1)}
  for(let i=CAST.bed.length-1;i>=0;i--){const b=CAST.bed[i];b.age+=dt;b.va=(b.va||0)+dt;/* va: visual cooling only */b.y=lerp(b.y,990,dt*.25);
   /* a flagged billet (inspection arch) is ground on the bed by the grinding robot before it goes on */
@@ -828,7 +828,7 @@ function updEndless(dt){const f=EL.in;EL.in=0;if(!elOn()){EL.v=0;return}const n=
  EL.v=take/max(dt,1e-6)/max(.01,elRate());EL.pos+=EL.v*dt;
  const t=ebT();while(EL.acc>=t){EL.acc-=t;mkEbar(t)}}
 function mkEbar(t){const it={k:'ebar',t,q:CAST.q||1};if(shOn()&&Math.random()<defRate()){S.st.def++;if(lv('insp')){it.t*=.97;S.st.ground++}else it.q*=.75}
- S.st.prod.ebar=(S.st.prod.ebar||0)+1;rec('o:endl',t);
+ S.st.prod.ebar=(S.st.prod.ebar||0)+1;rec('o:endl',t);S.st.steelT=(S.st.steelT||0)+t;
  if(lv('robot')&&S.tg.endl!==0&&nodeRoom('rob')>0)send('endl','rob',it);else{addPile(it);rec('o2:endl',t)}}
 /* share of the endless strand that is diverted to billets (rolling average) */
 const elDiv=()=>EL.feedE>.01?clamp(EL.divE/EL.feedE,0,1):0;
