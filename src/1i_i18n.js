@@ -217,7 +217,7 @@ const EN={
  'Ny råjernsovn: {0}!':'New iron furnace: {0}!','{0} er bygget!':'{0} is built!',
  'Omleggingen: Råjernsverket legges ned – nå blir det skrap og lysbue':'The conversion: the ironworks closes – from now on it is scrap and electric arc',
  '{0} masseljern ligger klare for salg ved malmtoget':'{0} pig iron are ready for sale at the ore train','Malmhjelperne får nye jobber · +{0} tilbake':'The ore helpers get new jobs · +{0} refunded',
- 'Nytt verk! Inntekt ×{0}':'New Mill! Income ×{0}','Nytt spill startet':'New game started','Ingen tom øse under tappen':'No empty ladle under the tap',
+ 'Nytt verk! Inntekt ×{0}':'New Mill! Income ×{0}','Nytt spill startet':'New game started','Ingen tom øse under tappen':'No empty ladle under the tap','Trenger en tom øse under tappen':'Need an empty ladle under the tap',
  'Verksnivå {0}! Bonus +{1}':'Mill level {0}! Bonus +{1}','Kranen kjører selv igjen':'The crane runs by itself again','Du styrer {0} ({1})':'You are driving the {0} ({1})',
  'Mens du var borte: +{0}':'While you were away: +{0}',
  'Nytt verk! Nå starter du helt fra malmen: masovn, torpedovogner og Bessemer-konverter.':'New Mill! You now start right from the ore: blast furnace, torpedo cars and a Bessemer converter.',

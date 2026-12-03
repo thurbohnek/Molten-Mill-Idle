@@ -520,6 +520,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     ['pointerdown','touchstart','mousedown','keydown','keyup'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()));
     w.addEventListener('click',e=>{e.stopPropagation();if(e.target===w)close();});
     w.querySelector('.c').onclick=close;
+    ta.addEventListener('input',()=>{w.querySelector('.m').textContent='';});/* the 'write a few words' warning goes away once you type */
     w.querySelector('.s').onclick=()=>{const t=ta.value.trim();if(t.length<2){w.querySelector('.m').textContent=TX.empty;return;}
       push('feedback',Object.assign({text:t.slice(0,2000),screen:innerWidth+'x'+innerHeight,play:Math.round(vis)},info()),true);flush();close();S.toast(TX.thanks,2600);};
     if(wasPlaying)S.hook('pause');document.body.appendChild(w);setTimeout(()=>{try{ta.focus();}catch(e){}},50);
@@ -1473,7 +1474,7 @@ const EN={
  'Ny råjernsovn: {0}!':'New iron furnace: {0}!','{0} er bygget!':'{0} is built!',
  'Omleggingen: Råjernsverket legges ned – nå blir det skrap og lysbue':'The conversion: the ironworks closes – from now on it is scrap and electric arc',
  '{0} masseljern ligger klare for salg ved malmtoget':'{0} pig iron are ready for sale at the ore train','Malmhjelperne får nye jobber · +{0} tilbake':'The ore helpers get new jobs · +{0} refunded',
- 'Nytt verk! Inntekt ×{0}':'New Mill! Income ×{0}','Nytt spill startet':'New game started','Ingen tom øse under tappen':'No empty ladle under the tap',
+ 'Nytt verk! Inntekt ×{0}':'New Mill! Income ×{0}','Nytt spill startet':'New game started','Ingen tom øse under tappen':'No empty ladle under the tap','Trenger en tom øse under tappen':'Need an empty ladle under the tap',
  'Verksnivå {0}! Bonus +{1}':'Mill level {0}! Bonus +{1}','Kranen kjører selv igjen':'The crane runs by itself again','Du styrer {0} ({1})':'You are driving the {0} ({1})',
  'Mens du var borte: +{0}':'While you were away: +{0}',
  'Nytt verk! Nå starter du helt fra malmen: masovn, torpedovogner og Bessemer-konverter.':'New Mill! You now start right from the ore: blast furnace, torpedo cars and a Bessemer converter.',
@@ -2489,7 +2490,7 @@ function updFurnace(dt){const E=E_(),cap=fcap(),typ=E.type;
   if(typ==='conv')F.lance=lerp(F.lance,F.solid>0&&!F.stop?1:0,dt*3);
   if(F.bath>=cap-.01&&F.solid<=1e-6&&!F.hmCh){F.state='refine';F.refT=refineT()}}
  else if(F.state==='refine'){F.arc=typ==='eaf'?.7:0;if(typ==='conv')F.lance=lerp(F.lance,0,dt*4);if(!F.stop)F.refT-=dt;F.temp=lerp(F.temp,1625,dt*.8);
-  if(F.refT<=0){F.state='ready';F.temp=1625;if(near(P,F.x,F.y,700)){sfx('ready');buzz(40)}spark(F.x,F.y-10,26,200,C.moltenhi,.7);ftext(t_('1625 °C – KLAR!'),F.x,F.y-120,C.moltenhi);if(!lv('operator')&&S.heats<3)toast(t_('Klar for tapping! Gå på TAPP'))}}
+  if(F.refT<=0){F.state='ready';F.temp=1625;if(near(P,F.x,F.y,700)){sfx('ready');buzz(40)}spark(F.x,F.y-10,26,200,C.moltenhi,.7);ftext(t_('1625 °C – KLAR!'),F.x,F.y-120,C.moltenhi);if(!lv('operator')&&S.heats<3)toast(t_(tapLadle()?'Klar for tapping! Gå på TAPP':'Trenger en tom øse under tappen'))}}
  else if(F.state==='ready'){F.arc=0;F.lance=0;F.temp=1625+Math.sin(T*3)*2;const L=tapLadle();F.waitLadle=L?0:F.waitLadle+dt;if(!L){G.lwAcc=(G.lwAcc||0)+dt;if(carOn()){const w=carWhy();if(w!=='øsevogn'||F.waitLadle<.05)G.lwWhy=w}}if((lv('operator')||G.ctl==='furnace')&&L){F.opT=(F.opT||0)+dt;if(F.opT>tapReact())startTap()}}
  else if(F.state==='tapping'){F.tapT+=dt;const t=F.tapT,L=F.L,D=tapDur(),a=tapA(D);F.arc=0;
   /* tilt in (a s), pour, tilt back; a = .6 s for a normal tap, shorter when automated tapping makes the whole tap shorter */
@@ -3379,6 +3380,9 @@ function confetti(x,y,n){const cols=[C.hazard,C.molten,C.good,C.ui];n=n||30;if(R
 function ftext(t,x,y,c){if(texts.length>40)texts.shift();for(let k=0;k<6;k++){const o=texts.find(q=>q.a<.9&&Math.abs(q.x-x)<70&&Math.abs(q.y-y)<18);if(!o)break;y=o.y-20}texts.push({t,x,y,c:c||C.ui,a:0})}
 function fly(it,x,y,tg,i){if(flyers.length>80)flyers.shift();flyers.push({it,x0:x,y0:y,tg,i,t:0,d:.22})}
 const qT=[];let tOn=0;function toast(m,big){if(qT.length>4)qT.shift();qT.push([m,!!big])}
+/* standing on TAP with no empty ladle: a 'Ready to tap!' toast (shown or queued) must not say otherwise */
+function noLadleToast(){const rd=t_('Klar for tapping! Gå på TAPP'),nd=t_('Trenger en tom øse under tappen');for(const q of qT)if(q[0]===rd)q[0]=nd;
+ const e=$('toast');if(tOn>0&&e.textContent===rd)e.textContent=nd}
 function moneyTarget(){const a=$('mv').getBoundingClientRect(),b=cv.getBoundingClientRect();return[a.left-b.left-12,a.top-b.top+a.height/2]}
 function bumpMoney(){const e=$('money');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 function ws(x,y){return[(x-cam.x)*zoom+cssW/2+shx,(y-cam.y)*zoom+cssH/2+shy]}
@@ -3409,7 +3413,7 @@ function update(dt){
  const pm=hyp(P.vx,P.vy);P.moving=pm>20;if(P.moving)P.walk+=dt*pm*.07;
  if(!cr)act(P,dt);
  for(const s of[P,...helpers])for(const it of s.stack)it.age=(it.age||0)+dt;
- if(!cr&&near(P,POS.tapPad.x,POS.tapPad.y,44)&&F.state==='ready'){if(tapLadle())startTap();else if(T-G.tapHint>2.5){G.tapHint=T;ftext(t_('Ingen tom øse under tappen'),POS.tapPad.x,POS.tapPad.y-50,C.uidim)}}
+ if(!cr&&near(P,POS.tapPad.x,POS.tapPad.y,44)&&F.state==='ready'){if(tapLadle())startTap();else if(T-G.tapHint>2.5){G.tapHint=T;ftext(t_('Ingen tom øse under tappen'),POS.tapPad.x,POS.tapPad.y-50,C.uidim);noLadleToast()}}
  updPads(dt);collectCash();
  {const n=helpers.length;G.hOff=(G.hOff+1)%max(1,n);for(let i=0;i<n;i++)hUpdate(helpers[(i+G.hOff)%n],dt)}
  /* yards and small stores refill by themselves */
@@ -3474,6 +3478,7 @@ function carryTask(){
  return{x:s.x,y:s.y,m:t_(s.kind==='ore'?'Hent {0} fra malmlageret':s.yard?'Hent {0} fra skraphaugen':s.kind==='kokk'?'Hent {0} fra kokillelageret':s.kind==='kokv'?'Hent {0} ved bunnplata':s.kind==='slag'?'Hent {0} fra slaggpotta':s.store?'Hent {0} fra lageret':'Hent {0}',t_(KNAME[s.kind]))}}
 function tutor(){const L=tapLadle();
  if(F.state==='ready'&&L&&!lv('operator'))return{x:POS.tapPad.x,y:POS.tapPad.y,m:t_('Gå på <span>TAPP</span> for å tappe ovnen')};
+ if(F.state==='ready'&&!L&&!lv('operator')&&near(P,POS.tapPad.x,POS.tapPad.y,44))return{m:t_('Trenger en tom øse under tappen')};
  const ks=stackKinds(P).map(i=>i.k);
  if(ks.indexOf('ingot')>=0)return{x:POS.bil1.x,y:POS.bil1.y,m:t_('Selg støpeblokkene på <span>lastebilen</span>')};
  if(ks.indexOf('kokk')>=0&&pitRoom()>0)return{x:POS.plate.x,y:POS.plate.y,m:t_('Sett kokillene på <span>bunnplata</span>')};
@@ -3486,6 +3491,7 @@ function tutor(){const L=tapLadle();
  if(scrapUse()&&S.chg<chgCap()-1)return{x:POS.y0.x,y:POS.y0.y,m:t_('Hent skrap fra <span>skraphaugen</span>')};
  if(F.state==='tapping')return{m:t_('Tapper stål i øsa!')};
  if(ET()==='conv'){if(F.ch)return{m:t_('Konverteren tippes: skrap og <span>råjern</span> chargeres')};if(F.solid>0)return{m:t_('Konverteren blåser luft gjennom råjernet … <span>{0} °C</span>',Math.round(F.temp))};if(F.state==='refine')return{m:t_('Prøvetaking …')};return{m:t_('Venter på <span>råjern</span> fra masovnen ({0} t klart)',tf(S.hm))}}
+ if(F.state==='ready')return{m:t_('Venter på tom øse')};
  return{m:t_(F.state==='refine'?'Raffinerer … <span>{0} °C</span>':'Ovnen smelter … <span>{0} °C</span>',Math.round(F.temp))}}
 const PW=d=>d.kind==='build'||d.kind==='restart'?40:d.kind==='hire'?3:d.kind==='demol'?.6:1;
 /* the goal / bot never suggests tearing down a plant a later era will restart (the LD converter) */
@@ -3498,15 +3504,23 @@ function recommend(){let best=null,bs=1e99;for(const d of PADS){if(!payable(d)||
 function buyTarget(){const r=recommend();if(!r)return null;if(r.left<=S.money+.01)return r;const sav=r.d.kind==='build';
  let b=null;for(const d of PADS){if(!payable(d)||keepIt(d))continue;const left=cost(d)-(S.paid[paidKey(d)]||0);if(left>S.money+.01)continue;
   const ok=sav?(left<=r.left*.04||(padUrgent(d)&&left<=r.left*.2)):left<=r.left*.25;if(ok&&(!b||left<b.left))b={d,left}}return b}
+/* goal bar = money EARNED since the goal started (spending on other things does not shrink it). S.gE={k,e0}: the goal's
+   key and S.earned when it started (an optional field: older saves get it the first time the goal is shown, starting
+   from what is already put aside, so the bar does not jump). Money that is not earned (level bonus) still counts via
+   what is put aside. Full only once the build can be paid; until then at most 99 %. */
+function goalProg(k,c,have){let g=S.gE;
+ if(!g||typeof g!=='object'||g.k!==k||!isFinite(g.e0)||g.e0>S.earned)g=S.gE={k,e0:S.earned-clamp(have,0,c)};
+ if(have>=c)return 1;if(S.earned-g.e0<have)g.e0=S.earned-have;return clamp((S.earned-g.e0)/c,0,.99)}
 /* Phase 4: once the electric smelting furnace stands, the goal is to restart (or rebuild) the LD converter */
 function rsGoal(){const u=B_('pls')&&era()===8?'dri':B_('esf')&&!ldRun()&&era()<8?'ld':null;if(!u)return null;const d=PAD['rst_'+u];if(!vis(d))return null;const c=cost(d),paid=S.paid[paidKey(d)]||0,left=c-paid,nm=t_(rebuildX(d)?'Bygg opp igjen':'Start igjen')+': '+mbName(u);
- return{m:S.money>=left?t_('Mål: <span>{0}</span> – gå på ruta',nm):t_('Mål: tjen {0} → <span>{1}</span>',kr(c),nm),p:clamp((S.money+paid)/c,0,1),b:{id:'_rs',x:d.x,y:d.y,cost:left,d:u==='dri'?'Plasmareaktoren trenger hydrogen: start elektrolysørene i det gamle DRI-anlegget igjen.':'Den elektriske smelteovnen trenger konverteren: grønt råjern går med torpedovogn til LD-konverteren.'}}}
+ return{m:S.money>=left?t_('Mål: <span>{0}</span> – gå på ruta',nm):t_('Mål: tjen {0} → <span>{1}</span>',kr(c),nm),p:goalProg('rs:'+u,c,S.money+paid),b:{id:'_rs',x:d.x,y:d.y,cost:left,d:u==='dri'?'Plasmareaktoren trenger hydrogen: start elektrolysørene i det gamle DRI-anlegget igjen.':'Den elektriske smelteovnen trenger konverteren: grønt råjern går med torpedovogn til LD-konverteren.'}}}
 function phaseGoal(){const b=nextBuild();if(!b){const rg=rsGoal();if(rg)return rg}if(!b)return S.ph>=BUILDS.length?{m:presGain()>0?t_('Mål: <span>Nytt verk</span> er klart'):t_('Mål: tjen {0} → <span>Nytt verk</span>',kr(PRES_NEED)),p:clamp(S.earned/PRES_NEED,0,1)}:null;
- const left=b.cost-(S.paid['b:'+b.id]||0);return{m:S.money>=left?t_('Mål: bygg <span>{0}</span> – gå på ruta',t_(b.n)):t_('Mål: tjen {0} → <span>{1}</span>',kr(b.cost),t_(b.n)),p:clamp((S.money+(S.paid['b:'+b.id]||0))/b.cost,0,1),b}}
+ const left=b.cost-(S.paid['b:'+b.id]||0);return{m:S.money>=left?t_('Mål: bygg <span>{0}</span> – gå på ruta',t_(b.n)):t_('Mål: tjen {0} → <span>{1}</span>',kr(b.cost),t_(b.n)),p:goalProg('b:'+b.id,b.cost,S.money+(S.paid['b:'+b.id]||0)),b}}
 function goal(){const pg=phaseGoal();let x=null,y=null,sub='';
  if(S.heats<2&&!S.pres.n){const t=tutor();return{m:t.m,x:t.x,y:t.y,sub:'',p:null}}
  const L=tapLadle();
  if(!lv('operator')&&F.state==='ready'&&L)return{m:pg?pg.m:'',p:pg&&pg.p,x:POS.tapPad.x,y:POS.tapPad.y,sub:t_('Ovnen er klar – gå på TAPP')};
+ if(!lv('operator')&&F.state==='ready'&&!L&&near(P,POS.tapPad.x,POS.tapPad.y,44))return{m:pg?pg.m:'',p:pg&&pg.p,x:null,y:null,sub:t_('Trenger en tom øse under tappen')};
  if(slagOn()&&!lv('slaggbil')&&S.pot>=potMax()-1){const k=P.stack.some(i=>i.k==='slag');
   if(!k&&P.stack.length>=capCarry()){const t=carryTask();if(t)return{m:pg?pg.m:'',p:pg&&pg.p,x:t.x,y:t.y,k:'slagfirst',sub:t_('Slaggpotta er full! {0} først',t.m)}}
   return{m:pg?pg.m:'',p:pg&&pg.p,x:k?POS.slagp.x:POS.pot.x,y:k?POS.slagp.y:POS.pot.y,k:'slag',sub:(F.stop?t_('Ovnen står!')+' ':'')+t_('Slaggpotta er full – bær slagg til slaggplassen')}}
@@ -3535,7 +3549,7 @@ function hud(){const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{con
  const bad=bottlenecks().length>0;if(lastHud.bad!==bad){lastHud.bad=bad;$('mapBtn').classList.toggle('bad',bad)}
  const E=E_(),cap=fcap();let s,c;
  if(F.stop){s=t_('Slaggpotta er full – ovnen står!');c=C.danger}
- else{const cv=E.type==='conv',pct=Math.floor(min(1,F.bath/cap)*100);s=t_(E.k)+' · '+(F.state==='melt'?(cv?(F.ch?t_('chargerer'):F.solid>0?t_('blåser {0} %',pct):t_('venter på råjern')):t_('{0} %',pct)):F.state==='refine'?t_(E.type==='sm'?'raffinerer':'tapper snart'):F.state==='ready'?t_('KLAR'):t_('tapper'))+' · '+Math.round(F.temp)+' °C · '+cap+' t'+(cv?'':' · '+tf(F.rate*60)+' t/min')+(usesHM()?' · '+t_('råjern {0} t',tf(S.hm)):'');
+ else{const cv=E.type==='conv',pct=Math.floor(min(1,F.bath/cap)*100);s=t_(E.k)+' · '+(F.state==='melt'?(cv?(F.ch?t_('chargerer'):F.solid>0?t_('blåser {0} %',pct):t_(usesHM()?'venter':'venter på råjern')):t_('{0} %',pct)):F.state==='refine'?t_(E.type==='sm'?'raffinerer':'tapper snart'):F.state==='ready'?t_('KLAR'):t_('tapper'))+' · '+Math.round(F.temp)+' °C'+(usesHM()?'':' · '+cap+' t')/* with hot metal shown the line has no room for the size (it is in the furnace's info card) */+(cv?'':' · '+tf(F.rate*60)+' t/min')+(usesHM()?' · '+t_('råjern {0} t',tf(S.hm)):'');
   c=F.lim||F.waitHM>1.5||csLim()?C.danger:F.state==='ready'?C.moltenhi:F.state==='tapping'||F.solid>0?C.molten:C.steel}
  setT('st',s);ordCard();if(lastHud.sc!==c){lastHud.sc=c;$('sdot').style.background=c}
  /* crane button: shown in a zone whose crane you can take over */

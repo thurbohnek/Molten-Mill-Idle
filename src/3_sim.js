@@ -410,7 +410,7 @@ function updFurnace(dt){const E=E_(),cap=fcap(),typ=E.type;
   if(typ==='conv')F.lance=lerp(F.lance,F.solid>0&&!F.stop?1:0,dt*3);
   if(F.bath>=cap-.01&&F.solid<=1e-6&&!F.hmCh){F.state='refine';F.refT=refineT()}}
  else if(F.state==='refine'){F.arc=typ==='eaf'?.7:0;if(typ==='conv')F.lance=lerp(F.lance,0,dt*4);if(!F.stop)F.refT-=dt;F.temp=lerp(F.temp,1625,dt*.8);
-  if(F.refT<=0){F.state='ready';F.temp=1625;if(near(P,F.x,F.y,700)){sfx('ready');buzz(40)}spark(F.x,F.y-10,26,200,C.moltenhi,.7);ftext(t_('1625 °C – KLAR!'),F.x,F.y-120,C.moltenhi);if(!lv('operator')&&S.heats<3)toast(t_('Klar for tapping! Gå på TAPP'))}}
+  if(F.refT<=0){F.state='ready';F.temp=1625;if(near(P,F.x,F.y,700)){sfx('ready');buzz(40)}spark(F.x,F.y-10,26,200,C.moltenhi,.7);ftext(t_('1625 °C – KLAR!'),F.x,F.y-120,C.moltenhi);if(!lv('operator')&&S.heats<3)toast(t_(tapLadle()?'Klar for tapping! Gå på TAPP':'Trenger en tom øse under tappen'))}}
  else if(F.state==='ready'){F.arc=0;F.lance=0;F.temp=1625+Math.sin(T*3)*2;const L=tapLadle();F.waitLadle=L?0:F.waitLadle+dt;if(!L){G.lwAcc=(G.lwAcc||0)+dt;if(carOn()){const w=carWhy();if(w!=='øsevogn'||F.waitLadle<.05)G.lwWhy=w}}if((lv('operator')||G.ctl==='furnace')&&L){F.opT=(F.opT||0)+dt;if(F.opT>tapReact())startTap()}}
  else if(F.state==='tapping'){F.tapT+=dt;const t=F.tapT,L=F.L,D=tapDur(),a=tapA(D);F.arc=0;
   /* tilt in (a s), pour, tilt back; a = .6 s for a normal tap, shorter when automated tapping makes the whole tap shorter */
