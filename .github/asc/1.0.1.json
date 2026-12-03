@@ -1,0 +1,12 @@
+{
+ "build": "2612032041",
+ "whatsNew": {
+  "en-US": "• The goal bar now counts money earned, so buying upgrades no longer makes it shrink\n• Clear message when the converter needs an empty ladle under the tap\n• Shorter status line and other small fixes",
+  "no": "• Mållinja teller nå penger tjent, så den krymper ikke når du kjøper oppgraderinger\n• Tydelig beskjed når omformeren trenger en tom øse under tappen\n• Kortere statuslinje og andre små rettelser",
+  "de-DE": "• Der Zielbalken zählt jetzt verdientes Geld und schrumpft bei Upgrades nicht mehr\n• Klare Meldung, wenn unter dem Abstich eine leere Pfanne fehlt\n• Kürzere Statuszeile und weitere kleine Korrekturen",
+  "fr-FR": "• La barre d'objectif compte l'argent gagné et ne recule plus après un achat\n• Message clair quand il faut une poche vide sous la coulée\n• Ligne d'état plus courte et autres petites corrections",
+  "es-ES": "• La barra de objetivo cuenta el dinero ganado y ya no baja al comprar mejoras\n• Mensaje claro cuando falta una cuchara vacía bajo la colada\n• Línea de estado más corta y otras pequeñas correcciones",
+  "es-MX": "• La barra de objetivo cuenta el dinero ganado y ya no baja al comprar mejoras\n• Mensaje claro cuando falta una cuchara vacía bajo la colada\n• Línea de estado más corta y otras pequeñas correcciones",
+  "pt-BR": "• A barra de objetivo conta o dinheiro ganho e não diminui mais ao comprar melhorias\n• Mensagem clara quando falta uma panela vazia sob o vazamento\n• Linha de status mais curta e outras pequenas correções"
+ }
+}
