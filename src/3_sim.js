@@ -928,7 +928,7 @@ function padSub(d){switch(d.kind){case'up':{const u=d.u;if(u.person)return t_('H
  case'hire':return t_(AUTO()&&d.h.op?'Operatører {0} av {1}':'Hjelpere {0} av {1}',lv(d.h.id),d.h.costs.length);case'build':return t_('Fase {0} · ny stasjon',S.ph+2);
  case'prestige':return presGain()>0?t_('+{0} ekspertise',presGain()):t_('Tjen {0} totalt',kr(PRES_NEED));
  case'demol':return t_('+{0} t skrap',MBU[d.u].scrap);case'restart':return restartOK(d.u)?t_('Trengs nå'):t_('Låst')}return''}
-function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';
+function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';kitBuy(d);
  if(d.kind==='up'){const u=d.u;nm=upName(u);S.lv[u.id]=lv(u.id)+1;
   if(u.id==='yard2'){S.yard.y1=max(yardT(SRCm.y1),20);bakeFloor()}if(u.id==='malmkran'&&lv('malmkran')===1)toast(t_('Malmkranen henter malm selv. Trykk STYR KRANEN for å kjøre den selv.'));if(['kalk','o2','kull','koks','cowper'].indexOf(u.id)>=0)rebuildSolids();if(u.id==='malmkran'||u.id==='magkran'||u.id==='varm'||u.id==='rullkob'||u.id==='ktrans'||u.id==='kalk'||u.id==='o2'||u.id==='kull')bakeFloor();
   if(u.id==='kanal')ST.kanal=max(ST.kanal,8);if(u.id==='hette')ST.hette=max(ST.hette,8);if(u.id==='kokup')S.kok.ready+=1;
@@ -940,7 +940,7 @@ function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';
  else if(d.kind==='restart'){S.paid[key]=0;restartUnit(d.u);return}
  S.paid[key]=0;syncHelpers();syncLadles();layoutPads();sfx('buy');buzz([20,30,20]);confetti(d.x,d.y);
  ftext(nm+'!',d.x,d.y-50,C.good);if(d.kind!=='build')toast(t_('{0} – kjøpt!',nm));save()}
-function onBuild(b){S.st.eraT[b.id]=S.st.play;kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitEv('era',{era:e,id:b.id,heats:S.heats,min:Math.round((S.st.play||0)/60)});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();
+function onBuild(b){S.st.eraT[b.id]=S.st.play;kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitProg('era',{era:e,id:b.id});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();
  if(b.era){const E=E_();if(F.state==='tapping')finishTap();
   if(F.ch){const c=F.ch;if(c.hm!=null){F.solid+=c.s+c.hm;F.scIn+=c.s;F.hmIn+=c.hm}else if(!c.done)addSolid(c.amt)}if(F.hmCh){F.bath+=F.hmCh.amt;F.hmIn+=F.hmCh.amt;F.hmCh=null}
   F.ch=null;F.roof=0;F.smDoor=-1;F.tilt=0;F.lance=0;F.bath=min(F.bath,fcap());F.solid=min(F.solid,max(0,fcap()-F.bath));

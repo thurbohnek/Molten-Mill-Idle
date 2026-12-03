@@ -26,6 +26,18 @@ const NO_=()=>LANG==='no';
 const KIT=()=>{try{return window.Studio&&window.Studio.stats?window.Studio:null}catch(e){return null}};
 let KIT_ERA=-1;
 function kitEv(k,d){const s=KIT();if(s)try{s.stats.event(k,d||{})}catch(e){}}
+/* progress events (a few per run, so the stats show how far players get): first upgrade, first helper, new era,
+   tapped heats 1/10/50. Detected from the game state (lv/era/heats) – nothing extra is saved. Sent at once (flush),
+   because a phone app can be closed before the kit's 30 s flush. */
+const kitMin=()=>Math.round((S.st&&S.st.play||0)/60);
+function kitProg(k,d){const s=KIT();if(!s)return;try{s.stats.event(k,Object.assign({heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:kitMin()},d||{}));s.stats.flush()}catch(e){}}
+function kitBuy(d){/* called before the level goes up */if(!KIT()||(d.kind!=='up'&&d.kind!=='hire'))return;
+ const helper=d.kind==='hire'||!!d.u.person,ids=helper?Object.keys(HIRE).map(k=>HIRE[k].id).concat(UP.filter(u=>u.person).map(u=>u.id)):UP.filter(u=>!u.person).map(u=>u.id);
+ if(!ids.some(i=>lv(i)>0))kitProg(helper?'first-helper':'first-upgrade',{id:helper?(d.h?d.h.id:d.u.id):d.u.id})}
+let KIT_T=0,KIT_H=-1;
+function kitTick(dt){if(!KIT())return;KIT_T+=dt;if(KIT_T<2)return;KIT_T=0;
+ const e=era();if(KIT_ERA<0)KIT_ERA=e;else if(e>KIT_ERA){KIT_ERA=e;kitProg('era',{era:e})}
+ const h=S.heats||0;if(KIT_H>=0&&h>KIT_H)for(const m of [1,10,50])if(KIT_H<m&&h>=m)kitProg('heats',{n:m});KIT_H=h}
 /* number format — Norwegian: 9 999 · 12,5k · 3,2 mill · 1,1 mrd · English: 9,999 · 12.5k · 3.2M · 1.1B */
 const dsep=s=>NO_()?s.replace('.',','):s;
 const dec=v=>{let s=v>=100?floor(v)+'':v>=10?(floor(v*10)/10).toFixed(1):(floor(v*100)/100).toFixed(2);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return dsep(s)};

@@ -15,7 +15,7 @@ function ws(x,y){return[(x-cam.x)*zoom+cssW/2+shx,(y-cam.y)*zoom+cssH/2+shy]}
 const J={on:false,id:0,ox:0,oy:0,x:0,y:0,lx:0,ly:0,drag:false,lp:false};const JR=48;const keys={};
 const HUDM={t:-9,top:0,bot:0};
 function update(dt){
- T+=dt;S.st.play+=dt;endTick(dt);
+ T+=dt;S.st.play+=dt;endTick(dt);kitTick(dt);
  let ix=0,iy=0;
  if(!G.modal&&!G.mapOn&&!END.on){
   /* hold still on something = explanation bubble */
