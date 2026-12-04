@@ -1,0 +1,42 @@
+{
+  "products": [
+    {
+      "id": "molten_income2x",
+      "type": "NON_CONSUMABLE",
+      "ref": "Double income (permanent)",
+      "price": "4.99",
+      "reviewNote": "One-time purchase. Doubles all money the mill earns, forever (also offline earnings). Buy it in the menu (top right) under 'Double income forever'. 'Restore purchases' is in the same menu.",
+      "screenshot": ".github/asc/iap/molten_income2x.png",
+      "loc": {
+        "en-US": {
+          "name": "Double Income",
+          "desc": "Your mill earns twice as much money, forever."
+        },
+        "no": {
+          "name": "Dobbel inntekt",
+          "desc": "Verket tjener dobbelt så mye, for alltid."
+        },
+        "de-DE": {
+          "name": "Doppeltes Einkommen",
+          "desc": "Dein Werk verdient für immer doppelt so viel."
+        },
+        "fr-FR": {
+          "name": "Revenus doublés",
+          "desc": "Votre aciérie gagne deux fois plus, à vie."
+        },
+        "es-ES": {
+          "name": "Ingresos dobles",
+          "desc": "Tu acería gana el doble, para siempre."
+        },
+        "es-MX": {
+          "name": "Ingresos dobles",
+          "desc": "Tu acería gana el doble, para siempre."
+        },
+        "pt-BR": {
+          "name": "Renda em dobro",
+          "desc": "Sua usina ganha o dobro, para sempre."
+        }
+      }
+    }
+  ]
+}
