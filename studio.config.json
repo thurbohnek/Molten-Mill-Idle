@@ -47,11 +47,11 @@
   },
   "admob": {
     "test": false,
-    "iosAppId": "",
-    "androidAppId": "",
-    "rewardedIos": "",
+    "iosAppId": "ca-app-pub-8561246068204270~9052111393",
+    "androidAppId": "ca-app-pub-8561246068204270~1775597463",
+    "rewardedIos": "ca-app-pub-8561246068204270/2594514259",
     "interstitialIos": "",
-    "rewardedAndroid": "",
+    "rewardedAndroid": "ca-app-pub-8561246068204270/9051452259",
     "interstitialAndroid": ""
   },
   "screen": {
