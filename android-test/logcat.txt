@@ -1,0 +1,119 @@
+12-04 08:46:41.716     0     0 I Command line: 8250.nr_uarts=1 clocksource=pit no_timer_check console=0 loop.max_part=7 ramoops.mem_address=0xff018000 ramoops.mem_size=0x10000 memmap=0x10000$0xff018000 printk.devkmsg=on bootconfig mac80211_hwsim.radios=0
+12-04 08:46:41.726     0     0 I         : Kernel command line: console=ttynull stack_depot_disable=on cgroup_disable=pressure bootconfig 8250.nr_uarts=1 clocksource=pit no_timer_check console=0 loop.max_part=7 ramoops.mem_address=0xff018000 ramoops.mem_size=0x10000 memmap=0x10000$0xff018000 printk.devkmsg=on bootconfig mac80211_hwsim.radios=0
+12-04 08:46:41.914     0     0 I printk  : console [ttyS0] enabled
+12-04 08:46:42.239     0     0 I printk  : console [ramoops-1] enabled
+12-04 08:46:42.926     0     0 I printk  : console [ttynull0] enabled
+12-04 08:46:44.088     0     0 I init    : Loading module /lib/modules/virtio_console.ko with args ''
+12-04 08:46:44.090     0     0 I init    : Loaded kernel module /lib/modules/virtio_console.ko
+12-04 08:46:47.502     0     0 I init    : starting service 'console'...
+12-04 08:46:47.525     0     0 I init    : ... started service 'console' has pid 141
+12-04 08:46:51.695     0     0 I init    : service 'console' requested start, but it is already running (flags: 2196)
+12-04 08:46:52.156   338   338 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-04 08:46:53.594   338   338 D nativeloader: InitDefaultPublicLibraries for_preload=0: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libclang_rt.hwasan-aarch64-android.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-04 08:47:14.981   522   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-04 08:47:14.981   522   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-04 08:47:14.981   522   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-04 08:47:15.659   522   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-04 08:47:15.659   522   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-04 08:47:15.659   522   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-04 08:47:15.683   522   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-04 08:47:15.683   522   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-04 08:47:15.683   522   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-04 08:47:15.879  1740  2342 W chromium: [1204/084715.878913:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-04 08:47:18.544   522   550 I ActivityManager: Start proc 2701:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-04 08:47:19.791   522   550 I ActivityManager: Start proc 2835:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-04 08:47:25.893  3433  3433 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-04 08:47:27.642   522   550 I ActivityManager: Start proc 3629:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.grane.molten/org.chromium.content.app.SandboxedProcessService0:0}
+12-04 08:47:27.844  3513  3619 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/app.grane.molten/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-04 08:47:27.844  3513  3619 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-04 08:47:27.847  3513  3619 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/app.grane.molten/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-04 08:47:27.847  3513  3619 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-04 08:47:27.898  3629  3629 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-04 08:47:28.158   522   550 I ActivityManager: Start proc 3712:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-04 08:47:28.241  3513  3513 D Capacitor: Starting BridgeActivity
+12-04 08:47:28.245  3513  3513 D Capacitor: Registering plugin instance: CapacitorCookies
+12-04 08:47:28.245  3513  3513 D Capacitor: Registering plugin instance: WebView
+12-04 08:47:28.248  3513  3513 D Capacitor: Registering plugin instance: CapacitorHttp
+12-04 08:47:28.250  3513  3513 D Capacitor: Registering plugin instance: SystemBars
+12-04 08:47:28.252  3513  3513 D Capacitor: Registering plugin instance: AdMob
+12-04 08:47:28.253  3513  3513 D Capacitor: Registering plugin instance: App
+12-04 08:47:28.255  3513  3513 D Capacitor: Registering plugin instance: Filesystem
+12-04 08:47:28.257  3513  3513 D Capacitor: Registering plugin instance: AgeSignals
+12-04 08:47:28.257  3513  3513 D Capacitor: Registering plugin instance: AppReview
+12-04 08:47:28.258  3513  3513 D Capacitor: Registering plugin instance: Purchases
+12-04 08:47:28.266  3513  3513 W Capacitor: Unable to read file at path public/plugins
+12-04 08:47:28.269  3513  3513 D Capacitor: Loading app at https://localhost
+12-04 08:47:28.286  3513  3513 D Capacitor: App started
+12-04 08:47:28.291  3513  3513 D Capacitor/AppPlugin: Firing change: true
+12-04 08:47:28.291  3513  3513 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-04 08:47:28.291  3513  3513 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-04 08:47:28.291  3513  3513 D Capacitor: App resumed
+12-04 08:47:28.392  3513  3653 D Capacitor: Handling local request: https://localhost/
+12-04 08:47:29.462  3712  3851 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-04 08:47:30.195  3513  3513 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-04 08:47:30.202  3513  3513 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 118492429, pluginId: AgeSignals, methodName: isAvailable
+12-04 08:47:30.203  3513  3513 V Capacitor: callback: 118492429, pluginId: AgeSignals, methodName: isAvailable, methodData: {}
+12-04 08:47:30.205  3513  3619 D Capacitor: Handling local request: https://localhost/favicon.ico
+12-04 08:47:30.228  3513  3513 I Capacitor/Console: File:  - Line 333 - Msg: {"available":true}
+12-04 08:47:30.228  3513  3513 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-04 08:47:30.228  3513  3513 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 118492430, pluginId: AgeSignals, methodName: getRegulatoryRequirements
+12-04 08:47:30.228  3513  3513 V Capacitor: callback: 118492430, pluginId: AgeSignals, methodName: getRegulatoryRequirements, methodData: {}
+12-04 08:47:30.236  3513  3513 V Capacitor/AppPlugin: Notifying listeners for event pause
+12-04 08:47:30.236  3513  3513 D Capacitor/AppPlugin: No listeners found for event pause
+12-04 08:47:30.236  3513  3513 D Capacitor: App paused
+12-04 08:47:30.263  3513  3513 D Capacitor/AppPlugin: Firing change: false
+12-04 08:47:30.264  3513  3513 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-04 08:47:30.264  3513  3513 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-04 08:47:30.264  3513  3513 D Capacitor: App stopped
+12-04 08:47:30.265  3513  3513 D Capacitor: Saving instance state!
+12-04 08:47:30.269  3513  3513 D Capacitor: App destroyed
+12-04 08:47:30.381  3513  3513 D Capacitor: Starting BridgeActivity
+12-04 08:47:30.399  3513  3513 D Capacitor: Registering plugin instance: CapacitorCookies
+12-04 08:47:30.405  3513  3513 D Capacitor: Registering plugin instance: WebView
+12-04 08:47:30.405  3513  3513 D Capacitor: Registering plugin instance: CapacitorHttp
+12-04 08:47:30.405  3513  3513 D Capacitor: Registering plugin instance: SystemBars
+12-04 08:47:30.405  3513  3513 D Capacitor: Registering plugin instance: AdMob
+12-04 08:47:30.406  3513  3513 D Capacitor: Registering plugin instance: App
+12-04 08:47:30.406  3513  3513 D Capacitor: Registering plugin instance: Filesystem
+12-04 08:47:30.406  3513  3513 D Capacitor: Registering plugin instance: AgeSignals
+12-04 08:47:30.406  3513  3513 D Capacitor: Registering plugin instance: AppReview
+12-04 08:47:30.406  3513  3513 D Capacitor: Registering plugin instance: Purchases
+12-04 08:47:30.419  3513  3513 W Capacitor: Unable to read file at path public/plugins
+12-04 08:47:30.426  3513  3513 D Capacitor: Loading app at https://localhost
+12-04 08:47:30.440  3513  3619 D Capacitor: Handling local request: https://localhost/
+12-04 08:47:30.446  3513  3513 D Capacitor: App started
+12-04 08:47:30.447  3513  3513 D Capacitor/AppPlugin: Firing change: true
+12-04 08:47:30.449  3513  3513 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-04 08:47:30.449  3513  3513 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-04 08:47:30.450  3513  3513 D Capacitor: App resumed
+12-04 08:47:30.679  3513  3513 W cr_AwContents: 	at org.chromium.android_webview.AwContents.m(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:10)
+12-04 08:47:30.679  3513  3513 W cr_AwContents: 	at org.chromium.android_webview.AwContents.h(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:2)
+12-04 08:47:30.679  3513  3513 W cr_AwContents: 	at com.android.webview.chromium.WebViewChromium.evaluateJavaScript(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:37)
+12-04 08:47:30.679  3513  3513 W cr_AwContents: 	at com.getcapacitor.cordova.MockCordovaWebViewImpl.lambda$eval$0(MockCordovaWebViewImpl.java:189)
+12-04 08:47:30.679  3513  3513 W cr_AwContents: 	at com.getcapacitor.cordova.MockCordovaWebViewImpl.$r8$lambda$4KdV8CYlWQxu6zbahMKlKsvDFpM(Unknown Source:0)
+12-04 08:47:30.679  3513  3513 W cr_AwContents: 	at com.getcapacitor.cordova.MockCordovaWebViewImpl$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-04 08:47:30.688  3513  3513 E AgeSignals: io.capawesome.capacitorjs.plugins.agesignals.classes.CustomException: The Play Store app needs to be updated.
+12-04 08:47:30.688  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.classes.CustomExceptions.<clinit>(CustomExceptions.java:22)
+12-04 08:47:30.688  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals.mapException(AgeSignals.java:238)
+12-04 08:47:30.688  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals.lambda$getRegulatoryRequirements$3(AgeSignals.java:57)
+12-04 08:47:30.688  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals.$r8$lambda$etW3LBPLSGFDHlxpNAsAKbdN8O4(Unknown Source:0)
+12-04 08:47:30.688  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals$$ExternalSyntheticLambda5.onFailure(D8$$SyntheticClass:0)
+12-04 08:47:30.689  3513  3513 D Capacitor: Sending plugin error: {"save":false,"callbackId":"118492430","pluginId":"AgeSignals","methodName":"getRegulatoryRequirements","success":false,"error":{"message":"The Play Store app needs to be updated.","code":"PLAY_STORE_VERSION_OUTDATED"}}
+12-04 08:47:31.415  3513  3513 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-04 08:47:31.415  3513  3513 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 10960586, pluginId: AgeSignals, methodName: isAvailable
+12-04 08:47:31.415  3513  3513 V Capacitor: callback: 10960586, pluginId: AgeSignals, methodName: isAvailable, methodData: {}
+12-04 08:47:31.455  3513  3619 D Capacitor: Handling local request: https://localhost/favicon.ico
+12-04 08:47:31.479  3513  3513 I Capacitor/Console: File:  - Line 333 - Msg: {"available":true}
+12-04 08:47:31.481  3513  3513 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-04 08:47:31.481  3513  3513 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 10960587, pluginId: AgeSignals, methodName: getRegulatoryRequirements
+12-04 08:47:31.481  3513  3513 V Capacitor: callback: 10960587, pluginId: AgeSignals, methodName: getRegulatoryRequirements, methodData: {}
+12-04 08:47:31.495  3513  3513 E AgeSignals: io.capawesome.capacitorjs.plugins.agesignals.classes.CustomException: The Play Store app needs to be updated.
+12-04 08:47:31.495  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.classes.CustomExceptions.<clinit>(CustomExceptions.java:22)
+12-04 08:47:31.495  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals.mapException(AgeSignals.java:238)
+12-04 08:47:31.495  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals.lambda$getRegulatoryRequirements$3(AgeSignals.java:57)
+12-04 08:47:31.495  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals.$r8$lambda$etW3LBPLSGFDHlxpNAsAKbdN8O4(Unknown Source:0)
+12-04 08:47:31.495  3513  3513 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals$$ExternalSyntheticLambda5.onFailure(D8$$SyntheticClass:0)
+12-04 08:47:31.495  3513  3513 D Capacitor: Sending plugin error: {"save":false,"callbackId":"10960587","pluginId":"AgeSignals","methodName":"getRegulatoryRequirements","success":false,"error":{"message":"The Play Store app needs to be updated.","code":"PLAY_STORE_VERSION_OUTDATED"}}
+12-04 08:47:31.516  3513  3513 E Capacitor/Console: File:  - Line 330 - Msg: [object Object]
+12-04 08:47:51.503  3513  3513 E Capacitor/Console: File: https://localhost/ - Line 1354 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+12-04 08:47:56.974  4383  4820 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@bb1f8c6
