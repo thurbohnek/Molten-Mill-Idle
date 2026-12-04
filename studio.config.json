@@ -4,7 +4,7 @@
   "name": "Molten Mill",
   "fullName": "Molten Mill Idle: Steel Tycoon",
   "storagePrefix": "molten.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "background": "#0b0d12",
   "intro": true,
   "game": {
@@ -43,7 +43,9 @@
   "products": {
     "$comment": "Store product ids. consumable = can be bought again.",
     "consumable": [],
-    "oneTime": []
+    "oneTime": [
+      "molten_income2x"
+    ]
   },
   "admob": {
     "test": false,
@@ -63,7 +65,12 @@
   },
   "modules": [
     "intro",
-    "stats"
+    "stats",
+    "cloud",
+    "flags",
+    "age",
+    "ads",
+    "iap"
   ],
   "iconBackground": "#180D0A"
 }

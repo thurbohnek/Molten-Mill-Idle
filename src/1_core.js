@@ -655,7 +655,7 @@ const plateFeed=()=>90;
 const p5Nom=()=>era()===8?moeRate():era()===9?min(plsCap(),finesRate()*FE_ORE):era()===10?ewRate():0;
 const magLoad=()=>2+lv('magkran');
 const storeMax=()=>24,storeIv=()=>1.2;
-const gm=()=>(1+.5*S.pres.pts)*(1+.03*S.lvl);
+const gm=()=>(1+.5*S.pres.pts)*(1+.03*S.lvl)*incomeMul();/* incomeMul: rewarded 2× boost / bought 2× (6b_money.js) */
 /* Salgsavtale is the shared base price for every buyer; train and ship pay a premium on top */
 const BASEP=()=>Math.pow(1.25,lv('truck'));
 const SELLM={dock:()=>BASEP(),tog:()=>BASEP()*1.3*Math.pow(1.08,lv('togp')),kai:()=>BASEP()*1.6*Math.pow(1.08,lv('kaip'))};

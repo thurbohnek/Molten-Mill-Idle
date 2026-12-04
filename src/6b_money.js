@@ -1,0 +1,44 @@
+
+/* ---------- rewarded video + "Double income forever" (studio kit: runtime/40-ads.js, 45-iap.js) ----------
+   Everything here stays hidden until the server switches are on (studio_flags ads_ios/ads_android, store_ios/
+   store_android for game 'molten'; admins see them on) AND the app build has the AdMob/RevenueCat plugins.
+   - Watch a video: 2× income for 10 minutes (menu), or double the "while you were away" money once (after a start).
+   - Buy once: molten_income2x = 2× income forever. Kept outside the game save (molten.own2x), so "Reset game" and
+     a new works never take it away; "Restore purchases" brings it back on a new phone.
+   No forced ads anywhere. */
+const MON={PID:'molten_income2x',BOOST:10*60e3,offerDone:false};
+const kitAds=()=>{const s=KIT();return s&&s.ads&&s.ads.ready()?s:null};
+const kitIap=()=>{const s=KIT();return s&&s.iap&&s.iap.ready()?s:null};
+const own2x=()=>{try{return localStorage.getItem('molten.own2x')==='1'}catch(e){return false}};
+const boostLeft=()=>{let t=0;try{t=+localStorage.getItem('molten.bx')||0}catch(e){}return max(0,t-Date.now())};
+/* a function declaration (hoisted, no outside consts) because gm() in 1_core.js calls it from the first frame */
+var _imT=0,_imV=1;/* var: hoisted without a TDZ; the value is re-read at most twice a second (gm() runs every frame) */
+function incomeMul(){const now=Date.now();if(now-_imT<500)return _imV;_imT=now;let m=1;try{if(localStorage.getItem('molten.own2x')==='1')m*=2;if((+localStorage.getItem('molten.bx')||0)>Date.now())m*=2}catch(e){}_imV=m;return m}
+const mmss=ms=>{const s=Math.ceil(ms/1000);return floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function monMenu(){
+ const ad=kitAds(),iap=kitIap(),left=boostLeft();
+ $('mAdRow').hidden=!ad;if(ad){$('mAdTxt').textContent=left>0?'2× income · '+mmss(left)+' left':'2× income for 10 minutes';$('mAd').disabled=left>0;$('mAd').textContent=left>0?'Active':'▶ Watch video'}
+ const pr=iap&&iap.iap.price(MON.PID);
+ $('mBuyRow').hidden=!(pr&&!own2x());if(pr)$('mBuy').textContent=pr;
+ $('mOwnRow').hidden=!own2x();
+ $('mRestRow').hidden=!iap;
+ $('mPrivRow').hidden=!ad;}
+async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0)return;
+ if(await s.ads.rewarded()){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;toast('2× income for 10 minutes!',true);sfx('coin');kitEv('ad',{what:'boost'})}
+ monMenu()}
+function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;
+ const add=G.offline;
+ showModal('Welcome back','While you were away the mill earned <b>'+kr(add)+'</b>.<br>Watch a short video to double it?','▶ Double it',async()=>{closeModal();
+   if(await s.ads.rewarded()){S.money+=add;earn(add);toast('+'+kr(add)+' · doubled!',true);sfx('coin');save();kitEv('ad',{what:'offline'})}});}
+{const sk=KIT();if(sk){
+ sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1')}catch(e){}_imT=0;toast('Double income – thank you!',true);sfx('coin');monMenu();save()}};
+ sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1')}catch(e){}_imT=0;monMenu()}};
+ sk.hooks.audioReset=()=>{try{if(AU.ac)AU.ac.close()}catch(e){}AU.ac=null;initAudio()};
+ /* the offer comes when ads are ready (switches arrive a few seconds after start) */
+ let n=0;const iv=setInterval(()=>{offerOffline();if(MON.offerDone||++n>30)clearInterval(iv)},1000);
+ if(sk.on)sk.on('adsReady',()=>offerOffline());}}
+$('mAd').addEventListener('click',()=>{openMenu(false);watchBoost()});
+$('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
+$('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
+$('mPriv').addEventListener('click',()=>{const s=kitAds();if(s)s.ads.privacy()});
+setInterval(()=>{if(menu.classList.contains('on'))monMenu()},1000);
