@@ -52,9 +52,9 @@
     "iosAppId": "ca-app-pub-8561246068204270~9052111393",
     "androidAppId": "ca-app-pub-8561246068204270~1775597463",
     "rewardedIos": "ca-app-pub-8561246068204270/2594514259",
-    "interstitialIos": "",
+    "interstitialIos": "ca-app-pub-8561246068204270/9822512401",
     "rewardedAndroid": "ca-app-pub-8561246068204270/9051452259",
-    "interstitialAndroid": ""
+    "interstitialAndroid": "ca-app-pub-8561246068204270/5876187675"
   },
   "screen": {
     "$comment": "Phone-sized design units for Studio.screen.zoom(); tinyCover = 'Open your phone to play' on a Z Flip cover screen.",

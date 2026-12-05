@@ -31,12 +31,15 @@ function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds()
  showModal('Welcome back','While you were away the mill earned <b>'+kr(add)+'</b>.<br>Watch a short video to double it?','▶ Double it',async()=>{closeModal();
    if(await s.ads.rewarded()){S.money+=add;earn(add);toast('+'+kr(add)+' · doubled!',true);sfx('coin');save();kitEv('ad',{what:'offline'})}});}
 {const sk=KIT();if(sk){
- sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1')}catch(e){}_imT=0;toast('Double income – thank you!',true);sfx('coin');monMenu();save()}};
- sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1')}catch(e){}_imT=0;monMenu()}};
+ sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;toast('Double income – thank you!',true);sfx('coin');monMenu();save()}};
+ sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;monMenu()}};
  sk.hooks.audioReset=()=>{try{if(AU.ac)AU.ac.close()}catch(e){}AU.ac=null;initAudio()};
  /* the offer comes when ads are ready (switches arrive a few seconds after start) */
  let n=0;const iv=setInterval(()=>{offerOffline();if(MON.offerDone||++n>30)clearInterval(iv)},1000);
  if(sk.on)sk.on('adsReady',()=>offerOffline());}}
+/* (kit 1.3, Ørjan 5.12) full-screen ads only on good moments once the player is hooked; the game pauses behind it */
+function adMoment(kind,delay){setTimeout(()=>{const s=kitAds();if(!s||!s.ads.momentOk||!s.ads.momentOk(kind)||G.modal||G.mode!=='play')return;
+ const was=G.modal;G.modal=true;s.ads.moment(kind).finally(()=>{G.modal=was})},delay||0)}
 $('mAd').addEventListener('click',()=>{openMenu(false);watchBoost()});
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});

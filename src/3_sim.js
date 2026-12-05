@@ -940,7 +940,7 @@ function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';kit
  else if(d.kind==='restart'){S.paid[key]=0;restartUnit(d.u);return}
  S.paid[key]=0;syncHelpers();syncLadles();layoutPads();sfx('buy');buzz([20,30,20]);confetti(d.x,d.y);
  ftext(nm+'!',d.x,d.y-50,C.good);if(d.kind!=='build')toast(t_('{0} – kjøpt!',nm));save()}
-function onBuild(b){S.st.eraT[b.id]=S.st.play;kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitProg('era',{era:e,id:b.id});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();
+function onBuild(b){S.st.eraT[b.id]=S.st.play;if(typeof adMoment==='function')adMoment('build',3500);kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitProg('era',{era:e,id:b.id});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();
  if(b.era){const E=E_();if(F.state==='tapping')finishTap();
   if(F.ch){const c=F.ch;if(c.hm!=null){F.solid+=c.s+c.hm;F.scIn+=c.s;F.hmIn+=c.hm}else if(!c.done)addSolid(c.amt)}if(F.hmCh){F.bath+=F.hmCh.amt;F.hmIn+=F.hmCh.amt;F.hmCh=null}
   F.ch=null;F.roof=0;F.smDoor=-1;F.tilt=0;F.lance=0;F.bath=min(F.bath,fcap());F.solid=min(F.solid,max(0,fcap()-F.bath));
@@ -1075,7 +1075,7 @@ function bottlenecks(){const o=[];for(const z of ZONES){const s=status(z.id);if(
 
 /* ---------- prestige / reset ---------- */
 function doPrestige(){const g=presGain();if(g<1)return;const keep={mute:S.mute,vib:S.vib,moved:true,infoHint:S.infoHint,life:S.life,st:S.st,pres:{pts:S.pres.pts+g,n:S.pres.n+1}};
- S=Object.assign(freshS(),keep);initRun();save();kitEv('prestige',{works:S.pres.n+1,gain:g});KIT_ERA=era();toast(t_('Nytt verk! Inntekt ×{0}',L1(gm())),true);confetti(P.x,P.y-30,70);sfx('mile')}
+ S=Object.assign(freshS(),keep);initRun();save();kitEv('prestige',{works:S.pres.n+1,gain:g});KIT_ERA=era();toast(t_('Nytt verk! Inntekt ×{0}',L1(gm())),true);confetti(P.x,P.y-30,70);sfx('mile');if(typeof adMoment==='function')adMoment('newworks',3000)}
 function doReset(){const keep={mute:S.mute,vib:S.vib,infoHint:S.infoHint};S=Object.assign(freshS(),keep);initRun();save();kitEv('reset',{});KIT_ERA=era();toast(t_('Nytt spill startet'));/* a reset is a new game: show the start card */showStart()}
 
 /* ---------- useful-work check (idle stats) ---------- */
