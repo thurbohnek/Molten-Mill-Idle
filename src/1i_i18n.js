@@ -205,7 +205,7 @@ const EN={
  'Stålverk':'Melt shop','Salg':'Sale','VIDERE':'ONWARD',
  /* pads */
  'Bygg: {0}':'Build: {0}','Nytt verk':'New Mill','Hjelpere {0} av {1}':'Helpers {0} of {1}','MAKS':'MAX','Nivå {0}/{1}':'Level {0}/{1}','Fase {0} · ny stasjon':'Phase {0} · new station',
- '+{0} ekspertise':'+{0} expertise','Tjen {0} totalt':'Earn {0} in total','TRYKK':'TAP','KLAR':'READY',
+ '+{0} ekspertise':'+{0} expertise','Tjen {0} totalt':'Earn {0} in total','TRYKK':'TAP','NESTE':'NEXT','KLAR':'READY',
  /* toasts + floats */
  'Chargeringen er full':'The charging area is full','Ingen plass å levere':'Nowhere to deliver','Slaggpotta er full – ovnen står!':'Slag pot full – the furnace has stopped!',
  '1625 °C – KLAR!':'1625 °C – READY!','Klar for tapping! Gå på TAPP':'Ready to tap! Step on TAP','Charge {0}: {1} t stål':'Heat {0}: {1} t of steel','Kvalitet ×{0}':'Quality ×{0}',

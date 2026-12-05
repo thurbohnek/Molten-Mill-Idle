@@ -993,6 +993,7 @@ function restartUnit(u){if(!restartOK(u))return false;if(u==='dri'){if(!(mbOn('d
 const MBC={};
 function padUnlock(wx,wy){for(const d of PADS){if(!d.lock||!vis(d))continue;if((wx==null||hyp(wx-d.x,wy-d.y)<64)&&near(P,d.x,d.y,40)){d.lock=false;d.dw=.3;sfx('tick',600);buzz(10);return true}}return false}
 function updPads(dt){let onPres=false;layoutPads();
+ if(!G.padsArmed){G.padsArmed=true;for(const d of PADS)if(vis(d)&&near(P,d.x,d.y,40))d.lock=true}/* reopening the game never spends money on the pad the worker stands on */
  for(const d of PADS){if(!vis(d))continue;
   if(d.kind==='prestige'){if(near(P,d.x,d.y,34)){onPres=true;G.presT+=dt;if(G.presT>.7&&!G.modal&&!G.presShown){G.presShown=true;openPresModal()}}continue}
   if(!near(P,d.x,d.y,40)){d.lock=false}/* one purchase per visit: step off and back on, or tap the pad, for the next */

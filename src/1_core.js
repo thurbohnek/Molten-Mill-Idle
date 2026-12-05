@@ -46,6 +46,8 @@ const fmt=n=>{n=floor(+n||0);const a=Math.abs(n),sg=n<0?'−':'',no=NO_();
 /* money: "1 234 kr" (Norwegian) or "$1,234" (English); suf is a unit after it, e.g. '/min' or '/t' */
 const kr=(n,suf)=>{suf=suf||'';const s=fmt(n);if(NO_())return s+' kr'+suf;return s[0]==='−'?'−$'+s.slice(1)+suf:'$'+s+suf};
 const CUR=()=>NO_()?'kr':'$';
+/* price per tonne, one decimal – same format as the menu price list */
+const krT=v=>NO_()?L1(v)+' kr/t':'$'+L1(v)+'/t';
 const FONT='Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const L1=v=>dsep((Math.round(v*10)/10).toFixed(1));
 const tf=v=>v>=100?fmt(v):v>=10?L1(v):dsep((Math.round(v*100)/100).toFixed(2));
