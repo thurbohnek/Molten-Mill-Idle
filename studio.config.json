@@ -37,8 +37,8 @@
     "key": "sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"
   },
   "revenuecat": {
-    "ios": "",
-    "android": ""
+    "ios": "appl_TVTxzidcEiUsbhzlhXKOUHPepvS",
+    "android": "goog_uBjufKnvzJTibSOcxzuvjUqGVQC"
   },
   "products": {
     "$comment": "Store product ids. consumable = can be bought again.",
