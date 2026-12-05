@@ -1,0 +1,53 @@
+# App Store downloads of ALL Studio.grane apps per app, day and country, from Apple's Sales and Trends reports (read only).
+# Apple's daily reports come about a day late. Vendor number 94970620 (not secret).
+name: App Store downloads
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'How many days back'
+        default: '14'
+
+jobs:
+  downloads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask App Store Connect
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 - <<'PY'
+          import os,time,jwt,requests,gzip,io,datetime,collections
+          tok=jwt.encode({'iss':os.environ['ISSUER_ID'],'iat':int(time.time()),'exp':int(time.time())+1100,'aud':'appstoreconnect-v1'},
+                         os.environ['KEY_P8'],algorithm='ES256',headers={'kid':os.environ['KEY_ID'],'typ':'JWT'})
+          H={'Authorization':'Bearer '+tok,'Accept':'application/a-gzip'}
+          # product type: 1F = first download (iPhone, free), 3F = re-download, 7F = update, IA1 = in-app purchase (consumable)
+          KIND={'1F':'new','1':'new','1T':'new','3F':'redownload','3':'redownload','7F':'update','7':'update','7T':'update','IA1':'purchase','FI1':'purchase'}
+          days=int(os.environ.get('DAYS') or 14); today=datetime.date.today()
+          total=collections.Counter(); countries=collections.Counter(); rows=[]; perapp=collections.defaultdict(collections.Counter)
+          for k in range(days,0,-1):
+            d=(today-datetime.timedelta(days=k)).isoformat()
+            r=requests.get('https://api.appstoreconnect.apple.com/v1/salesReports',headers=H,timeout=60,params={
+              'filter[frequency]':'DAILY','filter[reportType]':'SALES','filter[reportSubType]':'SUMMARY','filter[vendorNumber]':'94970620','filter[reportDate]':d})
+            if r.status_code==404: rows.append((d,{})); continue        # no sales that day (or not ready yet)
+            if r.status_code!=200: print('::warning::%s -> HTTP %s %s'%(d,r.status_code,r.text[:200])); continue
+            t=gzip.decompress(r.content).decode('utf-8','replace').splitlines()
+            hd=t[0].split('\t'); ix={h:i for i,h in enumerate(hd)}; c=collections.Counter()
+            for line in t[1:]:
+              f=line.split('\t')
+              if len(f)<len(hd): continue
+              kind=KIND.get(f[ix['Product Type Identifier']],f[ix['Product Type Identifier']]); u=int(float(f[ix['Units']] or 0))
+              c[kind]+=u; total[kind]+=u; perapp[f[ix['Title']]][kind]+=u
+              if kind=='new': countries[f[ix['Country Code']]]+=u
+            rows.append((d,c))
+          days_txt=' | '.join('%s: %d new%s'%(d[5:],c.get('new',0),(' +%d re'%c['redownload']) if c.get('redownload') else '') for d,c in rows if c)
+          print('::notice::TOTAL %d days: new downloads %d, re-downloads %d, updates %d, purchases %d'%(days,total['new'],total['redownload'],total['update'],total['purchase']))
+          for a,cc in sorted(perapp.items(),key=lambda x:-x[1]['new']): print('::notice::%s: new %d, re %d, updates %d, purchases %d'%(a,cc['new'],cc['redownload'],cc['update'],cc['purchase']))
+          print('::notice::By country (new): '+(', '.join('%s %d'%x for x in countries.most_common(25)) or '-'))
+          print('::notice::Per day: '+(days_txt or 'no sales days'))
+          PY
