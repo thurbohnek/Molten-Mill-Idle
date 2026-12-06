@@ -5,7 +5,7 @@
 <!--studio-kit:start--><meta name="studio-game" content="molten">
 <meta name="studio-version" content="1.0.2">
 <meta name="studio-native" content="">
-<meta name="studio-kit" content="1.3.0"><!--studio-kit:end-->
+<meta name="studio-kit" content="1.3.1"><!--studio-kit:end-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
@@ -266,7 +266,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   const cfg=window.STUDIO_CONFIG||{};
   const S=window.Studio=window.Studio||{};
   S.cfg=cfg;
-  S.kitVersion='1.2.4';
+  S.kitVersion='1.3.1';
   S.demo=!!window.STUDIO_DEMO;
 
   /* ---- platform ---- */
@@ -321,6 +321,28 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     grant:()=>{},owned:()=>{},back:()=>false,deepLink:()=>{},audioReset:()=>{},toast:null
   },S.hooks||{});
   S.hook=(name,...a)=>{try{const f=S.hooks[name];return typeof f==='function'?f(...a):undefined;}catch(e){S.log('hook',name,e);return undefined;}};
+
+  /* ---- (1.3.1) how hooked the player is: seconds actually played (hooks.isPlaying) and number of sessions ---- */
+  S.play={start:Date.now(),sec:()=>+S.store.get('kit.ad.play','0')||0,sess:()=>+S.store.get('kit.ad.sess','0')||0};
+  S.store.set('kit.ad.sess',String(S.play.sess()+1));
+  setInterval(()=>{if(S.hook('isPlaying')&&!document.hidden)S.store.set('kit.ad.play',String(S.play.sec()+5));},5000);
+  /* (1.3.1, Ørjan 6.12) ask for a rating only on a good moment, once the player is hooked: the store's own box,
+     never a fallback page. Defaults (cfg.rate): 15 min played, 2nd session, not in the first 2 min, at most every 60 days.
+     Apple/Google decide themselves whether the box is really shown (Apple: max 3 times a year). */
+  S.rateMoment=async kind=>{
+    if(!S.native||!kind||kind==='loss')return false;const R=S.plugin('AppReview');if(!R)return false;
+    const P=Object.assign({minMin:15,sessions:2,graceMin:2,gapDays:60},S.cfg.rate||{});
+    if(S.play.sec()<P.minMin*60||S.play.sess()<P.sessions||Date.now()-S.play.start<P.graceMin*60000)return false;
+    if(Date.now()-(+S.store.get('kit.rate.at','0')||0)<P.gapDays*864e5||S.hook('isPlaying'))return false;
+    S.store.set('kit.rate.at',String(Date.now()));
+    try{if(S.stats&&S.stats.event)S.stats.event('rate',{at:String(kind).slice(0,20)});}catch(e){}
+    try{await R.requestReview();return true;}catch(e){return false;}};
+  /* One call for every good moment (win, goal, record …): a full-screen ad if the ad rules allow it, otherwise maybe the
+     store's own rating box. Never call it after a loss. */
+  S.goodMoment=async kind=>{let shown=false;
+    try{if(S.ads&&S.ads.moment)shown=await S.ads.moment(kind);}catch(e){}
+    try{if(!shown)await S.rateMoment(kind);}catch(e){}
+    return shown;};
 
   /* ---- a plain toast, used when the game has none ---- */
   S.toast=(text,ms)=>{
@@ -753,12 +775,9 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   ADS.interstitial=()=>(ADS.impl&&!ADS.noAds())?ADS.impl.interstitial():Promise.resolve();
   /* (kit 1.3, Ørjan 5.12) interstitials only once the player is hooked, only on good moments, never after a loss */
   const POL=Object.assign({hookedMin:20,sessions:2,graceMin:3,gapMin:4},A0.policy||{});
-  const sessStart=Date.now();let lastAd=0;
-  const num=k=>+S.store.get(k,'0')||0;
-  S.store.set('kit.ad.sess',String(num('kit.ad.sess')+1));
-  setInterval(()=>{if(S.hook('isPlaying')&&!document.hidden)S.store.set('kit.ad.play',String(num('kit.ad.play')+5));},5000);
-  ADS.hooked=()=>num('kit.ad.play')>=POL.hookedMin*60&&num('kit.ad.sess')>=POL.sessions;
-  ADS.momentOk=kind=>!!kind&&kind!=='loss'&&ADS.hooked()&&Date.now()-sessStart>=POL.graceMin*60000&&Date.now()-lastAd>=POL.gapMin*60000;
+  let lastAd=0;
+  ADS.hooked=()=>S.play.sec()>=POL.hookedMin*60&&S.play.sess()>=POL.sessions;
+  ADS.momentOk=kind=>!!kind&&kind!=='loss'&&ADS.hooked()&&Date.now()-S.play.start>=POL.graceMin*60000&&Date.now()-lastAd>=POL.gapMin*60000;
   ADS.moment=async kind=>{
     if(!ADS.impl||ADS.noAds()||!ADS.momentOk(kind)||S.hook('isPlaying'))return false;
     lastAd=Date.now();
@@ -6003,8 +6022,8 @@ function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds()
  let n=0;const iv=setInterval(()=>{offerOffline();if(MON.offerDone||++n>30)clearInterval(iv)},1000);
  if(sk.on)sk.on('adsReady',()=>offerOffline());}}
 /* (kit 1.3, Ørjan 5.12) full-screen ads only on good moments once the player is hooked; the game pauses behind it */
-function adMoment(kind,delay){setTimeout(()=>{const s=kitAds();if(!s||!s.ads.momentOk||!s.ads.momentOk(kind)||G.modal||G.mode!=='play')return;
- const was=G.modal;G.modal=true;s.ads.moment(kind).finally(()=>{G.modal=was})},delay||0)}
+function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.mode!=='play')return;
+ const was=G.modal;G.modal=true;s.goodMoment(kind).finally(()=>{G.modal=was})},delay||0)}
 $('mAd').addEventListener('click',()=>{openMenu(false);watchBoost()});
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
