@@ -513,7 +513,7 @@ function drawUpPads(){layoutPads();for(const d of PADS){const maks=padMaks(d);if
  else{ctx.setLineDash(row?[6,4]:[7,5]);ctx.lineDashOffset=RM?0:-T*20;ctx.strokeStyle=aff?C.hazard:bld?'rgba(111,183,255,.75)':'rgba(244,241,234,.5)';ctx.lineWidth=row?2.5:3;rr(-s,-s,2*s,2*s,rd);ctx.stroke();ctx.setLineDash([])}
  if(urg){/* FLASKEHALS badge: red corner dot with a white bar (no text) */ctx.fillStyle=C.danger;circ(s-2,-s+2,6.5);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(s-3,-s-1.5,2,5);ctx.fillRect(s-3,-s+4.5,2,2)}
  /* locked after a purchase: TRYKK on top (instead of the icon), the next price stays below */
- if(d.lock){const a=RM?1:.85+.15*Math.sin(T*6);ctx.globalAlpha=a;txt(t_('NESTE'),0,row?-7:-8,row?10:11,C.good,800);ctx.globalAlpha=1}
+ if(d.lock&&aff){/* NESTE only blinks when the next level is affordable */const a=RM?1:.85+.15*Math.sin(T*6);ctx.globalAlpha=a;txt(t_('NESTE'),0,row?-7:-8,row?10:11,C.good,800);ctx.globalAlpha=1}
  else if(row){ctx.save();ctx.translate(0,-7);ctx.scale(.8,.8);icon(d,0,0);ctx.restore()}else icon(d,0,-8);
  const lockR=d.kind==='restart'&&!restartOK(d.u),ct=lockR?t_('LÅST'):kr(Math.ceil(c-paid)),cl=ct.length-(NO_()?3:0);
  txt(pres?(aff?t_('KLAR'):'—'):ct,0,row?12:16,row?(cl>5?8.5:10):(cl>6?10:12),aff?C.hazard:C.ui,800);ctx.restore();

@@ -73,7 +73,9 @@ function update(dt){
  /* a flung camera glides on and slows down (see flingFrom); it stops at the edge of the works */
  if(G.fling){const f=G.fling;if(END.on||G.mapOn||G.modal||G.crane||!G.free)G.fling=null;else{const k=Math.exp(-dt*1.5);cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(Math.hypot(f.vx,f.vy)*zoom<18)G.fling=null}}
  const fx0=cam.x,fy0=cam.y;
- if(END.on)endCam();else{cam.x=vw>=WW-WXL?(WW+WXL)/2:clamp(cam.x,WXL+vw/2-40,WW-vw/2+40);cam.y=vh>=WH+pt+pb?WH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,WH-vh/2+pb);}
+ if(END.on)endCam();else{cam.x=vw>=WW-WXL?(WW+WXL)/2:clamp(cam.x,WXL+vw/2-40,WW-vw/2+40);/* when the whole height fits between the top and bottom bars, the works sits still in the middle of them (no up/down play) */
+ const ht=HUDM.top/zoom,hb2=HUDM.bot/zoom;cam.y=vh-ht-hb2>=WH?WH/2+(hb2-ht)/2:vh>=WH+pt+pb?WH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,WH-vh/2+pb);}
+ if(!END.on&&UZ<uzMin()-.002)setUZ(UZ)
  if(G.fling){if(cam.x!==fx0)G.fling.vx=0;if(cam.y!==fy0)G.fling.vy=0}
  shake=max(0,shake-dt*10);shx=shake?rnd(-shake,shake):0;shy=shake?rnd(-shake,shake):0;
  setLoops();
@@ -158,7 +160,7 @@ function goal(){const pg=phaseGoal();let x=null,y=null,sub='';
  /* standing at an upgrade pad: what it does */
  {const d=PADS.find(d=>d.kind==='up'&&vis(d)&&near(P,d.x,d.y,40));if(d)return{m:pg?pg.m:'',p:pg&&pg.p,x:null,y:null,sub:padName(d)+' · '+(d.u.person?t_('Hjelpere {0} av {1}',lv(d.u.id),1):t_('Nivå {0}/{1}',lv(d.u.id),d.u.max))+' · '+upSub(d.u)+(padUrgent(d)?' · '+t_('fikser flaskehalsen'):'')}}
  if(pg&&pg.b&&S.money>=pg.b.cost-(S.paid['b:'+pg.b.id]||0))return{m:pg.m,p:pg.p,x:pg.b.x,y:pg.b.y,sub:pg.b.d?t_(pg.b.d):''};
- if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z);if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon: {0} {1}',padName(nb),kr(cost(nb)))}}
+ if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon: {0} {1}',padName(nb),kr(cost(nb)))}}
  const bt=buyTarget();
  if(bt){const d=bt.d;return{m:pg?pg.m:'',p:pg&&pg.p,x:d.x,y:d.y,k:'buy',sub:t_('Kjøp: {0} – {1}',padName(d),kr(Math.ceil(bt.left)))}}
  const cz=TG.filter(z=>z.cash>=10&&z.open()).sort((a,b)=>b.cash-a.cash)[0],rc=recommend();
@@ -209,7 +211,7 @@ function setCtl(k){if(G.ctl===k){G.ctl=null;toast(t_('Automatikken tar over igje
 /* walking up to a desk you tapped: take over when you get there */
 function ctlArrive(id){const d=ctlDesks().find(o=>o.id===id);if(!d||hyp(P.x-d.x,P.y-(d.y+STAND))>60)return;if(d.crane){if(!G.crane)toggleCrane()}else if(G.ctl!==d.id)setCtl(d.id)}
 /* a tap on a desk: take over (or hand back) when you stand at it, else walk there first */
-function deskTap(wx,wy){for(const d of ctlDesks()){if(!inR(wx,wy,d.x-24,d.y-16,48,36))continue;const here=hyp(P.x-d.x,P.y-(d.y+STAND))<60;
+function deskTap(wx,wy){for(const d of ctlDesks()){if(d.crane)continue;if(!inR(wx,wy,d.x-24,d.y-16,48,36))continue;const here=hyp(P.x-d.x,P.y-(d.y+STAND))<60;
   if(here){if(d.crane){const c=CRm[d.crane];if(canMan(c)&&(!G.crane||G.crane===c.id))toggleCrane()}else setCtl(d.id)}
   else if(!G.crane){if(G.ctl)G.ctl=null;if(goTo(d.x,d.y+STAND))G.go.arr=d.id}return true}return false}
 /* start walking (or steering the crane hook) to a world point */

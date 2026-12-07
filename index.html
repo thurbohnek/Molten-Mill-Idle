@@ -1792,8 +1792,8 @@ const EN={
  'Chargeringen er full':'The charging area is full','Ingen plass å levere':'Nowhere to deliver','Slaggpotta er full – ovnen står!':'Slag pot full – the furnace has stopped!',
  '1625 °C – KLAR!':'1625 °C – READY!','Klar for tapping! Gå på TAPP':'Ready to tap! Step on TAP','Charge {0}: {1} t stål':'Heat {0}: {1} t of steel','Kvalitet ×{0}':'Quality ×{0}',
  'Ben i kanalene: −{0} %':'Steel left in the runners: −{0}%','{0} støpeblokker':'{0} ingots',
- 'Malmkranen henter malm selv. Trykk STYR KRANEN for å kjøre den selv.':'The ore crane now fetches ore by itself. Tap DRIVE to drive it yourself.',
- 'Skrapkranen henter skrap selv. Trykk STYR KRANEN for å kjøre den selv (dobbel last).':'The scrap crane now fetches scrap by itself. Tap DRIVE to drive it yourself (double load).',
+ 'Malmkranen henter malm selv.':'The ore crane now fetches ore by itself.',
+ 'Skrapkranen henter skrap selv.':'The scrap crane now fetches scrap by itself.',
  '{0} – kjøpt!':'{0} – bought!','Ny ovn: {0}!':'New furnace: {0}!','Ingen ekstern energi – oksidasjonen gir varmen':'No external energy – oxidation supplies the heat',
  'tap-til-tap {0}':'tap-to-tap {0} in real life','trenger {0}':'needs {0}','Chargen: {0}–{1} % råjern, resten skrap':'The charge: {0}–{1}% hot metal, the rest scrap',
  'Ny råjernsovn: {0}!':'New iron furnace: {0}!','{0} er bygget!':'{0} is built!',
@@ -2929,7 +2929,8 @@ const CRANES=[
   drop(c){const a=c.pay||[];while(a.length&&nodeRoom('gjv')>0){const it=a.shift();NODE.gjv.in.push(it);rec('f:strang>gjv',it.t)}if(a.length)return false;c.pay=null;return true}})];
 const CRm=Object.fromEntries(CRANES.map(c=>[c.id,c]));
 Object.defineProperty(CRm.skrap,'n',{get:()=>CS()?'chargeringskran':'skrapkran'});
-const canMan=c=>c.built()&&(!c.man_ok||c.man_ok());
+/* the cranes always run by themselves: the player cannot drive them (owner's decision, Dec 2026) */
+const canMan=c=>false;
 function craneMove(c,tx,ty,dt,sp){const dx=tx-c.x,dy=ty-c.y,d=hyp(dx,dy);if(d<1)return 0;const s=min(d,sp*dt);c.x+=dx/d*s;c.y+=dy/d*s;return d-s}
 function updCrane(c,dt,ix,iy){if(!c.built()){c.man=false;return}const sp=c.spd()*(c.man?1.6:1),ht=c.ht?c.ht():.35;c.t+=dt;c.busy=(c.busy||0)*(1-min(1,dt*.2))+(c.state!=='idle'?min(1,dt*.2):0);
  if(c.id==='ose'){const q=LADLES.filter(l=>l.state==='await'&&ladleDest(l)).length-(c.state==='toPick'?1:0);G.oseQ=q>0?(G.oseQ||0)+dt:max(0,(G.oseQ||0)-dt*2);G.lwT=(G.lwT||0)+dt;if(G.lwT>8){G.ladleWait=(G.ladleWait||0)*.6+((G.lwAcc||0)/G.lwT)*.4;G.lwAcc=0;G.lwT=0}}
@@ -3335,10 +3336,10 @@ function padSub(d){switch(d.kind){case'up':{const u=d.u;if(u.person)return t_('H
  case'demol':return t_('+{0} t skrap',MBU[d.u].scrap);case'restart':return restartOK(d.u)?t_('Trengs nå'):t_('Låst')}return''}
 function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';kitBuy(d);
  if(d.kind==='up'){const u=d.u;nm=upName(u);S.lv[u.id]=lv(u.id)+1;
-  if(u.id==='yard2'){S.yard.y1=max(yardT(SRCm.y1),20);bakeFloor()}if(u.id==='malmkran'&&lv('malmkran')===1)toast(t_('Malmkranen henter malm selv. Trykk STYR KRANEN for å kjøre den selv.'));if(['kalk','o2','kull','koks','cowper'].indexOf(u.id)>=0)rebuildSolids();if(u.id==='malmkran'||u.id==='magkran'||u.id==='varm'||u.id==='rullkob'||u.id==='ktrans'||u.id==='kalk'||u.id==='o2'||u.id==='kull')bakeFloor();
+  if(u.id==='yard2'){S.yard.y1=max(yardT(SRCm.y1),20);bakeFloor()}if(u.id==='malmkran'&&lv('malmkran')===1)toast(t_('Malmkranen henter malm selv.'));if(['kalk','o2','kull','koks','cowper'].indexOf(u.id)>=0)rebuildSolids();if(u.id==='malmkran'||u.id==='magkran'||u.id==='varm'||u.id==='rullkob'||u.id==='ktrans'||u.id==='kalk'||u.id==='o2'||u.id==='kull')bakeFloor();
   if(u.id==='kanal')ST.kanal=max(ST.kanal,8);if(u.id==='hette')ST.hette=max(ST.hette,8);if(u.id==='kokup')S.kok.ready+=1;
   if(P3SOL[u.id]){rebuildSolids();bakeFloor()}if(u.id==='endless'&&lv('endless')===1)toast(t_('Den nederste strengen går nå rett inn i den endeløse linja – ingen kapping, kjøleseng eller oppvarmingsovn.'));
-  if(u.id==='kran'&&lv('kran')===1)toast(t_('Skrapkranen henter skrap selv. Trykk STYR KRANEN for å kjøre den selv (dobbel last).'))}
+  if(u.id==='kran'&&lv('kran')===1)toast(t_('Skrapkranen henter skrap selv.'))}
  else if(d.kind==='hire'){S.lv[d.h.id]=lv(d.h.id)+1;nm=hName(d.h)}
  else if(d.kind==='build'){const b=nextBuild();S.b[b.id]=1;S.ph++;nm=t_(b.n);onBuild(b)}
  else if(d.kind==='demol'){S.paid[key]=0;demolish(d.u);sfx('buy');buzz([20,30,20]);return}
@@ -3772,7 +3773,9 @@ function update(dt){
  /* a flung camera glides on and slows down (see flingFrom); it stops at the edge of the works */
  if(G.fling){const f=G.fling;if(END.on||G.mapOn||G.modal||G.crane||!G.free)G.fling=null;else{const k=Math.exp(-dt*1.5);cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(Math.hypot(f.vx,f.vy)*zoom<18)G.fling=null}}
  const fx0=cam.x,fy0=cam.y;
- if(END.on)endCam();else{cam.x=vw>=WW-WXL?(WW+WXL)/2:clamp(cam.x,WXL+vw/2-40,WW-vw/2+40);cam.y=vh>=WH+pt+pb?WH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,WH-vh/2+pb);}
+ if(END.on)endCam();else{cam.x=vw>=WW-WXL?(WW+WXL)/2:clamp(cam.x,WXL+vw/2-40,WW-vw/2+40);/* when the whole height fits between the top and bottom bars, the works sits still in the middle of them (no up/down play) */
+ const ht=HUDM.top/zoom,hb2=HUDM.bot/zoom;cam.y=vh-ht-hb2>=WH?WH/2+(hb2-ht)/2:vh>=WH+pt+pb?WH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,WH-vh/2+pb);}
+ if(!END.on&&UZ<uzMin()-.002)setUZ(UZ)
  if(G.fling){if(cam.x!==fx0)G.fling.vx=0;if(cam.y!==fy0)G.fling.vy=0}
  shake=max(0,shake-dt*10);shx=shake?rnd(-shake,shake):0;shy=shake?rnd(-shake,shake):0;
  setLoops();
@@ -3857,7 +3860,7 @@ function goal(){const pg=phaseGoal();let x=null,y=null,sub='';
  /* standing at an upgrade pad: what it does */
  {const d=PADS.find(d=>d.kind==='up'&&vis(d)&&near(P,d.x,d.y,40));if(d)return{m:pg?pg.m:'',p:pg&&pg.p,x:null,y:null,sub:padName(d)+' · '+(d.u.person?t_('Hjelpere {0} av {1}',lv(d.u.id),1):t_('Nivå {0}/{1}',lv(d.u.id),d.u.max))+' · '+upSub(d.u)+(padUrgent(d)?' · '+t_('fikser flaskehalsen'):'')}}
  if(pg&&pg.b&&S.money>=pg.b.cost-(S.paid['b:'+pg.b.id]||0))return{m:pg.m,p:pg.p,x:pg.b.x,y:pg.b.y,sub:pg.b.d?t_(pg.b.d):''};
- if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z);if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon: {0} {1}',padName(nb),kr(cost(nb)))}}
+ if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon: {0} {1}',padName(nb),kr(cost(nb)))}}
  const bt=buyTarget();
  if(bt){const d=bt.d;return{m:pg?pg.m:'',p:pg&&pg.p,x:d.x,y:d.y,k:'buy',sub:t_('Kjøp: {0} – {1}',padName(d),kr(Math.ceil(bt.left)))}}
  const cz=TG.filter(z=>z.cash>=10&&z.open()).sort((a,b)=>b.cash-a.cash)[0],rc=recommend();
@@ -3908,7 +3911,7 @@ function setCtl(k){if(G.ctl===k){G.ctl=null;toast(t_('Automatikken tar over igje
 /* walking up to a desk you tapped: take over when you get there */
 function ctlArrive(id){const d=ctlDesks().find(o=>o.id===id);if(!d||hyp(P.x-d.x,P.y-(d.y+STAND))>60)return;if(d.crane){if(!G.crane)toggleCrane()}else if(G.ctl!==d.id)setCtl(d.id)}
 /* a tap on a desk: take over (or hand back) when you stand at it, else walk there first */
-function deskTap(wx,wy){for(const d of ctlDesks()){if(!inR(wx,wy,d.x-24,d.y-16,48,36))continue;const here=hyp(P.x-d.x,P.y-(d.y+STAND))<60;
+function deskTap(wx,wy){for(const d of ctlDesks()){if(d.crane)continue;if(!inR(wx,wy,d.x-24,d.y-16,48,36))continue;const here=hyp(P.x-d.x,P.y-(d.y+STAND))<60;
   if(here){if(d.crane){const c=CRm[d.crane];if(canMan(c)&&(!G.crane||G.crane===c.id))toggleCrane()}else setCtl(d.id)}
   else if(!G.crane){if(G.ctl)G.ctl=null;if(goTo(d.x,d.y+STAND))G.go.arr=d.id}return true}return false}
 /* start walking (or steering the crane hook) to a world point */
@@ -4693,7 +4696,7 @@ function drawUpPads(){layoutPads();for(const d of PADS){const maks=padMaks(d);if
  else{ctx.setLineDash(row?[6,4]:[7,5]);ctx.lineDashOffset=RM?0:-T*20;ctx.strokeStyle=aff?C.hazard:bld?'rgba(111,183,255,.75)':'rgba(244,241,234,.5)';ctx.lineWidth=row?2.5:3;rr(-s,-s,2*s,2*s,rd);ctx.stroke();ctx.setLineDash([])}
  if(urg){/* FLASKEHALS badge: red corner dot with a white bar (no text) */ctx.fillStyle=C.danger;circ(s-2,-s+2,6.5);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(s-3,-s-1.5,2,5);ctx.fillRect(s-3,-s+4.5,2,2)}
  /* locked after a purchase: TRYKK on top (instead of the icon), the next price stays below */
- if(d.lock){const a=RM?1:.85+.15*Math.sin(T*6);ctx.globalAlpha=a;txt(t_('NESTE'),0,row?-7:-8,row?10:11,C.good,800);ctx.globalAlpha=1}
+ if(d.lock&&aff){/* NESTE only blinks when the next level is affordable */const a=RM?1:.85+.15*Math.sin(T*6);ctx.globalAlpha=a;txt(t_('NESTE'),0,row?-7:-8,row?10:11,C.good,800);ctx.globalAlpha=1}
  else if(row){ctx.save();ctx.translate(0,-7);ctx.scale(.8,.8);icon(d,0,0);ctx.restore()}else icon(d,0,-8);
  const lockR=d.kind==='restart'&&!restartOK(d.u),ct=lockR?t_('LÅST'):kr(Math.ceil(c-paid)),cl=ct.length-(NO_()?3:0);
  txt(pres?(aff?t_('KLAR'):'—'):ct,0,row?12:16,row?(cl>5?8.5:10):(cl>6?10:12),aff?C.hazard:C.ui,800);ctx.restore();
@@ -5586,9 +5589,9 @@ const IX={
   agv:['Transportvogn','En førerløs transportvogn henter ferdigvarer ved haugen og kjører dem til kjøperen eller til neste stasjon. Pengene går rett inn.','Transport car','A driverless transport car takes finished products from the pile to the buyer or to the next station. The money comes in at once.'],
   ctl_furnace:['Ovnspult','Herfra kjøres ovnen. Trykk på pulten (eller STYR) for å ta over: +10 % effekt, og den tapper straks når stålet er klart. Går du fra pulten, tar automatikken over igjen.','Furnace desk','The furnace is run from here. Tap the desk (or TAKE OVER) to take control: +10 % power, and it taps as soon as the steel is ready. Walk away and the automation takes over again.'],
   ctl_caster:['Strengpult','Herfra kjøres stranggjutingen. Ta over for +15 % støpefart så lenge du sitter her.','Caster desk','The continuous caster is run from here. Take over for +15 % casting speed while you sit here.'],
-  ctl_ladle:['Øsekranpult','Herfra kjører du øsekranen selv: trykk på pulten, så sender et trykk kroken dit.','Ladle-crane desk','Drive the ladle crane yourself from here: tap the desk, then a tap sends the hook there.'],
-  ctl_skrap:['Kranpult','Herfra kjører du skrapkranen selv (dobbel last). Kranførerne sitter her og i førerhuset.','Crane pulpit','Drive the scrap crane yourself from here (double load). The crane operators sit here and in the cab.'],
-  ctl_mag:['Kranpult','Herfra kjører du magnetkranen selv (dobbel last).','Crane pulpit','Drive the magnet crane yourself from here (double load).'],
+  ctl_ladle:['Øsekranpult','Herfra overvåkes øsekranen. Den kjører av seg selv.','Ladle-crane desk','The ladle crane is watched from here. It runs by itself.'],
+  ctl_skrap:['Kranpult','Kranførerne sitter her og i førerhuset. Skrapkranen kjører av seg selv.','Crane pulpit','The crane operators sit here and in the cab. The scrap crane runs by itself.'],
+  ctl_mag:['Kranpult','Herfra overvåkes magnetkranen. Den kjører av seg selv.','Crane pulpit','The magnet crane is watched from here. It runs by itself.'],
   pult:['Operatørpult','Operatørene styrer stasjonen herfra. Ingen bærer – kraner, bånd og transportvogner flytter alt.','Operator desk','The operators run the station from here. Nobody carries – cranes, conveyors and transport cars move everything.'],
   cr:['Kontrollrom','Ovnen, øsekranen og strengen kjøres herfra. Operatørene sitter ved pultene; du kan ta over en pult selv.','Control room','The furnace, the ladle crane and the caster are run from here. The operators sit at the desks; you can take over a desk yourself.'],
   mb:['','Lagt ned: kald, uten røyk og lys. Den koster litt i vedlikehold hvert minutt. Riv den for å frigjøre tomta og få litt skrap tilbake.','','Mothballed: cold, no smoke or light. It costs a little upkeep every minute. Demolish it to free the plot and get some scrap back.'],
@@ -5632,10 +5635,10 @@ const IX={
   door:['Slaggdør','Skumslagget renner hele tiden over terskelen i slaggdøra og ned i slagg-gropa. Oksygen og kull holder slagget skummende, så lysbuen er dekket.','Slag door','The foaming slag runs over the slag door sill all the time and down into the slag pit. Oxygen and carbon keep the slag foaming, so the arc stays covered.'],
   pit:['Slagg-grop','Slagget renner hit og stivner. En hjullaster tømmer gropa, og slagget selges som pukk. Full grop stopper ovnen!','Slag pit','The slag runs in here and solidifies. A wheel loader clears the pit, and the slag is sold as aggregate. A full pit stops the furnace!'],
   robot:['Temperaturrobot','Roboten henter en sonde med papphylse fra magasinet, skyver lansen inn gjennom slaggdøra og ned i badet i noen sekunder, leser temperaturen og slipper den brente sonden i en kasse.','Temperature robot','The robot takes a probe with a cardboard sleeve from the magazine, pushes the lance in through the slag door into the bath for a few seconds, reads the temperature and drops the burnt probe in a bin.'],
-  crane:['Chargeringskran','Traverskran med stor løftemagnet. Den henter skrap i skrapplassen og legger løftene jevnt langs chargeringsseksjonen – ingen trenger å bære skrap. Du kan styre den selv for dobbel last.','Charging crane','An overhead crane with a big lifting magnet. It takes scrap from the yard and lays the lifts evenly along the charging section – nobody needs to carry scrap. Drive it yourself for a double load.']},
+  crane:['Chargeringskran','Traverskran med stor løftemagnet. Den henter skrap i skrapplassen og legger løftene jevnt langs chargeringsseksjonen – ingen trenger å bære skrap.','Charging crane','An overhead crane with a big lifting magnet. It takes scrap from the yard and lays the lifts evenly along the charging section – nobody needs to carry scrap.']},
  crane:{
-  skrap:['Traverskran med løftemagnet som henter skrap av seg selv. Du kan styre den selv for dobbel last.','An overhead crane with a lifting magnet that fetches scrap by itself. Drive it yourself for a double load.'],
-  malm:['Gripekran som flytter malm til skipet av seg selv. Du kan styre den selv for dobbel last.','A grab crane that moves ore to the skip by itself. Drive it yourself for a double load.'],
+  skrap:['Traverskran med løftemagnet som henter skrap av seg selv.','An overhead crane with a lifting magnet that fetches scrap by itself.'],
+  malm:['Gripekran som flytter malm til skipet av seg selv.','A grab crane that moves ore to the skip by itself.'],
   ose:['Øsekranen løfter fulle øser fra tappen til øseovnen og støpingen, og tomme øser tilbake.','The ladle crane lifts full ladles from the tap to the ladle furnace and casting, and empty ones back.'],
   mag:['Magnetkran som løfter emner fra kjølesenga til gjennomvarmingsovnen.','A magnet crane that lifts billets from the cooling bed to the reheating furnace.']}};
 /* every reserve plot shares one text */
@@ -6104,8 +6107,10 @@ setInterval(save,4000);document.addEventListener('visibilitychange',()=>{if(docu
 function resize(){const r=stage.getBoundingClientRect();cssW=max(200,r.width);cssH=max(300,r.height);dpr=min(2,window.devicePixelRatio||1);
  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);BZ=clamp(min(cssW/400,cssH/1000),.6,1.3);zoom=BZ*UZ}
 /* player zoom: pinch, mouse wheel, +/- keys or the menu buttons; remembered per device */
-let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.45,1.9)}catch(e){}
-function setUZ(v){UZ=clamp(v,.45,1.9);zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=.46;if(b)b.disabled=UZ>=1.89}
+let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,1.9)}catch(e){}
+/* zoom out as far as it takes to see the whole works between the top and bottom bars (never less than .45 of the base zoom) */
+function uzMin(){const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return min(.45,fit/BZ)}
+function setUZ(v){UZ=clamp(v,uzMin(),1.9);zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=1.89}
 {let pin=null;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  cv.addEventListener('touchstart',e=>{if(e.touches.length===2&&!G.mapOn){pin={d:D(e.touches),z:UZ};J.on=false;G.fling=null;e.preventDefault()}},{passive:false});
  cv.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();setUZ(pin.z*D(e.touches)/max(1,pin.d))}},{passive:false});

@@ -29,7 +29,7 @@ for(const b of['eaf1','uhp','consteel','kai']){const W=setup(b),S=W.S,P=W.P;cons
  W.goTo(fd.x,fd.y+300);for(let i=0;i<30*3;i++)W.update(DT);ok(W.G.ctl==null,tag+': walking away hands control back');
  /* walking to a desk by tapping it from afar, then the crane pulpit */
  P.x=fd.x;P.y=fd.y+260;W.G.go=null;W.deskTap(fd.x,fd.y);for(let i=0;i<30*6&&W.G.ctl!=='furnace';i++)W.update(DT);ok(W.G.ctl==='furnace',tag+': tap from afar walks there and takes over');
- const sp=W.ctlDesks().find(d=>d.id==='skrap');W.G.ctl=null;P.x=sp.x;P.y=sp.y+30;W.G.go=null;W.deskTap(sp.x,sp.y);ok(W.G.crane==='skrap',tag+': the crane pulpit takes over the scrap crane');W.toggleCrane();ok(!W.G.crane,tag+': and hands it back');
+ const sp=W.ctlDesks().find(d=>d.id==='skrap');W.G.ctl=null;P.x=sp.x;P.y=sp.y+30;W.G.go=null;W.deskTap(sp.x,sp.y);W.toggleCrane();ok(!W.G.crane&&!W.CRm.skrap.man,tag+': the crane pulpit does not take over the scrap crane (cranes always run by themselves)');
  ok(W.workAvail(),tag+': the control room counts as work');
  ok(W.I18N_MISS.size===0,tag+': no missing strings')}
 console.log(bad?'FAIL':'PASS');process.exitCode=bad?1:0;

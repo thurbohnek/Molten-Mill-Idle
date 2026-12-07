@@ -29,12 +29,9 @@ const ws=async(x,y)=>p.evaluate(([x,y])=>{const r=window.__smelt.ws(x,y);return[
  await p.keyboard.press('Equal');await p.waitForTimeout(50);const s2=await S();ok(s2.zoom>s.zoom,'+ key zooms in');await p.keyboard.press('Minus');await p.waitForTimeout(50);ok((await S()).zoom<s2.zoom,'- key zooms out')}
 /* 6: arrow keys walk */
 {const a=await S();await p.keyboard.down('ArrowLeft');await p.waitForTimeout(400);await p.keyboard.up('ArrowLeft');await p.waitForTimeout(50);const s=await S();ok(s.x<a.x-20,`arrow key walks left (${a.x} → ${s.x})`)}
-/* 7: K toggles the crane inside its zone; a tap sends the hook there (not the player); K again releases */
-{await p.evaluate(()=>{const W=window.__smelt;W.P.x=300;W.P.y=700;W.G.go=null;for(let i=0;i<10;i++)W.update(1/60)});await p.keyboard.press('KeyK');await p.waitForTimeout(50);let s=await S();ok(s.crane==='skrap','K takes over the scrap crane: '+s.crane);
- const y0=await p.evaluate(()=>window.__smelt.CRm.skrap.y);const [sx,sy]=await ws(300,y0+160);await tp('touchStart',[[box.x+sx,box.y+sy]]);await p.waitForTimeout(60);await tp('touchEnd',[]);await p.waitForTimeout(1500);
- const cr=await p.evaluate(()=>[window.__smelt.CRm.skrap.y,window.__smelt.P.y]);
- ok(cr[0]>y0+60&&Math.abs(cr[1]-700)<3,`a tap steers the crane, not the player (crane y ${y0.toFixed(0)} → ${cr[0].toFixed(0)}, player y ${cr[1].toFixed(0)})`);
- await p.keyboard.press('KeyK');await p.waitForTimeout(50);ok(!(await S()).crane,'K releases the crane');ok(await p.evaluate(()=>!document.getElementById('craneBtn').hidden),'the crane button is visible in the zone')}
+/* 7: the cranes cannot be driven: K inside the crane zone does nothing, a tap still walks, no crane button */
+{await p.evaluate(()=>{const W=window.__smelt;W.P.x=300;W.P.y=700;W.G.go=null;for(let i=0;i<10;i++)W.update(1/60)});await p.keyboard.press('KeyK');await p.waitForTimeout(50);let s=await S();ok(!s.crane,'K does not take over the crane: '+s.crane);
+ ok(await p.evaluate(()=>{const b=document.getElementById('craneBtn');return b.hidden||b.textContent.indexOf('kran')<0&&b.textContent.indexOf('rane')<0}),'no crane button in the crane zone')}
 /* 8: HUD buttons */
 {await p.click('#mapBtn');ok(await p.evaluate(()=>window.__smelt.G.mapOn),'map button opens the map');await p.click('#mapClose');ok(await p.evaluate(()=>!window.__smelt.G.mapOn),'close button closes it');
  await p.click('#menuBtn');ok(await p.evaluate(()=>document.getElementById('menu').classList.contains('on')),'menu button opens the menu');await p.keyboard.press('Escape');ok(await p.evaluate(()=>!document.getElementById('menu').classList.contains('on')),'Escape closes it')}

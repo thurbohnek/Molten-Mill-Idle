@@ -15,8 +15,8 @@ function fresh(){H.store.clear();delete global.__smeltOn;const W=H.boot();W.S.he
 /* 1: scrap crane covers the scrap route (SM era) */
 {const W=fresh();W.build('sm');W.setLv('kalk',10);W.setLv('kran',20);W.setLv('yard',15);W.hire('skrap',3);W.setLv('operator',1);
  watch(W,180,null,'skrapkran',{post:1,cab:1});
- /* manual control: the crane driver leaves the cab and watches at the desk */
- W.P.x=300;W.P.y=600;W.toggleCrane();let c2=0;for(let k=0;k<30*10;k++){W.update(DT);for(const h of W.helpers)if(W.inCab(h))c2++}ok(W.G.crane==='skrap'&&c2===0,'manual crane: nobody drawn in the cab while the player steers');W.toggleCrane()}
+ /* the player cannot drive the crane (Dec 2026): standing at it and pressing K leaves it on auto */
+ W.P.x=300;W.P.y=600;W.toggleCrane();for(let k=0;k<30;k++)W.update(DT);ok(!W.G.crane&&!W.CRm.skrap.man,'the crane cannot be taken over by the player')}
 /* 2: ore crane + torpedo cars in the LD era: the ore/pig carriers */
 {const W=fresh();W.build('ld');for(const[id,n]of Object.entries({kalk:12,o2:12,malmkran:14,malmtog:14,skip:10,torp:8,torpn:2,koks:15,cowper:15,rjsize:6,operator:1,slaggbil:1,ladle:2}))W.setLv(id,n);W.hire('rj',3);W.hire('ovn',2);
  watch(W,180,(W)=>{W.S.chg=W.chgCap()},'malmkran + torpedovogner',{post:1,cab:1})}
