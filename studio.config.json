@@ -5,6 +5,7 @@
   "fullName": "Molten Mill Idle: Steel Tycoon",
   "storagePrefix": "molten.",
   "version": "1.0.5",
+  "webPlay": false,
   "background": "#0b0d12",
   "intro": true,
   "game": {
@@ -24,6 +25,7 @@
   },
   "android": {
     "package": "app.grane.molten",
+    "playLive": false,
     "orientation": "portrait"
   },
   "urlScheme": "moltenmill",
