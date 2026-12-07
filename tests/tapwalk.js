@@ -16,7 +16,7 @@ await p.touchscreen.tap(sx-110,sy+140);await p.waitForTimeout(150);let s1=await 
 await p.screenshot({path:require('os').tmpdir()+'/tapwalk_path.png'});
 await p.waitForTimeout(3000);let s2=await st();ok(!s2.go&&Math.hypot(s2.P[0]-s0.P[0],s2.P[1]-s0.P[1])>60,'player walked and arrived '+JSON.stringify(s2.P));
 // swipe pans camera
-const cs=await st();await p.mouse.move(sx,sy);await p.mouse.down();for(let i=1;i<=10;i++){await p.mouse.move(sx-i*15,sy-i*8);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(300);
+const cs=await st();await p.mouse.move(sx,sy);await p.mouse.down();for(let i=1;i<=10;i++){await p.mouse.move(sx-i*15,sy-i*8);await p.waitForTimeout(16)}await p.waitForTimeout(200);await p.mouse.up();/* held still before letting go: no fling */await p.waitForTimeout(300);
 let s3=await st();ok(s3.free&&Math.hypot(s3.cam[0]-cs.cam[0],s3.cam[1]-cs.cam[1])>60,'swipe moves the camera '+JSON.stringify(cs.cam)+' -> '+JSON.stringify(s3.cam));
 ok(Math.hypot(s3.P[0]-cs.P[0],s3.P[1]-cs.P[1])<5,'swipe does not move the player');
 await p.waitForTimeout(800);let s4=await st();ok(Math.hypot(s4.cam[0]-s3.cam[0],s4.cam[1]-s3.cam[1])<3,'camera stays after the swipe');
