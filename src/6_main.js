@@ -65,9 +65,16 @@ function save(){S.t=Date.now();
  const fch=F.ch?(F.ch.hm!=null?F.ch.s+F.ch.hm:F.ch.done?0:F.ch.amt):0;
  const out=Object.assign({},S,{pp:{x:Math.round(P.x),y:Math.round(P.y),stack:P.stack.map(packS)},piles,nodes,store,cash,kok,F:{bath:(F.state==='tapping'?max(0,F.bath-F.tapAmt):F.bath)+(F.hmCh?F.hmCh.amt:0),solid:F.solid+fch,scIn:F.state==='tapping'?0:F.scIn+(F.ch&&F.ch.hm!=null?F.ch.s:0),hmIn:F.state==='tapping'?0:F.hmIn+(F.ch&&F.ch.hm!=null?F.ch.hm:0)+(F.hmCh?F.hmCh.amt:0)}/* a save during tapping stores the bath after the tap, so the new heat starts with nothing charged */,rj:{ore:S.rj.ore,hearth:max(0,hearth)},torp:[]});
  try{localStorage.setItem(KEY,JSON.stringify(out))}catch(e){}}
-setInterval(save,4000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
-function resize(){const r=stage.getBoundingClientRect();cssW=max(200,r.width);cssH=max(300,r.height);dpr=min(2,window.devicePixelRatio||1);
- cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);BZ=clamp(min(cssW/400,cssH/1000),.6,1.3);zoom=BZ*UZ}
+/* save every 15 s, and always when the app is hidden or closed. The listener runs in the capture phase so it fires before the
+   kit's cloud upload on hide, which then carries this save instead of one up to 15 s old. */
+setInterval(save,15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=Date.now()}else backPay()},true);
+/* money while away in the same session: the loop stops while the app is in the background, so coming back after more than a minute pays
+   what an offline start would have paid (same formula as the offline earnings at start-up) */
+function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play')return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
+ const add=floor(S.rate*min(s,7200)*.3);if(add<=0)return;S.money+=add;earn(add);toast(t_('Mens du var borte: +{0}',kr(add)));save()}addEventListener('pagehide',save);
+/* resize only when the size really changed (the address bar on phones fires many events; setting cv.width clears the canvas) */
+function resize(){const r=stage.getBoundingClientRect(),w=max(200,r.width),h=max(300,r.height),d=min(2,window.devicePixelRatio||1);if(resize.ok&&w===cssW&&h===cssH&&d===dpr)return;resize.ok=1;cssW=w;cssH=h;dpr=d;
+ cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);BZ=clamp(min(cssW/400,cssH/1000),.6,1.3);zoom=BZ*UZ;if(typeof setUZ==='function'&&G.mode==='play')try{setUZ(UZ)}catch(e){}}
 /* player zoom: pinch, mouse wheel, +/- keys or the menu buttons; remembered per device */
 let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,1.9)}catch(e){}
 /* zoom out as far as it takes to see the whole works between the top and bottom bars (never less than .45 of the base zoom) */
@@ -80,13 +87,16 @@ function setUZ(v){UZ=clamp(v,uzMin(),1.9);zoom=BZ*UZ;try{localStorage.setItem('m
  cv.addEventListener('wheel',e=>{if(G.mapOn)return;e.preventDefault();setUZ(UZ*Math.exp(-(e.deltaMode===1?e.deltaY*16:e.deltaY)*(e.ctrlKey?.01:.0015)))},{passive:false})}
 applyLangDom();resize();setUZ(UZ);addEventListener('resize',resize);try{new ResizeObserver(resize).observe(stage)}catch(e){}
 syncMenu();
-let last=performance.now();
-function frame(now){const dt=min(.05,max(0,(now-last)/1000));last=now;
- try{if(G.mode==='intro'){if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}}else{if(!G.dbgPause&&dt>0)update(dt);draw()}}catch(err){console.error(err)}
- requestAnimationFrame(frame)}
+let last=performance.now(),lastIn=performance.now();
+/* frame pacing (battery): at most 60 fps (120 Hz phones would run twice as often), 30 fps after 15 s without a touch or key while the camera
+   is still, and the plant is not drawn while the opaque map covers it (the simulation keeps running) */
+for(const ev of['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(ev,()=>{lastIn=performance.now()},{capture:true,passive:true});
+const frameGap=now=>(now-lastIn>15000&&!G.fling&&!END.on&&!G.go)?1000/30-2:1000/60-2;
+function frame(now){requestAnimationFrame(frame);if(now-last<frameGap(now))return;const dt=min(.05,max(0,(now-last)/1000));last=now;
+ try{if(G.mode==='intro'){if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}}else{if(!G.dbgPause&&dt>0)update(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}}}catch(err){console.error(err)}}
 requestAnimationFrame(frame);
 /* test hook (harmless in production) */
-window.__smelt={get S(){return S},t_,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
+window.__smelt={get S(){return S},t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
  build:id=>{const i=BUILDS.findIndex(b=>b.id===id);for(let k=S.ph;k<=i;k++){S.b[BUILDS[k].id]=1;S.ph=k+1;onBuild(BUILDS[k])}},
  hire:(st,n)=>{S.lv[HIRE[st].id]=n;syncHelpers()},setLv:(id,n)=>{const k0=lv('kokup');S.lv[id]=n;syncHelpers();syncLadles();if(id==='kokup')S.kok.ready=max(0,S.kok.ready+n-k0);/* as buying: one mould per level */if(id==='yard2'||id==='magkran'||id==='varm')bakeFloor()},
  collide,SOLIDS:()=>SOLIDS,blockedPt,field,rebuildNav,rebuildSolids,bakeFloor,POS,WW,QX,QY,START:POS.start,SUPN,PR,PRK,ROUTES,startTap,tapLadle,potMax,slotsMax,cam,setZoom:z=>{zoom=z},padLab,zonePlate,plateW,B_,lv,CY,cashAt,prodOn,ROLL,get zoom(){return zoom},ws,nextBuild,nodeRoom,yardT,PADPOS,inZone,SY,layoutPads,padShown,padMaks,padUrgent,upOpen,upAvail,routeWork,POSTS,inCab,postCrane,TAPDESK,UPROW,HIREPOS,padTitle,TUR,armPt,setUZ,CSB,CSG,CSN,TROB:()=>TROB,csSum,csLim,csCap,csX,csI,CSI1,csGasT,craneLift,beltRate,kwh,eraLayout,LAY5,TROBP,CS:()=>({chg:+S.chg.toFixed(1),cap:+chgCap().toFixed(1),v:+CSB.v.toFixed(1),vmax:+CSB.vmax.toFixed(1),feed:+CSB.feed.toFixed(2),pre:Math.round(CSB.pre),lim:csLim(),rob:TROB.n,crane:CRm.skrap.state}),pause:v=>{G.dbgPause=!!v},get RM(){return RM},setRM:v=>{RM=!!v}};

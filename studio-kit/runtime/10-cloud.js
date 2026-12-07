@@ -73,7 +73,7 @@
     try{const d=C.snapshot(),str=JSON.stringify(d);
       if(str===C.last||str.length>500000||!Object.keys(d).length)return false;
       const s=await C.session();
-      const r=await C.rest('studio_saves?on_conflict=game,user_id&select=restore_code',{method:'POST',prefer:'resolution=merge-duplicates,return=representation',keepalive:!!keepalive,
+      const r=await C.rest('studio_saves?on_conflict=game,user_id&select=restore_code',{method:'POST',prefer:'resolution=merge-duplicates,return=representation',keepalive:!!keepalive&&str.length<60000,
         body:{game:S.cfg.id,user_id:s.uid,data:d,updated_at:new Date().toISOString()}});
       C.last=str;C.lastCore=core(d);if(r&&r[0]&&r[0].restore_code)C.code=r[0].restore_code;
       S.emit('saved');return true;
