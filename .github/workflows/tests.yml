@@ -1,0 +1,32 @@
+# Runs the game's tests on every push to main (and by hand). Red here = fix before building the apps.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'build.sh', 'package.json', 'studio.config.json', 'studio-kit/runtime/**']
+  workflow_dispatch:
+
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Simulation tests (npm test)
+        run: npm test
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Playwright
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: sh build.sh && npm run test:browser

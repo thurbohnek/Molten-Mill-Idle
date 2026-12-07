@@ -4,7 +4,7 @@
   "name": "Molten Mill",
   "fullName": "Molten Mill Idle: Steel Tycoon",
   "storagePrefix": "molten.",
-  "version": "1.0.2",
+  "version": "1.0.5",
   "background": "#0b0d12",
   "intro": true,
   "game": {
@@ -15,7 +15,7 @@
   },
   "ios": {
     "bundleId": "app.grane.molten",
-    "appStoreId": "",
+    "appStoreId": "6840620942",
     "deviceFamily": "1",
     "phoneOrientations": [
       "Portrait"

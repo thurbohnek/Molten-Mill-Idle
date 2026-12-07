@@ -810,6 +810,7 @@ function draw(){
  for(const h of helpers)if(inCab(h)){const c=postCrane(h.r);if(!inView(c.x,c.y,40))continue;/* the crane driver in the cab */ctx.fillStyle=ROUTES[h.r].col;circ(c.x+5,c.y-3,4.2);ctx.fill();ctx.fillStyle='#f8f6ee';circ(c.x+5,c.y-5,3.2);ctx.fill();ctx.fillStyle='rgba(159,208,255,.55)';ctx.fillRect(c.x-10,c.y-7,8,5)}
  ctx.restore();
  /* glow pass */
+ PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  ctx.globalCompositeOperation='lighter';
  {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1;glowC(F.x,F.y,170*F.flick,C.molten,.22*heatK);

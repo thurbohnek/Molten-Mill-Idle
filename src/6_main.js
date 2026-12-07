@@ -100,6 +100,9 @@ window.__smelt={get S(){return S},t_,startEnding,endClose,END,endDone,setLang,ge
   if(e>=7&&!ldRun()&&era()<8){if(!mbOn('ld')&&mbSt('ld')!=='gone')mbSync();startESF()}
   if(e>=8)bl('hold');if(e>=9){bl('pls');if(era()===8)startPlasma()}if(e>=10)bl('ind')},
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard});
+/* the test hook stays out of the published game and the apps: only file:, localhost (not the apps' own localhost) or Studio.dev(true) */
+try{const l=window.location,nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+ if(nat||(l&&l.protocol&&l.protocol!=='file:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(l.hostname)&&localStorage.getItem('molten.kit.dev')!=='1'))delete window.__smelt}catch(e){}
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>

@@ -4,9 +4,9 @@
 const H=require('./harness6.js');const DT=1/30;let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++};
 function watch(W,sec,keep,label,opt){opt=opt||{};const st=new Map();let worst=0,worstH='',posted=0,cab=0,lastPick=new Map(),longNoWork=0;
  for(let k=0;k<30*sec;k++){if(keep)keep(W,k);W.update(DT);if(k%30===0)W.draw();
-  for(const h of W.helpers){const at=h.state==='post'||h.state==='toPost';const idleNow=!h.moving&&!h.stack.length&&!at;
+  for(const h of W.helpers){const at=h.state==='post'||h.state==='toPost';const idleNow=!h.agv&&!h.moving&&!h.stack.length&&!at;/* driverless cars wait at their pick-up spot – that is fine */
    const v=idleNow?(st.get(h)||0)+DT:0;st.set(h,v);if(v>worst){worst=v;worstH=h.r+'#'+h.i+':'+h.state}
-   if(h.stack.length||at||h.moving&&h.state==='toTgt')lastPick.set(h,k*DT);const lp=lastPick.has(h)?lastPick.get(h):0;if(k*DT-lp>longNoWork)longNoWork=k*DT-lp;
+   if(h.agv||h.stack.length||at||h.moving&&h.state==='toTgt')lastPick.set(h,k*DT);const lp=lastPick.has(h)?lastPick.get(h):0;if(k*DT-lp>longNoWork)longNoWork=k*DT-lp;
    if(h.state==='post')posted++;if(W.inCab(h))cab++}}
  console.log(label,'· worst idle off-station',worst.toFixed(1),'s',worstH,'· helper-frames at desk',posted,'in cab',cab,'· longest without carrying or post',longNoWork.toFixed(1),'s');
  ok(worst<=5,label+': no helper idle off-station > 5 s ('+worst.toFixed(1)+' s)');ok(longNoWork<=25,label+': no helper drifts > 25 s without work or post ('+longNoWork.toFixed(1)+' s)');

@@ -3,9 +3,9 @@
 <html lang="en">
 <head>
 <!--studio-kit:start--><meta name="studio-game" content="molten">
-<meta name="studio-version" content="1.0.2">
+<meta name="studio-version" content="1.0.5">
 <meta name="studio-native" content="">
-<meta name="studio-kit" content="1.3.1"><!--studio-kit:end-->
+<meta name="studio-kit" content="1.3.2"><!--studio-kit:end-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
@@ -130,7 +130,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 .mscroll{flex:1 1 auto;min-width:0;min-height:0;overflow:auto;cursor:grab;overscroll-behavior:contain;border-radius:12px;background:#0f1218;border:1px solid rgba(255,255,255,.08);-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
 .mscroll svg{display:block;height:100%;width:auto;max-width:none;min-height:240px}
 @media (min-aspect-ratio:4/3){#mapov.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,36%);grid-template-rows:auto auto minmax(0,1fr)}.mtop,.msum{grid-column:1/-1}.mwrap{grid-row:3;min-height:0}.mpanel{grid-row:3;max-height:none;min-height:0}.mscroll svg{min-height:0}}
-.mscroll .node{cursor:pointer}.mscroll .node.sel .nb{stroke:var(--hazard);stroke-width:2.5}.mscroll .node:focus{outline:none}.mscroll .node:focus-visible .nb{stroke:var(--hazard);stroke-width:3}
+.msum .mnote{color:#7d8590;font-size:11px}.mscroll .node{cursor:pointer}.mscroll .node.sel .nb{stroke:var(--hazard);stroke-width:2.5}.mscroll .node:focus{outline:none}.mscroll .node:focus-visible .nb{stroke:var(--hazard);stroke-width:3}
 .mscroll .flow{animation:dash 1.1s linear infinite}@keyframes dash{to{stroke-dashoffset:-16}}
 .mscroll .pulse{animation:pul 1.4s ease-in-out infinite}@keyframes pul{50%{opacity:.35}}
 .mpanel{flex:0 0 auto;max-height:42%;overflow-y:auto;overscroll-behavior:contain;background:#11141a;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;font-size:13px;font-variant-numeric:tabular-nums}
@@ -257,7 +257,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <div id="info" role="status" aria-live="polite"><b id="infoT"></b><p id="infoP"></p><p class="n" id="infoN"></p></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div></div>
-<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"molten","name":"Molten Mill","fullName":"Molten Mill Idle: Steel Tycoon","storagePrefix":"molten.","version":"1.0.2","background":"#0b0d12","intro":true,"ios":{"bundleId":"app.grane.molten","appStoreId":"","deviceFamily":"1","phoneOrientations":["Portrait"],"trackingText":"Your data will be used to show you more relevant ads. The game stays free either way."},"android":{"package":"app.grane.molten","orientation":"portrait"},"urlScheme":"moltenmill","site":{"live":"https://studio.grane.app/molten/","legal":"https://studio.grane.app/molten/"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"revenuecat":{"ios":"appl_TVTxzidcEiUsbhzlhXKOUHPepvS","android":"goog_uBjufKnvzJTibSOcxzuvjUqGVQC"},"products":{"consumable":[],"oneTime":["molten_income2x"]},"admob":{"test":false,"iosAppId":"ca-app-pub-8561246068204270~9052111393","androidAppId":"ca-app-pub-8561246068204270~1775597463","rewardedIos":"ca-app-pub-8561246068204270/2594514259","interstitialIos":"ca-app-pub-8561246068204270/9822512401","rewardedAndroid":"ca-app-pub-8561246068204270/9051452259","interstitialAndroid":"ca-app-pub-8561246068204270/5876187675"},"screen":{"baseWidth":430,"baseHeight":860,"maxZoom":2.6,"tinyCover":true},"modules":["intro","stats","cloud","flags","age","ads","iap"],"iconBackground":"#180D0A"};
+<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"molten","name":"Molten Mill","fullName":"Molten Mill Idle: Steel Tycoon","storagePrefix":"molten.","version":"1.0.5","background":"#0b0d12","intro":true,"ios":{"bundleId":"app.grane.molten","appStoreId":"6840620942","deviceFamily":"1","phoneOrientations":["Portrait"],"trackingText":"Your data will be used to show you more relevant ads. The game stays free either way."},"android":{"package":"app.grane.molten","orientation":"portrait"},"urlScheme":"moltenmill","site":{"live":"https://studio.grane.app/molten/","legal":"https://studio.grane.app/molten/"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"revenuecat":{"ios":"appl_TVTxzidcEiUsbhzlhXKOUHPepvS","android":"goog_uBjufKnvzJTibSOcxzuvjUqGVQC"},"products":{"consumable":[],"oneTime":["molten_income2x"]},"admob":{"test":false,"iosAppId":"ca-app-pub-8561246068204270~9052111393","androidAppId":"ca-app-pub-8561246068204270~1775597463","rewardedIos":"ca-app-pub-8561246068204270/2594514259","interstitialIos":"ca-app-pub-8561246068204270/9822512401","rewardedAndroid":"ca-app-pub-8561246068204270/9051452259","interstitialAndroid":"ca-app-pub-8561246068204270/5876187675"},"screen":{"baseWidth":430,"baseHeight":860,"maxZoom":2.6,"tinyCover":true},"modules":["intro","stats","cloud","flags","age","ads","iap"],"iconBackground":"#180D0A"};
 /* ===== Studio.grane kit: core =====
    One global, `Studio`, shared by every Studio.grane game. The build (build/studio-build.mjs) puts
    window.STUDIO_CONFIG (from studio.config.json) in front of these files.
@@ -266,7 +266,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   const cfg=window.STUDIO_CONFIG||{};
   const S=window.Studio=window.Studio||{};
   S.cfg=cfg;
-  S.kitVersion='1.3.1';
+  S.kitVersion='1.3.2';
   S.demo=!!window.STUDIO_DEMO;
 
   /* ---- platform ---- */
@@ -2305,7 +2305,10 @@ const fc2=document.createElement('canvas');fc2.width=(OUTX-WX0)*FS;fc2.height=(W
 /* which zone plot is next to be built (only that one is shown before it exists) */
 const nextBuild=()=>{const b=BUILDS[S.ph]||null;return b&&b.after&&!b.after()?null:b};/* Phase 5: a plot build waits for the era before it */
 const zoneShown=z=>(z.rj&&!rjGone())||(z.mbu&&mbOn(z.mbu))||zoneBuilt(z)||(nextBuild()&&ZN[nextBuild().z]===z)||(z.id==='gjv'||z.id==='vv')&&nextBuild()&&nextBuild().id==='vv'||(z.id==='salg2'&&nextBuild()&&nextBuild().id==='stel');
-function zonePlate(z){const nb=nextBuild(),built=zoneBuilt(z);let t=t_(z.n);if(z.id==='ovn')t=t_('STÅLVERK')+' · '+t_(E_().k);if(z.id==='rj')t=t_('RÅJERNSVERK')+' · '+t_(rjEra()?'EL-OVN':'MASOVN');
+/* the goal banner floats over the top of the screen: a zone name under it slides down to just below it (PLB = banner in world units, set each frame) */
+let PLB=null;
+function zonePlate(z){const p=zonePlate0(z);if(PLB&&p.y<PLB.y&&PLB.y<z.y1-60&&p.x<PLB.x1&&p.x+plateW(p)>PLB.x0)p.y=PLB.y;return p}
+function zonePlate0(z){const nb=nextBuild(),built=zoneBuilt(z);let t=t_(z.n);if(z.id==='ovn')t=t_('STÅLVERK')+' · '+t_(E_().k);if(z.id==='rj')t=t_('RÅJERNSVERK')+' · '+t_(rjEra()?'EL-OVN':'MASOVN');
  if(z.rj&&rjClosed())return{t:t_(z.n)+' · '+t_('NEDLAGT'),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#6b7079'};
  if(z.mbu&&mbOn(z.mbu))return{t:t_('LAGT NED')+' · '+t_(z.n),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#8d96a3'};
  if(z.mbp){const u=MBK.find(k=>mbOn(k)&&S.mb[k].p===z.id);return{t:t_('LAGT NED')+' · '+(u?mbName(u).toUpperCase():''),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#8d96a3'}}
@@ -4057,7 +4060,7 @@ function renderMap(){if(!G.mapOn)return;const money=MMODE==='money',FN='font-fam
   if(!built){h+=`<g class="node" data-id="${id}" tabindex="0" role="button" aria-label="${t_(o.n)}, ${t_('neste bygg')}"><rect class="nb" x="${x}" y="${y}" width="${w}" height="${hh}" rx="10" fill="none" stroke="rgba(244,241,234,.35)" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${o.x}" y="${o.y-4}" text-anchor="middle" fill="#a7adb7" font-size="11" font-weight="700" ${FN}>${t_(o.n)}</text><text x="${o.x}" y="${o.y+12}" text-anchor="middle" fill="#7d8590" font-size="9.5" ${FN}>${t_('neste · {0}',kr(nb.cost))}</text></g>`;continue}
   const st=id==='salg'?null:mStat(id),bad=st&&st.lv===2,amb=st&&st.lv===1;let stat;
   if(sup){const cap=(o.rj?rjSupCap(id):supCap(id))*60,lim=o.rj?RJ.lim===id:F.lim===id,need=(o.rj?RJ.rp:F.rp)*60;stat=money?t_('{0} drift',kr(0,'/min')):lim?tf(cap)+' < '+tf(need)+' t/min':tf(rate('s:'+id))+' / '+tf(cap)+' t/min'}
-  else if(o.sale)stat='';else if(money){const va=nodeVA(id).va;stat=(va>=0?'+':'')+kr(va,'/min')}else{let out=0;for(const e of MEDG)if(e[0]===id)out+=edgeV(e);stat=t_('ut {0} t/min',tf(out))}
+  else if(o.sale)stat='';else if(money){const v=nodeVA(id),va=v.va;stat=v.vin<.5&&v.vout<.5?'—':(va>=0?'+':'')+kr(va,'/min')}else{let out=0;for(const e of MEDG)if(e[0]===id)out+=edgeV(e);stat=t_('ut {0} t/min',tf(out))}
   const sc=money?(sup?'#a7adb7':nodeVA(id).va>=0?'#5fd38d':'#ff6b5a'):'#a7adb7',fill=bad?'#2a1414':sup?'#151a22':'#1b2029',stc=bad?'#ff6b5a':amb?'rgba(245,197,24,.7)':sup?'rgba(255,255,255,.18)':'rgba(255,255,255,.22)';
   h+=`<g class="node${sel?' sel':''}" data-id="${id}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${t_(o.n)}${bad?', '+t_('flaskehals'):''}">`;
   if(bad)h+=`<rect class="pulse" x="${x-5}" y="${y-5}" width="${w+10}" height="${hh+10}" rx="14" fill="none" stroke="#ff6b5a" stroke-width="2"/>`;
@@ -4068,9 +4071,9 @@ function renderMap(){if(!G.mapOn)return;const money=MMODE==='money',FN='font-fam
    if(bad)h+=`<rect x="${o.x-40}" y="${y-11}" width="80" height="16" rx="5" fill="#ff6b5a"/><text x="${o.x}" y="${y+1}" text-anchor="middle" fill="#1a0b08" font-size="9.5" font-weight="800" ${FN}>${t_('FLASKEHALS')}</text>`;
    else if(amb)h+=`<rect x="${o.x-40}" y="${y-11}" width="80" height="16" rx="5" fill="#f5c518"/><text x="${o.x}" y="${y+1}" text-anchor="middle" fill="#111" font-size="9.5" font-weight="800" ${FN}>${t_('VENTER')}</text>`}
   h+='</g>'}
- h+=`<text x="16" y="494" fill="#7d8590" font-size="11" ${FN}>${t_('målt · glidende snitt · per spillminutt')}</text>`;
+
  $('mapSvg').innerHTML=h;
- const bn=bottlenecks();$('mapSum').innerHTML=t_(era()===8||era()===9?'Inntekt <b>{0}</b> · Flytende stål <b>{1} t/min</b>':'Inntekt <b>{0}</b> · Smelter <b>{1} t/min</b>',kr(income,'/min'),tf(era()===8?rate('o:moe'):era()===9?rate('o:pls'):rate('melt')))+(bn.length?' · '+t_('Flaskehals')+': <b class="bad">'+[...new Set(bn.map(b=>b[0]==='rjsup'?t_(MN[RJ.lim||'koks'].n):b[0]==='rj'?(RJ.lim&&b[1]===t_('Flaskehals: {0}',t_(SUPN[RJ.lim]))?t_(MN[RJ.lim].n):t_('Råjernsovn')):b[0]==='sup'||b[0]==='ovn'&&F.lim?t_(MN[F.lim||'kalk'].n):MN[b[0]]?t_(MN[b[0]].n):t_(ZN[b[0]].n).toLowerCase()))].join(', ')+'</b>':' · '+t_('ingen flaskehals'))+(()=>{const l=MBK.filter(mbOn);return l.length?'<br>'+t_('Lagt ned: {0} · vedlikehold {1}',l.map(mbName).join(', '),kr(mbUpkeep(),'/min')):''})();
+ const bn=bottlenecks();$('mapSum').innerHTML=t_(era()===8||era()===9?'Inntekt <b>{0}</b> · Flytende stål <b>{1} t/min</b>':'Inntekt <b>{0}</b> · Smelter <b>{1} t/min</b>',kr(income,'/min'),tf(era()===8?rate('o:moe'):era()===9?rate('o:pls'):rate('melt')))+(bn.length?' · '+t_('Flaskehals')+': <b class="bad">'+[...new Set(bn.map(b=>b[0]==='rjsup'?t_(MN[RJ.lim||'koks'].n):b[0]==='rj'?(RJ.lim&&b[1]===t_('Flaskehals: {0}',t_(SUPN[RJ.lim]))?t_(MN[RJ.lim].n):t_('Råjernsovn')):b[0]==='sup'||b[0]==='ovn'&&F.lim?t_(MN[F.lim||'kalk'].n):MN[b[0]]?t_(MN[b[0]].n):t_(ZN[b[0]].n).toLowerCase()))].join(', ')+'</b>':' · '+t_('ingen flaskehals'))+(()=>{const l=MBK.filter(mbOn);return l.length?'<br>'+t_('Lagt ned: {0} · vedlikehold {1}',l.map(mbName).join(', '),kr(mbUpkeep(),'/min')):''})()+'<br><span class="mnote">'+t_('målt · glidende snitt · per spillminutt')+'</span>';
  renderPanel()}
 const li=(col,t)=>'<li><i style="background:'+col+'"></i><span>'+t+'</span></li>';
 const MZ={pel:'dri',h2:'dri',kalk:'sup',o2:'sup',kull:'sup',salg:'salg1',koks:'rjsup',cowper:'rjsup',malm:'rj'};
@@ -4090,7 +4093,7 @@ function renderPanel(){const id=MSEL,o=MN[id],on=o?t_(o.n):'';if(!o){$('mapPanel
  else{const ins=MEDG.filter(e=>e[1]===id&&mBuilt(e[0])&&!mHidden(e[0])&&!(era()>=8&&e[0]==='skrap')),outs=MEDG.filter(e=>e[0]===id&&mBuilt(e[1])&&!(e[2]==='slag'&&!slagOn()));const v=nodeVA(id);
   let inL=ins.map(e=>li(PCOL[e[2]],t_('{0} · {1} fra {2}',t_(PNAME[e[2]]),tm(edgeV(e)),t_(MN[e[0]].n)))).join('');const supL=s=>li('#7d8590',t_(MN[s].n)+(lv(s)?' · '+tm(rate('s:'+s)):' · '+t_('mangler')));if(id==='rj')inL+=rjReq().map(supL).join('');if(id==='ovn')inL+=E_().req.map(supL).join('');
   h+='<div class="prow"><div class="k">'+t_('Inn')+'</div><ul>'+(inL||'<li>—</li>')+'</ul></div><div class="prow"><div class="k">'+t_('Ut')+'</div><ul>'+(outs.map(e=>li(PCOL[e[2]],t_(PNAME[e[2]])+' · '+tm(edgeV(e))+' → '+t_(MN[e[1]].n))).join('')||'<li>—</li>')+'</ul></div>';
-  h+=row(CUR()+'/min',t_('Verdi inn {0} → ut {1}',kr(v.vin),kr(v.vout))+' · <b style="color:'+(v.va>=0?'var(--good)':'var(--danger)')+'">'+(v.va>=0?'+':'')+kr(v.va,'/min')+'</b>');
+  h+=row(CUR()+'/min',v.vin<.5&&v.vout<.5?t_('ingenting ennå'):t_('Verdi inn {0} → ut {1}',kr(v.vin),kr(v.vout))+' · <b style="color:'+(v.va>=0?'var(--good)':'var(--danger)')+'">'+(v.va>=0?'+':'')+kr(v.va,'/min')+'</b>');
   const u=mUtil(id);if(u!=null){const p=Math.round(u*100);h+=row(t_('Utnyttelse'),t_('{0} %',p)+'<div class="util"><i style="width:'+p+'%;background:'+(p>=95?'var(--danger)':p>85?'var(--hazard)':'var(--good)')+'"></i></div>')}}
  if(id==='skrap'&&CS()){h+=row(t_('Kran'),t_('{0} t/min · løft {1} t',tf(flow('skrap','ovn')),tf(craneLift())))+row(t_('Bånd'),t_('{0} t/min · maks {1} t/min',tf(rate('csfeed')),tf(beltRate()*60)))+row(t_('Forvarming'),t_('Skrapet inn i ovnen: {0} °C',Math.round(CSB.pre)));
   const l=csLim();if(l)h+='<p class="pnote">'+(l==='kran'?t_('Kranen fyller ikke linja raskt nok – kjøp Skrapkran eller Større magnet.'):l==='band'?t_('Linja er full, men båndet går for sakte – kjøp Raskere chargeringsbånd.'):t_('Skrapplassen er tom – kjøp Skraptilførsel.'))+'</p>'}
@@ -4993,6 +4996,7 @@ function draw(){
  for(const h of helpers)if(inCab(h)){const c=postCrane(h.r);if(!inView(c.x,c.y,40))continue;/* the crane driver in the cab */ctx.fillStyle=ROUTES[h.r].col;circ(c.x+5,c.y-3,4.2);ctx.fill();ctx.fillStyle='#f8f6ee';circ(c.x+5,c.y-5,3.2);ctx.fill();ctx.fillStyle='rgba(159,208,255,.55)';ctx.fillRect(c.x-10,c.y-7,8,5)}
  ctx.restore();
  /* glow pass */
+ PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  ctx.globalCompositeOperation='lighter';
  {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1;glowC(F.x,F.y,170*F.flick,C.molten,.22*heatK);
@@ -6004,17 +6008,17 @@ const own2x=()=>{try{return localStorage.getItem('molten.own2x')==='1'}catch(e){
 const boostLeft=()=>{let t=0;try{t=+localStorage.getItem('molten.bx')||0}catch(e){}return max(0,t-Date.now())};
 /* a function declaration (hoisted, no outside consts) because gm() in 1_core.js calls it from the first frame */
 var _imT=0,_imV=1;/* var: hoisted without a TDZ; the value is re-read at most twice a second (gm() runs every frame) */
-function incomeMul(){const now=Date.now();if(now-_imT<500)return _imV;_imT=now;let m=1;try{if(localStorage.getItem('molten.own2x')==='1')m*=2;if((+localStorage.getItem('molten.bx')||0)>Date.now())m*=2}catch(e){}_imV=m;return m}
+function incomeMul(){const now=Date.now();if(now-_imT<500)return _imV;_imT=now;let m=1;try{if(localStorage.getItem('molten.own2x')==='1'||(+localStorage.getItem('molten.bx')||0)>Date.now())m=2}catch(e){}/* 2× at most: boost + purchase used to give 4× */_imV=m;return m}
 const mmss=ms=>{const s=Math.ceil(ms/1000);return floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function monMenu(){
  const ad=kitAds(),iap=kitIap(),left=boostLeft();
- $('mAdRow').hidden=!ad;if(ad){$('mAdTxt').textContent=left>0?'2× income · '+mmss(left)+' left':'2× income for 10 minutes';$('mAd').disabled=left>0;$('mAd').textContent=left>0?'Active':'▶ Watch video'}
+ $('mAdRow').hidden=!ad||own2x();/* the boost and the purchase are the same 2×, they don't stack */if(ad&&!own2x()){$('mAdTxt').textContent=left>0?'2× income · '+mmss(left)+' left':'2× income for 10 minutes';$('mAd').disabled=left>0;$('mAd').textContent=left>0?'Active':'▶ Watch video'}
  const pr=iap&&iap.iap.price(MON.PID);
  $('mBuyRow').hidden=!(pr&&!own2x());if(pr)$('mBuy').textContent=pr;
  $('mOwnRow').hidden=!own2x();
  $('mRestRow').hidden=!iap;
  $('mPrivRow').hidden=!ad;}
-async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0)return;
+async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0||own2x())return;
  if(await s.ads.rewarded()){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;toast('2× income for 10 minutes!',true);sfx('coin');kitEv('ad',{what:'boost'})}
  monMenu()}
 function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;
@@ -6139,6 +6143,9 @@ window.__smelt={get S(){return S},t_,startEnding,endClose,END,endDone,setLang,ge
   if(e>=7&&!ldRun()&&era()<8){if(!mbOn('ld')&&mbSt('ld')!=='gone')mbSync();startESF()}
   if(e>=8)bl('hold');if(e>=9){bl('pls');if(era()===8)startPlasma()}if(e>=10)bl('ind')},
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard});
+/* the test hook stays out of the published game and the apps: only file:, localhost (not the apps' own localhost) or Studio.dev(true) */
+try{const l=window.location,nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+ if(nat||(l&&l.protocol&&l.protocol!=='file:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(l.hostname)&&localStorage.getItem('molten.kit.dev')!=='1'))delete window.__smelt}catch(e){}
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>

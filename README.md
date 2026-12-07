@@ -27,9 +27,11 @@ npm run test:browser # Playwright tests (needs `npm i` and a Chromium)
 
 ## Copyright
 
+Versions: `package.json` is the game's own version (v7.x, in commit messages); `studio.config.json` → `version` is the app version in both stores (1.0.x, same number on iPhone and Android).
+
 Copyright © 2026 Studio.grane. All rights reserved.
 
 The source code is public so the game can be played and reviewed, but it is **not open source**.
 You may not copy, modify, redistribute or publish the game or its code without written permission.
 See [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-Contact: studio.grane@gmail.com
+Contact: studio@grane.app

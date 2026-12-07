@@ -13,17 +13,17 @@ const own2x=()=>{try{return localStorage.getItem('molten.own2x')==='1'}catch(e){
 const boostLeft=()=>{let t=0;try{t=+localStorage.getItem('molten.bx')||0}catch(e){}return max(0,t-Date.now())};
 /* a function declaration (hoisted, no outside consts) because gm() in 1_core.js calls it from the first frame */
 var _imT=0,_imV=1;/* var: hoisted without a TDZ; the value is re-read at most twice a second (gm() runs every frame) */
-function incomeMul(){const now=Date.now();if(now-_imT<500)return _imV;_imT=now;let m=1;try{if(localStorage.getItem('molten.own2x')==='1')m*=2;if((+localStorage.getItem('molten.bx')||0)>Date.now())m*=2}catch(e){}_imV=m;return m}
+function incomeMul(){const now=Date.now();if(now-_imT<500)return _imV;_imT=now;let m=1;try{if(localStorage.getItem('molten.own2x')==='1'||(+localStorage.getItem('molten.bx')||0)>Date.now())m=2}catch(e){}/* 2× at most: boost + purchase used to give 4× */_imV=m;return m}
 const mmss=ms=>{const s=Math.ceil(ms/1000);return floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function monMenu(){
  const ad=kitAds(),iap=kitIap(),left=boostLeft();
- $('mAdRow').hidden=!ad;if(ad){$('mAdTxt').textContent=left>0?'2× income · '+mmss(left)+' left':'2× income for 10 minutes';$('mAd').disabled=left>0;$('mAd').textContent=left>0?'Active':'▶ Watch video'}
+ $('mAdRow').hidden=!ad||own2x();/* the boost and the purchase are the same 2×, they don't stack */if(ad&&!own2x()){$('mAdTxt').textContent=left>0?'2× income · '+mmss(left)+' left':'2× income for 10 minutes';$('mAd').disabled=left>0;$('mAd').textContent=left>0?'Active':'▶ Watch video'}
  const pr=iap&&iap.iap.price(MON.PID);
  $('mBuyRow').hidden=!(pr&&!own2x());if(pr)$('mBuy').textContent=pr;
  $('mOwnRow').hidden=!own2x();
  $('mRestRow').hidden=!iap;
  $('mPrivRow').hidden=!ad;}
-async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0)return;
+async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0||own2x())return;
  if(await s.ads.rewarded()){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;toast('2× income for 10 minutes!',true);sfx('coin');kitEv('ad',{what:'boost'})}
  monMenu()}
 function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;
