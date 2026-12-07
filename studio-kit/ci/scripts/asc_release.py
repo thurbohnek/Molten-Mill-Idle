@@ -59,8 +59,12 @@ if STEP == 'testflight':
         if a.get('isInternalGroup'): continue
         if req('POST', f'/v1/betaGroups/{g["id"]}/relationships/builds', {'data': [{'type': 'builds', 'id': bid}]}) is not None:
             log(f'Build {CFG["build"]} in group "{a.get("name")}"' + (f' – public link {a["publicLink"]}' if a.get('publicLinkEnabled') and a.get('publicLink') else ''))
-    r = req('POST', '/v1/betaAppReviewSubmissions', {'data': {'type': 'betaAppReviewSubmissions', 'relationships': {'build': {'data': {'type': 'builds', 'id': bid}}}}}, ok=(200, 201, 409))
-    if r is not None: log('Sent to Beta App Review' + (' (already sent)' if not r.get('data') else f' ({r["data"]["attributes"].get("betaReviewState")})'))
+    r = req('POST', '/v1/betaAppReviewSubmissions', {'data': {'type': 'betaAppReviewSubmissions', 'relationships': {'build': {'data': {'type': 'builds', 'id': bid}}}}}, ok=(200, 201, 409, 422))
+    if r is not None:
+        codes = [e.get('code', '') for e in r.get('errors', [])]
+        if any('ANOTHER_BUILD_IN_REVIEW' in c for c in codes): log('Beta App Review: another build of this version is still in review – run step=testflight again when it is done')
+        elif codes: ERR.append('Beta App Review: ' + ', '.join(codes))
+        else: log('Sent to Beta App Review' + (' (already sent)' if not r.get('data') else f' ({r["data"]["attributes"].get("betaReviewState")})'))
     finish()
 # step=cancel: pull a version back out of Apple's review queue (WAITING_FOR_REVIEW) so screenshots/texts can be changed, then submit again
 if STEP == 'cancel':
