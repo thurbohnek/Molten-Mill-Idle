@@ -606,7 +606,9 @@ function drawLabels(){const vx0=cam.x-cssW/2/zoom,vx1=cam.x+cssW/2/zoom,m=6/zoom
   done.push({x,y:min(y,yy),w:L.w,h:L.h+Math.abs(yy-y)});L.f(x,yy)}
  LBL.length=0;LOBS.length=0}
 function bolt(x,y,len){const a=rnd(0,TAU);ctx.beginPath();ctx.moveTo(x,y);let px=x,py=y;for(let i=1;i<=4;i++){px=x+Math.cos(a)*len*i/4+rnd(-5,5);py=y+Math.sin(a)*len*i/4+rnd(-5,5);ctx.lineTo(px,py)}ctx.stroke()}
-function glowC(x,y,r,col,a){if(!inView(x,y,r))return;const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,a));gr.addColorStop(1,rgba(col,0));ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2)}
+/* a glow is one ready-made radial sprite per colour, scaled and faded with globalAlpha (no new gradient every frame) */
+const GLOWS={};function glowSpr(col){let c=GLOWS[col];if(c)return c;c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');if(g){const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,rgba(col,1));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,128,128)}return GLOWS[col]=c}
+function glowC(x,y,r,col,a){if(!inView(x,y,r)||!(a>0))return;const s=glowSpr(col),ga=ctx.globalAlpha;ctx.globalAlpha=ga*min(1,a);try{ctx.drawImage(s,x-r,y-r,r*2,r*2)}catch(e){}ctx.globalAlpha=ga}
 function stream(x0,y0,x1,y1,w){ctx.lineCap='round';ctx.strokeStyle=rgba(C.molten,.9);ctx.lineWidth=9*w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2,min(y0,y1)-14,x1,y1);ctx.stroke();ctx.strokeStyle=rgba(C.moltenhi,.9);ctx.lineWidth=3.5*w;ctx.setLineDash([10,8]);ctx.lineDashOffset=-T*160;ctx.stroke();ctx.setLineDash([]);ctx.lineCap='butt'}
 function drawMovers(){for(const m of movers){const[x,y]=moverPos(m);if(!inView(x,y,30))continue;const it=m.it;
  if(it.k==='billet'||it.k==='rebar'&&m.to==='tc'||m.to==='stel')SK.billetBar(g,x-18,y,36,6,.6);else if(it.k==='coil')SK.coilTop(g,x,y,9,'#7a6a5c');else SK.bundle(g,x-18,y-4,36,3,[.2,.5,.8],it.k==='tcore'?'#3a4350':it.k==='ebar'?'#4a4f58':C.rebar)}}
@@ -775,7 +777,7 @@ function draw(){
  VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
  ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  const sx0=clamp(VX0,WX0,WW),sy0=clamp(VY0,0,WH),sx1=clamp(VX1,WX0,WW),sy1=clamp(VY1,0,WH);
- {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0)ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0);
+ {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
   /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';
  /* floor rings */

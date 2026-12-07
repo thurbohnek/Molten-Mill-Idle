@@ -93,7 +93,8 @@ function drawItem(it,x,y,sc){switch(it.k){
 /* ---------- drawing kit ported from the approved sketch (skisse_v5): every function takes the context first ---------- */
 const SK=(()=>{const F=(w,s)=>`${w} ${s}px ${FONT}`;
 const HEAT=['#3f4248','#4a2e26','#7a2a12','#b8400e','#ff6a00','#ffb030','#ffe7a6'];
-function heat(k){k=clamp(k,0,1)*(HEAT.length-1);const i=Math.min(HEAT.length-2,Math.floor(k));return mix(HEAT[i],HEAT[i+1],k-i)}
+/* heat colours from a 256-step table (built on first use) */
+let HEATLUT=null;function heat(k){if(!HEATLUT){HEATLUT=[];for(let j=0;j<256;j++){const v=j/255*(HEAT.length-1),i=Math.min(HEAT.length-2,Math.floor(v));HEATLUT.push(mix(HEAT[i],HEAT[i+1],v-i))}}return HEATLUT[Math.round(clamp(k,0,1)*255)]}
 
 /* ================= drawing helpers ================= */
 function rr(g,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -405,7 +406,13 @@ function zonePlate0(z){const nb=nextBuild(),built=zoneBuilt(z);let t=t_(z.n);if(
  return{t,x:z.x0+12+(z.id==='endl'?210:0),y:z.y0+12,h:20,w:0,col:built?z.col:'#7d8590'}}
 function plateW(p,g){g=g||ctx;g.font=`800 11px ${FONT}`;return g.measureText(p.t).width+18}
 const ROLLS=[];/* [path, built()] static roller tables / conveyors */
-function bakeFloor(){bakeOn(fc.getContext('2d'),0);if(WH>WHM)bakeOn(fc2.getContext('2d'),WHM)}
+/* the floor is baked on one wide canvas, then cut into tiles at most 2048 px wide: many phone GPUs cannot use a 5920 px wide canvas
+   as one texture and fall back to slow drawing. The wide canvas is shrunk again afterwards so it holds no memory. */
+const FT=[],FTW=2048;
+function bakeFloor(){const W0=(WW-WX0)*FS,H0=WHM*FS;if(fc.width!==W0||fc.height!==H0){fc.width=W0;fc.height=H0}bakeOn(fc.getContext('2d'),0);
+ let n=0;for(let x0=0;x0<W0;x0+=FTW,n++){const t=FT[n]||(FT[n]=document.createElement('canvas')),w=min(FTW,W0-x0);if(t.width!==w||t.height!==H0){t.width=w;t.height=H0}t.x0=x0;
+  const g=t.getContext('2d');if(g){g.clearRect(0,0,w,H0);g.drawImage(fc,x0,0,w,H0,0,0,w,H0)}}FT.length=n;if(n&&FT[0].getContext('2d')){fc.width=1;fc.height=1}
+ if(WH>WHM)bakeOn(fc2.getContext('2d'),WHM)}
 /* the same floor is baked into the main canvas and (Phase 5) the column canvas below y 1560 */
 function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS);
  f.fillStyle='#373c44';f.fillRect(WX0,0,WW-WX0,WH);

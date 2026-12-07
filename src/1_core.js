@@ -13,8 +13,10 @@ const ease=t=>{t=clamp(t,0,1);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
 const seeded=s=>()=>(s=(s*16807)%2147483647,(s-1)/2147483646);
 const hsh=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const HX={};const hx=c=>{if(HX[c])return HX[c];let h=c.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16)||0;return HX[c]=[n>>16&255,n>>8&255,n&255]};
-const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
-const rgba=(c,a)=>{const A=hx(c);return`rgba(${A[0]},${A[1]},${A[2]},${a})`};
+/* colour strings are cached: mix() per (a, b, t to 1/64) and rgba() per (colour, alpha to 1/200) – they are called hundreds of times a frame */
+const MIXC=new Map(),RGBC=new Map();
+const mix=(a,b,t)=>{const q=Math.round(t*64),k=a+b+q;let s=MIXC.get(k);if(s)return s;const A=hx(a),B=hx(b),f=q/64;s='rgb('+Math.round(A[0]+(B[0]-A[0])*f)+','+Math.round(A[1]+(B[1]-A[1])*f)+','+Math.round(A[2]+(B[2]-A[2])*f)+')';if(MIXC.size>20000)MIXC.clear();MIXC.set(k,s);return s};
+const rgba=(c,a)=>{const q=Math.round(a*200),k=c+q;let s=RGBC.get(k);if(s)return s;const A=hx(c);s=`rgba(${A[0]},${A[1]},${A[2]},${q/200})`;if(RGBC.size>20000)RGBC.clear();RGBC.set(k,s);return s};
 /* language: the game is English only (Studio.grane games are for an international audience). The Norwegian texts
    stay in the code as the keys of the English dictionary (i18n), but players never see them: no language choice,
    and an old saved choice (molten.lang='no' from earlier versions) is ignored and removed. setLang() is only used

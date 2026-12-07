@@ -900,8 +900,10 @@ const ease=t=>{t=clamp(t,0,1);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
 const seeded=s=>()=>(s=(s*16807)%2147483647,(s-1)/2147483646);
 const hsh=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const HX={};const hx=c=>{if(HX[c])return HX[c];let h=c.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16)||0;return HX[c]=[n>>16&255,n>>8&255,n&255]};
-const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
-const rgba=(c,a)=>{const A=hx(c);return`rgba(${A[0]},${A[1]},${A[2]},${a})`};
+/* colour strings are cached: mix() per (a, b, t to 1/64) and rgba() per (colour, alpha to 1/200) – they are called hundreds of times a frame */
+const MIXC=new Map(),RGBC=new Map();
+const mix=(a,b,t)=>{const q=Math.round(t*64),k=a+b+q;let s=MIXC.get(k);if(s)return s;const A=hx(a),B=hx(b),f=q/64;s='rgb('+Math.round(A[0]+(B[0]-A[0])*f)+','+Math.round(A[1]+(B[1]-A[1])*f)+','+Math.round(A[2]+(B[2]-A[2])*f)+')';if(MIXC.size>20000)MIXC.clear();MIXC.set(k,s);return s};
+const rgba=(c,a)=>{const q=Math.round(a*200),k=c+q;let s=RGBC.get(k);if(s)return s;const A=hx(c);s=`rgba(${A[0]},${A[1]},${A[2]},${q/200})`;if(RGBC.size>20000)RGBC.clear();RGBC.set(k,s);return s};
 /* language: the game is English only (Studio.grane games are for an international audience). The Norwegian texts
    stay in the code as the keys of the English dictionary (i18n), but players never see them: no language choice,
    and an old saved choice (molten.lang='no' from earlier versions) is ignored and removed. setLang() is only used
@@ -2040,7 +2042,8 @@ function drawItem(it,x,y,sc){switch(it.k){
 /* ---------- drawing kit ported from the approved sketch (skisse_v5): every function takes the context first ---------- */
 const SK=(()=>{const F=(w,s)=>`${w} ${s}px ${FONT}`;
 const HEAT=['#3f4248','#4a2e26','#7a2a12','#b8400e','#ff6a00','#ffb030','#ffe7a6'];
-function heat(k){k=clamp(k,0,1)*(HEAT.length-1);const i=Math.min(HEAT.length-2,Math.floor(k));return mix(HEAT[i],HEAT[i+1],k-i)}
+/* heat colours from a 256-step table (built on first use) */
+let HEATLUT=null;function heat(k){if(!HEATLUT){HEATLUT=[];for(let j=0;j<256;j++){const v=j/255*(HEAT.length-1),i=Math.min(HEAT.length-2,Math.floor(v));HEATLUT.push(mix(HEAT[i],HEAT[i+1],v-i))}}return HEATLUT[Math.round(clamp(k,0,1)*255)]}
 
 /* ================= drawing helpers ================= */
 function rr(g,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -2352,7 +2355,13 @@ function zonePlate0(z){const nb=nextBuild(),built=zoneBuilt(z);let t=t_(z.n);if(
  return{t,x:z.x0+12+(z.id==='endl'?210:0),y:z.y0+12,h:20,w:0,col:built?z.col:'#7d8590'}}
 function plateW(p,g){g=g||ctx;g.font=`800 11px ${FONT}`;return g.measureText(p.t).width+18}
 const ROLLS=[];/* [path, built()] static roller tables / conveyors */
-function bakeFloor(){bakeOn(fc.getContext('2d'),0);if(WH>WHM)bakeOn(fc2.getContext('2d'),WHM)}
+/* the floor is baked on one wide canvas, then cut into tiles at most 2048 px wide: many phone GPUs cannot use a 5920 px wide canvas
+   as one texture and fall back to slow drawing. The wide canvas is shrunk again afterwards so it holds no memory. */
+const FT=[],FTW=2048;
+function bakeFloor(){const W0=(WW-WX0)*FS,H0=WHM*FS;if(fc.width!==W0||fc.height!==H0){fc.width=W0;fc.height=H0}bakeOn(fc.getContext('2d'),0);
+ let n=0;for(let x0=0;x0<W0;x0+=FTW,n++){const t=FT[n]||(FT[n]=document.createElement('canvas')),w=min(FTW,W0-x0);if(t.width!==w||t.height!==H0){t.width=w;t.height=H0}t.x0=x0;
+  const g=t.getContext('2d');if(g){g.clearRect(0,0,w,H0);g.drawImage(fc,x0,0,w,H0,0,0,w,H0)}}FT.length=n;if(n&&FT[0].getContext('2d')){fc.width=1;fc.height=1}
+ if(WH>WHM)bakeOn(fc2.getContext('2d'),WHM)}
 /* the same floor is baked into the main canvas and (Phase 5) the column canvas below y 1560 */
 function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS);
  f.fillStyle='#373c44';f.fillRect(WX0,0,WW-WX0,WH);
@@ -4825,7 +4834,9 @@ function drawLabels(){const vx0=cam.x-cssW/2/zoom,vx1=cam.x+cssW/2/zoom,m=6/zoom
   done.push({x,y:min(y,yy),w:L.w,h:L.h+Math.abs(yy-y)});L.f(x,yy)}
  LBL.length=0;LOBS.length=0}
 function bolt(x,y,len){const a=rnd(0,TAU);ctx.beginPath();ctx.moveTo(x,y);let px=x,py=y;for(let i=1;i<=4;i++){px=x+Math.cos(a)*len*i/4+rnd(-5,5);py=y+Math.sin(a)*len*i/4+rnd(-5,5);ctx.lineTo(px,py)}ctx.stroke()}
-function glowC(x,y,r,col,a){if(!inView(x,y,r))return;const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,a));gr.addColorStop(1,rgba(col,0));ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2)}
+/* a glow is one ready-made radial sprite per colour, scaled and faded with globalAlpha (no new gradient every frame) */
+const GLOWS={};function glowSpr(col){let c=GLOWS[col];if(c)return c;c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');if(g){const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,rgba(col,1));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,128,128)}return GLOWS[col]=c}
+function glowC(x,y,r,col,a){if(!inView(x,y,r)||!(a>0))return;const s=glowSpr(col),ga=ctx.globalAlpha;ctx.globalAlpha=ga*min(1,a);try{ctx.drawImage(s,x-r,y-r,r*2,r*2)}catch(e){}ctx.globalAlpha=ga}
 function stream(x0,y0,x1,y1,w){ctx.lineCap='round';ctx.strokeStyle=rgba(C.molten,.9);ctx.lineWidth=9*w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2,min(y0,y1)-14,x1,y1);ctx.stroke();ctx.strokeStyle=rgba(C.moltenhi,.9);ctx.lineWidth=3.5*w;ctx.setLineDash([10,8]);ctx.lineDashOffset=-T*160;ctx.stroke();ctx.setLineDash([]);ctx.lineCap='butt'}
 function drawMovers(){for(const m of movers){const[x,y]=moverPos(m);if(!inView(x,y,30))continue;const it=m.it;
  if(it.k==='billet'||it.k==='rebar'&&m.to==='tc'||m.to==='stel')SK.billetBar(g,x-18,y,36,6,.6);else if(it.k==='coil')SK.coilTop(g,x,y,9,'#7a6a5c');else SK.bundle(g,x-18,y-4,36,3,[.2,.5,.8],it.k==='tcore'?'#3a4350':it.k==='ebar'?'#4a4f58':C.rebar)}}
@@ -4994,7 +5005,7 @@ function draw(){
  VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
  ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  const sx0=clamp(VX0,WX0,WW),sy0=clamp(VY0,0,WH),sx1=clamp(VX1,WX0,WW),sy1=clamp(VY1,0,WH);
- {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0)ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0);
+ {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
   /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';
  /* floor rings */
