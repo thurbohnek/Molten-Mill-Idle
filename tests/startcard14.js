@@ -19,8 +19,8 @@ for(const [lang,w,h] of [['en',390,800],['no',390,800],['en',800,390],['no',800,
  await p.click('#mdYes');ok(!(await p.evaluate(()=>document.getElementById('modal').classList.contains('on'))),`${lang}: Start closes the card`);
  ok(await p.evaluate(()=>window.__smelt.S.introSeen===1),`${lang}: marked as seen`);
  /* reload with the save: no card */
- const raw=await p.evaluate(()=>{window.__smelt.save();return localStorage.getItem('smelteverket.v6')});
- await p.addInitScript(r=>{try{localStorage.setItem('smelteverket.v6',r)}catch(e){}},raw);await p.goto('file://'+PG);await p.waitForTimeout(500);await p.evaluate(()=>window.__smelt.endIntro0());await p.waitForTimeout(200);
+ const raw=await p.evaluate(()=>{window.__smelt.save();return localStorage.getItem('molten.save6')});
+ await p.addInitScript(r=>{try{localStorage.setItem('molten.save6',r)}catch(e){}},raw);await p.goto('file://'+PG);await p.waitForTimeout(500);await p.evaluate(()=>window.__smelt.endIntro0());await p.waitForTimeout(200);
  ok(await p.evaluate(()=>window.__smelt.S.introSeen===1),`${lang}: save restored`);
  ok(!(await p.evaluate(()=>document.getElementById('modal').classList.contains('on'))),`${lang}: no card on reload of an existing save`);
  /* menu reopens it; a press outside closes it; Escape closes it */

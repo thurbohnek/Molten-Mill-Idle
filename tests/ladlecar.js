@@ -5,7 +5,7 @@
 // save / load in the middle of a transfer runs on (the car gets a ladle under the tap again and the furnace keeps tapping).
 const H=require('./harness6.js');const DT=1/30;
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)bad++};
-const clear=()=>{for(const k of[...H.store.keys()])if(k.startsWith('smelteverket'))H.store.delete(k)};
+const clear=()=>{for(const k of[...H.store.keys()])if((k.startsWith('smelteverket')||k.startsWith('molten.save')))H.store.delete(k)};
 function shop(build){clear();const W=H.boot(),S=W.S;S.heats=99;S.st.slagT=999;S.moved=true;W.build(build||'uhp');
  for(const[id,n]of Object.entries({operator:1,furnace:8,power:8,kalk:14,o2:14,kull:8,lans:2,elekkran:1,slaggbil:1,kran:10,yard:8,yard2:1,charge:6,ladle:3,lft:6,osekran:6,strands:5,caster:8,turret:1,kokup:4,kanal:1,hette:1}))W.setLv(id,n);
  for(const st in W.HIRE)W.hire(st,2);W.rebuildSolids();return W}
@@ -46,7 +46,7 @@ function shop(build){clear();const W=H.boot(),S=W.S;S.heats=99;S.st.slagT=999;S.
  ok(e===0,'runs on after the reload without exceptions');ok(W2.carOn()&&W2.S.heats-h0>=3,`after the reload the car works and the furnace taps (${W2.S.heats-h0} heats in 2 min, car states ${Object.keys(st).join(',')})`);
  ok(W2.LADLES.every(l=>isFinite(l.x)&&isFinite(l.y)&&isFinite(l.steel)),'ladles restored with finite positions');
  /* an old save (no tap automation level, more caster levels than the new maximum) loads */
- clear();H.store.set('smelteverket.v6',JSON.stringify(Object.assign(JSON.parse(JSON.stringify(W2.S)),{lv:Object.assign({},W2.S.lv,{caster:22,tapauto:undefined})})));delete global.__smeltOn;
+ clear();H.store.set('molten.save6',JSON.stringify(Object.assign(JSON.parse(JSON.stringify(W2.S)),{lv:Object.assign({},W2.S.lv,{caster:22,tapauto:undefined})})));delete global.__smeltOn;
  const W3=H.boot();ok(W3.lv('caster')===W3.UPm.caster.max&&W3.lv('tapauto')===0,`old save: caster level clamped to ${W3.UPm.caster.max}, tap automation 0`);
  let e3=0;for(let i=0;i<30/DT;i++){try{W3.update(DT)}catch(err){e3++}}ok(e3===0,'old save runs')}
 console.log(bad?'FAIL '+bad:'PASS');process.exitCode=bad?1:0;

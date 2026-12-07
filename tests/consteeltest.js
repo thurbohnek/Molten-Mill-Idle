@@ -6,7 +6,7 @@ process.env.GLANG='en';
 const H=require('./harness6.js');
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)bad++};
 const LV={kran:10,charge:8,furnace:8,power:8,kalk:16,o2:16,kull:12,lans:2,slaggbil:1,operator:1,ladle:2,elekkran:1,yard:10,yard2:1,strands:7,caster:10,turret:1,slagcap:4,osekran:4};
-function fresh(){for(const k of[...H.store.keys()])if(k.startsWith('smelteverket'))H.store.delete(k);return H.boot()}
+function fresh(){for(const k of[...H.store.keys()])if((k.startsWith('smelteverket')||k.startsWith('molten.save')))H.store.delete(k);return H.boot()}
 function boot(lv){const W=fresh();W.S.heats=99;W.S.st.slagT=999;W.build('consteel');for(const k in lv)W.setLv(k,lv[k]);W.hire('skrap',0);W.S.yard.y0=W.S.yard.y1=150;return W}
 /* ---------- 1. crane alone feeds the furnace ---------- */
 {const W=boot(LV),S=W.S,F=W.F,C=W.CSG,DT=1/30;let melt=0,starve=0,hasScrap=0,slk=0,slkN=0,t=0,lastT=-1,pot0=0;const hist=new Array(7).fill(0),xs=[];

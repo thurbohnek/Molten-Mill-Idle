@@ -29,6 +29,6 @@ function fresh(){H.store.clear();delete global.__smeltOn;const W=H.boot();W.S.he
  for(let k=0;k<30*240;k++){W.S.hm=W.hmCap();W.S.chg=W.chgCap();W.update(DT);if(W.F.state==='ready'&&W.tapLadle()){readyWithLadle+=DT;worst=Math.max(worst,readyWithLadle)}else readyWithLadle=0}
  console.log('tapper: heats tapped',W.S.heats-taps0,'· longest ready with an empty ladle',worst.toFixed(2),'s');ok(W.S.heats-taps0>=3,'tapper taps heats by himself ('+(W.S.heats-taps0)+')');ok(worst<1.3,'tapper reacts within ~0,8 s ('+worst.toFixed(2)+' s)')}
 /* 5: old save: operator level 1 = the tapper is hired */
-{H.store.clear();H.store.set('smelteverket.v6',JSON.stringify({v:6,money:10,heats:20,lv:{operator:1,kalk:2},paid:{'u:torp':100},b:{sm:1}}));delete global.__smeltOn;const W=H.boot();
+{H.store.clear();H.store.set('molten.save6',JSON.stringify({v:6,money:10,heats:20,lv:{operator:1,kalk:2},paid:{'u:torp':100},b:{sm:1}}));delete global.__smeltOn;const W=H.boot();
  ok(W.S.lv.operator===1&&W.padMaks(W.PAD.u_operator),'old save: Autotapping → Tapper hired (MAKS)');ok(W.S.paid['u:torp']===100&&W.PADS.find(d=>d.id==='u_torp')&&W.cost(W.PAD.u_torp)-W.S.paid['u:torp']===W.cost(W.PAD.u_torp)-100,'old save: paid-in u:torp kept on the torpedo pad')}
 console.log(fails?'FAIL '+fails:'PASS');process.exitCode=fails?1:0;

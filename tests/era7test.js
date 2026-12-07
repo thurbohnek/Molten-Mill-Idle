@@ -8,7 +8,7 @@ const H=require('./harness6.js');const DT=1/30;let bad=0;const ok=(c,m)=>{consol
 const fresh=()=>{H.store.clear();const W=H.boot();W.S.heats=99;W.S.st.slagT=999;W.S.money=1e13;return W};
 const run=(W,s)=>{for(let i=0;i<s/DT;i++)W.update(DT)};
 const maxAll=W=>{for(let k=0;k<2;k++)for(const u of W.UP)if(W.upOpen(u))W.setLv(u.id,u.max)};
-const stand=(W,d,s)=>{const P=W.P;d.lock=false;W.G.go=null;for(let i=0;i<s/DT;i++){P.x=d.x;P.y=d.y;P.vx=P.vy=0;W.update(DT)}};
+const stand=(W,d,s)=>{const P=W.P;W.G.padsArmed=true;d.lock=false;W.G.go=null;for(let i=0;i<s/DT;i++){P.x=d.x;P.y=d.y;P.vx=P.vy=0;W.update(DT)}};
 {const W=fresh();W.build('kai');W.build('h2');const r=W.PAD.rst_ld;ok(W.vis(r)&&!W.payable(r)&&!W.restartOK('ld'),'era 6 without the ESF: LD restart pad shown, locked');
  W.build('esf');ok(W.era()===6&&W.B_('esf'),'ESF built – still era 6 until the converter runs');
  ok(W.status('esf').t===W.t_('Venter på LD-konverteren'),'the ESF waits for the LD converter');
@@ -37,6 +37,6 @@ for(const[tag,lvs,want]of[['ESF power',{esfmw:0},/Bottleneck: furnace power/],['
  ok(W.vis(r)&&r.x===990&&r.y===1040&&W.padName(r)===W.t_('Bygg opp igjen')&&W.cost(r)===W.MBU.ld.rb,'Rebuild pad in the melt shop ('+W.cost(r)+')');stand(W,r,12);
  ok(W.era()===7&&W.S.mb.ld.st==='run','Rebuild starts era 7');let ex=0;for(let i=0;i<30*60;i++){try{W.update(DT);if(i%30===0)W.draw()}catch(e){ex++}}ok(ex===0,'runs')}
 /* old save from era 5 migrates: nothing of Phase 4, and it can go on */
-{const W=fresh();W.build('kai');W.save();const raw=JSON.parse(H.store.get('smelteverket.v6'));delete raw.dri;delete raw.drimix;delete raw.pgrade;H.store.set('smelteverket.v6',JSON.stringify(raw));
+{const W=fresh();W.build('kai');W.save();const raw=JSON.parse(H.store.get('molten.save6'));delete raw.dri;delete raw.drimix;delete raw.pgrade;H.store.set('molten.save6',JSON.stringify(raw));
  const W2=H.boot();ok(W2.era()===5&&W2.S.dri&&W2.S.drimix===.5&&W2.S.pgrade==='bf'&&W2.nextBuild().id==='h2','a save from before Phase 4 loads with defaults, next build: hydrogen plant')}
 console.log(bad?'FAIL '+bad:'PASS');process.exitCode=bad?1:0;

@@ -21,7 +21,7 @@ const H=require('./harness6.js');const DT=1/30;
 const MIN=+process.argv[2]||10;
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)bad++};
 /* the last build of each era (all its stations exist); upgrades open in that era are maxed */
-function setup(eraIx,helpers,cast){for(const k of[...H.store.keys()])if(k.startsWith('smelteverket'))H.store.delete(k);const W=H.boot(),S=W.S;S.heats=99;S.st.slagT=999;
+function setup(eraIx,helpers,cast){for(const k of[...H.store.keys()])if((k.startsWith('smelteverket')||k.startsWith('molten.save')))H.store.delete(k);const W=H.boot(),S=W.S;S.heats=99;S.st.slagT=999;
  const b=[null,'lf','tog','eaf1','nett','kai','h2','esf','esf','esf','esf'][eraIx];
  if(b)W.build(b);if(eraIx>=7)W.toEra(eraIx);
  for(const u of W.UP)if(W.upOpen(u))W.setLv(u.id,u.max);

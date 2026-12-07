@@ -92,7 +92,7 @@ function layoutCheck(W,tag){const R=worldRects(W),out=[];
   {const keep=JSON.stringify(W.S.lv);for(const u of W.UP)if(W.upOpen(u))W.S.lv[u.id]=u.max;for(const m of layoutCheck(W,'ph'+ph+(late?'L':'')+'max'))if(/padlab:u_|pad:u_/.test(m))o.push(m);W.S.lv=JSON.parse(keep);W.layoutPads()}
   for(const m of o){const key=m.replace(/^\S+ /,'');if(!seen.has(key)){seen.add(key);(m.indexOf('label')>=0||m.indexOf('lab')>=0?labelIssues:layoutIssues).push(m)}}delete global.__smeltOn}if(rs!=null)global.__sdSet(rs)}
 /* the layout passes must not leave a save behind (the era-7 pass saves on the restart) */
-for(const k of[...store.keys()])if(k.startsWith('smelteverket'))store.delete(k);
+for(const k of[...store.keys()])if((k.startsWith('smelteverket')||k.startsWith('molten.save')))store.delete(k);
 if(process.env.LAYOUT){console.log(labelIssues.length+' label issues\n '+labelIssues.join('\n '));console.log(layoutIssues.length+' layout issues\n '+layoutIssues.join('\n '));process.exit(0)}
 if(process.env.V4SAVE)store.set('smelteverket.v4',JSON.stringify({v:4,money:1234,earned:2.5e6,life:3e6,heats:90}));
 if(process.env.V5SAVE)store.set('smelteverket.v5',JSON.stringify({v:5,money:99999,earned:4e8,life:6e8,heats:900,b:{lf:1,eaf1:1}}));
@@ -187,7 +187,7 @@ if(process.env.ERAS&&W.era()<5&&!presDone){okay=false;console.log('FAIL: not eve
 /* every visible string had a translation (English runs) */
 if(W.I18N_MISS.size){okay=false;console.log('FAIL: untranslated:',JSON.stringify([...W.I18N_MISS].slice(0,30)))}
 console.log('lang',W.LANG);console.log(okay?'PASS':'FAIL');process.exitCode=okay?0:1;
-if(process.env.RT){W.save();const raw=store.get('smelteverket.v6');const before={m:Math.round(W.S.money),b:JSON.stringify(W.S.b),lv:JSON.stringify(W.S.lv),h:W.helpers.length};
+if(process.env.RT){W.save();const raw=store.get('molten.save6');const before={m:Math.round(W.S.money),b:JSON.stringify(W.S.b),lv:JSON.stringify(W.S.lv),h:W.helpers.length};
  const W2=boot();const after={m:Math.round(W2.S.money),b:JSON.stringify(W2.S.b),lv:JSON.stringify(W2.S.lv),h:W2.helpers.length};
  let e2=0;for(let i=0;i<30*60;i++){try{W2.update(DT);if(i%30===0)W2.draw()}catch(e){e2++;if(e2<3)console.log(e.stack)}}
  console.log('roundtrip',before.m===after.m&&before.b===after.b&&before.lv===after.lv&&before.h===after.h?'same':'DIFF',JSON.stringify(before),JSON.stringify(after),'exc',e2,'bytes',raw.length)}

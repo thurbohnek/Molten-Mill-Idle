@@ -10,7 +10,7 @@ const fresh=()=>{H.store.clear();const W=H.boot();W.S.heats=99;W.S.st.slagT=999;
 const run=(W,s)=>{for(let i=0;i<s/DT;i++)W.update(DT)};
 const maxAll=W=>{for(let k=0;k<2;k++)for(const u of W.UP)if(W.upOpen(u))W.setLv(u.id,u.max);for(const st in W.HIRE)W.hire(st,W.HIRE[st].costs.length)};
 /* stand still on a pad (at the spot where it is now: a build pad that moves on after a purchase is not followed) */
-const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;d.lock=false;W.G.go=null;for(let i=0;i<s/DT;i++){P.x=x;P.y=y;P.vx=P.vy=0;W.update(DT)}};
+const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;W.G.padsArmed=true;d.lock=false;W.G.go=null;for(let i=0;i<s/DT;i++){P.x=x;P.y=y;P.vx=P.vy=0;W.update(DT)}};
 {const W=fresh();W.build('kai');W.build('h2');W.build('esf');ok(W.era()===6&&!W.nextBuild(),'era 6 with the ESF built: the cell hall is not offered until the LD converter runs');
  W.toEra(7);const nb=W.nextBuild();ok(W.era()===7&&nb&&nb.id==='moe'&&W.vis(W.PAD.build)&&W.inZone(W.ZN.moe,W.PAD.build.x,W.PAD.build.y,26),'era 7: the next build is the cell hall, on its new plot');
  ok(W.WH===1560,'the MOE plot fits in the 1560-tall world');
@@ -46,6 +46,6 @@ const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;d.lock=false;W.G.go=null;for(let i
 {const W=fresh();W.toEra(8);const n0=W.SOLIDS().length;W.demolish('esf');ok(W.S.mb.esf.st==='gone'&&W.SOLIDS().length<n0&&!W.vis(W.PAD.dem_esf),'the ESF can be torn down (solids freed)');
  let ex=0;for(let i=0;i<30*20;i++){try{W.update(DT);if(i%30===0)W.draw()}catch(e){ex++}}ok(ex===0,'runs without it')}
 /* an old save from era 7 (before Phase 5) loads with defaults and goes on */
-{const W=fresh();W.toEra(7);W.save();const raw=JSON.parse(H.store.get('smelteverket.v6'));delete raw.p5;H.store.set('smelteverket.v6',JSON.stringify(raw));
+{const W=fresh();W.toEra(7);W.save();const raw=JSON.parse(H.store.get('molten.save6'));delete raw.p5;H.store.set('molten.save6',JSON.stringify(raw));
  const W2=H.boot();ok(W2.era()===7&&W2.S.p5&&W2.S.p5.fines===0&&W2.nextBuild().id==='moe'&&W2.WH===1560,'a save from before Phase 5 loads with defaults, next build: the cell hall')}
 console.log(bad?'FAIL '+bad:'PASS');process.exitCode=bad?1:0;

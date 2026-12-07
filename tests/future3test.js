@@ -4,7 +4,7 @@
 // usage: node tests/future3test.js
 const H=require('./harness6.js');const DT=1/30;
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)bad++};
-const clear=()=>{for(const k of[...H.store.keys()])if(k.startsWith('smelteverket'))H.store.delete(k)};
+const clear=()=>{for(const k of[...H.store.keys()])if((k.startsWith('smelteverket')||k.startsWith('molten.save')))H.store.delete(k)};
 const P3IDS=['sort','tdheat','slagdet','ems','hss','insp','pass','endless','elspd','loop','robot','robspd','slagmill','dheat','co2','twin'];
 function setup(build,lvs){clear();const W=H.boot(),S=W.S;S.heats=99;S.money=1e12;S.st.slagT=999;W.build(build||'kai');
  for(let k=0;k<2;k++)for(const u of W.UP)if(W.upOpen(u)&&P3IDS.indexOf(u.id)<0)W.setLv(u.id,u.max);
@@ -98,12 +98,12 @@ const run=(W,sec,f)=>{for(let i=0;i<Math.round(sec/DT);i++){W.update(DT);if(f)f(
  ok(W2.NODE.rob.in.length>=1,'the robot cell queue survives');ok(S2.st.ground===7&&S2.st.def===9&&S2.st.ord===2&&S2.st.byp===1e6,'the new statistics survive');
  let e=0;try{run(W2,60)}catch(err){e++;console.log(err.stack)}ok(e===0&&H.errorsRef()===0,'the reloaded game runs');
  /* a Phase 2 save (no order, no new switch, no new stats) */
- const old=JSON.parse(H.store.get('smelteverket.v6'));delete old.ord;delete old.tg.endl;for(const k of['def','ground','byp','ord','ordN'])delete old.st[k];for(const k of P3IDS)delete old.lv[k];delete old.piles.ebar;delete old.piles.cage;delete old.nodes.rob;
- H.store.set('smelteverket.v6',JSON.stringify(old));const W3=H.boot(),S3=W3.S;
+ const old=JSON.parse(H.store.get('molten.save6'));delete old.ord;delete old.tg.endl;for(const k of['def','ground','byp','ord','ordN'])delete old.st[k];for(const k of P3IDS)delete old.lv[k];delete old.piles.ebar;delete old.piles.cage;delete old.nodes.rob;
+ H.store.set('molten.save6',JSON.stringify(old));const W3=H.boot(),S3=W3.S;
  ok(S3.ord===null&&S3.tg.endl===1&&S3.st.ground===0&&S3.st.byp===0,'an old save gets the new defaults');ok(P3IDS.every(k=>W3.lv(k)===0),'and no Phase 3 upgrades');
  let e3=0;try{run(W3,30)}catch(err){e3++}ok(e3===0&&isFinite(S3.money),'and runs');
  /* a broken order in a save is dropped */
- const bad1=JSON.parse(H.store.get('smelteverket.v6'));bad1.ord={q:{nonsense:5},g:{},left:'x'};H.store.set('smelteverket.v6',JSON.stringify(bad1));const W4=H.boot();ok(W4.S.ord===null,'a malformed order is dropped on load')}
+ const bad1=JSON.parse(H.store.get('molten.save6'));bad1.ord={q:{nonsense:5},g:{},left:'x'};H.store.set('molten.save6',JSON.stringify(bad1));const W4=H.boot();ok(W4.S.ord===null,'a malformed order is dropped on load')}
 
 /* ---------- 9. bubbles for every new machine, both languages ---------- */
 {const W=setup('kai',{endless:1,robot:1,tdheat:1,slagdet:1,ems:1,hss:1,insp:1,sort:1,slagmill:1,dheat:1,co2:1,twin:1,pass:1});

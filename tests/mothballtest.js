@@ -31,7 +31,7 @@ const inSol=(W,x,y)=>W.SOLIDS().some(s=>s.r?Math.hypot(x-s.x,y-s.y)<s.r:x>s.x&&x
  /* prestige resets the old plants */
  W2.S.earned=4.1e10;W2.doPrestige();ok(Object.keys(W2.S.mb).length===0&&W2.WH===W2.WH0,'Nytt verk: no old plants, world back to 1140')}
 /* migration: a save from before Phase 2 already in the UHP era gets its old plants as if they had been kept */
-{H.store.clear();const W0=H.boot();W0.S.heats=99;W0.build('uhp');W0.save();const raw=JSON.parse(H.store.get('smelteverket.v6'));delete raw.mb;H.store.set('smelteverket.v6',JSON.stringify(raw));
+{H.store.clear();const W0=H.boot();W0.S.heats=99;W0.build('uhp');W0.save();const raw=JSON.parse(H.store.get('molten.save6'));delete raw.mb;H.store.set('molten.save6',JSON.stringify(raw));
  const W=H.boot();ok(['bess','sm','ld','rj','eaf'].every(u=>W.mbOn(u)),'old save in the UHP era: old plants created mothballed');
  const ps=['bess','sm','ld','eaf'].map(u=>W.S.mb[u].p);ok(new Set(ps).size===4,'on distinct plots');ok(W.WH===W.WHM,'world grown (to 1560; the Phase 5 column comes later)');
  let ex=0;for(let i=0;i<30*30;i++){try{W.update(DT);if(i%30===0)W.draw()}catch(e){ex++}}ok(ex===0,'migrated save runs');

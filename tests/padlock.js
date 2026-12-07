@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 await p.setContent('<!doctype html><html><body style="margin:0">'+fs.readFileSync(process.argv[2]||require('path').join(__dirname,'../index.html'),'utf8')+'</body></html>');await p.waitForTimeout(600);
 await p.evaluate(()=>{const W=window.__smelt;W.endIntro();W.S.moved=true;W.S.heats=5;W.S.money=1e6;W.layoutPads()});
 const lvOf=id=>p.evaluate(id=>window.__smelt.S.lv[id]||0,id);
-const stand=(id)=>p.evaluate(id=>{const W=window.__smelt,d=W.PAD[id];W.P.x=d.x;W.P.y=d.y;W.P.vx=W.P.vy=0;W.cam.x=d.x;W.cam.y=d.y},id);
+const stand=(id)=>p.evaluate(id=>{const W=window.__smelt,d=W.PAD[id];W.G.padsArmed=true;W.P.x=d.x;W.P.y=d.y;W.P.vx=W.P.vy=0;W.cam.x=d.x;W.cam.y=d.y},id);
 const tap=async id=>{const pos=await p.evaluate(id=>{const W=window.__smelt,d=W.PAD[id],cv=document.querySelector('canvas').getBoundingClientRect();return[cv.left+cv.width/2+(d.x-W.cam.x)*W.zoom,cv.top+cv.height/2+(d.y-W.cam.y)*W.zoom]},id);await p.mouse.click(pos[0],pos[1])};
 const off=id=>p.evaluate(id=>{const W=window.__smelt,d=W.PAD[id];W.P.x=d.x;W.P.y=d.y+150;W.update(1/30);W.P.x=d.x;W.P.y=d.y;W.P.vx=W.P.vy=0},id);
 let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++};

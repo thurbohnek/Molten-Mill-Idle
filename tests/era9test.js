@@ -9,7 +9,7 @@ const fresh=()=>{H.store.clear();const W=H.boot();W.S.heats=99;W.S.st.slagT=999;
 const run=(W,s)=>{for(let i=0;i<s/DT;i++)W.update(DT)};
 const maxAll=W=>{for(let k=0;k<2;k++)for(const u of W.UP)if(W.upOpen(u))W.setLv(u.id,u.max);for(const st in W.HIRE)W.hire(st,W.HIRE[st].costs.length)};
 /* stand still on a pad (at the spot where it is now: a build pad that moves on after a purchase is not followed) */
-const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;d.lock=false;W.G.go=null;for(let i=0;i<s/DT;i++){P.x=x;P.y=y;P.vx=P.vy=0;W.update(DT)}};
+const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;W.G.padsArmed=true;d.lock=false;W.G.go=null;for(let i=0;i<s/DT;i++){P.x=x;P.y=y;P.vx=P.vy=0;W.update(DT)}};
 {const W=fresh();W.toEra(8);const nb=W.nextBuild();ok(nb&&nb.id==='pls'&&W.vis(W.PAD.build)&&W.inZone(W.ZN.pls,W.PAD.build.x,W.PAD.build.y,26),'era 8: the next build is the plasma reactor on the plot below the hall');
  const r=W.PAD.rst_dri;ok(W.vis(r)&&!W.payable(r),'the H₂ plant\'s Restart pad is shown, locked');
  stand(W,W.PAD.build,20);ok(W.B_('pls')&&W.era()===8,'plasma reactor built – still era 8, the hall runs on');
