@@ -332,7 +332,10 @@ function converter(g,cx,cy,R,t,o){o=o||{};const tl=o.tilt||0,ld=!!o.ld,z0=R*1.15
  /* blow: tall flame out of the mouth (Bessemer: the famous flame; LD: shorter, with the lance) */
  if(o.blow>0&&Math.cos(tl)>.6){const fl=RM?1:1+.12*Math.sin(t*23)+.08*Math.sin(t*37),H=R*(ld?1.4:2.5)*fl*o.blow,W=rm*(ld?.9:1.15);
   const gr=g.createLinearGradient(0,my,0,my-H);gr.addColorStop(0,'rgba(255,252,235,.98)');gr.addColorStop(.35,ld?'rgba(255,190,90,.85)':'rgba(255,220,140,.9)');gr.addColorStop(.75,'rgba(255,120,30,.5)');gr.addColorStop(1,'rgba(255,90,20,0)');
-  g.fillStyle=gr;g.beginPath();g.moveTo(mx-W,my);g.bezierCurveTo(mx-W*1.2,my-H*.45,mx-W*.3,my-H*.8,mx+(RM?0:Math.sin(t*5)*W*.3),my-H);g.bezierCurveTo(mx+W*.3,my-H*.8,mx+W*1.2,my-H*.45,mx+W,my);g.closePath();g.fill();
+  /* the flame rises out of the round mouth: its foot is narrower than the mouth and curves down into the opening (no straight cut-off),
+     with a soft glow where it leaves the vessel */
+  {const B=W*.72,dip=W*.55,gl=g.createRadialGradient(mx,my,0,mx,my,W*1.5);gl.addColorStop(0,'rgba(255,240,200,.75)');gl.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=gl;g.beginPath();g.arc(mx,my,W*1.5,0,PI*2);g.fill();
+  g.fillStyle=gr;g.beginPath();g.moveTo(mx-B,my);g.bezierCurveTo(mx-W*1.15,my-H*.4,mx-W*.3,my-H*.8,mx+(RM?0:Math.sin(t*5)*W*.3),my-H);g.bezierCurveTo(mx+W*.3,my-H*.8,mx+W*1.15,my-H*.4,mx+B,my);g.quadraticCurveTo(mx,my+dip,mx-B,my);g.closePath();g.fill()}
   parts(ld?14:26,1.4,3,t,(f,a,b)=>{const ang=-PI/2+(a-.5)*1.9,sp=R*(1.2+1.6*b)*f;g.strokeStyle=`rgba(255,${200+50*a|0},120,${1-f})`;g.lineWidth=1.4;const x=mx+Math.cos(ang)*sp,y=my+Math.sin(ang)*sp+f*f*R*1.4;g.beginPath();g.moveTo(x,y);g.lineTo(x-Math.cos(ang)*4,y-Math.sin(ang)*4+2);g.stroke()});
   parts(6,.35,9,t,(f,a)=>{g.fillStyle=`rgba(${ld?150:190},${ld?120:110},${ld?110:90},${.3*(1-f)})`;circ(g,mx+(a-.5)*R+f*R*.6,my-H*.7-f*R*1.6,R*(.2+.4*f));g.fill()})}
  /* LD lance: water-cooled pipe lowered from the lance carriage above */
