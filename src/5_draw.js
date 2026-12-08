@@ -815,6 +815,7 @@ function draw(){
  /* glow pass */
  PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+ drawEmissions();
  ctx.globalCompositeOperation='lighter';
  {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1;glowC(F.x,F.y,170*F.flick,C.molten,.22*heatK);
   if(F.arc>0&&isEAF()&&inView(F.x,F.y,120)&&!F.roof){glowC(F.x,F.y,60,C.arc,.2*F.arc*F.flick)}
@@ -823,7 +824,7 @@ function draw(){
  if(inView(POS.pit.x,POS.pit.y,200)){const st=PIT.state;if(st==='pour'){const L=PIT.L;if(L){const w=PIT.fill<.08?PIT.fill/.08:PIT.fill>.94?(1-PIT.fill)/.06:1;stream(L.x,L.y+12,POS.pit.x,POS.pit.y-4,w)}glowC(POS.pit.x,POS.pit.y,160,C.molten,.35)}else if(st==='solid'||st==='strip'){glowC(POS.pit.x,POS.pit.y,140,C.molten,.2)}}
  if(B_('strang')&&inView(1500,830,260)){const k=CAST.tlev;if(k>.02)glowC(1450,830,150,C.molten,.14*k);if(CAST.pour)glowC(PBX,TUR.y,46,C.molten,.32);if(CAST.flow)glowC(1520,830,110,C.molten,.08)}
  if(LADLES.some(l=>l.state==='lf')&&inView(POS.lf.x,POS.lf.y,120)){const x=POS.lf.x,y=POS.lf.y;glowC(x,y,70,C.arc,.14);if(!RM){ctx.strokeStyle=rgba(C.arc,.9);ctx.lineWidth=2;for(let i=0;i<3;i++){const a=-PI/2+i*TAU/3;if(Math.random()<.6)bolt(x+Math.cos(a)*8,y+Math.sin(a)*8,rnd(6,14))}}}
- glowP4();glowP5();if(NODE.gjv.cur)glowC(POS.gjv.x,POS.gjv.y,130,C.molten,.16);if(NODE.vv.cur)glowC(2470,600,110,C.molten,.14);
+ glowP4();glowP5();emSparks();if(NODE.gjv.cur)glowC(POS.gjv.x,POS.gjv.y,130,C.molten,.16);if(NODE.vv.cur)glowC(2470,600,110,C.molten,.14);
  for(const p of parts){if(!inView(p.x,p.y,10))continue;const a=clamp(p.l/p.m,0,1);if(p.sq){ctx.globalCompositeOperation='source-over';ctx.fillStyle=p.c;ctx.globalAlpha=a;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter'}else{ctx.strokeStyle=rgba(p.c.startsWith('#')?p.c:C.moltenhi,a);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke()}}
  ctx.globalCompositeOperation='source-over';
  /* zoomed far out, labels, pads and chips would be 1-3 px noise: the overview shows only the plant (review D4) */
@@ -1239,3 +1240,34 @@ function drawEW(){if(!B_('ew'))return;const w=P5G.ew;if(!inView(-1220,2160,460))
 function glowP5(){if(era()===8&&MOE.rate>.01){const m=P5G.moe;for(let i=0;i<nCell();i+=2){const x=m.hx0+12+m.pitch*(i+.5);glowC(x,(m.cy0+m.cy1)/2,60,C.molten,.08*MOE.heat)}glowC(-830,m.tapY,40,C.molten,.15)}
  if(era()===9&&PLS.rate>.01){const R=P5G.pls.R;glowC(R.x,R.y-26*OK,R.r+40,'#c9a0ff',.22*PLS.heat)}
  if(ET()==='hold'||ET()==='ind'){if(TORPS.some(t=>t.st==='pour'&&t.pouring)&&ET()==='hold')glowC(720,656,46,C.molten,.25);if(ET()==='ind'&&F.arc>0)glowC(F.x,F.y-18,90,'#ffb36b',.12*F.arc)}}
+
+/* ---------- emissions: how dirty the works is follows the era. 1880-1960 the plant smokes brown and black, throws sparks and sits
+   in a haze; the arc-furnace eras are greyer and cleaner; from 2030 on, what leaves the stacks is mostly water vapour. Puffs are
+   drawn from the clock (no particle objects), with one soft sprite per colour. ---------- */
+const DIRT=[1,.9,.75,.55,.45,.35,.12,.15,.04,.04,.03];
+const dirt=()=>DIRT[clamp(era(),0,DIRT.length-1)];
+const SMK={brown:'#a07c58',black:'#5c534c',rust:'#b0683e',grey:'#9a9ca2',light:'#b9bdc3',white:'#eef2f5'};
+function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const s=glowSpr(col),ga=ctx.globalAlpha,t=RM?0:T;
+ for(let k=0;k<n;k++){const ph=(t/life+k/n+hsh(x+k)*.13)%1,px=x+(wind||28)*ph*h/100+Math.sin(t*.7+k*2.3)*10*ph,py=y-ph*h,r=16+ph*h*.4;
+  ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.08?ph/.08:1)*.85);ctx.drawImage(s,px-r,py-r,r*2,r*2)}ctx.globalAlpha=ga}
+function furnAct(){return F.stop?0:F.state==='melt'||F.state==='refine'?1:F.state==='tapping'?.7:.35}
+function drawEmissions(){const e=era(),d=dirt();
+ /* haze over the works in the smoky eras */
+ if(d>=.4){ctx.fillStyle=rgba('#6a5038',.11*d);ctx.fillRect(WXL,0,WW-WXL,WH)}
+ /* the steelworks: brown Bessemer smoke, black open-hearth smoke, red-brown LD fume, grey arc-furnace dust; none from 2040 */
+ if(e<=7){const a=furnAct()*d*(e===0?1.3:1),col=e===0?SMK.brown:e===1?SMK.black:e===2?SMK.rust:e<=6?SMK.grey:SMK.light;plume(F.x,F.y-90,col,a,e<=2?520:340,e<=2?16:9,e<=2?6:7)}
+ /* the ironworks: blast furnace top gas and coke ovens, while it runs */
+ if(typeof rjRun==='function'&&rjRun()>0){const r=rjRun()*max(d,.3);plume(RJX,RJY-250,SMK.black,r,420,10,6.5);if(lv('koks'))plume(-640,120,SMK.black,r*1.1,380,9,5.5,40)}
+ /* the reheating furnace's stack: soot early, faint later */
+ if(B_('vv')&&NODE.gjv.cur)plume(2155,440,d>.5?SMK.black:SMK.grey,.8*d+.03,300,7,7);
+ /* ingot pit: fumes while a ladle pours */
+ if(PIT.state==='pour')plume(POS.pit.x,POS.pit.y-30,SMK.brown,.7*d,220,6,4);
+ /* rolling mill: steam from the roll cooling, in every era */
+ if(B_('vv')&&NODE.vv.cur)plume(2470,560,SMK.white,.35,160,6,3.5,20)}
+/* sparks: the converter blow and the rolls throw far more of them in the old eras (drawn in the additive pass) */
+function emSparks(){if(RM)return;const d=dirt(),e=era();
+ const shower=(x,y,n,R,col)=>{if(n<1||!inView(x,y,R))return;ctx.fillStyle=col;for(let i=0;i<n;i++){const ph=(T*1.4+i*.618)%1,a=-PI/2+(hsh(i*7+floor(T*1.4+i*.618))-.5)*2.2,rr=R*ph;
+  ctx.globalAlpha=(1-ph)*.9;ctx.fillRect(x+Math.cos(a)*rr-1,y+Math.sin(a)*rr+ph*ph*R*.6-1,2.2,2.2)}ctx.globalAlpha=1};
+ if(e<=2&&F.state==='melt')shower(F.x,F.y-60,Math.round(46*d),150,C.moltenhi);
+ else if(e<=6&&F.state==='melt'&&F.arc>0)shower(F.x,F.y-40,Math.round(18*d),90,C.moltenhi);
+ if(B_('vv')&&NODE.vv.cur)shower(2470,600,Math.round(16*d),60,C.molten)}
