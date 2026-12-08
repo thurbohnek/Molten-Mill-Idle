@@ -1,0 +1,13 @@
+{
+  "build": "TBD",
+  "whatsNew": {
+    "en-US": "• Sparks, smoke and steam that follow the era of your works\n• Coming back after a while away offers a video to double your offline earnings\n• Faster fixes: small improvements can now reach you without waiting for a new app version\n• Restoring a backup code now always keeps the restored progress\n• Other fixes",
+    "no": "• Gnister, røyk og damp som følger æraen til verket ditt\n• Når du kommer tilbake etter en stund, kan du doble pengene med en video\n• Raskere rettelser: små forbedringer kan nå komme uten å vente på ny app-versjon\n• Gjenoppretting med backup-kode beholder nå alltid fremgangen\n• Andre rettelser",
+    "de-DE": "• Funken, Rauch und Dampf passend zur Ära deines Werks\n• Nach einer Pause kannst du die Offline-Einnahmen mit einem Video verdoppeln\n• Schnellere Korrekturen: kleine Verbesserungen kommen jetzt ohne neue App-Version\n• Wiederherstellen per Backup-Code behält den Fortschritt jetzt immer\n• Weitere Korrekturen",
+    "fr-FR": "• Étincelles, fumée et vapeur selon l'époque de ton usine\n• À ton retour, une vidéo peut doubler les gains hors ligne\n• Correctifs plus rapides : les petites améliorations arrivent sans attendre une nouvelle version\n• La restauration par code de sauvegarde conserve toujours la progression\n• Autres corrections",
+    "es-ES": "• Chispas, humo y vapor según la época de tu planta\n• Al volver tras un rato, un vídeo duplica las ganancias sin conexión\n• Correcciones más rápidas: las pequeñas mejoras llegan sin esperar una nueva versión\n• Restaurar con el código de copia ahora siempre conserva el progreso\n• Otras correcciones",
+    "es-MX": "• Chispas, humo y vapor según la época de tu planta\n• Al regresar después de un rato, un video duplica las ganancias sin conexión\n• Correcciones más rápidas: las pequeñas mejoras llegan sin esperar una nueva versión\n• Restaurar con el código de respaldo ahora siempre conserva el avance\n• Otras correcciones",
+    "pt-BR": "• Faíscas, fumaça e vapor conforme a era da sua usina\n• Ao voltar depois de um tempo, um vídeo dobra os ganhos offline\n• Correções mais rápidas: pequenas melhorias chegam sem esperar uma nova versão\n• Restaurar com o código de backup agora sempre mantém o progresso\n• Outras correções"
+  },
+  "whatToTest": "Live updates: the app fetches newer game builds from studio.grane.app without a new app version. Restore-code fix."
+}
