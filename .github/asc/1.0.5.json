@@ -1,15 +1,16 @@
 {
- "build": "2612081203",
- "whatsNew": {
-  "en-US": "• Swipe to fling the camera, and zoom out to see the whole works\n• Cranes now run by themselves\n• Price labels match the price list, and reopening the game no longer buys the upgrade you stand on\n• Clearer map, better battery life and other fixes",
-  "no": "• Sveip for å kaste kameraet, og zoom ut for å se hele verket\n• Kranene går nå av seg selv\n• Prislappene stemmer med prislista, og spillet kjøper ikke lenger oppgraderingen du står på når du åpner det igjen\n• Tydeligere kart, bedre batteritid og andre rettelser",
-  "de-DE": "• Wische, um die Kamera schwungvoll zu bewegen, und zoome heraus, um das ganze Werk zu sehen\n• Die Kräne laufen jetzt von selbst\n• Preisschilder stimmen mit der Preisliste überein, und beim erneuten Öffnen wird das Upgrade unter dir nicht mehr gekauft\n• Übersichtlichere Karte, längere Akkulaufzeit und weitere Korrekturen",
-  "fr-FR": "• Balayez pour lancer la caméra et dézoomez pour voir toute l'usine\n• Les ponts roulants fonctionnent désormais tout seuls\n• Les étiquettes de prix correspondent à la liste, et rouvrir le jeu n'achète plus l'amélioration sous vos pieds\n• Carte plus claire, meilleure autonomie et autres corrections",
-  "es-ES": "• Desliza para lanzar la cámara y aleja el zoom para ver toda la planta\n• Las grúas ahora funcionan solas\n• Las etiquetas de precio coinciden con la lista y al volver a abrir el juego ya no se compra la mejora en la que estás\n• Mapa más claro, más batería y otras correcciones",
-  "es-MX": "• Desliza para lanzar la cámara y aleja el zoom para ver toda la planta\n• Las grúas ahora funcionan solas\n• Las etiquetas de precio coinciden con la lista y al volver a abrir el juego ya no se compra la mejora en la que estás\n• Mapa más claro, más batería y otras correcciones",
-  "pt-BR": "• Deslize para lançar a câmera e afaste o zoom para ver a usina inteira\n• As pontes rolantes agora funcionam sozinhas\n• As etiquetas de preço batem com a lista, e reabrir o jogo não compra mais a melhoria onde você está\n• Mapa mais claro, mais bateria e outras correções"
- },
- "iaps": [
-  "molten_income2x"
- ]
+  "build": "2612081416",
+  "whatsNew": {
+    "en-US": "• Swipe to fling the camera, and zoom out to see the whole works\n• Cranes now run by themselves\n• Price labels match the price list, and reopening the game no longer buys the upgrade you stand on\n• Clearer map, better battery life and other fixes",
+    "no": "• Sveip for å kaste kameraet, og zoom ut for å se hele verket\n• Kranene går nå av seg selv\n• Prislappene stemmer med prislista, og spillet kjøper ikke lenger oppgraderingen du står på når du åpner det igjen\n• Tydeligere kart, bedre batteritid og andre rettelser",
+    "de-DE": "• Wische, um die Kamera schwungvoll zu bewegen, und zoome heraus, um das ganze Werk zu sehen\n• Die Kräne laufen jetzt von selbst\n• Preisschilder stimmen mit der Preisliste überein, und beim erneuten Öffnen wird das Upgrade unter dir nicht mehr gekauft\n• Übersichtlichere Karte, längere Akkulaufzeit und weitere Korrekturen",
+    "fr-FR": "• Balayez pour lancer la caméra et dézoomez pour voir toute l'usine\n• Les ponts roulants fonctionnent désormais tout seuls\n• Les étiquettes de prix correspondent à la liste, et rouvrir le jeu n'achète plus l'amélioration sous vos pieds\n• Carte plus claire, meilleure autonomie et autres corrections",
+    "es-ES": "• Desliza para lanzar la cámara y aleja el zoom para ver toda la planta\n• Las grúas ahora funcionan solas\n• Las etiquetas de precio coinciden con la lista y al volver a abrir el juego ya no se compra la mejora en la que estás\n• Mapa más claro, más batería y otras correcciones",
+    "es-MX": "• Desliza para lanzar la cámara y aleja el zoom para ver toda la planta\n• Las grúas ahora funcionan solas\n• Las etiquetas de precio coinciden con la lista y al volver a abrir el juego ya no se compra la mejora en la que estás\n• Mapa más claro, más batería y otras correcciones",
+    "pt-BR": "• Deslize para lançar a câmera e afaste o zoom para ver a usina inteira\n• As pontes rolantes agora funcionam sozinhas\n• As etiquetas de preço batem com a lista, e reabrir o jogo não compra mais a melhoria onde você está\n• Mapa mais claro, mais bateria e outras correções"
+  },
+  "iaps": [
+    "molten_income2x"
+  ],
+  "whatToTest": "Restore fix: after entering a backup code, the restored progress now sticks (the game no longer saves its old state over it before restarting). Coming back to the game after a while away now also offers a video to double the offline earnings."
 }
