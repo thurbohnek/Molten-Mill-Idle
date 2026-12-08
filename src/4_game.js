@@ -259,7 +259,7 @@ const TOGON={endl:()=>lv('robot')>0,rj:()=>stOn('rj'),strang:()=>B_('vv')&&(lv('
 const refItem=k=>({k,t:1,q:k==='ingot'||k==='billet'?qLF():qLF()});
 function prodOn(k){return{pig:pileOn('pig'),ingot:1,billet:B_('strang'),rebar:B_('vv'),tcore:B_('tc'),coil:B_('stel'),mesh:B_('nett'),bent:B_('kob'),ebar:lv('endless')>0,cage:lv('robot')>0}[k]}
 function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'false':'true');$('mSound').textContent=t_(S.mute?'Av':'På');$('mVib').setAttribute('aria-pressed',S.vib?'true':'false');$('mVib').textContent=t_(S.vib?'På':'Av');
- {const sk=KIT();$('mStatsRow').hidden=$('mFbRow').hidden=!sk;$('mCloudRow').hidden=!(sk&&sk.ui&&sk.ui.cloud&&sk.cloud&&sk.cloud.on);if(sk){const on=sk.stats.enabled();$('mStats').setAttribute('aria-pressed',on?'true':'false');$('mStats').textContent=t_(on?'På':'Av')}}
+ {const sk=KIT();$('mStatsRow').hidden=$('mFbRow').hidden=!sk;$('mYouRow').hidden=!(sk&&sk.ui&&sk.ui.compare);$('mCloudRow').hidden=!(sk&&sk.ui&&sk.ui.cloud&&sk.cloud&&sk.cloud.on);if(sk){const on=sk.stats.enabled();$('mStats').setAttribute('aria-pressed',on?'true':'false');$('mStats').textContent=t_(on?'På':'Av')}}
  try{monMenu()}catch(e){}
  $('mCastW').hidden=!B_('strang');for(const b of $('mCast').children)b.setAttribute('aria-checked',b.dataset.c===S.cast?'true':'false');
  $('mMixW').hidden=!B_('stel');for(const b of $('mMix').children)b.setAttribute('aria-checked',b.dataset.m===S.mix?'true':'false');
@@ -284,6 +284,7 @@ $('mVib').addEventListener('click',()=>{S.vib=!S.vib;syncMenu();save();buzz(20)}
 $('mStats').addEventListener('click',()=>{const sk=KIT();if(!sk)return;sk.stats.setEnabled(!sk.stats.enabled());syncMenu()});
 /* Send feedback: the kit's box (English texts; the text goes to the shared studio_events table as 'feedback') */
 $('mFb').addEventListener('click',()=>{const sk=KIT();if(!sk)return;openMenu(false);sk.ui.feedback()});
+$('mYou').addEventListener('click',()=>{const sk=KIT();if(!sk||!sk.ui.compare)return;openMenu(false);sk.ui.compare()});
 $('mCloud').addEventListener('click',()=>{const sk=KIT();if(!sk||!sk.ui.cloud)return;openMenu(false);sk.ui.cloud()});
 $('mReset').addEventListener('click',()=>{$('resetRow').hidden=true;$('resetConf').hidden=false;try{$('mResetNo').focus()}catch(e){}});
 $('mResetNo').addEventListener('click',()=>{$('resetRow').hidden=false;$('resetConf').hidden=true});

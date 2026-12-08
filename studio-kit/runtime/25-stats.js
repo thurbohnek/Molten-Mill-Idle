@@ -61,6 +61,17 @@
     setEnabled(v){if(v){S.store.set(OFF_KEY,null);S.store.set(OK_KEY,'1');push('stats-on',{});if(!started&&auto)start();flush();}
       else{push('stats-off',{});flush();S.store.set(OFF_KEY,'1');S.store.set(OK_KEY,null);Q.length=0;}},
     event(kind,data){push(kind,data);},
+    /* (1.4.1) "Compare with other players": only for players who share stats (it is computed from the shared stats).
+       metrics = [{key:'play',value:seconds}, {key:'era',value:3}] – keys the game sends in statsInfo (or 'play').
+       Returns {key: percent of players below you} (null when fewer than 20 players). Own stats stay local for everyone. */
+    async compare(metrics){
+      if(!on()||!Array.isArray(metrics))return null;const out={};
+      await Promise.all(metrics.slice(0,6).map(async m=>{try{
+        const r=await fetch(sb.url.replace(/\/$/,'')+'/rest/v1/rpc/studio_percentile',{method:'POST',
+          headers:{apikey:sb.key,Authorization:'Bearer '+sb.key,'Content-Type':'application/json'},
+          body:JSON.stringify({p_game:cfg.id||'game',p_metric:String(m.key),p_value:+m.value||0})});
+        out[m.key]=r.ok?await r.json():null;}catch(e){out[m.key]=null;}}));
+      return out;},
     flush,
     active:()=>on(),
     _q:Q
@@ -68,7 +79,7 @@
   /* time: visible seconds and seconds in play (hooks.isPlaying) */
   if(auto)setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-last)/1000);last=now;
     if(document.hidden)return;vis+=dt;if(S.hook('isPlaying'))game+=dt;
-    if(vis-lastBeat>=60){lastBeat=vis;push('beat',Object.assign({play:Math.round(vis),game:Math.round(game)},info()));flush();}},1000);
+    if(vis-lastBeat>=60){lastBeat=vis;push('beat',Object.assign({play:Math.round(vis),game:Math.round(game),total:(S.play&&S.play.sec&&S.play.sec())||0},info()));flush();}},1000);
   let started=false;
   const start=()=>{if(!on())return;started=true;push('start',Object.assign({lang:navigator.language,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,host,native:S.native?1:0},info()));flush();};
   if(auto){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,800),{once:true});else setTimeout(start,800);}
@@ -94,6 +105,7 @@
     if(document.getElementById('studioStatsAsk'))return;
     if(!force&&!pending())return;
     Object.assign(AT,S.ui.statsAskTexts||{});
+    const cmp=typeof S.hooks.compareMetrics==='function';
     const w=document.createElement('div');w.id='studioStatsAsk';
     w.style.cssText='position:fixed;inset:0;z-index:2147483100;background:rgba(5,7,12,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));font:500 15px/1.4 system-ui,sans-serif';
     const pol=(cfg.site&&cfg.site.privacy)||'privacy.html';
@@ -102,7 +114,7 @@
       +'<div style="margin:6px 0 12px;font-size:13px"><a class="p" target="_blank" rel="noopener" style="color:#9ec5ff"></a></div>'
       +'<div style="display:flex;gap:10px"><button class="n" style="flex:1;border:0;border-radius:10px;padding:12px;background:#2a3140;color:#fff;font:700 15px system-ui,sans-serif"></button>'
       +'<button class="y" style="flex:1;border:0;border-radius:10px;padding:12px;background:#2a3140;color:#fff;font:700 15px system-ui,sans-serif"></button></div></div>';
-    w.querySelector('.t').textContent=AT.title;w.querySelector('.x').textContent=AT.text;w.querySelector('.n').textContent=AT.no;w.querySelector('.y').textContent=AT.yes;
+    w.querySelector('.t').textContent=AT.title;w.querySelector('.x').textContent=AT.text+(cmp?' '+(AT.compare||'Players who share can see how they compare with other players.'):'');w.querySelector('.n').textContent=AT.no;w.querySelector('.y').textContent=AT.yes;
     const a=w.querySelector('.p');a.textContent=AT.privacy;a.href=pol;
     const wasPlaying=!!S.hook('isPlaying');
     ['pointerdown','touchstart','mousedown','keydown','keyup','click'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()));
@@ -112,6 +124,29 @@
   };
   /* fallback for games without good moments: after 4 min of play, at a calm moment (not in a round) */
   if(askOn()&&asks()&&!said())setInterval(()=>{if(pending()&&!document.hidden&&!S.hook('isPlaying')&&played()>=(cfg.statsAskAfterSec||240))S.ui.statsAsk();},5000);
+
+  /* ---- (1.4.1) "How you compare" card: the game calls Studio.ui.compare() from its menu; metrics come from
+     hooks.compareMetrics() = [{key,label,value}]. Players who do not share get the offer to share (no other difference). */
+  S.ui.compare=async()=>{
+    if(document.getElementById('studioCompare'))return;
+    const ms=(S.hook('compareMetrics')||[]).filter(m=>m&&m.key);
+    const w=document.createElement('div');w.id='studioCompare';
+    w.style.cssText='position:fixed;inset:0;z-index:2147483150;background:rgba(5,7,12,.72);display:flex;align-items:center;justify-content:center;padding:16px;font:500 15px/1.4 system-ui,sans-serif';
+    w.innerHTML='<div style="background:#151a24;color:#eef1f6;border-radius:16px;max-width:420px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.5)"><div style="font-weight:800;font-size:18px;margin-bottom:10px">Your stats</div><div class="b" style="font-size:15px">…</div><div style="display:flex;gap:10px;margin-top:14px"><button class="c" style="flex:1;border:0;border-radius:10px;padding:11px;background:#2a3140;color:#fff;font:700 15px system-ui,sans-serif">Close</button></div></div>';
+    ['pointerdown','touchstart','mousedown','keydown','keyup','click'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()));
+    const wasPlaying=!!S.hook('isPlaying');if(wasPlaying)S.hook('pause');
+    const close=()=>{w.remove();if(wasPlaying)S.hook('resume');};w.querySelector('.c').onclick=close;w.addEventListener('click',e=>{if(e.target===w)close();});
+    document.body.appendChild(w);const b=w.querySelector('.b');
+    /* own numbers for everyone (local); the comparison only for players who share */
+    const r=on()?(await T.compare(ms)||{}):{};
+    b.innerHTML='';ms.forEach(m=>{const p=r[m.key];const d=document.createElement('div');d.style.margin='6px 0';
+      d.textContent=(m.label||m.key)+': '+(m.text!=null?m.text:m.value)+(on()?(p==null?' · not enough players yet':' · ahead of '+p+'% of players'):'');b.appendChild(d);});
+    if(!on()){const n=document.createElement('div');n.style.cssText='opacity:.75;font-size:13px;margin-top:10px';
+      n.textContent='Players who share anonymous play stats also see how they compare with other players.';b.appendChild(n);
+      const y=document.createElement('button');y.textContent='Share stats';y.style.cssText='flex:1;border:0;border-radius:10px;padding:11px;background:#2a3140;color:#fff;font:700 15px system-ui,sans-serif';
+      y.onclick=()=>{T.setEnabled(true);S.emit('statsAnswered',true);close();setTimeout(()=>S.ui.compare(),300);};w.querySelector('.c').parentNode.appendChild(y);}
+    if(!ms.length)b.textContent='Nothing to compare yet.';
+  };
 
   /* ---- "Send feedback" box ---- */
   S.ui=S.ui||{};

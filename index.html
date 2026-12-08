@@ -5,7 +5,7 @@
 <!--studio-kit:start--><meta name="studio-game" content="molten">
 <meta name="studio-version" content="1.0.5">
 <meta name="studio-native" content="">
-<meta name="studio-kit" content="1.4.0"><!--studio-kit:end-->
+<meta name="studio-kit" content="1.4.2"><!--studio-kit:end-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
@@ -217,6 +217,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div class="mrow" id="mCloudRow" hidden><span>Backup &amp; restore code</span><button class="mbtn" id="mCloud" type="button">Open</button></div>
     <div class="mrow" id="mRestRow" hidden><span>Restore purchases</span><button class="mbtn" id="mRest" type="button">Restore</button></div>
     <div class="mrow" id="mPrivRow" hidden><span>Privacy choices (ads)</span><button class="mbtn" id="mPriv" type="button">Open</button></div>
+    <div class="mrow" id="mYouRow" hidden><span>Your stats</span><button class="mbtn" id="mYou" type="button">Open</button></div>
     <div class="mrow" id="mFbRow" hidden><span data-i="Tilbakemelding">Tilbakemelding</span><button class="mbtn" id="mFb" type="button" data-i="Send">Send</button></div>
     <div id="mCastW" hidden><h2 data-i="Støping">Støping</h2>
     <div class="dest" id="mCast" role="radiogroup" aria-label="Støping" data-ia="Støping">
@@ -268,7 +269,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   const cfg=window.STUDIO_CONFIG||{};
   const S=window.Studio=window.Studio||{};
   S.cfg=cfg;
-  S.kitVersion='1.4.0';
+  S.kitVersion='1.4.2';
   S.demo=!!window.STUDIO_DEMO;
 
   /* ---- platform ---- */
@@ -688,6 +689,17 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     setEnabled(v){if(v){S.store.set(OFF_KEY,null);S.store.set(OK_KEY,'1');push('stats-on',{});if(!started&&auto)start();flush();}
       else{push('stats-off',{});flush();S.store.set(OFF_KEY,'1');S.store.set(OK_KEY,null);Q.length=0;}},
     event(kind,data){push(kind,data);},
+    /* (1.4.1) "Compare with other players": only for players who share stats (it is computed from the shared stats).
+       metrics = [{key:'play',value:seconds}, {key:'era',value:3}] – keys the game sends in statsInfo (or 'play').
+       Returns {key: percent of players below you} (null when fewer than 20 players). Own stats stay local for everyone. */
+    async compare(metrics){
+      if(!on()||!Array.isArray(metrics))return null;const out={};
+      await Promise.all(metrics.slice(0,6).map(async m=>{try{
+        const r=await fetch(sb.url.replace(/\/$/,'')+'/rest/v1/rpc/studio_percentile',{method:'POST',
+          headers:{apikey:sb.key,Authorization:'Bearer '+sb.key,'Content-Type':'application/json'},
+          body:JSON.stringify({p_game:cfg.id||'game',p_metric:String(m.key),p_value:+m.value||0})});
+        out[m.key]=r.ok?await r.json():null;}catch(e){out[m.key]=null;}}));
+      return out;},
     flush,
     active:()=>on(),
     _q:Q
@@ -695,7 +707,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   /* time: visible seconds and seconds in play (hooks.isPlaying) */
   if(auto)setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-last)/1000);last=now;
     if(document.hidden)return;vis+=dt;if(S.hook('isPlaying'))game+=dt;
-    if(vis-lastBeat>=60){lastBeat=vis;push('beat',Object.assign({play:Math.round(vis),game:Math.round(game)},info()));flush();}},1000);
+    if(vis-lastBeat>=60){lastBeat=vis;push('beat',Object.assign({play:Math.round(vis),game:Math.round(game),total:(S.play&&S.play.sec&&S.play.sec())||0},info()));flush();}},1000);
   let started=false;
   const start=()=>{if(!on())return;started=true;push('start',Object.assign({lang:navigator.language,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,host,native:S.native?1:0},info()));flush();};
   if(auto){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,800),{once:true});else setTimeout(start,800);}
@@ -721,6 +733,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     if(document.getElementById('studioStatsAsk'))return;
     if(!force&&!pending())return;
     Object.assign(AT,S.ui.statsAskTexts||{});
+    const cmp=typeof S.hooks.compareMetrics==='function';
     const w=document.createElement('div');w.id='studioStatsAsk';
     w.style.cssText='position:fixed;inset:0;z-index:2147483100;background:rgba(5,7,12,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));font:500 15px/1.4 system-ui,sans-serif';
     const pol=(cfg.site&&cfg.site.privacy)||'privacy.html';
@@ -729,7 +742,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
       +'<div style="margin:6px 0 12px;font-size:13px"><a class="p" target="_blank" rel="noopener" style="color:#9ec5ff"></a></div>'
       +'<div style="display:flex;gap:10px"><button class="n" style="flex:1;border:0;border-radius:10px;padding:12px;background:#2a3140;color:#fff;font:700 15px system-ui,sans-serif"></button>'
       +'<button class="y" style="flex:1;border:0;border-radius:10px;padding:12px;background:#2a3140;color:#fff;font:700 15px system-ui,sans-serif"></button></div></div>';
-    w.querySelector('.t').textContent=AT.title;w.querySelector('.x').textContent=AT.text;w.querySelector('.n').textContent=AT.no;w.querySelector('.y').textContent=AT.yes;
+    w.querySelector('.t').textContent=AT.title;w.querySelector('.x').textContent=AT.text+(cmp?' '+(AT.compare||'Players who share can see how they compare with other players.'):'');w.querySelector('.n').textContent=AT.no;w.querySelector('.y').textContent=AT.yes;
     const a=w.querySelector('.p');a.textContent=AT.privacy;a.href=pol;
     const wasPlaying=!!S.hook('isPlaying');
     ['pointerdown','touchstart','mousedown','keydown','keyup','click'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()));
@@ -739,6 +752,29 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   };
   /* fallback for games without good moments: after 4 min of play, at a calm moment (not in a round) */
   if(askOn()&&asks()&&!said())setInterval(()=>{if(pending()&&!document.hidden&&!S.hook('isPlaying')&&played()>=(cfg.statsAskAfterSec||240))S.ui.statsAsk();},5000);
+
+  /* ---- (1.4.1) "How you compare" card: the game calls Studio.ui.compare() from its menu; metrics come from
+     hooks.compareMetrics() = [{key,label,value}]. Players who do not share get the offer to share (no other difference). */
+  S.ui.compare=async()=>{
+    if(document.getElementById('studioCompare'))return;
+    const ms=(S.hook('compareMetrics')||[]).filter(m=>m&&m.key);
+    const w=document.createElement('div');w.id='studioCompare';
+    w.style.cssText='position:fixed;inset:0;z-index:2147483150;background:rgba(5,7,12,.72);display:flex;align-items:center;justify-content:center;padding:16px;font:500 15px/1.4 system-ui,sans-serif';
+    w.innerHTML='<div style="background:#151a24;color:#eef1f6;border-radius:16px;max-width:420px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.5)"><div style="font-weight:800;font-size:18px;margin-bottom:10px">Your stats</div><div class="b" style="font-size:15px">…</div><div style="display:flex;gap:10px;margin-top:14px"><button class="c" style="flex:1;border:0;border-radius:10px;padding:11px;background:#2a3140;color:#fff;font:700 15px system-ui,sans-serif">Close</button></div></div>';
+    ['pointerdown','touchstart','mousedown','keydown','keyup','click'].forEach(n=>w.addEventListener(n,e=>e.stopPropagation()));
+    const wasPlaying=!!S.hook('isPlaying');if(wasPlaying)S.hook('pause');
+    const close=()=>{w.remove();if(wasPlaying)S.hook('resume');};w.querySelector('.c').onclick=close;w.addEventListener('click',e=>{if(e.target===w)close();});
+    document.body.appendChild(w);const b=w.querySelector('.b');
+    /* own numbers for everyone (local); the comparison only for players who share */
+    const r=on()?(await T.compare(ms)||{}):{};
+    b.innerHTML='';ms.forEach(m=>{const p=r[m.key];const d=document.createElement('div');d.style.margin='6px 0';
+      d.textContent=(m.label||m.key)+': '+(m.text!=null?m.text:m.value)+(on()?(p==null?' · not enough players yet':' · ahead of '+p+'% of players'):'');b.appendChild(d);});
+    if(!on()){const n=document.createElement('div');n.style.cssText='opacity:.75;font-size:13px;margin-top:10px';
+      n.textContent='Players who share anonymous play stats also see how they compare with other players.';b.appendChild(n);
+      const y=document.createElement('button');y.textContent='Share stats';y.style.cssText='flex:1;border:0;border-radius:10px;padding:11px;background:#2a3140;color:#fff;font:700 15px system-ui,sans-serif';
+      y.onclick=()=>{T.setEnabled(true);S.emit('statsAnswered',true);close();setTimeout(()=>S.ui.compare(),300);};w.querySelector('.c').parentNode.appendChild(y);}
+    if(!ms.length)b.textContent='Nothing to compare yet.';
+  };
 
   /* ---- "Send feedback" box ---- */
   S.ui=S.ui||{};
@@ -4125,7 +4161,7 @@ const TOGON={endl:()=>lv('robot')>0,rj:()=>stOn('rj'),strang:()=>B_('vv')&&(lv('
 const refItem=k=>({k,t:1,q:k==='ingot'||k==='billet'?qLF():qLF()});
 function prodOn(k){return{pig:pileOn('pig'),ingot:1,billet:B_('strang'),rebar:B_('vv'),tcore:B_('tc'),coil:B_('stel'),mesh:B_('nett'),bent:B_('kob'),ebar:lv('endless')>0,cage:lv('robot')>0}[k]}
 function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'false':'true');$('mSound').textContent=t_(S.mute?'Av':'På');$('mVib').setAttribute('aria-pressed',S.vib?'true':'false');$('mVib').textContent=t_(S.vib?'På':'Av');
- {const sk=KIT();$('mStatsRow').hidden=$('mFbRow').hidden=!sk;$('mCloudRow').hidden=!(sk&&sk.ui&&sk.ui.cloud&&sk.cloud&&sk.cloud.on);if(sk){const on=sk.stats.enabled();$('mStats').setAttribute('aria-pressed',on?'true':'false');$('mStats').textContent=t_(on?'På':'Av')}}
+ {const sk=KIT();$('mStatsRow').hidden=$('mFbRow').hidden=!sk;$('mYouRow').hidden=!(sk&&sk.ui&&sk.ui.compare);$('mCloudRow').hidden=!(sk&&sk.ui&&sk.ui.cloud&&sk.cloud&&sk.cloud.on);if(sk){const on=sk.stats.enabled();$('mStats').setAttribute('aria-pressed',on?'true':'false');$('mStats').textContent=t_(on?'På':'Av')}}
  try{monMenu()}catch(e){}
  $('mCastW').hidden=!B_('strang');for(const b of $('mCast').children)b.setAttribute('aria-checked',b.dataset.c===S.cast?'true':'false');
  $('mMixW').hidden=!B_('stel');for(const b of $('mMix').children)b.setAttribute('aria-checked',b.dataset.m===S.mix?'true':'false');
@@ -4150,6 +4186,7 @@ $('mVib').addEventListener('click',()=>{S.vib=!S.vib;syncMenu();save();buzz(20)}
 $('mStats').addEventListener('click',()=>{const sk=KIT();if(!sk)return;sk.stats.setEnabled(!sk.stats.enabled());syncMenu()});
 /* Send feedback: the kit's box (English texts; the text goes to the shared studio_events table as 'feedback') */
 $('mFb').addEventListener('click',()=>{const sk=KIT();if(!sk)return;openMenu(false);sk.ui.feedback()});
+$('mYou').addEventListener('click',()=>{const sk=KIT();if(!sk||!sk.ui.compare)return;openMenu(false);sk.ui.compare()});
 $('mCloud').addEventListener('click',()=>{const sk=KIT();if(!sk||!sk.ui.cloud)return;openMenu(false);sk.ui.cloud()});
 $('mReset').addEventListener('click',()=>{$('resetRow').hidden=true;$('resetConf').hidden=false;try{$('mResetNo').focus()}catch(e){}});
 $('mResetNo').addEventListener('click',()=>{$('resetRow').hidden=false;$('resetConf').hidden=true});
@@ -6225,7 +6262,8 @@ setInterval(()=>{if(menu.classList.contains('on'))monMenu()},1000);
 /* ---------- studio kit hooks (stats: what counts as playing, small progress snapshot) ---------- */
 {const sk=KIT();if(sk){KIT_ERA=era();
  sk.hooks.isPlaying=()=>G.mode==='play'&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');
- sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG})}}
+ sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG,life:Math.round(S.life||0)});
+ sk.hooks.compareMetrics=()=>{const t=(sk.play&&sk.play.sec&&sk.play.sec())||0;return[{key:'total',label:'Time played',value:t,text:t>=3600?Math.floor(t/3600)+'h '+Math.floor(t%3600/60)+'m':Math.floor(t/60)+'m'},{key:'era',label:'Era reached',value:era(),text:String(era()+1)},{key:'heats',label:'Heats cast',value:S.heats||0,text:String(S.heats||0)},{key:'life',label:'Money earned in total',value:Math.round(S.life||0),text:kr(S.life||0)}]}}}
 /* ---------- start: the game's title card ----------
    The Studio.grane logo intro comes from the studio kit (studio-kit/runtime/05-intro.js, "intro": true in
    studio.config.json) and runs first; the title card starts when it is gone. */
