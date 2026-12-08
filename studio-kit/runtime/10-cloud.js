@@ -73,7 +73,7 @@
     try{const d=C.snapshot(),str=JSON.stringify(d);
       if(str===C.last||str.length>500000||!Object.keys(d).length)return false;
       const s=await C.session();
-      const r=await C.rest('studio_saves?on_conflict=game,user_id&select=restore_code',{method:'POST',prefer:'resolution=merge-duplicates,return=representation',keepalive:!!keepalive&&str.length<60000,
+      const r=await C.rest('studio_saves?on_conflict=game,user_id&select=restore_code',{method:'POST',prefer:'resolution=merge-duplicates,return=representation',keepalive:!!keepalive,
         body:{game:S.cfg.id,user_id:s.uid,data:d,updated_at:new Date().toISOString()}});
       C.last=str;C.lastCore=core(d);if(r&&r[0]&&r[0].restore_code)C.code=r[0].restore_code;
       S.emit('saved');return true;
@@ -95,6 +95,12 @@
       if(!d||typeof d!=='object'||!Object.keys(d).length)return 'not-found';
       S.store.keys().filter(k=>!skip(k)).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
       Object.keys(d).forEach(k=>{if(k.indexOf(S.prefix)===0&&!skip(k)&&typeof d[k]==='string'){try{localStorage.setItem(k,d[k]);}catch(e){}}});
+      /* (Dec 8) the game must not save its old in-memory state over the restored data before the reload (Molten did, on pagehide):
+         from here on writes to the game's keys are ignored until the page reloads */
+      try{const P=S.prefix,ls=localStorage,set=Storage.prototype.setItem,rm=Storage.prototype.removeItem;
+        Storage.prototype.setItem=function(k,v){if(this===ls&&String(k).indexOf(P)===0&&k.indexOf('kit.')!==P.length)return;return set.call(this,k,v);};
+        Storage.prototype.removeItem=function(k){if(this===ls&&String(k).indexOf(P)===0&&k.indexOf('kit.')!==P.length)return;return rm.call(this,k);};
+        S.restoring=true;}catch(e){}
       C.last=null;S.emit('restored');setTimeout(()=>{try{S.intro&&S.intro.skipNext();}catch(e){}location.reload();},900);return 'ok';
     }catch(e){return 'offline';}};
   /* GDPR: delete everything this player has on the server, then start fresh on this phone */

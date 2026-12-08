@@ -72,7 +72,7 @@ setInterval(save,15000);document.addEventListener('visibilitychange',()=>{if(doc
 /* money while away in the same session: the loop stops while the app is in the background, so coming back after more than a minute pays
    what an offline start would have paid (same formula as the offline earnings at start-up) */
 function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play')return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
- const add=floor(S.rate*min(s,7200)*.3);if(add<=0)return;S.money+=add;earnAway(add);toast(t_('Mens du var borte: +{0}',kr(add)));save()}addEventListener('pagehide',save);
+ const add=floor(S.rate*min(s,7200)*.3);if(add<=0)return;S.money+=add;earnAway(add);toast(t_('Mens du var borte: +{0}',kr(add)));save();/* coming back from the background also offers the video to double it (not only a cold start) */try{G.offline=add;MON.offerDone=false;offerOffline()}catch(e){}}addEventListener('pagehide',save);
 /* resize only when the size really changed (the address bar on phones fires many events; setting cv.width clears the canvas) */
 function resize(){const r=stage.getBoundingClientRect(),w=max(200,r.width),h=max(300,r.height),d=min(2,window.devicePixelRatio||1);if(resize.ok&&w===cssW&&h===cssH&&d===dpr)return;resize.ok=1;cssW=w;cssH=h;dpr=d;
  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);BZ=clamp(min(cssW/400,cssH/1000),.6,1.3);zoom=BZ*UZ;if(typeof setUZ==='function'&&G.mode==='play')try{setUZ(UZ)}catch(e){}}
