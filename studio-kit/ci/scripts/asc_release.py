@@ -59,7 +59,7 @@ if STEP == 'testflight':
         if a.get('isInternalGroup'): continue
         if req('POST', f'/v1/betaGroups/{g["id"]}/relationships/builds', {'data': [{'type': 'builds', 'id': bid}]}) is not None:
             log(f'Build {CFG["build"]} in group "{a.get("name")}"' + (f' – public link {a["publicLink"]}' if a.get('publicLinkEnabled') and a.get('publicLink') else ''))
-    for x in req('GET', '/v1/builds', **{'filter[app]': app, 'filter[preReleaseVersion.version]': CFG.get('version') or VERSION, 'include': 'buildBetaDetail', 'limit': '10'}).get('included', []):
+    for x in req('GET', '/v1/builds', **{'filter[app]': app, 'filter[preReleaseVersion.version]': V, 'include': 'buildBetaDetail', 'limit': '10'}).get('included', []):
         if x['type'] == 'buildBetaDetails': log(f"build {x['id']}: external {x['attributes'].get('externalBuildState')}, internal {x['attributes'].get('internalBuildState')}")
     r = req('POST', '/v1/betaAppReviewSubmissions', {'data': {'type': 'betaAppReviewSubmissions', 'relationships': {'build': {'data': {'type': 'builds', 'id': bid}}}}}, ok=(200, 201, 409, 422))
     if r is not None:
