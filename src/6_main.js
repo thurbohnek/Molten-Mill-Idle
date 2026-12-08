@@ -40,10 +40,10 @@ function flingFrom(){const s=J.vs,n=performance.now();if(!s||s.length<2)return;c
 const pUp=e=>{if(e.pointerId!==J.id)return;if(J.on&&e.type==='pointerup'&&J.drag&&!G.crane)flingFrom();if(J.on&&e.type==='pointerup'&&!J.drag&&!J.lp&&!J.stop){const wx=cam.x+(J.ox-cssW/2)/zoom,wy=cam.y+(J.oy-cssH/2)/zoom;
   const pin=G.pin;if(pin&&Math.hypot(J.ox-pin.x,J.oy-pin.y)<pin.r){G.free=false;buzz(6)}else if(!J.closed&&!padUnlock(wx,wy)&&!deskTap(wx,wy))goTo(wx,wy)}J.on=false;J.drag=false};cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);cv.addEventListener('lostpointercapture',pUp);
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
-addEventListener('keydown',e=>{initAudio();if(G.mode==='intro'&&(e.key===' '||e.key==='Enter'||KM[e.code])){endIntro()}
+addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;/* typing in a text field (restore code, feedback) never moves the worker */initAudio();if(G.mode==='intro'&&(e.key===' '||e.key==='Enter'||KM[e.code])){endIntro()}
  if(e.key==='Escape'){if(INFO.on){hideInfo();if(!G.modal&&!G.mapOn&&!menu.classList.contains('on'))return}if(G.modal)closeModal();else if(G.mapOn){openMap(false);try{$('mapBtn').focus()}catch(_){}}else if(menu.classList.contains('on')){openMenu(false);try{mBtn.focus()}catch(_){}}return}
  if(G.modal||menu.classList.contains('on')||G.mapOn)return;if(e.code==='KeyK'){toggleCrane();return}if(e.key==='+'||e.code==='Equal'||e.code==='NumpadAdd'){setUZ(UZ*1.15);return}if(e.key==='-'||e.code==='Minus'||e.code==='NumpadSubtract'){setUZ(UZ/1.15);return}if((e.code==='Space'||e.code==='Enter')&&G.mode!=='intro'&&document.activeElement===cv||e.code==='KeyE'){if(padUnlock()){e.preventDefault();return}}const k=KM[e.code];if(k){keys[k]=1;e.preventDefault()}if(e.code==='KeyM')toggleMute()});
-addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
+addEventListener('keyup',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;const k=KM[e.code];if(k)keys[k]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;J.on=false});
 
 /* ---------- save / resize / loop ---------- */

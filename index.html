@@ -5,7 +5,7 @@
 <!--studio-kit:start--><meta name="studio-game" content="molten">
 <meta name="studio-version" content="1.0.5">
 <meta name="studio-native" content="">
-<meta name="studio-kit" content="1.3.5"><!--studio-kit:end-->
+<meta name="studio-kit" content="1.3.6"><!--studio-kit:end-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
@@ -268,7 +268,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   const cfg=window.STUDIO_CONFIG||{};
   const S=window.Studio=window.Studio||{};
   S.cfg=cfg;
-  S.kitVersion='1.3.5';
+  S.kitVersion='1.3.6';
   S.demo=!!window.STUDIO_DEMO;
 
   /* ---- platform ---- */
@@ -308,6 +308,11 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   if(S.webBlocked){S.demo=true;
     try{document.write('<plaintext style="display:none">');}catch(e){}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>S.webLanding());else S.webLanding();}
+
+  /* Typing in a text field (restore code, feedback) must never reach the game's own key handlers on window,
+     which may swallow letters like W/A/S/D/E as movement keys (Molten Mill, Dec 8 2026: restore code took only digits on iPhone). */
+  try{for(const ev of ['keydown','keyup','keypress'])document.addEventListener(ev,e=>{const t=e.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))e.stopPropagation();});}catch(e){}
 
   /* a Capacitor plugin, or null (older app build without it, or the web) */
   S.plugin=n=>{try{const C=cap();if(!C||!C.Plugins||!C.Plugins[n])return null;if(C.isPluginAvailable&&!C.isPluginAvailable(n))return null;return C.Plugins[n];}catch(e){return null;}};
@@ -6183,10 +6188,10 @@ function flingFrom(){const s=J.vs,n=performance.now();if(!s||s.length<2)return;c
 const pUp=e=>{if(e.pointerId!==J.id)return;if(J.on&&e.type==='pointerup'&&J.drag&&!G.crane)flingFrom();if(J.on&&e.type==='pointerup'&&!J.drag&&!J.lp&&!J.stop){const wx=cam.x+(J.ox-cssW/2)/zoom,wy=cam.y+(J.oy-cssH/2)/zoom;
   const pin=G.pin;if(pin&&Math.hypot(J.ox-pin.x,J.oy-pin.y)<pin.r){G.free=false;buzz(6)}else if(!J.closed&&!padUnlock(wx,wy)&&!deskTap(wx,wy))goTo(wx,wy)}J.on=false;J.drag=false};cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);cv.addEventListener('lostpointercapture',pUp);
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
-addEventListener('keydown',e=>{initAudio();if(G.mode==='intro'&&(e.key===' '||e.key==='Enter'||KM[e.code])){endIntro()}
+addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;/* typing in a text field (restore code, feedback) never moves the worker */initAudio();if(G.mode==='intro'&&(e.key===' '||e.key==='Enter'||KM[e.code])){endIntro()}
  if(e.key==='Escape'){if(INFO.on){hideInfo();if(!G.modal&&!G.mapOn&&!menu.classList.contains('on'))return}if(G.modal)closeModal();else if(G.mapOn){openMap(false);try{$('mapBtn').focus()}catch(_){}}else if(menu.classList.contains('on')){openMenu(false);try{mBtn.focus()}catch(_){}}return}
  if(G.modal||menu.classList.contains('on')||G.mapOn)return;if(e.code==='KeyK'){toggleCrane();return}if(e.key==='+'||e.code==='Equal'||e.code==='NumpadAdd'){setUZ(UZ*1.15);return}if(e.key==='-'||e.code==='Minus'||e.code==='NumpadSubtract'){setUZ(UZ/1.15);return}if((e.code==='Space'||e.code==='Enter')&&G.mode!=='intro'&&document.activeElement===cv||e.code==='KeyE'){if(padUnlock()){e.preventDefault();return}}const k=KM[e.code];if(k){keys[k]=1;e.preventDefault()}if(e.code==='KeyM')toggleMute()});
-addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
+addEventListener('keyup',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;const k=KM[e.code];if(k)keys[k]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;J.on=false});
 
 /* ---------- save / resize / loop ---------- */
