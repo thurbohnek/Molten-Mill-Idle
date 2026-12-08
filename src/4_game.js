@@ -178,7 +178,7 @@ function hud(){const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{con
  if(hudT<=1){const cvE=$('cv');try{if(cvE.scrollWidth>cvE.clientWidth+1&&!lastHud.tight){lastHud.tight=mvT.length;$('money').classList.add('tight')}else if(lastHud.tight&&mvT.length<lastHud.tight){lastHud.tight=0;$('money').classList.remove('tight')}}catch(e){}}
  const a=S.lvl?LVL_T(S.lvl-1):0,b=LVL_T(S.lvl),pr=clamp((S.earned-a)/(b-a),0,1);const w=Math.round(pr*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
  hudT-=1;if(hudT>0&&gCache.m!=null)return;hudT=6;
- gCache=goal();setT('gm',gCache.m,1);setT('gs',gCache.sub||'');const gp=gCache.p==null?'':Math.round(gCache.p*100)+'%';if(lastHud.gp!==gp){lastHud.gp=gp;$('gbar').hidden=gp==='';$('gbi').style.width=gp||'0%'}
+ gCache=goal();setT('gm',gCache.m,1);setT('gs',gCache.sub||'');setT('gc',carryLine());const gp=gCache.p==null?'':Math.round(gCache.p*100)+'%';if(lastHud.gp!==gp){lastHud.gp=gp;$('gbar').hidden=gp==='';$('gbi').style.width=gp||'0%'}
  const bad=bottlenecks().length>0;if(lastHud.bad!==bad){lastHud.bad=bad;$('mapBtn').classList.toggle('bad',bad)}
  const E=E_(),cap=fcap();let s,c;
  if(F.stop){s=t_('Slaggpotta er full – ovnen står!');c=C.danger}
@@ -482,3 +482,7 @@ $('enSkip').addEventListener('click',()=>{END.t=END_DUR;endShowCard()});
 $('enKeep').addEventListener('click',endClose);
 $('enNew').addEventListener('click',()=>{endClose();openPresModal()});
 $('mEnd').addEventListener('click',()=>{openMenu(false);startEnding()});
+
+/* under the goal: what the worker is carrying, e.g. "Carrying 5/6: 3 scrap, 2 lime" (empty when his hands are free) */
+function carryLine(){if(!P.stack.length)return'';const n={},o=[];for(const it of P.stack){if(!(it.k in n)){n[it.k]=0;o.push(it.k)}n[it.k]++}
+ return t_('Bærer {0}/{1}: {2}',P.stack.length,capCarry(),o.map(k=>n[k]+' '+(KNAME[k]?t_(KNAME[k]):k)).join(', '))}

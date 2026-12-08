@@ -40,6 +40,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 #menuBtn svg{width:20px;height:20px}
 #goal{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);background:var(--panel);border:1px solid rgba(245,197,24,.35);color:var(--ui);border-radius:14px;padding:7px 12px;font-size:13px;font-weight:700;text-align:center;pointer-events:none;transition:opacity .4s}
 #goal span{color:var(--hazard)}
+#goal #gc{color:var(--hazard)}#goal small:empty{display:none}
 #goal small{display:block;color:var(--uidim);font-size:11px;font-weight:600;margin-top:2px}
 #stat{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);pointer-events:none;font-size:12px;font-weight:700;transition:opacity .4s;max-width:calc(100% - 24px);overflow:hidden}
 #stat i{width:9px;height:9px;border-radius:50%;background:var(--steel);display:inline-block;flex:none}
@@ -177,7 +178,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </div>
-  <div id="goal" role="status" aria-live="polite"><div id="gm"></div><div id="gbar"><i id="gbi"></i></div><small id="gs"></small></div>
+  <div id="goal" role="status" aria-live="polite"><div id="gm"></div><div id="gbar"><i id="gbi"></i></div><small id="gs"></small><small id="gc"></small></div>
   <button id="craneBtn" type="button" hidden>Styr kranen</button>
   <div id="stat" class="chip"><i id="sdot"></i><span id="st"></span></div>
   <div id="ord" role="status" aria-live="polite"></div>
