@@ -32,6 +32,7 @@
   "site": {
     "$comment": "live = where the apps fetch quiet updates of the game (Cloudflare Pages, studio.grane.app/<path>/).",
     "live": "https://studio.grane.app/molten/",
+    "privacy": "https://studio.grane.app/molten/privacy.html",
     "legal": "https://studio.grane.app/molten/"
   },
   "supabase": {

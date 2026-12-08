@@ -8,6 +8,8 @@
    No forced ads anywhere. */
 const MON={PID:'molten_income2x',BOOST:10*60e3,offerDone:false};
 const kitAds=()=>{const s=KIT();return s&&s.ads&&s.ads.ready()?s:null};
+/* Privacy choices also when the player has not given ad consent yet (the kit's ads.privacy() then shows Google's form) */
+const adChoices=()=>{const s=KIT();return !!(s&&s.ads&&s.ads.privacy&&(s.ads.ready()||s.ads.why==='no ad consent'))};
 const kitIap=()=>{const s=KIT();return s&&s.iap&&s.iap.ready()?s:null};
 const own2x=()=>{try{return localStorage.getItem('molten.own2x')==='1'}catch(e){return false}};
 const boostLeft=()=>{let t=0;try{t=+localStorage.getItem('molten.bx')||0}catch(e){}return max(0,t-Date.now())};
@@ -22,7 +24,7 @@ function monMenu(){
  $('mBuyRow').hidden=!(pr&&!own2x());if(pr)$('mBuy').textContent=pr;
  $('mOwnRow').hidden=!own2x();
  $('mRestRow').hidden=!iap;
- $('mPrivRow').hidden=!ad;}
+ $('mPrivRow').hidden=!(ad||adChoices());}
 async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0||own2x())return;
  if(await s.ads.rewarded()){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;toast('2× income for 10 minutes!',true);sfx('coin');kitEv('ad',{what:'boost'})}
  monMenu()}
@@ -44,5 +46,5 @@ function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.go
 $('mAd').addEventListener('click',()=>{openMenu(false);watchBoost()});
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
-$('mPriv').addEventListener('click',()=>{const s=kitAds();if(s)s.ads.privacy()});
+$('mPriv').addEventListener('click',()=>{const s=KIT();if(adChoices())Promise.resolve(s.ads.privacy()).then(monMenu,monMenu)});
 setInterval(()=>{if(menu.classList.contains('on'))monMenu()},1000);
