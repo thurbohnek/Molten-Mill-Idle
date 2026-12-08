@@ -482,7 +482,7 @@ function drawCash(z){if(!z.open()||!z.cash||z.cash<1)return;const cp=cashAt(z),x
  const n=clamp(Math.ceil(Math.log2(z.cash+1)*.9),1,14);shadow(x+2,y+8,22,8,.3);
  for(let i=0;i<n;i++){const yy=y+4-i*3.2,r=(i*1.7)%3-1.5;ctx.fillStyle=i%2?'#3f8f5a':'#4fa86b';ctx.fillRect(x-17+r,yy-5,34,8);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x-17+r,yy-5,34,1.5);ctx.fillStyle='#2b6b41';circ(x+r,yy-1,2.4);ctx.fill()}
  const t=kr(z.cash);ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+10,ty=y-n*3.2-14;LOBS.push({x:x-20,y:y-n*3.2-6,w:40,h:n*3.2+16});
- LBL.push({k:'c'+z.id,x:x-w/2,y:ty-8,w,h:16,pr:3,ax:x,f:(lx,ly)=>{const pl=RM?1:1+Math.sin(T*5)*.05;ctx.save();ctx.translate(lx+w/2,ly+8);ctx.scale(pl,pl);txt(t,0,0,11,C.coin,800,'center',3);ctx.restore()}})}
+ LBL.push({k:'c'+z.id,x:x-w/2,y:ty-8,w,h:16,pr:3,ax:x,f:(lx,ly)=>{txt(t,lx+w/2,ly+8,11,C.coin,800,'center',3)}})}
 function star(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,rr2=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}ctx.closePath()}
 /* pad name label: world-space box above the pad (shared by drawing, the label solver and the layout test).
    Row pads (upgrades + hire) are compact: a 48 px tile and a fixed-width label (name on ≤ 2 lines, level/helpers under it). */
@@ -505,9 +505,10 @@ function drawUpPads(){layoutPads();for(const d of PADS){const maks=padMaks(d);if
  if(maks){/* maxed: small dim tile with a check mark, keeps its place in the row */const L=padLab(d);ctx.fillStyle='rgba(22,25,32,.7)';rr(d.x-16,d.y-16,32,32,9);ctx.fill();ctx.strokeStyle=rgba(C.good,.6);ctx.lineWidth=2;rr(d.x-16,d.y-16,32,32,9);ctx.stroke();
   ctx.beginPath();ctx.moveTo(d.x-7,d.y);ctx.lineTo(d.x-2,d.y+5);ctx.lineTo(d.x+8,d.y-6);ctx.stroke();LOBS.push({x:d.x-16,y:d.y-16,w:32,h:32});
   LBL.push({k:d.id,x:L.x,y:L.y,w:L.w,h:L.h,pr:1,ax:null,fix:1,f:(lx,ly)=>drawRowLab(L,lx,ly,false,true)});continue}
- const c=cost(d),paid=S.paid[paidKey(d)]||0,pr=pres?0:paid/max(1,c),aff=pres?presGain()>0:d.kind==='restart'&&!restartOK(d.u)?false:S.money+paid>=c,urg=padUrgent(d),s=bld?34:row?24:30,pl=aff&&!RM?1+Math.sin(T*6)*.05:1;
- ctx.save();ctx.translate(d.x,d.y);ctx.scale(pl,pl);const rd=row?9:12;
+ const c=cost(d),paid=S.paid[paidKey(d)]||0,pr=pres?0:paid/max(1,c),aff=pres?presGain()>0:d.kind==='restart'&&!restartOK(d.u)?false:S.money+paid>=c,urg=padUrgent(d),s=bld?34:row?24:30,pl=aff&&!RM?.5+.5*Math.sin(T*6):-1;
+ ctx.save();ctx.translate(d.x,d.y);const rd=row?9:12;
  ctx.fillStyle='rgba(0,0,0,.35)';rr(-s+3,-s+4,2*s,2*s,rd);ctx.fill();ctx.fillStyle=bld?'rgba(14,32,52,.95)':pres?'rgba(40,32,10,.94)':urg?'rgba(44,16,14,.95)':'rgba(22,25,32,.94)';rr(-s,-s,2*s,2*s,rd);ctx.fill();
+ /* an affordable pad pulses with a ring around its frame; the price and icon stay still (review C4) */if(pl>=0){ctx.strokeStyle=rgba(C.hazard,.25+.45*pl);ctx.lineWidth=2.5;rr(-s-3-2*pl,-s-3-2*pl,2*s+6+4*pl,2*s+6+4*pl,rd+3);ctx.stroke()}
  if(pr>0){ctx.save();rr(-s,-s,2*s,2*s,rd);ctx.clip();ctx.fillStyle=rgba(C.good,.75);ctx.fillRect(-s,s-2*s*pr,2*s,2*s*pr);ctx.restore()}
  if(urg){ctx.strokeStyle=C.danger;ctx.lineWidth=3;rr(-s,-s,2*s,2*s,rd);ctx.stroke()}
  else{ctx.setLineDash(row?[6,4]:[7,5]);ctx.lineDashOffset=RM?0:-T*20;ctx.strokeStyle=aff?C.hazard:bld?'rgba(111,183,255,.75)':'rgba(244,241,234,.5)';ctx.lineWidth=row?2.5:3;rr(-s,-s,2*s,2*s,rd);ctx.stroke();ctx.setLineDash([])}
@@ -576,10 +577,10 @@ function drawStatus(){for(const z of ZONES){if(!zoneBuilt(z)||!inView(z.x0+120,z
   const a=s.lv===2&&!RM?.8+.2*Math.sin(T*5):1;ctx.globalAlpha=a;ctx.fillStyle='rgba(16,19,26,.92)';rr(x,y,w,20,10);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.5;rr(x+.5,y+.5,w-1,19,10);ctx.stroke();ctx.fillStyle=col;circ(x+10,y+10,4);ctx.fill();txt(t,x+16,y+10.5,fs,col,800,'left');ctx.globalAlpha=1;LOBS.push({x,y,w,h:20})}}
 const GAUGE={x:966,y:356};
 function drawGauge(){const x=GAUGE.x,y=GAUGE.y,cap=fcap();if(!inView(x,y,80))return;ctx.fillStyle='rgba(14,17,23,.92)';rr(x-60,y-22,120,48,10);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;rr(x-60,y-22,120,48,10);ctx.stroke();LOBS.push({x:x-60,y:y-22,w:120,h:48});
- const tc=F.temp>=1600?C.moltenhi:F.temp>=1560?C.molten:C.ui;txt(Math.round(F.temp)+' °C',x,y-6,15,tc,800);
+ const tc=F.temp>=1600?C.moltenhi:F.temp>=1560?C.molten:C.ui;txt(Math.round(F.temp/5)*5+' °C'/* 5 °C steps: the number does not flicker every frame */,x,y-6,15,tc,800);
  const bath=F.state==='tapping'?max(0,F.bath-F.tapAmt*clamp(F.tapT/3,0,1)):F.bath,stt=t_(F.stop?'STOPP':F.state==='ready'?'KLAR':F.state==='tapping'?'v§TAPPER':F.state==='refine'?(ET()==='sm'?'KOKER':ET()==='conv'?'PRØVE':'VARMER'):F.lim?'FORSYNING':F.ch&&ET()==='conv'?'CHARGERER':F.solid>0?(ET()==='conv'?'BLÅSER':'SMELTER'):ET()==='hold'?(F.rate>.05?'FYLLES':'STÅL?'):ET()==='ind'&&F.starve>1.5?'PLATER?':F.waitHM>1.5?'RÅJERN?':'LADER');
  const fb=clamp(bath/cap,0,1),fs=clamp(F.solid/cap,0,1-fb);ctx.fillStyle='#262a32';rr(x-50,y+8,100,9,4);ctx.fill();ctx.fillStyle=C.molten;rr(x-50,y+8,100*fb,9,4);ctx.fill();if(fs>0){ctx.fillStyle=C.steell;ctx.fillRect(x-50+100*fb,y+8,100*fs,9)}
- txt(stt+' · '+Math.round(bath)+'/'+cap+' t',x,y+13,8,F.stop||F.lim?'#fff':'#111',800)}
+ txt(stt+' · '+Math.round(bath)+'/'+cap+' t',x,y+13,9,'#f4f1ea',800,'center',2.5)/* light text on the bar (was 8 px #111 on #262a32, contrast 1.3:1) */}
 /* ---- label pass: name plates, pile plates and ladle tonnage are drawn last, on top of the world.
    Safety net only (the static layout is overlap-free): keep plates inside the screen horizontally and,
    if two still intersect, push the later one up above it. Greedy in a fixed order, so it never jitters. ---- */
@@ -813,7 +814,7 @@ function draw(){
  ctx.restore();
  /* glow pass */
  PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  ctx.globalCompositeOperation='lighter';
  {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1;glowC(F.x,F.y,170*F.flick,C.molten,.22*heatK);
   if(F.arc>0&&isEAF()&&inView(F.x,F.y,120)&&!F.roof){glowC(F.x,F.y,60,C.arc,.2*F.arc*F.flick)}
@@ -825,7 +826,8 @@ function draw(){
  glowP4();glowP5();if(NODE.gjv.cur)glowC(POS.gjv.x,POS.gjv.y,130,C.molten,.16);if(NODE.vv.cur)glowC(2470,600,110,C.molten,.14);
  for(const p of parts){if(!inView(p.x,p.y,10))continue;const a=clamp(p.l/p.m,0,1);if(p.sq){ctx.globalCompositeOperation='source-over';ctx.fillStyle=p.c;ctx.globalAlpha=a;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter'}else{ctx.strokeStyle=rgba(p.c.startsWith('#')?p.c:C.moltenhi,a);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke()}}
  ctx.globalCompositeOperation='source-over';
- drawStatus();drawSwitches();drawUpPads();drawGauge();drawLabels();
+ /* zoomed far out, labels, pads and chips would be 1-3 px noise: the overview shows only the plant (review D4) */
+ if(zoom>=.5){drawStatus();drawSwitches();drawUpPads();drawGauge();drawLabels()}else{LBL.length=0;LOBS.length=0}
  for(const f of flyers){let ex,ey;if(f.tg.stack){ex=f.tg.x;ey=f.tg.y-40-f.i*stackSp(f.tg.stack.length)}else{ex=f.tg.x;ey=f.tg.y}const t=ease(min(1,f.t)),x=lerp(f.x0,ex,t),y=lerp(f.y0,ey,t)-Math.sin(PI*t)*40;
   if(!inView(x,y,30))continue;if(f.it)drawItem(f.it,x,y,1);else{ctx.fillStyle=C.coin;circ(x,y,5);ctx.fill();ctx.fillStyle='#c98a00';circ(x,y,2.5);ctx.fill()}}
  for(const t of texts){ctx.globalAlpha=clamp(1.2-t.a,0,1);txt(t.t,t.x,t.y,15,t.c,800,'center',4);ctx.globalAlpha=1}

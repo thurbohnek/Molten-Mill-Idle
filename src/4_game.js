@@ -149,7 +149,7 @@ function rsGoal(){const u=B_('pls')&&era()===8?'dri':B_('esf')&&!ldRun()&&era()<
  return{m:S.money>=left?t_('Mål: <span>{0}</span> – gå på ruta',nm):t_('Mål: tjen {0} → <span>{1}</span>',kr(c),nm),p:goalProg('rs:'+u,c,S.money+paid),b:{id:'_rs',x:d.x,y:d.y,cost:left,d:u==='dri'?'Plasmareaktoren trenger hydrogen: start elektrolysørene i det gamle DRI-anlegget igjen.':'Den elektriske smelteovnen trenger konverteren: grønt råjern går med torpedovogn til LD-konverteren.'}}}
 function phaseGoal(){const b=nextBuild();if(!b){const rg=rsGoal();if(rg)return rg}if(!b)return S.ph>=BUILDS.length?{m:presGain()>0?t_('Mål: <span>Nytt verk</span> er klart'):t_('Mål: tjen {0} → <span>Nytt verk</span>',kr(PRES_NEED)),p:clamp(S.earned/PRES_NEED,0,1)}:null;
  const left=b.cost-(S.paid['b:'+b.id]||0);return{m:S.money>=left?t_('Mål: bygg <span>{0}</span> – gå på ruta',t_(b.n)):t_('Mål: tjen {0} → <span>{1}</span>',kr(b.cost),t_(b.n)),p:goalProg('b:'+b.id,b.cost,S.money+(S.paid['b:'+b.id]||0)),b}}
-function goal(){const pg=phaseGoal();let x=null,y=null,sub='';
+function goal(skipStand){const pg=phaseGoal();let x=null,y=null,sub='';
  if(S.heats<2&&!S.pres.n){const t=tutor();return{m:t.m,x:t.x,y:t.y,sub:'',p:null}}
  const L=tapLadle();
  if(!lv('operator')&&F.state==='ready'&&L)return{m:pg?pg.m:'',p:pg&&pg.p,x:POS.tapPad.x,y:POS.tapPad.y,sub:t_('Ovnen er klar – gå på TAPP')};
@@ -158,9 +158,17 @@ function goal(){const pg=phaseGoal();let x=null,y=null,sub='';
   if(!k&&P.stack.length>=capCarry()){const t=carryTask();if(t)return{m:pg?pg.m:'',p:pg&&pg.p,x:t.x,y:t.y,k:'slagfirst',sub:t_('Slaggpotta er full! {0} først',t.m)}}
   return{m:pg?pg.m:'',p:pg&&pg.p,x:k?POS.slagp.x:POS.pot.x,y:k?POS.slagp.y:POS.pot.y,k:'slag',sub:(F.stop?t_('Ovnen står!')+' ':'')+t_('Slaggpotta er full – bær slagg til slaggplassen')}}
  /* standing at an upgrade pad: what it does */
- {const d=PADS.find(d=>d.kind==='up'&&vis(d)&&near(P,d.x,d.y,40));if(d)return{m:pg?pg.m:'',p:pg&&pg.p,x:null,y:null,sub:padName(d)+' · '+(d.u.person?t_('Hjelpere {0} av {1}',lv(d.u.id),1):t_('Nivå {0}/{1}',lv(d.u.id),d.u.max))+' · '+upSub(d.u)+(padUrgent(d)?' · '+t_('fikser flaskehalsen'):'')}}
+ /* …and the arrow keeps pointing on to the next thing to do (review B: it used to vanish until he stepped off) */
+ {const d=skipStand?null:PADS.find(d=>d.kind==='up'&&vis(d)&&near(P,d.x,d.y,40));if(d){const nx=goal(true),go=nx.x!=null&&!near(P,nx.x,nx.y,40);return{m:pg?pg.m:'',p:pg&&pg.p,x:go?nx.x:null,y:go?nx.y:null,k:go?nx.k:undefined,sub:padName(d)+' · '+(d.u.person?t_('Hjelpere {0} av {1}',lv(d.u.id),1):t_('Nivå {0}/{1}',lv(d.u.id),d.u.max))+' · '+upSub(d.u)+(padUrgent(d)?' · '+t_('fikser flaskehalsen'):'')}}}
  if(pg&&pg.b&&S.money>=pg.b.cost-(S.paid['b:'+pg.b.id]||0))return{m:pg.m,p:pg.p,x:pg.b.x,y:pg.b.y,sub:pg.b.d?t_(pg.b.d):''};
  if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon: {0} {1}',padName(nb),kr(cost(nb)))}}
+ /* a bottleneck that has stood for a while: point at the upgrade that fixes it when it is affordable; when it is a couple of minutes
+    of income away, save up for it instead of suggesting other buys (review B: lime held a test player back for 110 minutes) */
+ {const bn=bottlenecks().length>0;if(!bn)G.bnSince=0;else if(!G.bnSince)G.bnSince=T;
+  if(bn&&T-G.bnSince>30){let best=null;for(const d of PADS){if(!vis(d)||!padUrgent(d))continue;const left=cost(d)-(S.paid[paidKey(d)]||0);if(!best||left<best.left)best={d,left}}
+   if(best){if(S.money>=best.left)return{m:pg?pg.m:'',p:pg&&pg.p,x:best.d.x,y:best.d.y,k:'buy',sub:t_('Fiks flaskehalsen: {0} – {1}',padName(best.d),kr(Math.ceil(best.left)))};
+    if(best.left<=S.money+max(0,S.rate)*120){const cz=TG.filter(z=>z.cash>=10&&z.open()).sort((a,b)=>b.cash-a.cash)[0],cp=cz&&cashAt(cz);
+     return{m:pg?pg.m:'',p:pg&&pg.p,x:cp?cp.x:null,y:cp?cp.y:null,k:cp?'cash':undefined,sub:t_('Spar til {0}: {1} igjen',padName(best.d),kr(Math.ceil(best.left-S.money)))}}}}}
  const bt=buyTarget();
  if(bt){const d=bt.d;return{m:pg?pg.m:'',p:pg&&pg.p,x:d.x,y:d.y,k:'buy',sub:t_('Kjøp: {0} – {1}',padName(d),kr(Math.ceil(bt.left)))}}
  const cz=TG.filter(z=>z.cash>=10&&z.open()).sort((a,b)=>b.cash-a.cash)[0],rc=recommend();

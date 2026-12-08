@@ -54,7 +54,7 @@ function run(W,min){const S=W.S,F=W.F,CAST=W.CAST,LADLES=W.LADLES,N=Math.round(m
  const T=acc.tot,heats=S.heats-h0,steel=W.rate('tap')/60;
  const res={held,p5out:((S.st.p5||0)-p50)/T,tankU:tank/T,flowT,acc,why,T,heats,dry,dryN,castT,crBusy:crBusy/T,lfBusy:lfBusy/T,carBusy:carBusy/T,pitIn:toLine.pit/T,turIn:toLine.tur/T,spd:speedN?speedSum/speedN:null,nOn:speedN?nOnS/speedN:0,vmin,yardMin,piles:{},nodes:{}};
  for(const k of W.PRK)res.piles[k]=W.PILE[k].reduce((a,b)=>a+b.t,0)-(piles0?piles0[k]:0);
- for(const id in W.NODE){const n=W.NODE[id];if(n.on())res.nodes[id]={util:n.util,q:n.in.length,cap:n.cap,rate:n.rate()}}
+ res.elOut=W.rate('o:endl')/60;for(const id in W.NODE){const n=W.NODE[id];if(n.on())res.nodes[id]={util:n.util,q:n.in.length,cap:n.cap,rate:n.rate()}}
  return res}
 const pct=v=>(v*100).toFixed(1)+' %';
 function report(eraIx,helpers,cast,min){const W=setup(eraIx,helpers,cast);if(!W.nStrands){W.nStrands=()=>1+W.lv('strands');W.strandRate=()=>.6*Math.pow(1.11,W.lv('caster'))}const r=run(W,min),a=r.acc,T=r.T,F=W.F;
@@ -110,7 +110,8 @@ for(const e of eras){
   ok(r.crBusy<.9&&r.lfBusy<.9&&r.carBusy<.9,`${tag}: ladle crane ${pct(r.crBusy)}, ladle furnace ${pct(r.lfBusy)}, ladle car ${pct(r.carBusy)} busy (< 90 %)`);
   if(e<7||e===10){const off=(r.acc.tapping+r.acc.tapper+r.acc.ladle+r.acc.slag)/r.T;ok(off<=.16,`${tag}: power-off share ${pct(off)} (≤ 16 %)`)}
   /* headroom at max: the rolling mill takes at least 15 % more than the steel the caster actually sends it */
-  for(const id in r.nodes)ok(r.nodes[id].rate/r.turIn-1>=.15,`${tag}: node ${id} ${r.nodes[id].rate.toFixed(1)} t/s vs ${r.turIn.toFixed(1)} t/s from the caster → headroom ${pct(r.nodes[id].rate/r.turIn-1)} (≥ 15 %)`);
+  /* the robot cells are fed by the endless line (one strand), not by the whole caster: their headroom is over what that line sends */
+  for(const id in r.nodes){const base=id==='rob'?r.elOut:r.turIn,src=id==='rob'?'the endless line':'the caster';ok(r.nodes[id].rate/base-1>=.15,`${tag}: node ${id} ${r.nodes[id].rate.toFixed(1)} t/s vs ${base.toFixed(1)} t/s from ${src} → headroom ${pct(r.nodes[id].rate/base-1)} (≥ 15 %)`)}
   if(e===6)ok(W.DRI.sh>=W.S.drimix*.85&&W.DRI.short<.3,`${tag}: the DRI chain delivers the set share (${(W.DRI.sh*100).toFixed(0)} % of ${W.S.drimix*100} %)`);
   if(e===7)ok(r.acc.hm/r.T<.005,`${tag}: the converter never waits for hot metal (${pct(r.acc.hm/r.T)})`);
   if(e>=6&&e<8){const lim=W.era()===6?W.rate('dri')/60/W.shaftCap():W.rate('esfmelt')/60/W.esfRate();ok(lim<.92,`${tag}: the ${e===6?'shaft furnace':'ESF'} has headroom (runs at ${pct(lim)} of max)`)}

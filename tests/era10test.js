@@ -12,7 +12,7 @@ const maxAll=W=>{for(let k=0;k<2;k++)for(const u of W.UP)if(W.upOpen(u))W.setLv(
 const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;W.G.padsArmed=true;d.lock=false;W.G.go=null;for(let i=0;i<s/DT;i++){P.x=x;P.y=y;P.vx=P.vy=0;W.update(DT)}};
 {const W=fresh();W.toEra(9);const nb=W.nextBuild();ok(nb&&nb.id==='ew'&&W.vis(W.PAD.build)&&W.inZone(W.ZN.ew,W.PAD.build.x,W.PAD.build.y,26),'era 9: the next build is the tank house on the last plot');
  stand(W,W.PAD.build,20);ok(W.B_('ew')&&W.era()===9,'tank house built – still era 9');
- ok(W.status('ew').t===W.t_('Klar – venter på induksjonsovnen')&&W.vis(W.PAD.u_indmw)&&['tanks','ewcur','harv'].every(id=>W.vis(W.PAD['u_'+id])),'the tanks wait for the induction furnace; the induction power can be bought in advance');
+ ok(W.status('ew').t===W.t_('Klar – venter på induksjonsovnen')&&!W.vis(W.PAD.u_indmw)&&['tanks','ewcur','harv'].every(id=>W.vis(W.PAD['u_'+id])),'the tanks wait for the induction furnace; induction power is only sold once the furnace exists (review A8)');
  const nb2=W.nextBuild();ok(nb2&&nb2.id==='ind'&&W.vis(W.PAD.build)&&W.PAD.build.x===990,'next build: the induction furnace, in the melt shop');
  const h0=W.S.heats;stand(W,W.PAD.build,20);
  ok(W.era()===10&&W.ET()==='ind'&&W.mbOn('pls')&&W.mbOn('dri'),'era 10: the induction furnace melts plates; the plasma reactor and the H₂ plant are laid down');

@@ -16,7 +16,9 @@ for(const b of['eaf1','uhp','consteel','kai']){const W=setup(b),S=W.S,P=W.P;cons
  ok(W.carryTask()===null,tag+': no carry task');
  const ag=W.helpers.filter(h=>h.agv);const want=Object.keys(W.AGVK).reduce((a,st)=>a+W.nAGV(st),0);ok(ag.length===want&&want>0,tag+': transport cars '+ag.length+'/'+want);
  const prods=Object.keys(W.AGVK).filter(st=>W.nAGV(st)>0).map(st=>W.AGVK[st]);const nSold=prods.reduce((a,k)=>a+(S.st.soldK[k]||0)-(sold0[k]||0),0),maxPile=Math.max(...prods.map(k=>W.PILE[k].length));
- ok(nSold>0&&maxPile<40,tag+': products leave by car (sold '+nSold+', biggest pile '+maxPile+')');
+ /* a big pile is fine when the next station is flagged as the bottleneck (since v7.9 supply plants never cut output, so the
+    furnace can outrun the rolling mill in this setup) */const bnDown=W.bottlenecks().map(b=>b[0]).filter(id=>['gjv','vv','tc','stel','nett','kob','rob'].includes(id));
+ ok(nSold>0&&(maxPile<40||bnDown.length>0),tag+': products leave by car (sold '+nSold+', biggest pile '+maxPile+(bnDown.length?', flagged: '+bnDown.join(','):'')+')');
  ok(W.lv('slaggbil')>0&&W.lv('elekkran')>0,tag+': slag pot carrier + electrode crane come with the shop');
  ok(!W.upOpen(W.UPm.carry),tag+': no "Bigger carry" upgrade');
  ok(/operat/i.test(W.t_(W.HIRE.ovn.op))&&W.padName(W.PAD.hire_skrap)===W.t_('Kranfører'),tag+': hire pads are operators');

@@ -28,8 +28,8 @@ async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0||own2x())retur
  monMenu()}
 function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;
  const add=G.offline;
- showModal('Welcome back','While you were away the mill earned <b>'+kr(add)+'</b>.<br>Watch a short video to double it?','▶ Double it',async()=>{closeModal();
-   if(await s.ads.rewarded()){S.money+=add;earn(add);toast('+'+kr(add)+' · doubled!',true);sfx('coin');save();kitEv('ad',{what:'offline'})}});}
+ showModal(t_('Velkommen tilbake'),t_('Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?',kr(add)),t_('▶ Doble'),async()=>{closeModal();
+   if(await s.ads.rewarded()){S.money+=add;earnAway(add);toast(t_('+{0} · doblet!',kr(add)),true);sfx('coin');save();kitEv('ad',{what:'offline'})}});}
 {const sk=KIT();if(sk){
  try{if(sk.cloud&&sk.cloud.skip)sk.cloud.skip.push('own2x','bx')}catch(e){}/* purchases come back from the store, not from a restore code */
  sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;toast('Double income – thank you!',true);sfx('coin');monMenu();save()}};

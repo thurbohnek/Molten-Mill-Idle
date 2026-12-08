@@ -172,6 +172,9 @@ const VEH={bil1:{load:0,off:0,drive:0,cap:12},bil2:{load:0,off:0,drive:0,cap:12}
 const itemVal=it=>it.k==='slag'?PR.slag.p*(it.t||2)*(1+.15*lv('slagcap'))*slagK():val(it);
 function sellVal(it,z){return itemVal(it)*SELLM[z.sell]()*gm()}
 function earn(pr){S.earned+=pr;S.life+=pr;G.earnWin+=pr}
+/* money earned while away counts for New Mill, but never feeds the income rate (S.rate): the next offline payout is worked out from
+   S.rate, so a lump in the rate would make every absence pay ~65x more than the last */
+function earnAway(pr){S.earned+=pr;S.life+=pr}
 function sell(a,it,z){const pr=sellVal(it,z);if(a===P||a.agv)S.money+=pr;else z.cash=(z.cash||0)+pr;earn(pr);S.st.sold++;S.st.soldK[it.k]=(S.st.soldK[it.k]||0)+1;
  const src=it.k==='slag'?'ovn':PR[it.k].z;rec('f:'+src+'>salg',it.k==='slag'?E_().slag*.12:it.t);rec('v:'+src,pr);rec('v:salg',pr);
  if(VEH[z.id])VEH[z.id].load++;if(AUTO())ordSold(it);
@@ -297,7 +300,9 @@ function hUpdate(h,dt){const R=h.agv?AROUTE[h.r]:ROUTES[h.r];h.cd-=dt;
 const F={x:POS.F.x,y:POS.F.y,state:'melt',bath:0,solid:0,temp:1540,tilt:0,tapT:0,refT:0,flick:1,arc:0,tapAmt:0,slagAcc:0,stop:false,L:null,
  ch:null,chT:0,roof:0,lim:'',rate:0,rp:0,sup:{},elekOut:false,starve:0,waitHM:0,waitLadle:0,smDoor:-1,SB:null,scIn:0,hmIn:0,hmCh:null,lance:0};
 function furnRate(){const E=E_();let rp=Rpow();F.elekOut=isEAF()&&S.elek<=0;if(F.elekOut)rp*=.4;F.rp=rp;let r=rp,lim='';
- for(const s of E.req){const c=(lv(s)>0?supCap(s):E.fb*rp)/(s==='kalk'&&era()===6?1+.8*DRI.sh:1);F.sup[s]={cap:lv(s)>0?c:0,lim:c};if(c<r-1e-9){r=c;lim=s}}
+ /* a built supply plant never delivers less than the make-shift supply it replaces (E.fb of the furnace power), so building level 1
+    never lowers output (review A2: at power level 8 an O2 plant at level 1 used to cut output by 46 %) */
+ for(const s of E.req){const c=(lv(s)>0?max(supCap(s),E.fb*rp):E.fb*rp)/(s==='kalk'&&era()===6?1+.8*DRI.sh:1);F.sup[s]={cap:lv(s)>0?c:0,lim:c};if(c<r-1e-9){r=c;lim=s}}
  F.lim=lim;return r}
 function furnRoom(){return max(0,fcap()-F.bath-F.solid)}
 /* scrap the furnace may still take this heat (the rest of the charge must be råjern) */
@@ -402,7 +407,7 @@ function updFurnace(dt){const E=E_(),cap=fcap(),typ=E.type;
  const waiting=F.state==='melt'&&F.solid<=1e-6&&!F.ch&&!F.hmCh&&F.bath<cap-.01;
  let needScrap=false,needHM=false;
  if(waiting){if(typ==='hold')needHM=true;/* the holding furnace waits for steel from the plant */else if(E.ch==='plate')needScrap=scrapRoom()>.5&&S.hm<.5;/* the induction furnace waits for plates */else if(typ==='conv'){needScrap=S.chg<scrapMin()-1e-6;needHM=!needScrap&&S.hm<cap-min(S.chg,scrapMax())-1e-6}
-  else{const sr=scrapRoom();needScrap=sr>.5&&(E.ch==='belt'?CSB.m[CSN-1]<.05&&CSB.feed<.05:S.chg<.5);needHM=!needScrap&&usesHM()&&S.hm<.5&&F.hmIn<cap*E.hm[1]-.05}}
+  else{const sr=scrapRoom();needScrap=sr>.5&&(E.ch==='belt'?CSB.m[CSN-1]<.05&&CSB.feed<.05:E.ch==='bucket'?S.chg<min(bucketT(),sr)-1e-6/* waits for a full bucket */:S.chg<.5);needHM=!needScrap&&usesHM()&&S.hm<.5&&F.hmIn<cap*E.hm[1]-.05}}
  F.starve=needScrap?F.starve+dt:0;F.waitHM=needHM?F.waitHM+dt:0;
  if(F.waitHM>0)G.hmwAcc=(G.hmwAcc||0)+dt;
  if(F.state==='melt'){F.arc=F.solid>0&&!F.stop&&!paused?1:F.bath>0?.25:0;
@@ -1022,7 +1027,7 @@ function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>
  case'ovn':{if(F.stop)return{lv:2,t:t_('Slaggpotta er full – ovnen står!')};
   /* Phase 5: the holding furnace waits for steel by design (the plant is the limit); the transfer cars may hold the plant back */
   if(era()>=8){const p5=p5OvnStatus();if(p5)return p5}
-  if(F.state==='ready'){if(!tapLadle()){const w=carOn()?carWhy():(L=>L?{pit:'blokkstøping',cast:'streng',lf:'øseovn',await:'kø',carried:'kran'}[L.state]:'')(LADLES.find(l=>l.atTap)||LADLES[0]);return{lv:2,t:w?t_('Flaskehals: øse ({0})',t_(w)):t_('Flaskehals: øse')}}if(!lv('operator'))return{lv:1,t:t_('Klar – gå på TAPP')}}if(F.lim&&F.solid>0)return{lv:2,t:lv(F.lim)?t_('Flaskehals: {0}',sn(F.lim)):t_('Flaskehals: {0} mangler',sn(F.lim))};
+  if(F.state==='ready'){if(!tapLadle()){const w=carOn()?carWhy():(L=>L?{pit:'blokkstøping',cast:'streng',lf:'øseovn',await:'kø',carried:'kran'}[L.state]:'')(LADLES.find(l=>l.atTap)||LADLES[0]);return{lv:2,t:w==='streng'||strWait()?t_('Flaskehals: strenger'):w?t_('Flaskehals: øse ({0})',t_(w)):t_('Flaskehals: øse')}}if(!lv('operator'))return{lv:1,t:t_('Klar – gå på TAPP')}}if(F.lim&&F.solid>0)return{lv:2,t:lv(F.lim)?t_('Flaskehals: {0}',sn(F.lim)):t_('Flaskehals: {0} mangler',sn(F.lim))};
   if(F.elekOut)return{lv:1,t:t_('Venter på elektroder')};if(F.waitHM>1.5)return{lv:1,t:!S.tg.rj?t_('Råjernet går til salg (bryter)'):t_('Venter på råjern')};if((G.chgFull||0)>.6&&!F.lim)return{lv:2,t:t_('Flaskehals: ovnen')};if(F.starve>1.5)return{lv:1,t:t_('Venter på skrap')};if(F.state==='ready'&&!tapLadle())return{lv:1,t:t_('Venter på tom øse')};
   if(F.state==='ready'&&!lv('operator'))return{lv:1,t:t_('Klar – gå på TAPP')};if(F.waitLadle>2||G.ladleWait>.3)return{lv:2,t:carOn()&&G.lwWhy?t_('Flaskehals: øse ({0})',t_(G.lwWhy)):t_('Flaskehals: venter på øse')};if(F.ch&&ET()==='conv')return{lv:0,t:t_('Chargerer')};return{lv:0,t:F.state==='refine'?(ET()==='sm'?t_('Raffinerer'):t_('Tapper snart')):F.state==='tapping'?t_('v§Tapper'):ET()==='conv'&&F.solid>0?t_('Blåser'):tf(F.rate*60)+' t/min'}}
  case'rj':{const tc=castTorp(),torpShort=(!tc&&S.rj.hearth>=hearthCap()*.6)||RJ.stopT>1.5;
@@ -1042,7 +1047,7 @@ function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>
   if(B_('strang')&&S.cast==='strang')return{lv:1,t:t_('Bryteren står på Streng')};if(B_('strang')&&S.cast==='auto')return{lv:1,t:t_('Auto: tar overskuddet')};return{lv:1,t:t_('Venter på stål')}}
  case'strang':{const c=LADLES.find(l=>l.state==='cast'),n=nStr(),mpm=L1(castMpm()*CAST.spd);
   /* a bottleneck only when full ladles queue while every strand already runs at full speed */
-  if((G.strQ||0)>2)return{lv:2,t:t_('Flaskehals: strenger')};
+  if((G.strQ||0)>2||strWait())return{lv:2,t:t_('Flaskehals: strenger')};
   if(CAST.on||c)return{lv:0,t:CAST.on&&CAST.nOn<n?t_('{0} av {1} strenger · {2} m/min',CAST.nOn,n,mpm):t_('Støper · {0} strenger · {1} m/min',n,mpm)};
   if(S.cast==='blokk')return{lv:1,t:t_('Bryteren står på Blokk')};return{lv:1,t:t_('Venter på stål')}}
  case'salg1':case'salg2':case'utlast':return{lv:0,t:''}
@@ -1066,6 +1071,12 @@ function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>
   if(id==='stel'&&S.mix==='arm')return{lv:1,t:t_('Valseprogram: Armering')};if(id==='tc'&&B_('stel')&&S.mix==='vals')return{lv:1,t:t_('Valseprogram: Valstråd')};if(id==='gjv'&&!S.tg.strang)return{lv:1,t:t_('Emner går til salg (meny)')};
   return{lv:1,t:hand?t_('Bær {0} hit',t_(need)):t_('Venter på {0}',t_(need))}}}}
 const steelIn=l=>l.steel>.01;
+/* the furnace is ready but every ladle is on the caster or waiting for it: the strands set the pace (more ladles would only buffer) */
+const castHolds=()=>F.state==='ready'&&!tapLadle()&&LADLES.length>0&&LADLES.every(l=>l.state==='cast'||(l.next==='tur'&&steelIn(l)))&&(!carOn()||!CAR.L||CAR.L.next==='tur'||!steelIn(CAR.L));
+/* the caster limits when every strand is running and a full ladle (or the ladle car with one) is waiting for the turret; kept on for
+   2.5 s after it was last seen so the chip does not flicker (review A4: with 1-2 ladles the queue G.strQ never passes 2) */
+function strWait(){const n=nStr(),run=CAST.on&&CAST.nOn>=n,w=LADLES.some(l=>l.state==='await'&&l.next==='tur'&&steelIn(l))||carOn()&&CAR.L&&CAR.L.state==='await'&&CAR.L.next==='tur'&&steelIn(CAR.L);
+ const on=run&&w||castHolds();if(!on)G.strOn=0;else{if(!G.strOn)G.strOn=T;if(T-G.strOn>3)G.strSeen=T}return T-(G.strSeen==null?-99:G.strSeen)<2.5}
 /* why the ladle car is not under the tap with an empty ladle: the line that holds its full ladle, the crane, or too few ladles */
 function carWhy(){const l=CAR.L;if(l&&l.steel>.01){if(l.state==='lf')return'øseovn';if(l.state==='await')return l.next==='tur'?'streng':l.next==='pit'?'blokkstøping':'kran';return'øsevogn'}
  if(CAR.st==='stand'&&!l)return LADLES.some(o=>o.state==='await'&&o.next==='park'||o.state==='carried'&&o.next==='park')?'kran':'';return'øsevogn'}
@@ -1292,4 +1303,4 @@ initRun();
 try{document.fonts&&document.fonts.ready.then(bakeFloor)}catch(e){}
 
 /* offline earnings */
-(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){G.offline=floor(S.rate*min(dt,7200)*.3);S.money+=G.offline;earn(G.offline)}})();
+(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){G.offline=floor(S.rate*min(dt,7200)*.3);S.money+=G.offline;earnAway(G.offline)}})();
