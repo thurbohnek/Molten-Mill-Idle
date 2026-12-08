@@ -8,5 +8,8 @@
   "es-ES": "• Desliza para lanzar la cámara y aleja el zoom para ver toda la planta\n• Las grúas ahora funcionan solas\n• Las etiquetas de precio coinciden con la lista y al volver a abrir el juego ya no se compra la mejora en la que estás\n• Mapa más claro, más batería y otras correcciones",
   "es-MX": "• Desliza para lanzar la cámara y aleja el zoom para ver toda la planta\n• Las grúas ahora funcionan solas\n• Las etiquetas de precio coinciden con la lista y al volver a abrir el juego ya no se compra la mejora en la que estás\n• Mapa más claro, más batería y otras correcciones",
   "pt-BR": "• Deslize para lançar a câmera e afaste o zoom para ver a usina inteira\n• As pontes rolantes agora funcionam sozinhas\n• As etiquetas de preço batem com a lista, e reabrir o jogo não compra mais a melhoria onde você está\n• Mapa mais claro, mais bateria e outras correções"
- }
+ },
+ "iaps": [
+  "molten_income2x"
+ ]
 }

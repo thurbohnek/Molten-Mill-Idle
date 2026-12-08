@@ -142,6 +142,15 @@ if STEP == 'submit' and not ERR:
     hv = json.dumps(have)
     if vid not in hv:
         req('POST', '/v1/reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sid}}, 'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': vid}}}}})
+    # first in-app purchases must be submitted together with a version: "iaps": ["product_id", ...] in <VERSION>.json
+    for pid in CFG.get('iaps', []):
+        got = (req('GET', f'/v1/apps/{app}/inAppPurchasesV2', **{'filter[productId]': pid}) or {'data': []})['data']
+        if not got: ERR.append(f'IAP {pid} not found'); continue
+        st = got[0]['attributes'].get('state')
+        if st in ('READY_TO_SUBMIT',):
+            r = req('POST', '/v1/inAppPurchaseSubmissions', {'data': {'type': 'inAppPurchaseSubmissions', 'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': got[0]['id']}}}}}, ok=(200, 201, 409))
+            if r is not None: log(f'IAP {pid} submitted with the version')
+        else: log(f'IAP {pid}: state {st} (not submitted)')
     for eid in EV:
         if eid not in hv:
             req('POST', '/v1/reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sid}}, 'appEvent': {'data': {'type': 'appEvents', 'id': eid}}}}})
