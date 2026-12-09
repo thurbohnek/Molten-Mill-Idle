@@ -18,7 +18,7 @@ function ws(x,y){return[(x-cam.x)*zoom+cssW/2+shx,(y-cam.y)*zoom+cssH/2+shy]}
 const J={on:false,id:0,ox:0,oy:0,x:0,y:0,lx:0,ly:0,drag:false,lp:false};const JR=48;const keys={};
 const HUDM={t:-9,top:0,bot:0};
 function update(dt){
- T+=dt;S.st.play+=dt;endTick(dt);kitTick(dt);
+ T+=dt;S.st.play+=dt;endTick(dt);eraCarry();kitTick(dt);
  let ix=0,iy=0;
  if(!G.modal&&!G.mapOn&&!END.on){
   /* hold still on something = explanation bubble */
@@ -495,3 +495,13 @@ $('mEnd').addEventListener('click',()=>{openMenu(false);startEnding()});
 /* under the goal: what the worker is carrying, e.g. "Carrying 5/6: 3 scrap, 2 lime" (empty when his hands are free) */
 function carryLine(){if(!P.stack.length)return'';const n={},o=[];for(const it of P.stack){if(!(it.k in n)){n[it.k]=0;o.push(it.k)}n[it.k]++}
  return t_('Bærer {0}/{1}: {2}',P.stack.length,capCarry(),o.map(k=>n[k]+' '+(KNAME[k]?t_(KNAME[k]):k)).join(', '))}
+
+/* a new main plant (eras 7-10) starts its power upgrade at the same share of max as the plant it takes over from, so entering a new era
+   no longer drops the income (the bot's income fell 41 % into era 8). Applied once per era and mill, only on a real one-step change. */
+const CARRY={7:[[['esfmw'],['power']]],
+ 8:[[['rect','cells'],['esfmw','power']],[['ltc'],['etorp']],[['ltcn'],['etorpn']]],
+ 9:[[['pmw'],['rect']]],10:[[['ewcur','tanks','harv','indmw'],['pmw']]]};
+function eraCarry(){const e=era();if(e===G.lastEra)return;const prev=G.lastEra;G.lastEra=e;if(prev==null||e!==prev+1)return;S.carry=S.carry||{};if(S.carry[e])return;S.carry[e]=1;
+ const cs=CARRY[e];if(!cs)return;let shown=false;
+ for(const [to,from] of cs){let f=0;for(const id of from){const u=UP.find(u=>u.id===id);if(u)f=max(f,lv(id)/u.max)}
+  for(const id of to){const u=UP.find(u=>u.id===id);if(!u)continue;const t=Math.round(f*u.max);if(t>lv(id)){S.lv[id]=t;if(!shown){shown=true;toast(t_('Det nye anlegget starter på nivå {0}',t))}}}}}

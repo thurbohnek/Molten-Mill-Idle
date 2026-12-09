@@ -49,6 +49,8 @@ const IX={
   truck:['Bedre salgsavtale: høyere grunnpris for alt du selger, også til tog og skip.','A better sales contract: a higher base price for everything you sell, train and ship included.'],
   hspeed:['Alle hjelpere går raskere.','All helpers walk faster.'],
   hcap:['Alle hjelpere bærer mer per tur.','All helpers carry more per trip.'],
+  night:['Verket tjener lenger mens du er borte: 2 → 4 → 6 → 8 → 12 timer teller.','The works earns for longer while you are away: 2 → 4 → 6 → 8 → 12 hours count.'],
+  shiftl:['Mer av inntekten mens du er borte: 30 → 40 → 50 → 60 %.','More of the income while you are away: 30 → 40 → 50 → 60 %.'],
   gjvup:['Gjennomvarmingsovnen varmer emnene til valsetemperatur (ca. 1150–1200 °C). Mer kapasitet = flere emner i timen.','The reheating furnace heats billets to rolling temperature (about 1150–1200 °C). More capacity = more billets per hour.'],
   bjelke:['En bjelkeovn (walking beam) løfter emnene trinnvis gjennom ovnen og varmer dem jevnt fra alle sider.','A walking-beam furnace lifts the billets step by step through the furnace and heats them evenly from all sides.'],
   magkran:['En magnetkran flytter emner fra kjølesenga til gjennomvarmingsovnen av seg selv.','A magnet crane moves billets from the cooling bed to the reheating furnace by itself.'],

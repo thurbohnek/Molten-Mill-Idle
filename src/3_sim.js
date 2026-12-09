@@ -1303,4 +1303,4 @@ initRun();
 try{document.fonts&&document.fonts.ready.then(bakeFloor)}catch(e){}
 
 /* offline earnings */
-(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){G.offline=floor(S.rate*min(dt,7200)*.3);S.money+=G.offline;earnAway(G.offline)}})();
+(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){G.offline=floor(S.rate*min(dt,offCap())*offShare());S.money+=G.offline;earnAway(G.offline)}})();

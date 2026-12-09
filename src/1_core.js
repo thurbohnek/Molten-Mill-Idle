@@ -294,6 +294,9 @@ const UP=[
  {id:'truck',st:'salg1',n:'Salgsavtale',max:30,base:200,m:1.5},
  {id:'hspeed',st:'salg1',n:()=>AUTO()?'Vognfart':'Hjelperfart',max:14,base:400,m:1.65,req:()=>helpersHired()||AUTO()},
  {id:'hcap',st:'salg1',n:()=>AUTO()?'Vognkapasitet':'Hjelperkapasitet',max:14,base:500,m:1.65,req:()=>helpersHired()||AUTO()},
+ /* money while away: how long counts (2 -> 12 h) and how big a share of the income (30 -> 60 %) */
+ {id:'night',st:'salg1',n:'Nattskift',max:4,costs:[5e4,1e6,2e7,4e8],req:()=>helpersHired()||AUTO()},
+ {id:'shiftl',st:'salg1',n:'Skiftleder',max:3,costs:[2e5,5e6,1e8],req:()=>helpersHired()||AUTO()},
  {id:'gjvup',st:'gjv',n:'Ovnskapasitet',max:25,base:3e4,m:1.42},
  {id:'bjelke',st:'gjv',n:'Bjelkeovn',max:1,costs:[1.5e6]},
  {id:'magkran',st:'gjv',n:'Magnetkran',max:12,base:1e5,m:1.6},
@@ -382,7 +385,7 @@ const UPROW={
  lf:{s:R_(1102,880,3,78),lw:74},
  blokk:{s:R_(1418,484,6,66),lw:62},
  strang:{s:R_(1346,1056,4,78),lw:74},
- salg1:{s:R_(1822,886,3,66),lw:62},
+ salg1:{s:[...R_(1822,886,3,66),[1824,452],[1972,452]]/* second row: Nattskift, Skiftleder */,lw:62},
  gjv:{s:[...R_(2056,470,3,78),[2226,850]],lw:74},
  vv:{s:R_(2352,840,3,78),lw:74},
  tc:{s:[[3028,430]],lw:74},
@@ -669,6 +672,8 @@ const LVL_T=n=>Math.round(400*Math.pow(3.2,n));
 const prem=it=>it.k==='ingot'&&B_('strang')?1.35:1;
 const val=it=>it.t*PR[it.k].p*(it.q||1)*prem(it)*p3K();
 function upCost(u){const l=lv(u.id);if(u.costs)return u.costs[min(l,u.costs.length-1)];return Math.round(u.base*Math.pow(u.m||1,l)/5)*5}
+/* money while away: hours that count and the share of the normal income (upgraded with Nattskift and Skiftleder) */
+const OFFH=[2,4,6,8,12],offCap=()=>OFFH[min(4,lv('night'))]*3600,offShare=()=>.3+.1*min(3,lv('shiftl'));
 const helpersHired=()=>Object.values(HIRE).some(h=>lv(h.id)>0);
 const upRaw=u=>typeof u.n==='function'?u.n():u.n;
 /* pad title: long compounds get soft hyphens so they can wrap inside the compact label */
