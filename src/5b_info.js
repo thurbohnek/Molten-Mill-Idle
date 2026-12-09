@@ -64,8 +64,8 @@ const IX={
   ktrans:['Kveiletransport fra valstrådlinja til nettverket, så kveilene går dit av seg selv.','A coil conveyor from the wire-rod line to mesh welding, so the coils go there by themselves.'],
   nettup:['Raskere sveisemaskin: mer valstråd blir til armeringsnett.','A faster welding machine: more wire rod becomes rebar mesh.'],
   kobup:['Raskere bøyemaskiner i klipp og bøy.','Faster bending machines at cut & bend.'],
-  togp:['Bedre togavtale: toget betaler mer per tonn.','A better rail contract: the train pays more per tonne.'],
-  kaip:['Bedre kaiavtale: skipet betaler mer per tonn.','A better shipping contract: the ship pays more per tonne.']},
+  togp:['Bedre togavtale: toget betaler mer per tonn – og skipet like mye mer, når kaia er bygd.','A better rail contract: the train pays more per tonne – and so does the ship, once the quay is built.'],
+  kaip:['Bedre kaiavtale: skipet betaler mer per tonn. Skipsprisen bygger på togavtalen, så skipet betaler alltid mest.','A better shipping contract: the ship pays more per tonne. The ship price builds on the train contract, so the ship always pays the most.']},
  /* operators (arc-furnace eras): helpers who run the plant from desks and crane cabs */
  op:{
   skrap:['Kranførere kjører skrapkranen fra kranpulten og førerhuset. Hver kranfører gir kranen større løft og litt mer fart.','Crane operators run the scrap crane from the pulpit and the cab. Each operator gives the crane a bigger lift and a little more speed.'],
