@@ -45,7 +45,7 @@ function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds()
  let n=0;const iv=setInterval(()=>{offerOffline();if(MON.offerDone||++n>30)clearInterval(iv)},1000);
  if(sk.on)sk.on('adsReady',()=>offerOffline());}}
 /* (kit 1.3, Ørjan 5.12) full-screen ads only on good moments once the player is hooked; the game pauses behind it */
-function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.mode!=='play')return;
+function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.mode!=='play'||G.adBusy||(s.ads&&s.ads.busy))return;/* never right on top of a video */
  const was=G.modal;G.modal=true;s.goodMoment(kind).finally(()=>{G.modal=was})},delay||0)}
 $('mAd').addEventListener('click',()=>{openMenu(false);watchBoost()});
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});

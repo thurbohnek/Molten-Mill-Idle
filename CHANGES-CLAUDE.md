@@ -1,5 +1,9 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 9.12.2026 – v7.11.7 (felles chat)
+- studio-kit 1.4.7: varsel «Game update ready · Restart» og «New version in the App Store/Google Play» (fra studio.grane.app/molten/app.json); Studio.ads.busy mens reklame vises.
+- Fullskjermsreklame (goodMoment) kommer aldri rett etter en video.
+
 ## 2026-12-09 – v7.11.6 Tog- og skipsprisen på feltene (Ørjan 17:23: «TRAIN ×4894.6 / QUAY ×1507.5»)
 
 - **Årsak:** Feltene viste `SELLM[...]()`, som også inneholder salgsavtalen og markedsprisen (`BASEP()` = 1,15^truck × `mktK()`, opptil ca. ×808 sent i spillet). Derfor ble tallene enorme. At kaia viste mindre enn toget, kom av den gamle formelen før v7.11.4 (kai = 1,6 × 1,08^kaiavtale): 4894,6 / 1507,5 = 3,25, som passer nøyaktig med togavtale 20 og kaiavtale 2 i den gamle formelen. Telefonen kjørte altså en versjon fra før v7.11.4. Med dagens formel er kai ≥ tog i alle tilstander.
