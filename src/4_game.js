@@ -285,8 +285,8 @@ for(const b of $('mMix').children)b.addEventListener('click',()=>{S.mix=b.datase
 $('mTog').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-t]');if(!b)return;flipSw(b.dataset.t,false);syncMenu()});
 const DESTS=['best','dock','tog','kai'];
 function syncDest(){const cur=S.dest||'best';const nm={dock:'Lastebil',tog:'Tog',kai:'Kai'},op={best:1,dock:1,tog:B_('tog'),kai:B_('kai')};
- for(const k of DESTS){const b=$('d_'+k);b.disabled=!op[k];b.setAttribute('aria-checked',k===cur?'true':'false');b.textContent=k==='best'?t_('Beste pris'):t_(nm[k])+(op[k]?' ×'+L1(SELLM[k==='dock'?TGm.bil1.sell:k]()):' ('+t_('låst')+')')}
- const t=bestSell(null);$('destInfo').textContent=t_('Leveres nå til {0} · ×{1} pris',t_(({dock:'lastebil',tog:'tog',kai:'kai'})[t.sell]),L1(SELLM[t.sell]()))}
+ for(const k of DESTS){const b=$('d_'+k);b.disabled=!op[k];b.setAttribute('aria-checked',k===cur?'true':'false');b.textContent=k==='best'?t_('Beste pris'):t_(nm[k])+(op[k]?k==='dock'?'':' '+xRel(k):' ('+t_('låst')+')')}
+ const t=bestSell(null);$('destInfo').textContent=t_('Leveres nå til {0} · ×{1} lastebilprisen',t_(({dock:'lastebil',tog:'tog',kai:'kai'})[t.sell]),dsep(RELP(t.sell).toFixed(2)))}
 for(const k of DESTS){const b=$('d_'+k);b.addEventListener('click',()=>{if(b.disabled)return;S.dest=k;syncDest();save()})}
 $('mVib').addEventListener('click',()=>{S.vib=!S.vib;syncMenu();save();buzz(20)});
 $('mStats').addEventListener('click',()=>{const sk=KIT();if(!sk)return;sk.stats.setEnabled(!sk.stats.enabled());syncMenu()});

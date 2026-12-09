@@ -794,9 +794,10 @@ function draw(){
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
  if(!rjClosed())padRing(POS.skip.x,POS.skip.y,40,t_('MALM'),0,S.rj.ore/skipCap(),'#7a4a3a');
- if(TGm.rjsale.open())padRing(POS.rjsale.x,POS.rjsale.y,40,t_('SALG')+' ×'+L1(SELLM.dock()));
- {const f=feedTo();padRing(POS.bil1.x,POS.bil1.y,40,(f?t_(f==='kai'?'KAI':'TOG'):t_('SALG'))+' ×'+L1(SELLM[f||'dock']()))}if(B_('stel'))padRing(POS.bil2.x,POS.bil2.y,40,t_('SALG')+' ×'+L1(SELLM.dock()));
- if(B_('tog'))padRing(POS.tog.x,POS.tog.y,40,t_('TOG')+' ×'+L1(SELLM.tog()));if(B_('kai'))padRing(POS.kai.x,POS.kai.y,40,t_('KAI')+' ×'+L1(SELLM.kai()));
+ if(TGm.rjsale.open())padRing(POS.rjsale.x,POS.rjsale.y,40,sellTag('dock'));
+ {const f=feedTo();padRing(POS.bil1.x,POS.bil1.y,40,sellTag(f||'dock'))}if(B_('stel'))padRing(POS.bil2.x,POS.bil2.y,40,sellTag('dock'));
+ /* price relative to the truck (×1.30 = 30 % more than the truck pays) – the ship always shows at least the train's number */
+ if(B_('tog'))padRing(POS.tog.x,POS.tog.y,40,sellTag('tog'));if(B_('kai'))padRing(POS.kai.x,POS.kai.y,40,sellTag('kai'));
  if(slagOn())padRing(POS.slagp.x,POS.slagp.y,38,t_('SLAGG'),0,null,'#56524d');
  padRing(POS.plate.x,POS.plate.y,36,t_('PLATE'),0,(S.kok.slots+PIT.n)/slotsMax(),'#3a6ea8');
  if(B_('vv'))padRing(POS.gjvIn.x,POS.gjvIn.y,36,t_('EMNER'),0,1-nodeRoom('gjv')/NODE.gjv.cap,'#3a6ea8');

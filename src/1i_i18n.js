@@ -274,7 +274,7 @@ const EN={
  'Beste pris':'Best price','Lastebil':'Truck','Tog':'Train','Priser per tonn (lastebil)':'Prices per tonne (truck)','Statistikk':'Statistics','Nullstill spillet':'Reset the game',
  'Nullstill':'Reset','Slette alt?':'Delete everything?','Ja, slett':'Yes, delete','Avbryt':'Cancel','Meny':'Menu','Zoom ut':'Zoom out','Zoom inn':'Zoom in',
  'Råjern → stålverket':'Hot metal → melt shop','Emner → gjennomvarming':'Billets → reheating','Armering → klipp og bøy':'Rebar → cut & bend','Bråkjøling → klipp og bøy':'Quench → cut & bend',
- 'Valstråd → nettverk':'Wire rod → mesh welding','Videre':'Onward','spesialstål':'special steel','låst':'locked','Leveres nå til {0} · ×{1} pris':'Delivering to the {0} now · ×{1} price',
+ 'Valstråd → nettverk':'Wire rod → mesh welding','Videre':'Onward','spesialstål':'special steel','låst':'locked','Leveres nå til {0} · ×{1} lastebilprisen':'Delivering to the {0} now · ×{1} the truck price',
  'lastebil':'truck','tog':'train','kai':'quay',
  'Spilletid':'Play time','{0} t {1} min':'{0} h {1} min','Ovn':'Furnace','{0} t laget':'{0} t made','Charger tappet':'Heats tapped','Skrap smeltet':'Scrap melted',
  'Støpeblokker':'Ingots','Emner':'Billets','Utbytte blokk':'Ingot yield','Solgt':'Sold','Inntekt':'Income','Tjent totalt':'Earned in total','Ekspertise':'Expertise',
@@ -317,7 +317,7 @@ const EN={
  /* short names for the phase chip */
  'fase§Masovn og Bessemer':'Iron & Bessemer','fase§LD-konverter':'LD converter','fase§El-råjernsovn':'El. smelter',
  /* info bubbles */
- 'neste: {0}':'next: {0}','{0} av {1} t/min':'{0} of {1} t/min','betalt {0}':'paid {0}','Nå: {0}':'Now: {0}','Fylt {0}/{1} t':'Filled {0}/{1} t','Pris ×{0}':'Price ×{0}',
+ 'neste: {0}':'next: {0}','{0} av {1} t/min':'{0} of {1} t/min','betalt {0}':'paid {0}','Nå: {0}':'Now: {0}','Fylt {0}/{1} t':'Filled {0}/{1} t','Pris: lastebil ×{0}':'Price: truck ×{0}',
  '{0} å hente':'{0} to collect','{0} av {1} elektroder':'{0} of {1} electrodes','Kokiller {0}/{1}':'Moulds {0}/{1}','{0} klare · {1} kjøles':'{0} ready · {1} cooling',
  'Kø {0}/{1}':'Queue {0}/{1}','Slaggpotte {0}/{1}':'Slag pot {0}/{1}','{0} på lager':'{0} in store','{0} vogner':'{0} cars','{0} vogn':'{0} car','Trenger {0}.':'Needs {0}.','i ovnen {0} t':'in the furnace {0} t',
  'skrapkurv':'scrap bucket','Chargeringsbånd':'Charging conveyor','venter':'waiting','fylles':'filling','venter på kranen':'waiting for the crane','løftes':'being lifted',
