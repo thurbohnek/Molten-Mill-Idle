@@ -1,5 +1,22 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-09 – spill-chatten for Molten (v7.12.0: slitasje, støv og rengjøring; på `main` og `live`, «Games live» må kjøres)
+
+- **Ny fil `src/5c_grime.js`** (lagt inn i build.sh etter 5_draw.js). Et rutenett på 24 px over hele kartet med slitasje (mørke gangstier der spiller, hjelpere, AGV-er og arbeidere går), blankslitte kranskinner og fire slags støv (aske, sot/glødeskall, rød jernoksid, rust).
+- **Støv** legger seg i hver bygde hall etter hva hallen gjør og hvilken era det er (gamle eraer skitne, framtidsverkene nesten rene). Det samler seg mest langs veggene og ved varme punkter: tappehull, slaggpotte, blokkgrop, under valsene, oljeflekker der lastebilene står og rødt støv rundt masovnen. Støvet fortsetter å legge seg mens spilleren er borte (opptil 8 timer).
+- **Tegning:** rutenettet males inn i et lite canvas hvert 2,5 sekund, skaleres opp med korn og tegnes som ett bilde under utstyret. Over utstyret i de skitneste hallene ligger i tillegg en svak støvhinne, som holder seg unna gulvringene. Pads og tekster tegnes senere og blir aldri dekket. Uten utjevning ved tegning per ramme: rundt 3 fps tap i headless-Chromium, mot 20 med utjevning.
+- **Rengjøring:** ny ring «CLEAN» i salgsområdet (1840,533). Den koster omtrent 30 sekunders inntekt (minst $200). En feiebil med børster og vannspray kjører baner over de tre skitneste hallene og etterlater et vått spor. Hver vask gir «Tidy works», +3 % inntekt i 10 minutter (`tidyK()` i BASEP).
+- **Ny oppgradering «Renholdsavtale»** (`renh`, 3 nivåer, pad ved ringen): vaskelaget kommer selv hvert 6./3./1,5. minutt, og støvet legger seg 22 % saktere per nivå. Den åpner seg etter første vask.
+- **Liv i verket:**
+  - Arbeidere går på gangveiene i eraene før automatiseringen.
+  - Inspeksjonsdroner flyr fra era 7.
+  - Kraner som kjører, AGV-er, feiebilen og lastebilen ved utlastingen har varsellys.
+  - Det er varmeflimmer over ovn, øser, blokkgrop og streng.
+  - Pytter med kjølevann vokser og tørker inn ved bråkjøling, streng, ovn, valsing og elektrolyse.
+- **Lagring:** rutenettet lagres i halv oppløsning i egen nøkkel `molten.grime` (ca. 50 kB). Det nullstilles ved Nytt verk og nytt spill.
+- **Tester:** hele `npm test` og `test:browser` består. Flingtesten («second swipe goes faster») er ustabil: den feilet 1 av 3 ganger, også uten disse endringene.
+
+
 ## 9.12.2026 – v7.11.7 (felles chat)
 - studio-kit 1.4.7: varsel «Game update ready · Restart» og «New version in the App Store/Google Play» (fra studio.grane.app/molten/app.json); Studio.ads.busy mens reklame vises.
 - Fullskjermsreklame (goodMoment) kommer aldri rett etter en video.

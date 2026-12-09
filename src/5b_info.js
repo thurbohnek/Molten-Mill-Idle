@@ -50,6 +50,7 @@ const IX={
   hspeed:['Alle hjelpere går raskere.','All helpers walk faster.'],
   hcap:['Alle hjelpere bærer mer per tur.','All helpers carry more per trip.'],
   night:['Verket tjener lenger mens du er borte: 2 → 4 → 6 → 8 → 12 timer teller.','The works earns for longer while you are away: 2 → 4 → 6 → 8 → 12 hours count.'],
+  renh:['Et vaskelag kommer av seg selv og vasker den skitneste hallen: hvert 6. → 3. → 1,5. minutt. Støvet legger seg også saktere.','A cleaning crew comes by itself and washes the dirtiest hall: every 6 → 3 → 1.5 minutes. Dust also settles more slowly.'],
   shiftl:['Mer av inntekten mens du er borte: 30 → 40 → 50 → 60 %.','More of the income while you are away: 30 → 40 → 50 → 60 %.'],
   gjvup:['Gjennomvarmingsovnen varmer emnene til valsetemperatur (ca. 1150–1200 °C). Mer kapasitet = flere emner i timen.','The reheating furnace heats billets to rolling temperature (about 1150–1200 °C). More capacity = more billets per hour.'],
   bjelke:['En bjelkeovn (walking beam) løfter emnene trinnvis gjennom ovnen og varmer dem jevnt fra alle sider.','A walking-beam furnace lifts the billets step by step through the furnace and heats them evenly from all sides.'],

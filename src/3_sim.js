@@ -1095,8 +1095,8 @@ function bottlenecks(){const o=[];for(const z of ZONES){const s=status(z.id);if(
 
 /* ---------- prestige / reset ---------- */
 function doPrestige(){const g=presGain();if(g<1)return;const keep={mute:S.mute,vib:S.vib,moved:true,infoHint:S.infoHint,life:S.life,st:S.st,pres:{pts:S.pres.pts+g,n:S.pres.n+1}};
- S=Object.assign(freshS(),keep);initRun();save();kitEv('prestige',{works:S.pres.n+1,gain:g});KIT_ERA=era();toast(t_('Nytt verk! Inntekt ×{0}',L1(gm())),true);confetti(P.x,P.y-30,70);sfx('mile');if(typeof adMoment==='function')adMoment('newworks',3000)}
-function doReset(){const keep={mute:S.mute,vib:S.vib,infoHint:S.infoHint};S=Object.assign(freshS(),keep);initRun();save();kitEv('reset',{});KIT_ERA=era();toast(t_('Nytt spill startet'));/* a reset is a new game: show the start card */showStart()}
+ S=Object.assign(freshS(),keep);initRun();grimeReset();save();kitEv('prestige',{works:S.pres.n+1,gain:g});KIT_ERA=era();toast(t_('Nytt verk! Inntekt ×{0}',L1(gm())),true);confetti(P.x,P.y-30,70);sfx('mile');if(typeof adMoment==='function')adMoment('newworks',3000)}
+function doReset(){const keep={mute:S.mute,vib:S.vib,infoHint:S.infoHint};S=Object.assign(freshS(),keep);initRun();grimeReset();save();kitEv('reset',{});KIT_ERA=era();toast(t_('Nytt spill startet'));/* a reset is a new game: show the start card */showStart()}
 
 /* ---------- useful-work check (idle stats) ---------- */
 function canAfford(){return PADS.some(d=>payable(d)&&S.money+(S.paid[paidKey(d)]||0)>=cost(d))}

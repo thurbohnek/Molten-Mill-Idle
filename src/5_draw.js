@@ -791,6 +791,7 @@ function draw(){
  {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
   /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';
+ drawGrimeFloor();drawSweeper();
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
  if(!rjClosed())padRing(POS.skip.x,POS.skip.y,40,t_('MALM'),0,S.rj.ore/skipCap(),'#7a4a3a');
@@ -798,7 +799,7 @@ function draw(){
  {const f=feedTo();padRing(POS.bil1.x,POS.bil1.y,40,sellTag(f||'dock'))}if(B_('stel'))padRing(POS.bil2.x,POS.bil2.y,40,sellTag('dock'));
  /* price relative to the truck (×1.30 = 30 % more than the truck pays) – the ship always shows at least the train's number */
  if(B_('tog'))padRing(POS.tog.x,POS.tog.y,40,sellTag('tog'));if(B_('kai'))padRing(POS.kai.x,POS.kai.y,40,sellTag('kai'));
- if(slagOn())padRing(POS.slagp.x,POS.slagp.y,38,t_('SLAGG'),0,null,'#56524d');
+ if(slagOn())padRing(POS.slagp.x,POS.slagp.y,38,t_('SLAGG'),0,null,'#56524d');drawCleanRing();
  padRing(POS.plate.x,POS.plate.y,36,t_('PLATE'),0,(S.kok.slots+PIT.n)/slotsMax(),'#3a6ea8');
  if(B_('vv'))padRing(POS.gjvIn.x,POS.gjvIn.y,36,t_('EMNER'),0,1-nodeRoom('gjv')/NODE.gjv.cap,'#3a6ea8');
  if(B_('nett'))padRing(POS.nettIn.x,POS.nettIn.y,36,t_('KVEILER'),0,1-nodeRoom('nett')/NODE.nett.cap,'#3a6ea8');
@@ -814,9 +815,10 @@ function draw(){
  drawHMStation();drawTRob();drawFurnace();drawBucketFlight();drawHMPour();
  drawLadleCar();for(const L of LADLES)if(L.state!=='lf'&&L.state!=='carried')drawLadle(L);drawShroud();
  drawLF();
+ drawGrimeTop();
  drawDesks();
  const ents=[[P,C.vest,C.helmet,capCarry()]];for(const h of helpers)if(inView(h.x,h.y,60)&&!inCab(h))ents.push([h,ROUTES[h.r].col,'#f8f6ee',0,h.agv?1:seated(h)?2:0]);/* the MAX marker is for the player only */
- if(lv('operator'))ents.push([TAPPER,'#e84d3a','#f8f6ee',0]);
+ if(lv('operator'))ents.push([TAPPER,'#e84d3a','#f8f6ee',0]);for(const w of WALK)if(inView(w.x,w.y,40))ents.push([w,w.col,'#e8b923',0]);
  drawGoPath();
  ents.sort((a,b)=>a[0].y-b[0].y);for(const e of ents){if(e[4]===1)drawAGV(e[0]);else if(e[4]===2)drawSeated(e[0],e[1]);else drawWorker(e[0],e[1],e[2],e[3])}
  for(const L of LADLES)if(L.state==='carried')drawLadle(L);
@@ -826,8 +828,8 @@ function draw(){
  /* glow pass */
  PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
- drawEmissions();
- ctx.globalCompositeOperation='lighter';
+ drawEmissions();drawDrones();
+ ctx.globalCompositeOperation='lighter';drawLifeGlow();
  {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1;glowC(F.x,F.y,170*F.flick,C.molten,.22*heatK);
   if(F.arc>0&&isEAF()&&inView(F.x,F.y,120)&&!F.roof){glowC(F.x,F.y,60,C.arc,.2*F.arc*F.flick)}
   if(F.state==='tapping'&&F.L&&inView(F.x,F.y,240)&&F.tapT>tapA(tapDur())){const D=tapDur(),a=tapA(D),r=a*.5,w=F.tapT<a+r?(F.tapT-a)/r:F.tapT>D-a*7/6?max(0,(D-a*2/3-F.tapT)/r):1;glowC(F.L.x,F.L.y,110,C.molten,.4*w);{const sp=ET()==='conv'?convMouth():ET()==='sm'?[F.x+100,F.y]:[F.x+86,F.y];stream(sp[0],sp[1],F.L.x,F.L.y-6,max(0,w))}}}

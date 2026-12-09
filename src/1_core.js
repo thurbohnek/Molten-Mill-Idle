@@ -296,6 +296,7 @@ const UP=[
  {id:'hcap',st:'salg1',n:()=>AUTO()?'Vognkapasitet':'Hjelperkapasitet',max:14,base:500,m:1.65,req:()=>helpersHired()||AUTO()},
  /* money while away: how long counts (2 -> 12 h) and how big a share of the income (30 -> 60 %) */
  {id:'night',st:'salg1',n:'Nattskift',max:4,costs:[5e4,1e6,2e7,4e8],req:()=>helpersHired()||AUTO()},
+ {id:'renh',st:'salg1',n:'Renholdsavtale',max:3,costs:[3e5,8e6,2e8],req:()=>(S.clean|0)>0&&(helpersHired()||AUTO())},
  {id:'shiftl',st:'salg1',n:'Skiftleder',max:3,costs:[2e5,5e6,1e8],req:()=>helpersHired()||AUTO()},
  {id:'gjvup',st:'gjv',n:'Ovnskapasitet',max:25,base:3e4,m:1.42},
  {id:'bjelke',st:'gjv',n:'Bjelkeovn',max:1,costs:[1.5e6]},
@@ -385,7 +386,7 @@ const UPROW={
  lf:{s:R_(1102,880,3,78),lw:74},
  blokk:{s:R_(1418,484,6,66),lw:62},
  strang:{s:R_(1346,1056,4,78),lw:74},
- salg1:{s:[...R_(1822,886,3,66),[1824,452],[1972,452]]/* second row: Nattskift, Skiftleder */,lw:62},
+ salg1:{s:[...R_(1822,886,3,66),[1824,452],[1960,533],[1972,452]]/* second row: Nattskift, Renholdsavtale (beside the cleaning ring), Skiftleder */,lw:62},
  gjv:{s:[...R_(2056,470,3,78),[2226,850]],lw:74},
  vv:{s:R_(2352,840,3,78),lw:74},
  tc:{s:[[3028,430]],lw:74},
@@ -667,7 +668,7 @@ const gm=()=>(1+.5*S.pres.pts)*(1+.03*S.lvl)*incomeMul();/* incomeMul: rewarded 
 /* +15 % per contract level; the market itself grows with the works (each new plant lifts the base price), so the expected
    path pays as before while each extra contract level is worth less than the old +25 % */
 const MKT=[0,0,0,0,1,6,9,12,14,16,19,21,23,26,28,30],mktK=()=>Math.pow(1.25/1.15,MKT[min(S.ph|0,MKT.length-1)]);
-const BASEP=()=>Math.pow(1.15,lv('truck'))*mktK();
+const BASEP=()=>Math.pow(1.15,lv('truck'))*mktK()*tidyK();
 const SELLM={dock:()=>BASEP(),tog:()=>BASEP()*1.3*Math.pow(1.08,lv('togp')),kai:()=>BASEP()*1.3*Math.pow(1.08,lv('togp'))*1.1*Math.pow(1.04,lv('kaip'))}/* the ship builds on the train contract, so it always pays more */;
 /* price at a sale point relative to the truck (dock = 1): what the pads, the menu and the info card show. SELLM itself also holds the sales contract and the
    market price, which grow to thousands late in the game and mean nothing to the player as a multiplier */
@@ -713,7 +714,7 @@ function upSub(u){const l=lv(u.id),nx=l+1,ar=(a,b,un)=>a+' → '+b+(un?' '+un:''
  case'solid':return fa(25);case'kran2':return fa(28);case'kanal':return t_('Raskere oppsett');case'hette':return t_('Mindre kapp');
  case'strands':return ar(nStr(),nStr()+1);case'caster':return fa(11);case'torch':return t_('+{0} % utbytte',L1(1.5));
  case'turret':return t_('Sekvensstøping');case'magkran':return l?ar(magLoad(),magLoad()+1,pc()):t_('Flytter selv');case'varm':return t_('Rullebane');
- case'truck':return t_('+{0} % alle kjøpere',15);case'hspeed':return fa(8);case'hcap':return ar(hcap(),hcap()+2,pc());
+ case'truck':return t_('+{0} % alle kjøpere',15);case'renh':return t_('Vask hvert {0}. min',[6,3,1.5][min(2,l)]);case'hspeed':return fa(8);case'hcap':return ar(hcap(),hcap()+2,pc());
  case'bjelke':return ka(60);case'splitt':return t_('+{0} % valsefart',30);case'stelmor':return fa(25);
  case'rullkob':case'ktrans':return t_('Automatisk');
  case'rjsize':return rjEra()?t_('+{0} % effekt',17):t_('+{0} % råjern',17);case'malmtog':return t_('+{0} % malm',22);case'malmkran':return l?ar(tf(malmLoad()),tf(4*(1+.38*l)),'t'):t_('Henter selv');
