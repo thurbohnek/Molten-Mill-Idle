@@ -1,7 +1,7 @@
 
 /* ---------- studio kit hooks (stats: what counts as playing, small progress snapshot) ---------- */
 {const sk=KIT();if(sk){KIT_ERA=era();
- sk.hooks.isPlaying=()=>G.mode==='play'&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');
+ sk.hooks.isPlaying=()=>G.mode==='play'&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');sk.hooks.canReload=()=>!G.adBusy;/* never swap the game while a video ad is up */
  sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG,life:Math.round(S.life||0)});
  sk.hooks.compareMetrics=()=>{const t=(sk.play&&sk.play.sec&&sk.play.sec())||0;return[{key:'total',label:'Time played',value:t,text:t>=3600?Math.floor(t/3600)+'h '+Math.floor(t%3600/60)+'m':Math.floor(t/60)+'m'},{key:'era',label:'Era reached',value:era(),text:String(era()+1)},{key:'heats',label:'Heats cast',value:S.heats||0,text:String(S.heats||0)},{key:'life',label:'Money earned in total',value:Math.round(S.life||0),text:kr(S.life||0)}]}}}
 /* ---------- start: the game's title card ----------
@@ -73,10 +73,10 @@ function save(){S.t=Date.now();
  try{localStorage.setItem(KEY,JSON.stringify(out))}catch(e){}}
 /* save every 15 s, and always when the app is hidden or closed. The listener runs in the capture phase so it fires before the
    kit's cloud upload on hide, which then carries this save instead of one up to 15 s old. */
-setInterval(save,15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=Date.now()}else backPay()},true);
+setInterval(save,15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=G.adBusy?0:Date.now()}else if(!G.adBusy)backPay();else G.hidAt=0},true);
 /* money while away in the same session: the loop stops while the app is in the background, so coming back after more than a minute pays
    what an offline start would have paid (same formula as the offline earnings at start-up) */
-function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play')return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
+function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play'||G.adBusy)return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
  const add=floor(S.rate*min(s,offCap())*offShare());if(add<=0)return;S.money+=add;earnAway(add);toast(t_('Mens du var borte: +{0}',kr(add)));save();/* coming back from the background also offers the video to double it (not only a cold start) */try{G.offline=add;MON.offerDone=false;offerOffline()}catch(e){}}addEventListener('pagehide',save);
 /* resize only when the size really changed (the address bar on phones fires many events; setting cv.width clears the canvas) */
 function resize(){const r=stage.getBoundingClientRect(),w=max(200,r.width),h=max(300,r.height),d=min(2,window.devicePixelRatio||1);if(resize.ok&&w===cssW&&h===cssH&&d===dpr)return;resize.ok=1;cssW=w;cssH=h;dpr=d;

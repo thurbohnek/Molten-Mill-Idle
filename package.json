@@ -1,6 +1,6 @@
 {
   "name": "molten-mill-idle",
-  "version": "7.11.4",
+  "version": "7.11.5",
   "private": true,
   "description": "Molten Mill Idle: Steel Tycoon - a mobile steel-mill carry/tycoon game (single-file HTML5 canvas).",
   "scripts": {

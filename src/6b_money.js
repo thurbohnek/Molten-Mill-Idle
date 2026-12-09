@@ -25,13 +25,17 @@ function monMenu(){
  $('mOwnRow').hidden=!own2x();
  $('mRestRow').hidden=!iap;
  $('mPrivRow').hidden=!(ad||adChoices());}
+/* (9.12) a video ad takes over the screen: the page is hidden while it plays. That must not count as "away" (no offline pay, no new
+   offer when it closes), and after the video the player sees clearly what it gave. */
+async function adRun(s){G.adBusy=(G.adBusy||0)+1;try{return await s.ads.rewarded()}finally{G.hidAt=0;setTimeout(()=>{G.adBusy=Math.max(0,(G.adBusy||1)-1);G.hidAt=0},1500)}}
+function rewardCard(title,html){showModal(title,html,'OK',()=>{},true);$('modal').classList.remove('start')}
 async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0||own2x())return;
- if(await s.ads.rewarded()){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;toast('2× income for 10 minutes!',true);sfx('coin');kitEv('ad',{what:'boost'})}
+ if(await adRun(s)){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;sfx('coin');kitEv('ad',{what:'boost'});rewardCard(t_('Takk for at du så videoen!'),t_('<b>2× inntekt i 10 minutter</b> er slått på.<br>Tiden som er igjen står i menyen.'))}
  monMenu()}
 function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;
  const add=G.offline;
  showModal(t_('Velkommen tilbake'),t_('Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?',kr(add)),t_('▶ Doble'),async()=>{closeModal();
-   if(await s.ads.rewarded()){S.money+=add;earnAway(add);toast(t_('+{0} · doblet!',kr(add)),true);sfx('coin');save();kitEv('ad',{what:'offline'})}});}
+   if(await adRun(s)){S.money+=add;earnAway(add);sfx('coin');save();kitEv('ad',{what:'offline'});G.offline=0;rewardCard(t_('Doblet!'),t_('Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.',kr(add),kr(add*2)))}});}
 {const sk=KIT();if(sk){
  try{if(sk.cloud&&sk.cloud.skip)sk.cloud.skip.push('own2x','bx')}catch(e){}/* purchases come back from the store, not from a restore code */
  sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;toast('Double income – thank you!',true);sfx('coin');monMenu();save()}};
