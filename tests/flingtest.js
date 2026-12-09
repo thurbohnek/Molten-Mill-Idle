@@ -37,6 +37,6 @@ const zf=await p.evaluate(()=>{const W=window.__smelt;W.setUZ(.03);const z=W.zoo
 /* a walk that starts while the worker is off-screen (his edge bubble shows) brings the camera back to him */
 await p.evaluate(()=>{const W=window.__smelt;W.setUZ(1);W.G.free=true;W.G.fling=null;W.cam.x=W.P.x+3000});await p.waitForTimeout(300);
 const w1=await p.evaluate(()=>{const W=window.__smelt,pin=!!W.G.pin,ok=W.goTo(W.P.x+30,W.P.y);return{pin,ok,free:W.G.free}});
-ok(w1.pin&&w1.ok&&!w1.free,'a walk started with the worker off-screen makes the camera follow him again '+JSON.stringify(w1));
+ok(w1.pin&&w1.ok&&w1.free,'a walk started with the worker off-screen leaves the camera where it was swiped (the edge bubble brings it back) '+JSON.stringify(w1));
 ok(errs.length===0,'no page errors '+errs.slice(0,2).join(' | '));
 await b.close();console.log(fails?'FAIL '+fails:'PASS');process.exitCode=fails?1:0})();

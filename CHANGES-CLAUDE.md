@@ -1,5 +1,13 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-10 – spill-chatten for Molten (v7.12.1, på `main` og `live`, «Games live» må kjøres)
+
+- **Kameraet etter et sveip:** å gå henter aldri kameraet tilbake. Bare et trykk på boblen med mannen i kanten gjør det. Dette fjerner `G.free&&G.pin`-regelen fra v7.11.3, slik Ørjan vil ha det («som i appen»). flingtest er oppdatert.
+- **Viktig for den felles chatten:**
+  - Ørjans video fra appen (10.12 kl. 00:10) viste oppførsel fra før v7.11.3, men studio.grane.app/molten/ hadde v7.11.3 eller nyere. Appen på telefonen hans ser altså ikke ut til å ha tatt i bruk live-oppdateringen. Det bør sjekkes.
+  - Artefakten må bygges uten kitet (`game.html`). Med kitet viste den beskjeden om å laste ned fra App Store (`webPlay:false`).
+
+
 ## 2026-12-09 – spill-chatten for Molten (v7.12.0: slitasje, støv og rengjøring; på `main` og `live`, «Games live» må kjøres)
 
 - **Ny fil `src/5c_grime.js`** (lagt inn i build.sh etter 5_draw.js). Et rutenett på 24 px over hele kartet med slitasje (mørke gangstier der spiller, hjelpere, AGV-er og arbeidere går), blankslitte kranskinner og fire slags støv (aske, sot/glødeskall, rød jernoksid, rust).

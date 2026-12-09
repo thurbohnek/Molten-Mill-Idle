@@ -235,7 +235,7 @@ function deskTap(wx,wy){for(const d of ctlDesks()){if(d.crane)continue;if(!inR(w
 function goTo(wx,wy){const cr=G.crane?CRm[G.crane]:null;if(G.ctl&&!cr){G.ctl=null;hudT=0}
  if(cr){G.go={pts:[{x:wx,y:wy}],i:0,tx:wx,ty:wy,crane:1};return true}
  const pts=planPath(P.x,P.y,wx,wy);if(!pts||!pts.length){G.go=null;return false}
- G.go={pts,i:0,tx:wx,ty:wy,mk:pts[pts.length-1],t:T};if(G.free&&G.pin){G.free=false;G.fling=null}if(!S.moved){S.moved=true}return true}
+ G.go={pts,i:0,tx:wx,ty:wy,mk:pts[pts.length-1],t:T};/* a walk never takes the camera back after a swipe – only a tap on the worker's edge bubble does (as in the app) */if(!S.moved){S.moved=true}return true}
 function toggleCrane(){const c=craneHere();if(!c){const k=ctlHere();if(k)setCtl(k);return}if(G.crane===c.id){c.man=false;G.crane=null;toast(t_('Kranen kjører selv igjen'))}else{G.crane=c.id;c.man=true;J.on=false;G.go=null;toast(t_('Du styrer {0} ({1})',t_(c.n),t_(c.bonus)))}hudT=0;sfx('tick',200);buzz(12)}
 $('craneBtn').addEventListener('click',e=>{initAudio();toggleCrane();e.stopPropagation()});
 
