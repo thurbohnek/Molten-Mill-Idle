@@ -46,7 +46,7 @@ const IX={
   caster:['Høyere støpefart: strengene trekkes raskere ut av kokillene.','Higher casting speed: the strands are withdrawn faster from the moulds.'],
   torch:['Skjærebrenner i stedet for saks: renere kutt og litt mindre tap.','A cutting torch instead of a shear: cleaner cuts and a little less loss.'],
   turret:['Et øsetårn holder to øser. Mens den ene støper, svinges den neste inn – sekvensstøping uten stopp.','A ladle turret holds two ladles. While one casts, the next is swung in – sequence casting without stopping.'],
-  truck:['Bedre salgsavtale: høyere grunnpris for alt du selger, også til tog og skip.','A better sales contract: a higher base price for everything you sell, train and ship included.'],
+  truck:['Grunnprisen for alt du selger: lastebil, tog og skip. Tog og skip legger sitt tillegg oppå denne, så avtalen lønner seg også når lastebilen står. Hvert nytt anlegg løfter i tillegg markedsprisen.','The base price for everything you sell: truck, train and ship. Train and ship add their premium on top of it, so the contract pays even when the truck stands idle. Every new plant also lifts the market price.'],
   hspeed:['Alle hjelpere går raskere.','All helpers walk faster.'],
   hcap:['Alle hjelpere bærer mer per tur.','All helpers carry more per trip.'],
   night:['Verket tjener lenger mens du er borte: 2 → 4 → 6 → 8 → 12 timer teller.','The works earns for longer while you are away: 2 → 4 → 6 → 8 → 12 hours count.'],

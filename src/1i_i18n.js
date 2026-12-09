@@ -196,7 +196,7 @@ const EN={
  '+{0} % kasse':'+{0}% box','+{0} % kurv':'+{0}% bucket','−{0} % tid':'−{0}% time','Tapper ovnen for deg':'Taps the furnace for you','øser':'ladles',
  'Tømmer selv':'Empties by itself','Fyller selv':'Refills by itself','Bygg anlegget':'Build the plant','+{0} % O₂':'+{0}% O₂','−{0} % kWh/t':'−{0}% kWh/t',
  'Raskere oppsett':'Faster set-up','Mindre kapp':'Less crop loss','+{0} % utbytte':'+{0}% yield','Sekvensstøping':'Sequence casting','Flytter selv':'Moves by itself',
- 'Rullebane':'Roller table','+{0} % pris':'+{0}% price','+{0} % valsefart':'+{0}% rolling speed','Automatisk':'Automatic','+{0} % effekt':'+{0}% power',
+ 'Rullebane':'Roller table','+{0} % pris':'+{0}% price','+{0} % alle kjøpere':'+{0}% all buyers','+{0} % valsefart':'+{0}% rolling speed','Automatisk':'Automatic','+{0} % effekt':'+{0}% power',
  '+{0} % råjern':'+{0}% hot metal','+{0} % malm':'+{0}% ore','vogner':'cars','{0} → {1} % jern':'{0} → {1}% iron',
  /* helpers */
  'Malmhjelper':'Ore helper','Skraphjelper':'Scrap helper','Ovnshjelper':'Furnace helper','Blokkhjelper':'Ingot helper','Emnehjelper':'Billet helper',

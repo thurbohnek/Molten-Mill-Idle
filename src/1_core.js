@@ -664,12 +664,15 @@ const magLoad=()=>2+lv('magkran');
 const storeMax=()=>24,storeIv=()=>1.2;
 const gm=()=>(1+.5*S.pres.pts)*(1+.03*S.lvl)*incomeMul();/* incomeMul: rewarded 2× boost / bought 2× (6b_money.js) */
 /* Salgsavtale is the shared base price for every buyer; train and ship pay a premium on top */
-const BASEP=()=>Math.pow(1.25,lv('truck'));
+/* +15 % per contract level; the market itself grows with the works (each new plant lifts the base price), so the expected
+   path pays as before while each extra contract level is worth less than the old +25 % */
+const MKT=[0,0,0,0,1,6,9,12,14,16,19,21,23,26,28,30],mktK=()=>Math.pow(1.25/1.15,MKT[min(S.ph|0,MKT.length-1)]);
+const BASEP=()=>Math.pow(1.15,lv('truck'))*mktK();
 const SELLM={dock:()=>BASEP(),tog:()=>BASEP()*1.3*Math.pow(1.08,lv('togp')),kai:()=>BASEP()*1.6*Math.pow(1.08,lv('kaip'))};
 const presGain=()=>floor(Math.sqrt(S.earned/PRES_NEED));
 const LVL_T=n=>Math.round(400*Math.pow(3.2,n));
 /* spesialstål: after the caster is built, ingots are the small special-steel route and sell at a premium */
-const prem=it=>it.k==='ingot'&&B_('strang')?1.35:1;
+const prem=it=>it.k==='ingot'&&B_('strang')?1.1:1;
 const val=it=>it.t*PR[it.k].p*(it.q||1)*prem(it)*p3K();
 function upCost(u){const l=lv(u.id);if(u.costs)return u.costs[min(l,u.costs.length-1)];return Math.round(u.base*Math.pow(u.m||1,l)/5)*5}
 /* money while away: hours that count and the share of the normal income (upgraded with Nattskift and Skiftleder) */
@@ -706,7 +709,7 @@ function upSub(u){const l=lv(u.id),nx=l+1,ar=(a,b,un)=>a+' → '+b+(un?' '+un:''
  case'solid':return fa(25);case'kran2':return fa(28);case'kanal':return t_('Raskere oppsett');case'hette':return t_('Mindre kapp');
  case'strands':return ar(nStr(),nStr()+1);case'caster':return fa(11);case'torch':return t_('+{0} % utbytte',L1(1.5));
  case'turret':return t_('Sekvensstøping');case'magkran':return l?ar(magLoad(),magLoad()+1,pc()):t_('Flytter selv');case'varm':return t_('Rullebane');
- case'truck':return t_('+{0} % pris',25);case'hspeed':return fa(8);case'hcap':return ar(hcap(),hcap()+2,pc());
+ case'truck':return t_('+{0} % alle kjøpere',15);case'hspeed':return fa(8);case'hcap':return ar(hcap(),hcap()+2,pc());
  case'bjelke':return ka(60);case'splitt':return t_('+{0} % valsefart',30);case'stelmor':return fa(25);
  case'rullkob':case'ktrans':return t_('Automatisk');
  case'rjsize':return rjEra()?t_('+{0} % effekt',17):t_('+{0} % råjern',17);case'malmtog':return t_('+{0} % malm',22);case'malmkran':return l?ar(tf(malmLoad()),tf(4*(1+.38*l)),'t'):t_('Henter selv');
