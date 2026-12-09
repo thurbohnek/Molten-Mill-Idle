@@ -158,7 +158,7 @@ const TG=[
   give:it=>{if(it.k==='kokk')S.kok.slots++;else S[it.k]=(S[it.k]|0)+1},fx:{x:POS.pit.x-80,y:POS.pit.y}},
  {id:'koklag',kind:'kokv',x:POS.koklag.x,y:POS.koklag.y,r:66,open:()=>true,free:()=>99,give:()=>{S.kok.cool.push(coolT())}},
  {id:'slagp',kind:'slag',sell:'dock',slag:1,x:POS.slagp.x,y:POS.slagp.y,r:60,open:()=>slagOn()},
- {id:'bil1',sell:'dock',x:POS.bil1.x,y:POS.bil1.y,r:56,open:()=>true},
+ {id:'bil1',get sell(){return feedTo()||'dock'},x:POS.bil1.x,y:POS.bil1.y,r:56,open:()=>true},
  {id:'bil2',sell:'dock',x:POS.bil2.x,y:POS.bil2.y,r:56,open:()=>B_('stel')},
  {id:'tog',sell:'tog',x:POS.tog.x,y:POS.tog.y,r:56,open:()=>B_('tog')},
  {id:'kai',sell:'kai',x:POS.kai.x,y:POS.kai.y,r:56,open:()=>B_('kai')},
@@ -864,7 +864,15 @@ function updP3(dt){updSH(dt);
  if(lv('dheat')&&(isEAF()&&F.arc>0||era()===7&&ESF.rate>0)){const a=dhInc()*(era()===7?min(1,ESF.rate/max(1e-6,esfRate())):F.arc)*dt;S.money+=a;earn(a);S.st.byp=(S.st.byp||0)+a;rec('v:dheat',a);rec('v:salg',a)}
  updOrders(dt)}
 /* ---------- vehicles ---------- */
-function updVeh(v,dt,dist){if(v.drive>0){v.drive+=dt;const t=v.drive;v.off=t<1.2?ease(t/1.2)*dist:t<1.8?dist:dist*(1-ease((t-1.8)/1.2));if(t>=3){v.drive=0;v.off=0}}else if(v.load>=v.cap){v.load-=v.cap;v.drive=.001}}
+/* once the railway (and the quay) exist, the sales truck becomes a feeder: what it buys goes at the best of the train/ship price,
+   and every full load is driven round to the shipping yard and lifted into the wagons or the ship's holds */
+const feedTo=()=>B_('kai')&&(!B_('tog')||SELLM.kai()>=SELLM.tog())?'kai':B_('tog')?'tog':null;
+const FEED={q:0,t:-1,to:'tog',n:0,cap:12},FEED_IN=2.4,FEED_STEP=.28,FEED_OUT=2.2;
+const feedEnd=()=>FEED_IN+FEED.cap*FEED_STEP+.5+FEED_OUT;
+function updFeed(dt){if(FEED.t<0){if(FEED.q>0){const to=feedTo();FEED.q--;if(to){FEED.t=0;FEED.to=to;FEED.n=0}}return}
+ FEED.t+=dt;const k=floor((FEED.t-FEED_IN)/FEED_STEP);while(FEED.n<FEED.cap&&k>FEED.n){FEED.n++;VEH[FEED.to].load++}
+ if(FEED.t>=feedEnd()){FEED.t=-1;FEED.q=min(FEED.q,2)}}
+function updVeh(v,dt,dist){if(v.drive>0){v.drive+=dt;const t=v.drive;v.off=t<1.2?ease(t/1.2)*dist:t<1.8?dist:dist*(1-ease((t-1.8)/1.2));if(t>=3){v.drive=0;v.off=0}}else if(v.load>=v.cap){v.load-=v.cap;v.drive=.001;if(v===VEH.bil1&&feedTo())FEED.q++}}
 
 /* ---------- pads: one pad per upgrade (laid out side by side in the station's upgrade row), one hire pad per station,
    plus the next build and Nytt verk ---------- */
@@ -1296,7 +1304,7 @@ function initRun(){LADLES.length=0;syncLadles();Object.assign(CAR,{init:false,L:
  {const pp=S.pp;if(pp&&isFinite(pp.x)&&isFinite(pp.y)&&pp.x>30&&pp.y>30&&pp.x<WW-30&&pp.y<WH-30&&!blockedPt(pp.x,pp.y,14)){P.x=+pp.x;P.y=+pp.y;
   if(Array.isArray(pp.stack))P.stack=pp.stack.map(unpackS).filter(it=>it&&!(it.k==='ore'&&rjClosed())).slice(0,capCarry())}}
  cam.x=P.x;cam.y=P.y;
- for(const k in VEH)Object.assign(VEH[k],{load:0,off:0,drive:0});
+ for(const k in VEH)Object.assign(VEH[k],{load:0,off:0,drive:0});Object.assign(FEED,{q:0,t:-1,n:0});
  parts.length=0;flyers.length=0;texts.length=0;coins.length=0;
  rebuildSolids();bakeFloor()}
 initRun();

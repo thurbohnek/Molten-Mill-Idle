@@ -2833,7 +2833,7 @@ const TG=[
   give:it=>{if(it.k==='kokk')S.kok.slots++;else S[it.k]=(S[it.k]|0)+1},fx:{x:POS.pit.x-80,y:POS.pit.y}},
  {id:'koklag',kind:'kokv',x:POS.koklag.x,y:POS.koklag.y,r:66,open:()=>true,free:()=>99,give:()=>{S.kok.cool.push(coolT())}},
  {id:'slagp',kind:'slag',sell:'dock',slag:1,x:POS.slagp.x,y:POS.slagp.y,r:60,open:()=>slagOn()},
- {id:'bil1',sell:'dock',x:POS.bil1.x,y:POS.bil1.y,r:56,open:()=>true},
+ {id:'bil1',get sell(){return feedTo()||'dock'},x:POS.bil1.x,y:POS.bil1.y,r:56,open:()=>true},
  {id:'bil2',sell:'dock',x:POS.bil2.x,y:POS.bil2.y,r:56,open:()=>B_('stel')},
  {id:'tog',sell:'tog',x:POS.tog.x,y:POS.tog.y,r:56,open:()=>B_('tog')},
  {id:'kai',sell:'kai',x:POS.kai.x,y:POS.kai.y,r:56,open:()=>B_('kai')},
@@ -3539,7 +3539,15 @@ function updP3(dt){updSH(dt);
  if(lv('dheat')&&(isEAF()&&F.arc>0||era()===7&&ESF.rate>0)){const a=dhInc()*(era()===7?min(1,ESF.rate/max(1e-6,esfRate())):F.arc)*dt;S.money+=a;earn(a);S.st.byp=(S.st.byp||0)+a;rec('v:dheat',a);rec('v:salg',a)}
  updOrders(dt)}
 /* ---------- vehicles ---------- */
-function updVeh(v,dt,dist){if(v.drive>0){v.drive+=dt;const t=v.drive;v.off=t<1.2?ease(t/1.2)*dist:t<1.8?dist:dist*(1-ease((t-1.8)/1.2));if(t>=3){v.drive=0;v.off=0}}else if(v.load>=v.cap){v.load-=v.cap;v.drive=.001}}
+/* once the railway (and the quay) exist, the sales truck becomes a feeder: what it buys goes at the best of the train/ship price,
+   and every full load is driven round to the shipping yard and lifted into the wagons or the ship's holds */
+const feedTo=()=>B_('kai')&&(!B_('tog')||SELLM.kai()>=SELLM.tog())?'kai':B_('tog')?'tog':null;
+const FEED={q:0,t:-1,to:'tog',n:0,cap:12},FEED_IN=2.4,FEED_STEP=.28,FEED_OUT=2.2;
+const feedEnd=()=>FEED_IN+FEED.cap*FEED_STEP+.5+FEED_OUT;
+function updFeed(dt){if(FEED.t<0){if(FEED.q>0){const to=feedTo();FEED.q--;if(to){FEED.t=0;FEED.to=to;FEED.n=0}}return}
+ FEED.t+=dt;const k=floor((FEED.t-FEED_IN)/FEED_STEP);while(FEED.n<FEED.cap&&k>FEED.n){FEED.n++;VEH[FEED.to].load++}
+ if(FEED.t>=feedEnd()){FEED.t=-1;FEED.q=min(FEED.q,2)}}
+function updVeh(v,dt,dist){if(v.drive>0){v.drive+=dt;const t=v.drive;v.off=t<1.2?ease(t/1.2)*dist:t<1.8?dist:dist*(1-ease((t-1.8)/1.2));if(t>=3){v.drive=0;v.off=0}}else if(v.load>=v.cap){v.load-=v.cap;v.drive=.001;if(v===VEH.bil1&&feedTo())FEED.q++}}
 
 /* ---------- pads: one pad per upgrade (laid out side by side in the station's upgrade row), one hire pad per station,
    plus the next build and Nytt verk ---------- */
@@ -3971,7 +3979,7 @@ function initRun(){LADLES.length=0;syncLadles();Object.assign(CAR,{init:false,L:
  {const pp=S.pp;if(pp&&isFinite(pp.x)&&isFinite(pp.y)&&pp.x>30&&pp.y>30&&pp.x<WW-30&&pp.y<WH-30&&!blockedPt(pp.x,pp.y,14)){P.x=+pp.x;P.y=+pp.y;
   if(Array.isArray(pp.stack))P.stack=pp.stack.map(unpackS).filter(it=>it&&!(it.k==='ore'&&rjClosed())).slice(0,capCarry())}}
  cam.x=P.x;cam.y=P.y;
- for(const k in VEH)Object.assign(VEH[k],{load:0,off:0,drive:0});
+ for(const k in VEH)Object.assign(VEH[k],{load:0,off:0,drive:0});Object.assign(FEED,{q:0,t:-1,n:0});
  parts.length=0;flyers.length=0;texts.length=0;coins.length=0;
  rebuildSolids();bakeFloor()}
 initRun();
@@ -4036,7 +4044,7 @@ function update(dt){
  updDRI(dt);updRJ(dt);updFurnace(dt);updParked(dt);updCar(dt);for(const L of LADLES)updLadle(L,dt);
  for(const c of CRANES)updCrane(c,dt,c===cr?ix:0,c===cr?iy:0);
  updPit(dt);updCaster(dt);updEndless(dt);updFlow(dt);updP3(dt);updRates(dt);
- updVeh(VEH.bil1,dt,520);updVeh(VEH.bil2,dt,900);updVeh(VEH.tog,dt,1200);updVeh(VEH.kai,dt,1100);
+ updVeh(VEH.bil1,dt,520);updVeh(VEH.bil2,dt,900);updVeh(VEH.tog,dt,1200);updVeh(VEH.kai,dt,1100);updFeed(dt);
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985}
  for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.t+=dt/f.d;if(f.t>=1)flyers.splice(i,1)}
  for(let i=texts.length-1;i>=0;i--){const t=texts[i];t.a+=dt;t.y-=dt*30;if(t.a>1.2)texts.splice(i,1)}
@@ -4258,7 +4266,7 @@ for(const b of $('mMix').children)b.addEventListener('click',()=>{S.mix=b.datase
 $('mTog').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-t]');if(!b)return;flipSw(b.dataset.t,false);syncMenu()});
 const DESTS=['best','dock','tog','kai'];
 function syncDest(){const cur=S.dest||'best';const nm={dock:'Lastebil',tog:'Tog',kai:'Kai'},op={best:1,dock:1,tog:B_('tog'),kai:B_('kai')};
- for(const k of DESTS){const b=$('d_'+k);b.disabled=!op[k];b.setAttribute('aria-checked',k===cur?'true':'false');b.textContent=k==='best'?t_('Beste pris'):t_(nm[k])+(op[k]?' ×'+L1(SELLM[k]()):' ('+t_('låst')+')')}
+ for(const k of DESTS){const b=$('d_'+k);b.disabled=!op[k];b.setAttribute('aria-checked',k===cur?'true':'false');b.textContent=k==='best'?t_('Beste pris'):t_(nm[k])+(op[k]?' ×'+L1(SELLM[k==='dock'?TGm.bil1.sell:k]()):' ('+t_('låst')+')')}
  const t=bestSell(null);$('destInfo').textContent=t_('Leveres nå til {0} · ×{1} pris',t_(({dock:'lastebil',tog:'tog',kai:'kai'})[t.sell]),L1(SELLM[t.sell]()))}
 for(const k of DESTS){const b=$('d_'+k);b.addEventListener('click',()=>{if(b.disabled)return;S.dest=k;syncDest();save()})}
 $('mVib').addEventListener('click',()=>{S.vib=!S.vib;syncMenu();save();buzz(20)});
@@ -4962,6 +4970,16 @@ function drawTruckH(cx,cy,v){const o=v.off;g.save();g.beginPath();g.rect(cx-160,
 function drawTrain(){if(!B_('tog')||!inView(QX+300,POS.railY,700))return;const v=VEH.tog,y=POS.railY;g.save();g.beginPath();g.rect(0,y-80,WW,160);g.clip();g.translate(v.off,0);g.globalAlpha=1-clamp(v.off/1400,0,.6);
  const lx=3900;SK.box(g,lx,y-24,110,48,'#c0392b','#7d241b',6);g.fillStyle='#1d2026';g.fillRect(lx+64,y-20,36,40);g.fillStyle='#9fd0ff';g.fillRect(lx+68,y-16,28,8);
  const ld=v.drive?v.cap:v.load;for(let w=0;w<3;w++){const wx=lx-132-w*132;SK.box(g,wx,y-22,120,44,'#5a5f66','#3a3d42',4);for(let i=0;i<8;i++){if(w*8+i>=ld)break;SK.bundle(g,wx+8,y-18+i*4.6,104,1,[.2,.5,.8],C.rebar)}}g.restore()}
+/* the feeder truck at the shipping yard: in from the east edge, parks beside the train (or above the quay), lifts the bundles over, drives out */
+const FEEDP={tog:{x:4090,y:404,tx:3828,ty:300},kai:{x:4090,y:786,tx:3900,ty:1010}};
+function drawFeeder(){if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!inView(p.x,p.y,500))return;const t=FEED.t,tOut=feedEnd()-FEED_OUT;
+ const dx=t<FEED_IN?(1-ease(t/FEED_IN))*360:t>tOut?ease((t-tOut)/FEED_OUT)*360:0,left=FEED.cap-FEED.n;
+ g.save();g.beginPath();g.rect(QX,0,WW-QX,WH);g.clip();const out=t>tOut;g.translate(p.x+dx+(out?60:0),p.y);if(!out)g.scale(-1,1);/* cab first: west in, turned round and east out */
+ SK.shadow(g,0,40,150,14,.3);SK.box(g,-150,-36,240,72,'#5a5f66','#3a3d42',6);SK.box(g,94,-34,54,68,C.truck,mix(C.truck,'#000000',.4),8);g.fillStyle='#9fd0ff';g.fillRect(132,-26,8,52);
+ for(let i=0;i<left;i++){const r=floor(i/4),c=i%4;SK.bundle(g,-140+c*56,-28+r*20,50,3,[.2,.5,.8],C.rebar)}g.restore();
+ /* the bundle in the air */
+ if(t>=FEED_IN&&FEED.n<FEED.cap){const f=clamp(((t-FEED_IN)%FEED_STEP)/FEED_STEP,0,1),e=ease(f),x=lerp(p.x-40,p.tx,e),y=lerp(p.y-10,p.ty,e)-Math.sin(PI*e)*70;
+  g.save();g.translate(x,y);SK.bundle(g,-26,-5,52,3,[.2,.5,.8],C.rebar);g.restore()}}
 function drawShip(){if(!B_('kai')||!inView(QX+400,QY+150,500))return;const v=VEH.kai,bob=RM?0:Math.sin(T*.9)*1.2;g.save();g.beginPath();g.rect(QX,QY,WW-QX,WH-QY);g.clip();g.translate(QX+60+v.off,QY+120+bob);
  SK.shadow(g,330,40,320,30,.35);g.fillStyle=C.ship;SK.rr(g,0,0,620,120,46);g.fill();g.fillStyle='#b9bec5';SK.rr(g,8,8,604,104,40);g.fill();
  const ld=v.drive?v.cap:v.load;for(let h=0;h<5;h++){const hx=60+h*96;SK.box(g,hx,22,84,76,'#2a2d33','#111',3);for(let i=0;i<8;i++){if(h*8+i>=ld)break;SK.bundle(g,hx+6,28+i*8,72,2,[.2,.5,.8],C.rebar)}}
@@ -5273,7 +5291,7 @@ function draw(){
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
  if(!rjClosed())padRing(POS.skip.x,POS.skip.y,40,t_('MALM'),0,S.rj.ore/skipCap(),'#7a4a3a');
  if(TGm.rjsale.open())padRing(POS.rjsale.x,POS.rjsale.y,40,t_('SALG')+' ×'+L1(SELLM.dock()));
- padRing(POS.bil1.x,POS.bil1.y,40,t_('SALG')+' ×'+L1(SELLM.dock()));if(B_('stel'))padRing(POS.bil2.x,POS.bil2.y,40,t_('SALG')+' ×'+L1(SELLM.dock()));
+ {const f=feedTo();padRing(POS.bil1.x,POS.bil1.y,40,(f?t_(f==='kai'?'KAI':'TOG'):t_('SALG'))+' ×'+L1(SELLM[f||'dock']()))}if(B_('stel'))padRing(POS.bil2.x,POS.bil2.y,40,t_('SALG')+' ×'+L1(SELLM.dock()));
  if(B_('tog'))padRing(POS.tog.x,POS.tog.y,40,t_('TOG')+' ×'+L1(SELLM.tog()));if(B_('kai'))padRing(POS.kai.x,POS.kai.y,40,t_('KAI')+' ×'+L1(SELLM.kai()));
  if(slagOn())padRing(POS.slagp.x,POS.slagp.y,38,t_('SLAGG'),0,null,'#56524d');
  padRing(POS.plate.x,POS.plate.y,36,t_('PLATE'),0,(S.kok.slots+PIT.n)/slotsMax(),'#3a6ea8');
@@ -5287,7 +5305,7 @@ function draw(){
  for(const z of TG)drawCash(z);
  drawSupply();if(E_().ch!=='belt'&&era()<8)dropRing();drawCharge();if(E_().ch==='belt')dropRing();drawPit();drawCaster();drawEndless();drawGjv();drawVV();drawTC();drawStel();drawNett();drawKob();drawQA();drawByp();drawRob();drawSort();drawOvnSide();
  if(inView(POS.truck1.x,POS.truck1.y,300))drawTruckV(POS.truck1.x,POS.truck1.y,VEH.bil1);if(B_('stel')&&inView(POS.truck2.x+200,POS.truck2.y,400))drawTruckH(POS.truck2.x,POS.truck2.y,VEH.bil2);
- drawTrain();drawShip();
+ drawTrain();drawShip();drawFeeder();
  drawHMStation();drawTRob();drawFurnace();drawBucketFlight();drawHMPour();
  drawLadleCar();for(const L of LADLES)if(L.state!=='lf'&&L.state!=='carried')drawLadle(L);drawShroud();
  drawLF();
@@ -5877,7 +5895,7 @@ const IX={
   lf:['Øseovnen varmer stålet i øsa med elektroder og justerer legeringen. Bedre kvalitet gir høyere pris.','The ladle furnace reheats the steel in the ladle with electrodes and trims the alloys. Better quality gives a higher price.'],
   blokk:['Blokkstøping: stålet stigstøpes nedenfra og opp i kokiller på en bunnplate. Når blokkene har størknet, strippes kokillene av.','Ingot casting: the steel is bottom-poured up into moulds standing on a plate. When the ingots are solid, the moulds are stripped off.'],
   strang:['Stranggjuting: stålet renner fra øsa via fordelerrenna ned i vannkjølte kobberkokiller og trekkes ut som en sammenhengende streng som kappes til emner.','Continuous casting: the steel runs from the ladle through the tundish into water-cooled copper moulds and is drawn out as an endless strand that is cut into billets.'],
-  salg1:['Salg: lastebilen kjøper alt du leverer. Penger fra hjelperne legges i en bunke ved bilen.','Sales: the truck buys everything you bring. Money from helpers is stacked next to it.'],
+  salg1:['Salg: lastebilen kjøper alt du leverer. Penger fra hjelperne legges i en bunke ved bilen. Når jernbanen eller kaia er bygd, kjører bilen lassene dit og du får tog- eller skipsprisen.','Sales: the truck buys everything you bring. Money from helpers is stacked next to it. Once the railway or the quay is built, the truck drives its loads there and you get the train or ship price.'],
   gjv:['Gjennomvarming: kalde emner varmes til rundt 1200 °C så de kan valses.','Reheating: cold billets are heated to about 1200 °C so they can be rolled.'],
   vv:['Valseverket: det glødende emnet går gjennom mange valsepar og blir til tynne armeringsstenger.','The rolling mill: the glowing billet passes through many roll stands and becomes thin reinforcing bars.'],
   tc:['Bråkjøling: vannkjøling gir hard overflate og seig kjerne – sterk B500-armering uten dyre legeringer.','Quench line: water quenching gives a hard skin and a tough core – strong B500 rebar without costly alloys.'],
@@ -6499,7 +6517,7 @@ function frame(now){requestAnimationFrame(frame);if(now-last<frameGap(now))retur
  try{if(G.mode==='intro'){if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}}else{if(!G.dbgPause&&dt>0)update(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}}}catch(err){console.error(err)}}
 requestAnimationFrame(frame);
 /* test hook (harmless in production) */
-window.__smelt={get S(){return S},t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
+window.__smelt={get S(){return S},FEED,feedTo,VEH,t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
  build:id=>{const i=BUILDS.findIndex(b=>b.id===id);for(let k=S.ph;k<=i;k++){S.b[BUILDS[k].id]=1;S.ph=k+1;onBuild(BUILDS[k])}},
  hire:(st,n)=>{S.lv[HIRE[st].id]=n;syncHelpers()},setLv:(id,n)=>{const k0=lv('kokup');S.lv[id]=n;syncHelpers();syncLadles();if(id==='kokup')S.kok.ready=max(0,S.kok.ready+n-k0);/* as buying: one mould per level */if(id==='yard2'||id==='magkran'||id==='varm')bakeFloor()},
  collide,SOLIDS:()=>SOLIDS,blockedPt,field,rebuildNav,rebuildSolids,bakeFloor,POS,WW,QX,QY,START:POS.start,SUPN,PR,PRK,ROUTES,startTap,tapLadle,potMax,slotsMax,cam,setZoom:z=>{zoom=z},padLab,zonePlate,plateW,B_,lv,CY,cashAt,prodOn,ROLL,get zoom(){return zoom},ws,nextBuild,nodeRoom,yardT,PADPOS,inZone,SY,layoutPads,padShown,padMaks,padUrgent,upOpen,upAvail,routeWork,POSTS,inCab,postCrane,TAPDESK,UPROW,HIREPOS,padTitle,TUR,armPt,setUZ,CSB,CSG,CSN,TROB:()=>TROB,csSum,csLim,csCap,csX,csI,CSI1,csGasT,craneLift,beltRate,kwh,eraLayout,LAY5,TROBP,CS:()=>({chg:+S.chg.toFixed(1),cap:+chgCap().toFixed(1),v:+CSB.v.toFixed(1),vmax:+CSB.vmax.toFixed(1),feed:+CSB.feed.toFixed(2),pre:Math.round(CSB.pre),lim:csLim(),rob:TROB.n,crane:CRm.skrap.state}),pause:v=>{G.dbgPause=!!v},get RM(){return RM},setRM:v=>{RM=!!v}};
