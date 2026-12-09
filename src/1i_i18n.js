@@ -245,7 +245,7 @@ const EN={
  'skipet':'the skip','malmtoget':'the ore train','chargeringen':'the charging area','elektrodestativet':'the electrode rack','bunnplata':'the bottom plate',
  'kokillelageret':'the mould store','slaggplassen':'the slag yard','lastebilen':'the truck','lastebil 2':'truck 2','toget':'the train','kaia':'the quay',
  'gjennomvarmingsovnen':'the reheating furnace','nettverket':'the mesh welder','klipp og bøy':'cut & bend',
- 'Bær {0} til {1}':'Carry {0} to {1}','Hent {0} fra malmlageret':'Fetch {0} from the ore yard','Hent {0} fra skraphaugen':'Fetch {0} from the scrap pile',
+ 'Bær {0} til {1}':'Carry {0} to {1}','Masovnen mangler malm':'The blast furnace is out of ore','Ovnen mangler skrap':'The furnace is out of scrap','Ovnen mangler elektroder':'The furnace is out of electrodes','Hent {0} fra malmlageret':'Fetch {0} from the ore yard','Hent {0} fra skraphaugen':'Fetch {0} from the scrap pile',
  'Hent {0} fra kokillelageret':'Fetch {0} from the mould store','Hent {0} ved bunnplata':'Fetch {0} at the bottom plate','Hent {0} fra slaggpotta':'Fetch {0} from the slag pot',
  'Hent {0} fra lageret':'Fetch {0} from the store','Hent {0}':'Fetch {0}',
  'Gå på <span>TAPP</span> for å tappe ovnen':'Step on <span>TAP</span> to tap the furnace','Selg støpeblokkene på <span>lastebilen</span>':'Sell the ingots at the <span>truck</span>',

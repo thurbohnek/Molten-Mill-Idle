@@ -26,5 +26,17 @@ ok(c1.f===0&&Math.abs(c2.x-c1.x)<2,'a tap on a gliding camera stops it');ok(!c2.
 await centre();await p.waitForTimeout(300);await swipe(-20,8,200);const d1=await st();await p.waitForTimeout(500);const d2=await st();ok(d1.f===0&&Math.abs(d2.x-d1.x)<2,'a swipe held still before letting go does not glide');
 await p.evaluate(()=>{const W=window.__smelt;W.G.free=true;W.cam.x=4000});await p.waitForTimeout(200);await swipe(-30,8,0);await p.waitForTimeout(2000);const e1=await st();
 const e2=await p.evaluate(()=>{const W=window.__smelt;return W.cam.x});ok(Math.abs(e2-e1.x)<2,'it stops at the edge of the works');
+/* zoomed out as far as allowed (a tester had uz ~0.4): one ordinary 300 px swipe from the middle of the works glides under a screen width,
+   it does not throw the camera to the edge of the works */
+const zr=await p.evaluate(()=>{const W=window.__smelt;W.setUZ(.4);const vw=innerWidth/W.zoom,lo=W.WXL+vw/2-40,hi=W.WW-vw/2+40;W.G.free=true;W.G.fling=null;W.cam.x=(lo+hi)/2;return{lo,hi,z:W.zoom}});
+await p.waitForTimeout(300);const z0=await st();await swipe(30,10,0);await p.waitForTimeout(4000);const z1=await st();
+ok(z1.f===0&&z1.x>zr.lo+5,'zoomed out (zoom '+zr.z.toFixed(2)+'): one 300 px swipe from the middle does not reach the edge ('+Math.round(z0.x)+' -> '+Math.round(z1.x)+', edge '+Math.round(zr.lo)+')');
+ok((z0.x-z1.x)*zr.z<300+box.w*.8,'and the glide is under one screen width ('+Math.round((z0.x-z1.x)*zr.z)+' px on screen)');
+/* the player cannot zoom out so far that the pads, prices and labels are left out (a tester at zoom ~0.27 saw none) */
+const zf=await p.evaluate(()=>{const W=window.__smelt;W.setUZ(.03);const z=W.zoom;W.setUZ(1);return z});ok(zf>=.499,'zooming out stops where pads and prices are still drawn (zoom '+zf.toFixed(2)+')');
+/* a walk that starts while the worker is off-screen (his edge bubble shows) brings the camera back to him */
+await p.evaluate(()=>{const W=window.__smelt;W.setUZ(1);W.G.free=true;W.G.fling=null;W.cam.x=W.P.x+3000});await p.waitForTimeout(300);
+const w1=await p.evaluate(()=>{const W=window.__smelt,pin=!!W.G.pin,ok=W.goTo(W.P.x+30,W.P.y);return{pin,ok,free:W.G.free}});
+ok(w1.pin&&w1.ok&&!w1.free,'a walk started with the worker off-screen makes the camera follow him again '+JSON.stringify(w1));
 ok(errs.length===0,'no page errors '+errs.slice(0,2).join(' | '));
 await b.close();console.log(fails?'FAIL '+fails:'PASS');process.exitCode=fails?1:0})();

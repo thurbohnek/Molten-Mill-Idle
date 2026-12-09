@@ -30,12 +30,17 @@ cv.addEventListener('pointerdown',e=>{initAudio();if(G.mapOn)return;if(menu.clas
 cv.addEventListener('pointermove',e=>{if(!J.on||e.pointerId!==J.id)return;const[x,y]=rel(e);J.x=x;J.y=y;
  if(!J.drag&&!J.lp&&Math.hypot(x-J.ox,y-J.oy)>10){J.drag=true;J.lx=J.ox;J.ly=J.oy}
  if(J.drag&&!G.crane){cam.x-=(x-J.lx)/zoom;cam.y-=(y-J.ly)/zoom;G.free=true;const n=performance.now();J.vs.push([x,y,n]);while(J.vs.length>2&&n-J.vs[0][2]>110)J.vs.shift()}J.lx=x;J.ly=y});
-/* fling: let go of a swipe and the camera glides on and slows down slowly; swipe again the same way to go faster */
-const FLING_MAX=9000;
+/* fling: let go of a swipe and the camera glides on and slows down slowly; swipe again the same way to go faster.
+   One fling glides at most FLING_SCR screen widths (whatever the zoom; FLING_SCR2 when it adds to a fling that was still
+   gliding), and when zoomed far out at most FLING_W world units (FLING_W2): a faster fling starts just as fast but slows
+   down sooner (f.k), so an ordinary swipe when zoomed out does not throw the camera to the far end of the works (a tester
+   at the smallest zoom lost the worker that way). At normal zoom the screen-width limit is the one that counts. */
+const FLING_MAX=9000,FLING_K=1.5,FLING_SCR=.7,FLING_SCR2=1.5,FLING_W=600,FLING_W2=1300;
 function flingFrom(){const s=J.vs,n=performance.now();if(!s||s.length<2)return;const a=s[0],b=s[s.length-1];if(n-b[2]>90)return;const dt=(b[2]-a[2])/1000;if(dt<.008)return;
  let vx=-(b[0]-a[0])/dt/zoom,vy=-(b[1]-a[1])/dt/zoom;if(Math.hypot(vx,vy)*zoom<250)return;
- if(J.fv&&J.fv.x*vx+J.fv.y*vy>0&&n-J.t0<450){vx+=J.fv.x*.85;vy+=J.fv.y*.85}
- const m=Math.hypot(vx,vy)*zoom;if(m>FLING_MAX){vx*=FLING_MAX/m;vy*=FLING_MAX/m}G.fling={vx,vy};G.free=true}
+ let far=min(FLING_SCR*cssW,FLING_W*zoom);if(J.fv&&J.fv.x*vx+J.fv.y*vy>0&&n-J.t0<450){vx+=J.fv.x*.85;vy+=J.fv.y*.85;far=min(FLING_SCR2*cssW,FLING_W2*zoom)}
+ const m=Math.hypot(vx,vy)*zoom;if(m>FLING_MAX){vx*=FLING_MAX/m;vy*=FLING_MAX/m}
+ const sm=min(m,FLING_MAX);G.fling={vx,vy,k:sm/FLING_K>far?sm/far:FLING_K};G.free=true}
 /* tap = walk there (a dotted line shows the way); a tap on a waiting pad next to you buys the next level;
    a tap that only closes an explanation bubble does nothing else */
 const pUp=e=>{if(e.pointerId!==J.id)return;if(J.on&&e.type==='pointerup'&&J.drag&&!G.crane)flingFrom();if(J.on&&e.type==='pointerup'&&!J.drag&&!J.lp&&!J.stop){const wx=cam.x+(J.ox-cssW/2)/zoom,wy=cam.y+(J.oy-cssH/2)/zoom;
@@ -79,7 +84,12 @@ function resize(){const r=stage.getBoundingClientRect(),w=max(200,r.width),h=max
 /* player zoom: pinch, mouse wheel, +/- keys or the menu buttons; remembered per device */
 let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,1.9)}catch(e){}
 /* zoom out as far as it takes to see the whole works between the top and bottom bars (never less than .45 of the base zoom) */
-function uzMin(){const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return min(.45,fit/BZ)}
+/* how far out the player may zoom: not below PLAY_ZMIN on screen, where the pads, prices, labels and status chips are still
+   drawn (see draw: below it they are left out as pixel noise). A tester zoomed out to ~0.27 saw no pads or prices at all and
+   thought there was nothing to do; the map gives the overview of the whole works instead. Big screens (tablets) still
+   zoom out further, as far as the whole works fits. */
+const PLAY_ZMIN=.5;
+function uzMin(){const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return max(min(.45,fit/BZ),PLAY_ZMIN/BZ)}
 function setUZ(v){UZ=clamp(v,uzMin(),1.9);zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=1.89}
 {let pin=null;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  cv.addEventListener('touchstart',e=>{if(e.touches.length===2&&!G.mapOn){pin={d:D(e.touches),z:UZ};J.on=false;G.fling=null;e.preventDefault()}},{passive:false});

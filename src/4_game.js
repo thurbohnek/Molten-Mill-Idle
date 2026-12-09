@@ -71,7 +71,7 @@ function update(dt){
    if(g.height>0)HUDM.top=g.bottom-st.top+10;if(s.height>0)HUDM.bot=st.bottom-s.top+10}catch(e){}}
  const pt=max(150,HUDM.top/zoom),pb=max(90,HUDM.bot/zoom);
  /* a flung camera glides on and slows down (see flingFrom); it stops at the edge of the works */
- if(G.fling){const f=G.fling;if(END.on||G.mapOn||G.modal||G.crane||!G.free)G.fling=null;else{const k=Math.exp(-dt*1.5);cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(Math.hypot(f.vx,f.vy)*zoom<18)G.fling=null}}
+ if(G.fling){const f=G.fling;if(END.on||G.mapOn||G.modal||G.crane||!G.free)G.fling=null;else{const k=Math.exp(-dt*(f.k||1.5));cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(Math.hypot(f.vx,f.vy)*zoom<18)G.fling=null}}
  const fx0=cam.x,fy0=cam.y;
  if(END.on)endCam();else{cam.x=vw>=WW-WXL?(WW+WXL)/2:clamp(cam.x,WXL+vw/2-40,WW-vw/2+40);/* when the whole height fits between the top and bottom bars, the works sits still in the middle of them (no up/down play) */
  const ht=HUDM.top/zoom,hb2=HUDM.bot/zoom;cam.y=vh-ht-hb2>=WH?WH/2+(hb2-ht)/2:vh>=WH+pt+pb?WH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,WH-vh/2+pb);}
@@ -101,14 +101,18 @@ function srcPrio(s,n){const k=s.kind;
  if(k==='ore')return S.rj.ore<skipCap()*.6?(F.waitHM>0?7:5.5):2.5;
  if(k==='elek')return S.elek<4?7:2;
  return(S[k]|0)<2?4:1.2}
-function carryTask(){
- if(P.stack.length){for(const it of stackKinds(P)){const z=bestTarget(P,it);if(z)return{x:z.x,y:z.y,m:t_('Bær {0} til {1}',t_(KNAME[it.k]),t_(TNAME[z.id]))}}if(P.stack.length>=capCarry())return null}
+/* a supply the player carries by hand has run out where it is used, so that part of the works stands (the goal then points at carrying it) */
+const STALL={ore:['Masovnen mangler malm',()=>RJ.starve>1.5],scrap:['Ovnen mangler skrap',()=>F.starve>1.5],elek:['Ovnen mangler elektroder',()=>!!F.elekOut]};
+const starved=k=>!!STALL[k]&&STALL[k][1]();
+/* the next thing to carry; stallOnly: only a supply whose user stands empty (see STALL) */
+function carryTask(stallOnly){
+ if(P.stack.length){for(const it of stackKinds(P)){if(stallOnly&&!starved(it.k))continue;const z=bestTarget(P,it);if(z)return{k:it.k,x:z.x,y:z.y,m:t_('Bær {0} til {1}',t_(KNAME[it.k]),t_(TNAME[z.id]))}}if(P.stack.length>=capCarry())return null}
  if(AUTO())return null;
  const c=[];
- for(const s of SRC){if(!s.open())continue;const n=count(s);if(n<=0)continue;if(P.stack.filter(i=>i.k===s.kind).length>=demand(s.kind))continue;const z=bestTarget(s,{k:s.kind,t:1});if(!z)continue;
+ for(const s of SRC){if(!s.open()||stallOnly&&!starved(s.kind))continue;const n=count(s);if(n<=0)continue;if(P.stack.filter(i=>i.k===s.kind).length>=demand(s.kind))continue;const z=bestTarget(s,{k:s.kind,t:1});if(!z)continue;
   let pr=srcPrio(s,n);if(pr<=0)continue;pr-=hyp(s.x-P.x,s.y-P.y)/600;c.push({s,pr})}
  c.sort((a,b)=>b.pr-a.pr);if(!c.length)return null;const s=c[0].s;
- return{x:s.x,y:s.y,m:t_(s.kind==='ore'?'Hent {0} fra malmlageret':s.yard?'Hent {0} fra skraphaugen':s.kind==='kokk'?'Hent {0} fra kokillelageret':s.kind==='kokv'?'Hent {0} ved bunnplata':s.kind==='slag'?'Hent {0} fra slaggpotta':s.store?'Hent {0} fra lageret':'Hent {0}',t_(KNAME[s.kind]))}}
+ return{k:s.kind,x:s.x,y:s.y,m:t_(s.kind==='ore'?'Hent {0} fra malmlageret':s.yard?'Hent {0} fra skraphaugen':s.kind==='kokk'?'Hent {0} fra kokillelageret':s.kind==='kokv'?'Hent {0} ved bunnplata':s.kind==='slag'?'Hent {0} fra slaggpotta':s.store?'Hent {0} fra lageret':'Hent {0}',t_(KNAME[s.kind]))}}
 function tutor(){const L=tapLadle();
  if(F.state==='ready'&&L&&!lv('operator'))return{x:POS.tapPad.x,y:POS.tapPad.y,m:t_('Gå på <span>TAPP</span> for å tappe ovnen')};
  if(F.state==='ready'&&!L&&!lv('operator')&&near(P,POS.tapPad.x,POS.tapPad.y,44))return{m:t_('Trenger en tom øse under tappen')};
@@ -161,6 +165,9 @@ function goal(skipStand){const pg=phaseGoal();let x=null,y=null,sub='';
  /* …and the arrow keeps pointing on to the next thing to do (review B: it used to vanish until he stepped off) */
  {const d=skipStand?null:PADS.find(d=>d.kind==='up'&&vis(d)&&near(P,d.x,d.y,40));if(d){const nx=goal(true),go=nx.x!=null&&!near(P,nx.x,nx.y,40);return{m:pg?pg.m:'',p:pg&&pg.p,x:go?nx.x:null,y:go?nx.y:null,k:go?nx.k:undefined,sub:padName(d)+' · '+(d.u.person?t_('Hjelpere {0} av {1}',lv(d.u.id),1):t_('Nivå {0}/{1}',lv(d.u.id),d.u.max))+' · '+upSub(d.u)+(padUrgent(d)?' · '+t_('fikser flaskehalsen'):'')}}}
  if(pg&&pg.b&&S.money>=pg.b.cost-(S.paid['b:'+pg.b.id]||0))return{m:pg.m,p:pg.p,x:pg.b.x,y:pg.b.y,sub:pg.b.d?t_(pg.b.d):''};
+ /* production stands because a supply the player carries is empty where it is used, while there is more to fetch: carry it before
+    any purchase (a tester with ore in the yard and an empty blast furnace was told to buy the coke plant and did not see why nothing happened) */
+ {const st=carryTask(true);if(st){const m=st.m.charAt(0).toLowerCase()+st.m.slice(1);return{m:pg?pg.m:'',p:pg&&pg.p,x:st.x,y:st.y,k:'stall',sub:t_(STALL[st.k][0])+' – '+m}}}
  if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon: {0} {1}',padName(nb),kr(cost(nb)))}}
  /* a bottleneck that has stood for a while: point at the upgrade that fixes it when it is affordable; when it is a couple of minutes
     of income away, save up for it instead of suggesting other buys (review B: lime held a test player back for 110 minutes) */
@@ -223,11 +230,12 @@ function deskTap(wx,wy){for(const d of ctlDesks()){if(d.crane)continue;if(!inR(w
   if(here){if(d.crane){const c=CRm[d.crane];if(canMan(c)&&(!G.crane||G.crane===c.id))toggleCrane()}else setCtl(d.id)}
   else if(!G.crane){if(G.ctl)G.ctl=null;if(goTo(d.x,d.y+STAND))G.go.arr=d.id}return true}return false}
 /* start walking (or steering the crane hook) to a world point */
-/* the camera stays where the player put it (after a swipe); only the player bubble at the screen edge brings it back */
+/* the camera stays where the player put it (after a swipe); the player bubble at the screen edge brings it back.
+   A walk that starts while the player is off-screen (his bubble shows) brings it back too, so he cannot stay lost */
 function goTo(wx,wy){const cr=G.crane?CRm[G.crane]:null;if(G.ctl&&!cr){G.ctl=null;hudT=0}
  if(cr){G.go={pts:[{x:wx,y:wy}],i:0,tx:wx,ty:wy,crane:1};return true}
  const pts=planPath(P.x,P.y,wx,wy);if(!pts||!pts.length){G.go=null;return false}
- G.go={pts,i:0,tx:wx,ty:wy,mk:pts[pts.length-1],t:T};if(!S.moved){S.moved=true}return true}
+ G.go={pts,i:0,tx:wx,ty:wy,mk:pts[pts.length-1],t:T};if(G.free&&G.pin){G.free=false;G.fling=null}if(!S.moved){S.moved=true}return true}
 function toggleCrane(){const c=craneHere();if(!c){const k=ctlHere();if(k)setCtl(k);return}if(G.crane===c.id){c.man=false;G.crane=null;toast(t_('Kranen kjører selv igjen'))}else{G.crane=c.id;c.man=true;J.on=false;G.go=null;toast(t_('Du styrer {0} ({1})',t_(c.n),t_(c.bonus)))}hudT=0;sfx('tick',200);buzz(12)}
 $('craneBtn').addEventListener('click',e=>{initAudio();toggleCrane();e.stopPropagation()});
 
