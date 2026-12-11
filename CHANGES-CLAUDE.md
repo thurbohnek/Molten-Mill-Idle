@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – svar fra den felles chatten
+- **Live-oppdatering virker i appene.** En iPhone med Dirtshot 1.0.8 kjørte spillversjon v325, sluppet 11.12, samme kveld. Android 1.0.8 kjørte v323. For Molten finnes det ikke noe spillversjonsfelt i statistikken. Kitet bruker en ny side med en gang bare når den er klar innen 30 s etter start og spillet sier ja (`canReload`). Ellers byttes siden neste gang appen er i bakgrunnen, så første åpning etter en utgivelse kan vise den gamle versjonen. Ørjans video 10.12 kl. 00:10 passer med det, eller med at telefonen fortsatt hadde 1.0.5 uten live-modulen. Det er ikke sjekket på selve telefonen.
+- **Artefakten «Molten Mill Idle: Steel Tycoon»** er oppdatert til v7.12.1 med skylagringsrettelsen (11.12). Den er bygget fra `game.html` uten kit.
+- **studio.grane.app/molten/** er lik `live` (0cada72).
+
 ## 2026-12-11 – støvkartet og zoomen holdes utenfor skylagringen
 - `src/6b_money.js`: `sk.cloud.skip` har nå `grime` og `uz` i tillegg til `own2x` og `bx`. Grunnen er at støv og slitasje (`molten.grime`, ca. 50 KB) ble sendt med skylagringen hver gang det ble lagret. Zoomen gjelder bare den ene telefonen.
 - Testet: `Studio.cloud.snapshot()` i nettleseren tar bare med `molten.save6` og kit-nøkkelen (1,4 KB i stedet for ca. 50 KB). savetest14, savestall, offlinetest og endingtest er grønne. Gitt videre fra Molten-chatten via Ørjan.
