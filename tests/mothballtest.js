@@ -49,7 +49,7 @@ const inSol=(W,x,y)=>W.SOLIDS().some(s=>s.r?Math.hypot(x-s.x,y-s.y)<s.r:x>s.x&&x
  ok(!W.vis(W.PAD.rst_ld),'no Restart pad for the LD any more');
  W.save();const W2=H.boot();W2.update(DT);ok(W2.S.futClr===1&&W2.mbOn('dri'),'save / load: done once');
  W2.toEra(10);W2.update(DT);ok(W2.mbOn('dri')&&!W2.vis(W2.PAD.rst_dri)&&W2.vis(W2.PAD.dem_dri),'era 10: DRI no later era needs – no Restart pad, Demolish shown');
- W2.S.earned=1e30;W2.doPrestige();ok(!W2.S.futClr&&Object.keys(W2.S.clr||{}).length===0,'New Mill: starts without cleared sites, the dismantling comes again')}
+ W2.S.earned=1e30;W2.S.lvE=1e30;W2.doPrestige();ok(!W2.S.futClr&&Object.keys(W2.S.clr||{}).length===0,'New Mill: starts without cleared sites, the dismantling comes again')}
 /* a save already in era 10 from before this change: dismantled once on load */
 {H.store.clear();const W0=H.boot();W0.S.heats=99;W0.toEra(10);const keep=JSON.stringify(W0.S.mb);W0.save();const raw=JSON.parse(H.store.get('molten.save6'));delete raw.futClr;delete raw.clr;
  raw.mb={bess:{st:'mb',p:'mbp0'},sm:{st:'mb',p:'mbp1'},ld:{st:'gone'},rj:{st:'mb',p:'rj'},eaf:{st:'mb',p:'mbp3'},uhp:{st:'mb',p:'mbp4'},cs:{st:'mb',p:'mbp2'},esf:{st:'mb',p:'esf'},dri:{st:'mb',p:'dri'},moe:{st:'mb',p:'moe'},pls:{st:'mb',p:'pls'}};
