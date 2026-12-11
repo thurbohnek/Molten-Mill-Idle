@@ -54,7 +54,7 @@ function update(dt){
  G.stT=(G.stT||0)+dt;if(G.stT>storeIv()){G.stT=0;for(const k in ST)if(ST[k]<storeMax())ST[k]++}
  updDRI(dt);updRJ(dt);updFurnace(dt);updParked(dt);updCar(dt);for(const L of LADLES)updLadle(L,dt);
  for(const c of CRANES)updCrane(c,dt,c===cr?ix:0,c===cr?iy:0);
- updPit(dt);updCaster(dt);updEndless(dt);updFlow(dt);updP3(dt);updRates(dt);
+ updPit(dt);updCaster(dt);updEndless(dt);updFlow(dt);updP3(dt);updRates(dt);ctTick(dt);
  updVeh(VEH.bil1,dt,520);updVeh(VEH.bil2,dt,900);updVeh(VEH.tog,dt,1200);updVeh(VEH.kai,dt,1100);updFeed(dt);if(G.mode==='play')lifeTick(dt);
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985}
  for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.t+=dt/f.d;if(f.t>=1)flyers.splice(i,1)}
@@ -64,11 +64,11 @@ function update(dt){
  checkLevel();G.lvlFx=max(0,G.lvlFx-dt);G.chFx=max(0,G.chFx-dt);
  if(!workAvail()){G.idleT+=dt;G.idleS+=dt}else if(!workAvail(1))G.idleS+=dt;
  /* camera: follows the player, or the crane hook while you steer a crane */
- const vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),fx=cr?cr.x:P.x+P.vx*.15,fy=cr?cr.y:P.y+P.vy*.15;
+ const vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),fx=cr?cr.x:P.x+P.vx*.15,fy=(cr?cr.y:P.y+P.vy*.15)-ctCamDy()/* contract card / pill under the goal bar */;
  /* after a swipe the camera stays where you put it, until you walk again */
  if(!G.free&&!END.on){cam.x=lerp(cam.x,fx,lk);cam.y=lerp(cam.y,fy,lk)}
  if(T-HUDM.t>.5){HUDM.t=T;try{const st=$('stage').getBoundingClientRect(),g=$('goal').getBoundingClientRect(),s=$('stat').getBoundingClientRect();
-   if(g.height>0)HUDM.top=g.bottom-st.top+10;if(s.height>0)HUDM.bot=st.bottom-s.top+10}catch(e){}}
+   if(g.height>0)HUDM.top=max(g.bottom-st.top,ctHudBottom())+10;if(s.height>0)HUDM.bot=st.bottom-s.top+10}catch(e){}}
  const pt=max(150,HUDM.top/zoom),pb=max(90,HUDM.bot/zoom);
  /* a flung camera glides on and slows down (see flingFrom); it stops at the edge of the works */
  if(G.fling){const f=G.fling;if(END.on||G.mapOn||G.modal||G.crane||!G.free)G.fling=null;else{const k=Math.exp(-dt*(f.k||1.5));cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(Math.hypot(f.vx,f.vy)*zoom<18)G.fling=null}}
@@ -276,7 +276,7 @@ function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'f
  const bm=BASEP()*gm();const kt=v=>NO_()?L1(v)+' kr/t':'$'+L1(v)+'/t';
  $('prices').innerHTML=PRK.map(k=>{const on=prodOn(k);return'<span'+(on?'':' class="lk"')+'>'+t_(PR[k].n)+(k==='ingot'&&B_('strang')?' ('+t_('spesialstål')+')':'')+'</span><b'+(on?'':' class="lk"')+'>'+(on?kt(val(refItem(k))*bm):t_('låst'))+'</b>'}).join('')+(slagOn()?'<span>'+t_(PR.slag.n)+'</span><b>'+kt(PR.slag.p*(1+.15*lv('slagcap'))*bm)+'</b>':'');
  const st=S.st,m=floor(st.play/60),pd=st.prod||{},K=(k,v)=>t_(k)+': <b>'+v+'</b>',pc=v=>t_('{0} %',v);
- $('stats').innerHTML=K('Spilletid',m>=60?t_('{0} t {1} min',floor(m/60),m%60):m+' min')+'<br>'+K('Ovn',year()+' · '+t_(E_().n))+(kwh()?' · '+kwh()+' kWh/t':'')+(rjClosed()?'':'<br>'+K('Råjern',t_(RJE[rjEra()].n))+' · '+t_('{0} t laget',fmt(S.st.hm||0)))+'<br>'+K('Charger tappet',fmt(S.heats))+' · '+K('Skrap smeltet',fmt(st.scrap)+' t')+'<br>'+K('Støpeblokker',fmt(pd.ingot||0))+' · '+K('Emner',fmt(pd.billet||0))+'<br>'+K('Armering',fmt((pd.rebar||0)+(pd.tcore||0)))+' · '+K('Valstråd',fmt(pd.coil||0))+'<br>'+K('Utbytte blokk',pc(Math.round((1-crop(lv('hette')))/(1+RUNNER)*100)))+' · '+K('streng',pc(lv('torch')?99:98))+'<br>'+(AUTO()?K('CO₂ per tonn',t_('{0} t CO₂/t stål',dsep(co2t().toFixed(2))))+(lv('pass')?' · '+K('Grønn pris','×'+dsep(greenK().toFixed(2))):'')+'<br>'+(B_('strang')?K('Overheting',Math.round(CAST.sh)+' °C')+' · '+K('Emnefeil',t_('{0} %',Math.round(P3.dq*100)))+'<br>':'')+K('Kobber i skrapet',dsep(cuPct().toFixed(2))+' %')+(S.st.byp?' · '+K('Biprodukter',kr(S.st.byp)):'')+(S.st.ord?' · '+K('Ordre levert',S.st.ord):'')+'<br>':K('CO₂ per tonn',t_('{0} t CO₂/t stål',dsep(co2t().toFixed(2))))+'<br>')+K('Solgt',fmt(st.sold))+' '+t_('stk')+' · '+K('Inntekt',kr(S.rate*60,'/min'))+'<br>'+K('Tjent totalt',kr(S.life))+'<br>'+K('Nytt verk',S.pres.n)+' · '+K('Ekspertise',S.pres.pts)+' (×'+L1(1+.5*S.pres.pts)+')'}
+ $('stats').innerHTML=K('Spilletid',m>=60?t_('{0} t {1} min',floor(m/60),m%60):m+' min')+'<br>'+K('Ovn',year()+' · '+t_(E_().n))+(kwh()?' · '+kwh()+' kWh/t':'')+(rjClosed()?'':'<br>'+K('Råjern',t_(RJE[rjEra()].n))+' · '+t_('{0} t laget',fmt(S.st.hm||0)))+'<br>'+K('Charger tappet',fmt(S.heats))+' · '+K('Skrap smeltet',fmt(st.scrap)+' t')+'<br>'+K('Støpeblokker',fmt(pd.ingot||0))+' · '+K('Emner',fmt(pd.billet||0))+'<br>'+K('Armering',fmt((pd.rebar||0)+(pd.tcore||0)))+' · '+K('Valstråd',fmt(pd.coil||0))+'<br>'+K('Utbytte blokk',pc(Math.round((1-crop(lv('hette')))/(1+RUNNER)*100)))+' · '+K('streng',pc(lv('torch')?99:98))+'<br>'+(AUTO()?K('CO₂ per tonn',t_('{0} t CO₂/t stål',dsep(co2t().toFixed(2))))+(lv('pass')?' · '+K('Grønn pris','×'+dsep(greenK().toFixed(2))):'')+'<br>'+(B_('strang')?K('Overheting',Math.round(CAST.sh)+' °C')+' · '+K('Emnefeil',t_('{0} %',Math.round(P3.dq*100)))+'<br>':'')+K('Kobber i skrapet',dsep(cuPct().toFixed(2))+' %')+(S.st.byp?' · '+K('Biprodukter',kr(S.st.byp)):'')+(S.st.ord?' · '+K('Ordre levert',S.st.ord):'')+'<br>':K('CO₂ per tonn',t_('{0} t CO₂/t stål',dsep(co2t().toFixed(2))))+'<br>')+K('Solgt',fmt(st.sold))+' '+t_('stk')+' · '+K('Inntekt',kr(S.rate*60,'/min'))+'<br>'+K('Tjent totalt',kr(S.life))+'<br>'+K('Nytt verk',S.pres.n)+' · '+K('Ekspertise',S.pres.pts)+' (×'+L1(1+.5*S.pres.pts)+')'+ctStats()}
 function openMenu(on){if(on)hideInfo();menu.classList.toggle('on',on);mBtn.setAttribute('aria-expanded',on?'true':'false');$('resetRow').hidden=false;$('resetConf').hidden=true;if(on){openMap(false);syncMenu();/* always open at the top (language, how to play), not where it was left */try{menu.scrollTop=0}catch(e){}}}
 mBtn.addEventListener('click',e=>{initAudio();openMenu(!menu.classList.contains('on'));e.stopPropagation()});
 $('mSound').addEventListener('click',()=>{toggleMute()});$('mZo').addEventListener('click',()=>setUZ(UZ/1.15));$('mZi').addEventListener('click',()=>setUZ(UZ*1.15));

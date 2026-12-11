@@ -670,7 +670,7 @@ const gm=()=>(1+.5*S.pres.pts)*(1+.03*S.lvl)*incomeMul();/* incomeMul: rewarded 
 /* +15 % per contract level; the market itself grows with the works (each new plant lifts the base price), so the expected
    path pays as before while each extra contract level is worth less than the old +25 % */
 const MKT=[0,0,0,0,1,6,9,12,14,16,19,21,23,26,28,30],mktK=()=>Math.pow(1.25/1.15,MKT[min(S.ph|0,MKT.length-1)]);
-const BASEP=()=>Math.pow(1.15,lv('truck'))*mktK()*tidyK();
+const BASEP=()=>Math.pow(1.15,lv('truck'))*mktK()*tidyK()*repK();/* repK: reputation from contracts (4c_contracts.js) */
 const SELLM={dock:()=>BASEP(),tog:()=>BASEP()*1.3*Math.pow(1.08,lv('togp')),kai:()=>BASEP()*1.3*Math.pow(1.08,lv('togp'))*1.1*Math.pow(1.04,lv('kaip'))}/* the ship builds on the train contract, so it always pays more */;
 /* price at a sale point relative to the truck (dock = 1): what the pads, the menu and the info card show. SELLM itself also holds the sales contract and the
    market price, which grow to thousands late in the game and mean nothing to the player as a multiplier */

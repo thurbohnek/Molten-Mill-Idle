@@ -1,5 +1,14 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-11 – kontrakter for aktive spillere (gren `fut-contracts`, ikke pushet)
+
+- **Ny fil `src/4c_contracts.js`.** Mens spilleren faktisk spiller (appen synlig, i spillet, trykk eller tast siste 60 s) kommer det av og til et kontrakttilbud: «Deliver N t of <produkt> within M min», «Rush: N t of … in 3 min» eller «Ship N t by sea» (bare med kai). Første tilbud kommer etter ca. 3 min aktiv spilling, deretter hvert 3.–6. aktive minutt. Tilbudet går bort etter 45 s, og det er bare én om gangen. Tidtakerne står stille når spilleren er inaktiv eller borte.
+- **Produktet** hentes fra det verket faktisk selger nå (et glidende 3-minutters salgsvindu per varenøkkel, uten slagg), så nye produkter fra nye eraer virker uten endringer. N er 1,3–1,9 × det som selges av varen på M minutter (rush 1,25–1,5).
+- **Belønning:** S.rate × 240–360 s i penger pluss +1 omdømme (S.rep). Pengene telles mot Nytt verk, men mates ikke inn i S.rate (da ville offline-betalingen blitt blåst opp). Omdømme gir +2 % på grunnprisen (repK() i BASEP) per poeng, med avtagende effekt etter 20. Det beholdes ved Nytt verk og vises på belønningskortet og i menyens statistikk. Mislykket kontrakt gir en stille toast og ingen straff.
+- **UI:** tilbudskort med Accept/Decline og en tidslinje, en liten fremdriftspille (vare, x/N t, tid) og et belønningskort med myntlyd og konfetti. På stående skjerm ligger det under målbaren, og kameraet flytter mannen ned så han og rutene nær ham ikke dekkes. På lav og bred skjerm ligger det i kolonnen til venstre for målbaren, og tekstene i verden flytter seg unna. Alle tall står i CT_CFG øverst i fila.
+- **Kroker i delte filer:** BASEP ×repK() (1_core) · ctSold() i sell() og omdømmet i keep i doPrestige (3_sim) · ctTick() i update, kameraforskyvning, HUDM.top og ctStats() i menyen (4_game) · etikettpasset unngår kortet (5_draw) · `ct` i testkroken (6_main).
+- **Tester:** `tests/contracttest.js` (node) og `tests/contractshot.js` (Playwright, 390×844 og 874×402).
+
 ## 2026-12-10 – spill-chatten for Molten (v7.12.1, på `main` og `live`, «Games live» må kjøres)
 
 - **Kameraet etter et sveip:** å gå henter aldri kameraet tilbake. Bare et trykk på boblen med mannen i kanten gjør det. Dette fjerner `G.free&&G.pin`-regelen fra v7.11.3, slik Ørjan vil ha det («som i appen»). flingtest er oppdatert.
