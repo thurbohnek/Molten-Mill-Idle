@@ -476,7 +476,7 @@ function drawTrain(){if(!B_('tog')||!inView(QX+300,POS.railY,700))return;const v
  const ld=v.drive?v.cap:v.load;for(let w=0;w<3;w++){const wx=lx-132-w*132;SK.box(g,wx,y-22,120,44,'#5a5f66','#3a3d42',4);for(let i=0;i<8;i++){if(w*8+i>=ld)break;SK.bundle(g,wx+8,y-18+i*4.6,104,1,[.2,.5,.8],C.rebar)}}g.restore()}
 /* the feeder truck at the shipping yard: in from the east edge, parks beside the train (or above the quay), lifts the bundles over, drives out */
 const FEEDP={tog:{x:4090,y:404,tx:3828,ty:300},kai:{x:4090,y:786,tx:3900,ty:1010}};
-function drawFeeder(){if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!inView(p.x,p.y,500))return;const t=FEED.t,tOut=feedEnd()-FEED_OUT;
+function drawFeeder(){if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!p||!inView(p.x,p.y,500))return;const t=FEED.t,tOut=feedEnd()-FEED_OUT;
  const dx=t<FEED_IN?(1-ease(t/FEED_IN))*360:t>tOut?ease((t-tOut)/FEED_OUT)*360:0,left=FEED.cap-FEED.n;
  g.save();g.beginPath();g.rect(QX,0,WW-QX,WH);g.clip();const out=t>tOut;g.translate(p.x+dx+(out?60:0),p.y);if(!out)g.scale(-1,1);/* cab first: west in, turned round and east out */
  SK.shadow(g,0,40,150,14,.3);SK.box(g,-150,-36,240,72,'#5a5f66','#3a3d42',6);SK.box(g,94,-34,54,68,C.truck,mix(C.truck,'#000000',.4),8);g.fillStyle='#9fd0ff';g.fillRect(132,-26,8,52);
@@ -741,7 +741,7 @@ function drawByp(){if(!AUTO()||!inView(2720,1360,440))return;const B=BYPG,y0=B.y
   SK.pipe(g,[[X.x0,ym-20],[hx,ym-20]],7,'#c2410c',T,{flow:arc>0?'#ffb030':null,speed:20+40*arc});SK.pipe(g,[[X.x0,ym+20],[hx,ym+20]],7,'#2f6fb5',T,{flow:arc>0?'#9cc8ff':null,speed:20+40*arc});
   SK.shadow(g,hx+hw/2+3,ym+5,hw/2+4,36,.3);SK.box(g,hx,ym-34,hw,68,'#4a5058','#15171a',4);for(let k=0;k<9;k++){g.fillStyle=k%2?'#c2410c':'#2f6fb5';g.fillRect(hx+6+k*5.6,ym-28,3.6,56)}
   for(const[k,py]of[[0,ym-22],[1,ym+22]]){const px=hx+hw+30;SK.fan(g,px,py,12,T,arc>0?8+arc*10:0);SK.pipe(g,[[hx+hw,py],[px-12,py]],6,k?'#2f6fb5':'#c2410c',T)}
-  SK.pipe(g,[[hx+hw+42,ym-22],[X.x1-14,ym-22],[X.x1-14,WH-12]],7,'#c2410c',T,{flow:arc>0?'#ffb030':null,speed:20+40*arc});SK.pipe(g,[[hx+hw+42,ym+22],[X.x1-34,ym+22],[X.x1-34,WH-12]],7,'#2f6fb5',T,{flow:arc>0?'#9cc8ff':null,speed:20+40*arc})}}
+  SK.pipe(g,[[hx+hw+42,ym-22],[X.x1-14,ym-22],[X.x1-14,min(WH,WHM)-12]],7,'#c2410c',T,{flow:arc>0?'#ffb030':null,speed:20+40*arc});SK.pipe(g,[[hx+hw+42,ym+22],[X.x1-34,ym+22],[X.x1-34,min(WH,WHM)-12]],7,'#2f6fb5',T,{flow:arc>0?'#9cc8ff':null,speed:20+40*arc})}}
  /* CO₂ capture: absorber and stripper columns, compressor, CO₂ tank */
  {const l=lv('co2'),X=B.co2;if(!l)siteBox(X.x0,y0-6,X.x1-X.x0,y1-y0+6);else{const ax=X.x0+34,sx=X.x0+92,by=y1-12,run=arc>0;
   SK2.cyl(g,ax,by,20,0,96,'#8b939e','#c9ced6',18);SK2.cap(g,ax,by-96*OK,20,'#b9c1cb');SK2.cyl(g,sx,by,15,0,78,'#7d858f','#b9c1cb',16);SK2.cap(g,sx,by-78*OK,15,'#a7adb7');
@@ -791,6 +791,7 @@ function draw(){
  {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
   /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';
+ neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
  drawGrimeFloor();drawSweeper();
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
@@ -806,7 +807,7 @@ function draw(){
  if(B_('kob'))padRing(POS.kobIn.x,POS.kobIn.y,36,t_('STENGER'),0,1-nodeRoom('kob')/NODE.kob.cap,'#3a6ea8');
  drawMovers();
  for(const s of SRC){if(s.yard)drawYard(s);else if(s.store)drawStore(s)}
- drawRJ();drawDRI();drawESF();drawMOE();drawPLS();drawEW();drawTorps();drawMB();drawCR();drawTwin();
+ drawRJ();drawDRI();drawESF();drawMOE();drawPLS();drawEW();neDraw();drawTorps();drawMB();drawCR();drawTwin();
  drawKok();for(const k of PRK)drawPileK(k);
  for(const z of TG)drawCash(z);
  drawSupply();if(E_().ch!=='belt'&&era()<8)dropRing();drawCharge();if(E_().ch==='belt')dropRing();drawPit();drawCaster();drawEndless();drawGjv();drawVV();drawTC();drawStel();drawNett();drawKob();drawQA();drawByp();drawRob();drawSort();drawOvnSide();
@@ -837,9 +838,10 @@ function draw(){
  if(inView(POS.pit.x,POS.pit.y,200)){const st=PIT.state;if(st==='pour'){const L=PIT.L;if(L){const w=PIT.fill<.08?PIT.fill/.08:PIT.fill>.94?(1-PIT.fill)/.06:1;stream(L.x,L.y+12,POS.pit.x,POS.pit.y-4,w)}glowC(POS.pit.x,POS.pit.y,160,C.molten,.35)}else if(st==='solid'||st==='strip'){glowC(POS.pit.x,POS.pit.y,140,C.molten,.2)}}
  if(B_('strang')&&inView(1500,830,260)){const k=CAST.tlev;if(k>.02)glowC(1450,830,150,C.molten,.14*k);if(CAST.pour)glowC(PBX,TUR.y,46,C.molten,.32);if(CAST.flow)glowC(1520,830,110,C.molten,.08)}
  if(LADLES.some(l=>l.state==='lf')&&inView(POS.lf.x,POS.lf.y,120)){const x=POS.lf.x,y=POS.lf.y;glowC(x,y,70,C.arc,.14);if(!RM){ctx.strokeStyle=rgba(C.arc,.9);ctx.lineWidth=2;for(let i=0;i<3;i++){const a=-PI/2+i*TAU/3;if(Math.random()<.6)bolt(x+Math.cos(a)*8,y+Math.sin(a)*8,rnd(6,14))}}}
- glowP4();glowP5();emSparks();if(NODE.gjv.cur)glowC(POS.gjv.x,POS.gjv.y,130,C.molten,.16);if(NODE.vv.cur)glowC(2470,600,110,C.molten,.14);
+ glowP4();glowP5();neGlow();emSparks();if(NODE.gjv.cur)glowC(POS.gjv.x,POS.gjv.y,130,C.molten,.16);if(NODE.vv.cur)glowC(2470,600,110,C.molten,.14);
  for(const p of parts){if(!inView(p.x,p.y,10))continue;const a=clamp(p.l/p.m,0,1);if(p.sq){ctx.globalCompositeOperation='source-over';ctx.fillStyle=p.c;ctx.globalAlpha=a;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter'}else{ctx.strokeStyle=rgba(p.c.startsWith('#')?p.c:C.moltenhi,a);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke()}}
  ctx.globalCompositeOperation='source-over';
+ neDrawOver();/* Phase 6: name plates of the plots on Earth and the plants in space */
  /* zoomed far out (only in the ending's camera now: play zoom stops at PLAY_ZMIN), labels, pads and chips would be 1-3 px noise (review D4) */
  if(zoom>=PLAY_ZMIN-.001){drawStatus();drawSwitches();drawUpPads();drawGauge();drawLabels()}else{LBL.length=0;LOBS.length=0}
  for(const f of flyers){let ex,ey;if(f.tg.stack){ex=f.tg.x;ey=f.tg.y-40-f.i*stackSp(f.tg.stack.length)}else{ex=f.tg.x;ey=f.tg.y}const t=ease(min(1,f.t)),x=lerp(f.x0,ex,t),y=lerp(f.y0,ey,t)-Math.sin(PI*t)*40;
@@ -1228,7 +1230,7 @@ function drawPLS(){if(!B_('pls')||mbSt('pls')==='gone')return;const q=P5G.pls;if
  if(mb)mbVeil(s.x-s.r-14,c.y0-24,c.x1+14,R.y+R.r+14,R.x,R.y+R.r+2)}
 /* ---- era 10: low-temperature electrowinning ---- */
 function drawEW(){if(!B_('ew'))return;const w=P5G.ew;if(!inView(-1220,2160,460))return;
- const run=era()===10,live=run?EW.heat:0,n=nTankE(),cf=clamp(S.p5.cath/max(1,cathCap()),0,1),hv=P5.hv;
+ const run=era()>=10,live=run?EW.heat:0,n=nTankE(),cf=clamp(S.p5.cath/max(1,cathCap()),0,1),hv=P5.hv;
  /* dissolution tank: ore fines in a hot caustic bath, with an agitator */
  const l=w.leach;SK2.cyl(g,l.x,l.y,l.r,0,24,'#5d6a70','#9fb0b8',12);const lt=l.y-24*OK;SK2.cap(g,l.x,lt,l.r,'#5b636d');g.fillStyle=live>.05?'#3fa8a0':'#2c4a48';SK.circ(g,l.x,lt,l.r-7);g.fill();
  g.save();g.translate(l.x,lt);g.rotate(RM?0:T*2*live);g.fillStyle='#c9ced6';g.fillRect(-l.r+12,-2,2*l.r-24,4);g.restore();g.fillStyle='#2b2f35';SK.circ(g,l.x,lt,5);g.fill();

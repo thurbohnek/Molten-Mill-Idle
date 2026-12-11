@@ -120,7 +120,10 @@ window.__smelt={get S(){return S},FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest
   const bl=(id)=>{const i=BUILDS.findIndex(b=>b.id===id);for(let k=S.ph;k<=i;k++){S.b[BUILDS[k].id]=1;S.ph=k+1;onBuild(BUILDS[k])}};
   const id=e>=7?'esf':e===6?'h2':['','sm','ld','eaf1','uhp','consteel'][e];if(id&&!B_(id))bl(id);
   if(e>=7&&!ldRun()&&era()<8){if(!mbOn('ld')&&mbSt('ld')!=='gone')mbSync();startESF()}
-  if(e>=8)bl('hold');if(e>=9){bl('pls');if(era()===8)startPlasma()}if(e>=10)bl('ind')},
+  if(e>=8)bl('hold');if(e>=9){bl('pls');if(era()===8)startPlasma()}if(e>=10)bl('ind');
+  /* Phase 6: 11 = strip casting, 12 = maglev (after endless rolling), 13 = Moon base (after the spaceport), 14 = asteroid refinery */
+  if(e>=11)bl('strip');if(e>=12)bl('mag');if(e>=13)bl('moon');if(e>=14)bl('ast')},
+ /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard});
 /* the test hook stays out of the published game and the apps: only file:, localhost (not the apps' own localhost) or Studio.dev(true) */
 try{const l=window.location,nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());

@@ -22,8 +22,10 @@ for(const m of html.matchAll(/data-ia?="([^"]+)"/g))add(m[1]);
 const S=W.S;
 /* set the build / plant states of a furnace era (0…10) directly */
 const setEra=(S,e)=>{const ids=['sm','ld','eaf1','uhp','consteel','h2','esf'];S.b={};S.mb={};for(let i=0;i<Math.min(e,7);i++)S.b[ids[i]]=1;if(e===7)S.mb.ld={st:'run'};
- if(e>=8){S.b.moe=1;S.b.hold=1;S.mb.ld={st:'mb',p:'mbp0'};S.mb.esf={st:'mb',p:'esf'};S.mb.dri={st:'mb',p:'dri'}}if(e>=9){S.b.pls=1;S.mb.dri={st:'run'};S.mb.moe={st:'mb',p:'moe'}}if(e>=10){S.b.ew=1;S.b.ind=1;S.mb.dri={st:'mb',p:'dri'};S.mb.pls={st:'mb',p:'pls'}}};
-for(let e=0;e<11;e++){setEra(S,e);if(e>=3)S.b.elrj=0;
+ if(e>=8){S.b.moe=1;S.b.hold=1;S.mb.ld={st:'mb',p:'mbp0'};S.mb.esf={st:'mb',p:'esf'};S.mb.dri={st:'mb',p:'dri'}}if(e>=9){S.b.pls=1;S.mb.dri={st:'run'};S.mb.moe={st:'mb',p:'moe'}}if(e>=10){S.b.ew=1;S.b.ind=1;S.mb.dri={st:'mb',p:'dri'};S.mb.pls={st:'mb',p:'pls'}}
+ /* Phase 6: strip casting (11), maglev (12), spaceport + Moon base (13), asteroid refinery + solar mirrors (14) */
+ if(e>=11)S.b.strip=1;if(e>=12){S.b.eroll=1;S.b.mag=1}if(e>=13){S.b.lpad=1;S.b.moon=1}if(e>=14){S.b.ast=1;S.b.smir=1}};
+for(let e=0;e<W.ERA.length;e++){setEra(S,e);if(e>=3)S.b.elrj=0;
  for(const rj of[0,1]){S.b.elrj=rj;for(const l of[0,1]){S.lv.lans=l;S.lv.sinter=l;for(const u of W.UP){const n=typeof u.n==='function'?u.n():u.n;add(n.replace(/­/g,''));
   const pt=W.padTitle(u);ok(!/[æøåÆØÅ]/.test(pt),'pad title still Norwegian: '+pt)}}}}
 S.b={};S.lv={};
@@ -54,13 +56,14 @@ for(const lang of['en','no']){W.setLang(lang);for(const L of['up','hire','zone']
  for(const s of W.SRC)hs.push({type:s.pile?'pile':'src',o:s});hs.push({type:'tap'},{type:'furnace'},{type:'rjf'},{type:'lcar'});for(const z of W.ZONES)hs.push({type:'zone',z});
  for(const c of W.CRANES)hs.push({type:'crane',c});for(const L of W.LADLES)for(const st of['park','filling','await','carried','lf','pit','tur','cast','car'])hs.push({type:'ladle',L:Object.assign({},L,{state:st,steel:5,q:1.1})});for(const tp of W.TORPS)hs.push({type:'torp',t:tp});for(const k of['hmL','pigm','train'])hs.push({type:'misc',id:k});hs.push({type:'misc',id:'desk',r:'skrap'});
  /* Phase 4 equipment bubbles */for(const k of Object.keys(W.IX.p4))hs.push({type:'p4',id:k});
+ /* Phase 6 equipment and space bubbles */for(const k of Object.keys(W.IX.ne))hs.push({type:'ne',id:k});
  /* Phase 5 equipment bubbles */for(const k of Object.keys(W.IX.p5))hs.push({type:'p5',id:k});for(const k of['ltcar','pwag','rstdri','rebuilddri','ctl_moe','ctl_pls','ctl_ew'])hs.push({type:'misc',id:k});
  /* Phase 3 equipment bubbles */for(const k of Object.keys(W.IX.p3).concat(['tdheat','slagdet','ems','hss','insp','sort','slagmill','dheat','co2','robot','twin','pass','endless']))hs.push({type:'p3',id:k});
- for(let e=0;e<11;e++){setEra(S,e);W.layoutPads();for(const h of hs){if(h.type==='pad'&&h.d.kind==='build'&&!W.nextBuild())continue;let r;try{r=W.infoFor(h)}catch(err){ok(false,lang+' infoFor threw '+JSON.stringify(h.type)+' '+err.message);continue}
+ for(let e=0;e<W.ERA.length;e++){setEra(S,e);W.layoutPads();for(const h of hs){if(h.type==='pad'&&h.d.kind==='build'&&!W.nextBuild())continue;let r;try{r=W.infoFor(h)}catch(err){ok(false,lang+' infoFor threw '+JSON.stringify(h.type)+' '+err.message);continue}
   if(h.type==='pad'&&h.d.kind==='prestige'||r)ok(r&&r.t&&r.d,lang+' empty bubble '+h.type+' '+(h.d?h.d.id:h.o?h.o.id:h.z?h.z.id:h.c?h.c.id:h.id||''));
   if(r&&lang==='en')ok(!/[æøåÆØÅ]/.test(r.t+r.d+r.n),'Norwegian in English bubble: '+r.t+' | '+r.d+' | '+r.n)}}S.b={}}
 // map, map panel, menu and HUD in both languages, with a live bottleneck (LD on 1 lime level), before and after the conversion
-for(const stage of['ld','kai','h2','e7','e8','e9','e10']){const W2=H.boot();W2.S.heats=99;if(stage[0]==='e')W2.toEra(+stage.slice(1));else W2.build(stage);W2.setLv('kalk',1);W2.setLv('o2',1);W2.setLv('koks',1);W2.setLv('cowper',1);
+for(const stage of['ld','kai','h2','e7','e8','e9','e10','e11','e12','e13','e14']){const W2=H.boot();W2.S.heats=99;if(stage[0]==='e')W2.toEra(+stage.slice(1));else W2.build(stage);W2.setLv('kalk',1);W2.setLv('o2',1);W2.setLv('koks',1);W2.setLv('cowper',1);
  for(let i=0;i<30*60;i++){W2.S.chg=W2.chgCap();W2.update(1/30)}
  for(const lang of['en','no']){W2.setLang(lang);try{W2.openMap(true);for(const m of['prod','money']){W2.mapMode(m);for(const id in W2.MN){W2.mapSel(id);W2.renderMap()}}W2.openMap(false);W2.syncMenu();W2.hud();W2.draw();
    if(stage==='ld')ok(W2.bottlenecks().length>0,'map test has a bottleneck')}catch(err){ok(false,stage+' '+lang+' map/menu threw: '+err.message)}}

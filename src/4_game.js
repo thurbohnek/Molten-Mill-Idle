@@ -52,7 +52,7 @@ function update(dt){
  /* the furnace / caster desk: leaving the desk hands control back */
  if(G.ctl&&!near(P,ctlDesk(G.ctl).x,ctlDesk(G.ctl).y+STAND,70)){G.ctl=null;hudT=0}
  G.stT=(G.stT||0)+dt;if(G.stT>storeIv()){G.stT=0;for(const k in ST)if(ST[k]<storeMax())ST[k]++}
- updDRI(dt);updRJ(dt);updFurnace(dt);updParked(dt);updCar(dt);for(const L of LADLES)updLadle(L,dt);
+ updDRI(dt);neUpd(dt);/* Phase 6 (5g): takes plates from the tank house's stacker before the plate wagons */updRJ(dt);updFurnace(dt);updParked(dt);updCar(dt);for(const L of LADLES)updLadle(L,dt);
  for(const c of CRANES)updCrane(c,dt,c===cr?ix:0,c===cr?iy:0);
  updPit(dt);updCaster(dt);updEndless(dt);updFlow(dt);updP3(dt);updRates(dt);
  updVeh(VEH.bil1,dt,520);updVeh(VEH.bil2,dt,900);updVeh(VEH.tog,dt,1200);updVeh(VEH.kai,dt,1100);updFeed(dt);if(G.mode==='play')lifeTick(dt);
@@ -331,7 +331,7 @@ const MEDG=[['malm','rj','malm'],['rj','ovn','rajern'],['rj','salg','pig'],['skr
 const mClosed=id=>!!MN[id].rj&&rjClosed()&&!rjGone()||!!MN[id].p4&&mbOn(id==='esf'?'esf':'dri');
 /* Phase 5: the old ironworks and the laid-down Phase 4 plants (except the H₂ plant, which comes back) leave the map from era 8;
    the Phase 5 plants show while they run or are being prepared (or are the next build) */
-const p5Run=id=>era()===({moe:8,pls:9,ew:10})[id];
+const p5Run=id=>id==='ew'?era()>=10:era()===({moe:8,pls:9})[id];
 const mHidden=id=>era()>=8&&(MN[id].rj||MN[id].sup||(id==='pel'||id==='dri'||id==='esf'))||!!MN[id].p5&&!mBuilt(id)&&!(nextBuild()&&nextBuild().z===id);
 function p5MapPos(){for(const id of['moe','pls','ew']){const o=MN[id];if(p5Run(id)){o.x=320;o.y=330}else{o.x=320;o.y=425}}}
 const mBuilt=id=>MN[id].p5?B_(MN[id].p5)&&!mbOn(MN[id].p5)&&mbSt(MN[id].p5)!=='gone':MN[id].p4?(id==='esf'?B_('esf'):B_('h2')):id==='endl'?lv('endless')>0&&stOn('endl'):id==='rob'?lv('robot')>0:id==='salg'||(mClosed(id)||MN[id].rj&&rjGone()?false:id==='malm'?true:MN[id].rj&&MN[id].sup?rjReq().indexOf(id)>=0||lv(id)>0:MN[id].sup?E_().req.indexOf(id)>=0||lv(id)>0:stOn(id==='blokk'?'blokk':id));
@@ -380,7 +380,7 @@ function renderMap(){if(!G.mapOn)return;const money=MMODE==='money',FN='font-fam
   h+=`<g class="node${sel?' sel':''}" data-id="${id}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${t_(o.n)}${bad?', '+t_('flaskehals'):''}">`;
   if(bad)h+=`<rect class="pulse" x="${x-5}" y="${y-5}" width="${w+10}" height="${hh+10}" rx="14" fill="none" stroke="#ff6b5a" stroke-width="2"/>`;
   h+=`<rect class="nb" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${sup?16:10}" fill="${fill}" stroke="${stc}" stroke-width="1.5"/>`;
-  if(o.sale)h+=`<text x="${o.x}" y="${o.y-14}" text-anchor="middle" fill="#f4f1ea" font-size="15" font-weight="800" ${FN}>${t_('SALG')}</text><text x="${o.x}" y="${o.y+6}" text-anchor="middle" fill="#a7adb7" font-size="10.5" ${FN}>${t_(B_('kai')?'bil · tog · kai':B_('tog')?'bil · tog':'lastebil')}</text><text x="${o.x}" y="${o.y+28}" text-anchor="middle" fill="#ffcf33" font-size="12" font-weight="800" ${FN}>${NO_()?fmt(income):'$'+fmt(income)}</text><text x="${o.x}" y="${o.y+43}" text-anchor="middle" fill="#a7adb7" font-size="10" ${FN}>${NO_()?'kr/min':t_('per min')}</text>`;
+  if(o.sale)h+=`<text x="${o.x}" y="${o.y-14}" text-anchor="middle" fill="#f4f1ea" font-size="15" font-weight="800" ${FN}>${t_('SALG')}</text><text x="${o.x}" y="${o.y+6}" text-anchor="middle" fill="#a7adb7" font-size="10.5" ${FN}>${t_(B_('mag')?'bil · tog · kai · maglev':B_('kai')?'bil · tog · kai':B_('tog')?'bil · tog':'lastebil')}</text><text x="${o.x}" y="${o.y+28}" text-anchor="middle" fill="#ffcf33" font-size="12" font-weight="800" ${FN}>${NO_()?fmt(income):'$'+fmt(income)}</text><text x="${o.x}" y="${o.y+43}" text-anchor="middle" fill="#a7adb7" font-size="10" ${FN}>${NO_()?'kr/min':t_('per min')}</text>`;
   else if(sup)h+=`<text x="${o.x}" y="${o.y-2}" text-anchor="middle" fill="#f4f1ea" font-size="11" font-weight="700" ${FN}>${t_(o.n)}</text><text x="${o.x}" y="${o.y+11}" text-anchor="middle" fill="${(o.rj?RJ.lim:F.lim)===id?'#ff6b5a':sc}" font-size="9" ${FN}>${lv(id)?stat:t_('ikke bygget')}</text>`;
   else{h+=`<text x="${o.x}" y="${o.y-8}" text-anchor="middle" fill="#f4f1ea" font-size="12" font-weight="700" ${FN}>${id==='rj'?t_('kart§'+RJE[rjEra()].k.replace('EL-RÅJERNSOVN','EL-RÅJERN')):id==='ovn'?t_('kart§'+E_().k.replace('-KONVERTER','').replace('-LYSBUEOVN',' EAF').replace('LYSBUEOVN','EAF').replace('-OVN','').replace('INDUKSJONSOVN','INDUKSJON')):t_(o.n)}</text><text x="${o.x}" y="${o.y+10}" text-anchor="middle" fill="${sc}" font-size="10.5" font-weight="600" ${FN}>${stat}</text>`;
    if(bad)h+=`<rect x="${o.x-40}" y="${y-11}" width="80" height="16" rx="5" fill="#ff6b5a"/><text x="${o.x}" y="${y+1}" text-anchor="middle" fill="#1a0b08" font-size="9.5" font-weight="800" ${FN}>${t_('FLASKEHALS')}</text>`;
@@ -454,11 +454,14 @@ $('mMoney').addEventListener('click',()=>{MMODE='money';$('mProd').setAttribute(
 /* ---------- the ending: once the 2050 plant is complete and has run for a while, a camera flight over the whole works
    tells the story from 1880 to 2050, then a card sums up the run and offers New Mill. It plays once per mill (S.endSeen)
    and can be watched again from the menu. The plant keeps running underneath; only the camera and the HUD are taken over. ---------- */
-const END={on:false,t:0,k:null,ei:-1,card:false,w0:0},END_DUR=30,END_ERA=2.55;
-const endDone=()=>S.ph>=BUILDS.length&&era()===10;
+const END={on:false,t:0,k:null,ei:-1,card:false,w0:0},END_DUR=40,END_ERA=2.6;
+/* Phase 6: the game ends in era 14 (the asteroid refinery, 2100) once every build is done */
+const endDone=()=>S.ph>=BUILDS.length&&era()===ERA.length-1;
 function endKeys(){const cx=(WW+WXL)/2,wAll=(WW-WXL)*1.04;
  return[{t:0,x:cam.x,y:cam.y,w:cssW/zoom},{t:4,x:-1150,y:1760,w:1500},{t:9,x:-1020,y:820,w:1600},{t:14,x:1150,y:950,w:1650},
-  {t:19,x:2650,y:560,w:1800},{t:24,x:3560,y:720,w:1600},{t:END_DUR,x:cx,y:null,w:wAll}]}
+  {t:18,x:2650,y:560,w:1800},{t:22,x:3560,y:720,w:1600},
+  /* Phase 6: down over the strip line and the spaceport, out to the Moon base and the asteroid refinery */
+  {t:26,x:400,y:1980,w:1700},{t:29.5,x:2200,y:2050,w:1800},{t:33,x:-250,y:2900,w:2100},{t:36.5,x:2950,y:2930,w:2000},{t:END_DUR,x:cx,y:null,w:wAll}]}
 function endCam(){const k=END.k;if(!k)return;let i=0;while(i<k.length-2&&END.t>=k[i+1].t)i++;const a=k[i],b=k[i+1];
  const u=clamp((END.t-a.t)/(b.t-a.t),0,1),e=u*u*(3-2*u),w=a.w*Math.pow(b.w/a.w,e);zoom=cssW/w;
  /* the last shot shows the whole works high in the picture, with the summary card under it */
@@ -472,7 +475,7 @@ function startEnding(){if(END.on)return;try{openMenu(false)}catch(e){}if(G.mapOn
  try{kitEv('ending',{min:Math.round((S.st.play||0)/60),works:(S.pres&&S.pres.n||0)+1})}catch(e){}
  try{const d=$('enDots');d.innerHTML='';for(let i=0;i<ERA.length;i++)d.appendChild(document.createElement('i'));
   $('enY').textContent=ERA[0].yr+' – '+ERA[ERA.length-1].yr;$('enT').textContent=t_('Verket er komplett');
-  $('enS').textContent=t_('170 år med stål – fra Bessemer til kald elektrolyse');$('enSkip').textContent=t_('Hopp over');
+  $('enS').textContent=t_('220 år med stål – fra Bessemer til asteroidene');$('enSkip').textContent=t_('Hopp over');
   $('enCard').classList.remove('on');$('ending').classList.add('on');$('stage').classList.add('cine')}catch(e){}
  save()}
 function endShowCard(){if(END.card)return;END.card=true;try{
@@ -481,7 +484,7 @@ function endShowCard(){if(END.card)return;END.card=true;try{
  rows.push([t_('Varer solgt'),String(S.st.sold||0)],[t_('Tjent totalt'),kr(S.life)],[t_('CO₂ per tonn stål'),dec2(CO2E[0])+' → '+dec2(co2t())+' t']);
  $('enRows').innerHTML=rows.map(r=>'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('');
  $('enCy').textContent=(S.pres&&S.pres.n?t_('Verk nr. {0}',S.pres.n+1)+' · ':'')+ERA[ERA.length-1].yr;$('enCt').textContent=t_('Ditt stålverk');
- const g=presGain();$('enCp').innerHTML=t_('Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050.')+'<br>'+
+ const g=presGain();$('enCp').innerHTML=t_('Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050. Nå kommer jernet fra Månen og asteroidene.')+'<br>'+
   (g>0?t_('Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.',g,L1(1+.5*(S.pres.pts+g))):t_('Tjen {0} totalt for å starte et nytt verk.',kr(PRES_NEED)));
  $('enKeep').textContent=t_('Fortsett');$('enNew').textContent=t_('Nytt verk');$('enNew').disabled=g<1;
  $('enSkip').style.visibility='hidden';$('enCard').classList.add('on')}catch(e){}}

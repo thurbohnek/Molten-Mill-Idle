@@ -8,7 +8,7 @@ function mbSolids(u){const G2=mbGeo(u),M=MBU[u];if(!G2)return[];const{cx,cy}=G2;
  if(M.kind==='sm')return[{x:cx-148,y:cy-90,w:296,h:180}];
  return[{x:cx,y:cy,r:94},{x:cx-56,y:cy-128,w:112,h:44}]}
 /* the world is 1140 tall until the first old plant is mothballed (or the control room is needed); then 1560 */
-function setWorldH(){const h=S.ph>=P5_PH?WHMAX:AUTO()||MBK.some(u=>S.mb&&S.mb[u])?WHM:WH0;if(h!==WH){WH=h;navDirty=true}/* Phase 5: the column under the Phase 4 plots grows down once the plasma plot is next */
+function setWorldH(){const h=spaceOn()?WHS:S.ph>=P5_PH?WHMAX:AUTO()||MBK.some(u=>S.mb&&S.mb[u])?WHM:WH0;if(h!==WH){WH=h;navDirty=true}/* Phase 5: the column under the Phase 4 plots grows down once the plasma plot is next */
  /* Phase 4: the world grows to the left once the hydrogen plant is the next build */
  const xl=S.ph>=P4_PH?WX0:WXL0;if(xl!==WXL){WXL=xl;navDirty=true}}
 const FURN_SOL=()=>ET()==='hold'||ET()==='ind'?[{x:POS.F.x,y:POS.F.y,r:84}]:ET()==='sm'?[{x:688,y:416,w:226,h:370}]:ET()==='conv'?[{x:POS.F.x,y:POS.F.y+6,r:90},{x:POS.F.x-50,y:POS.F.y-136,w:100,h:70}]:[{x:POS.F.x,y:POS.F.y,r:98}];
@@ -50,6 +50,8 @@ function rebuildSolids(){eraLayout();SOLIDS=FURN_SOL().slice();
  if(B_('h2')&&mbSt('dri')!=='gone')SOLIDS.push(...P4SOL());if(B_('esf')&&mbSt('esf')!=='gone')SOLIDS.push(...ESFSOL());
  /* Phase 5: the cell hall, the plasma reactor, the tank house */
  SOLIDS.push(...P5SOL());
+ /* Phase 6: the strip line, the spaceport, the control plots, the maglev terminal (5g_new_eras.js) */
+ SOLIDS.push(...neSolids());
  navDirty=true}
 /* the scrap yard is laid out per era (the Consteel line runs through it): pile 1, the hand-charging ring, the pad rows,
    the desk and the crane's reach move; everything that copied a position is updated here */
@@ -66,7 +68,7 @@ function eraLayout(){const L=CS()?LAY5:LAY0;if(layEra===era())return;layEra=era(
  for(const h of helpers)if(h.r==='skrap'&&h.state==='unload'&&h.tg===d){const[sx,sy]=slot(d,h.gi);h.x=sx;h.y=sy;h.vx=h.vy=0}}
 const NC=20,GW=Math.ceil((WW-WX0)/NC),GH=Math.ceil(WHMAX/NC);
 const BLK=new Uint8Array(GW*GH);let navDirty=true;let FIELDS={},nFields=0;const QUE=new Int32Array(GW*GH);
-function blockedPt(x,y,m){if(x<WXL+26||y<26||x>WW-26||y>WH-26||(x>QX-16&&y>QY-16)||(WH>WHM&&x>OUTX-26&&y>WHM-26))return true;
+function blockedPt(x,y,m){if(x<WXL+26||y<26||x>WW-26||y>min(WH,WHMAX)-26||(x>QX-16&&y>QY-16)||(WH>WHM&&!bandOn()&&x>OUTX-26&&y>WHM-26))return true;/* Phase 6: the Earth band opens; the space area below WHMAX is never walked */
  for(const s of SOLIDS){if(s.r){if(hyp(x-s.x,y-s.y)<s.r+m)return true}else if(x>s.x-m&&x<s.x+s.w+m&&y>s.y-m&&y<s.y+s.h+m)return true}return false}
 function rebuildNav(){for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)BLK[j*GW+i]=blockedPt(WX0+i*NC+NC/2,j*NC+NC/2,12)?1:0;FIELDS={};nFields=0;navDirty=false}
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -104,10 +106,10 @@ function planPath(ax,ay,tx,ty){if(navDirty)rebuildNav();const f=field(tx,ty);
 function collide(a){
  for(const s of SOLIDS){if(s.r){const dx=a.x-s.x,dy=a.y-s.y,d=hyp(dx,dy),m=s.r+14;if(d<m){if(d<.01){a.y=s.y+m}else{a.x=s.x+dx/d*m;a.y=s.y+dy/d*m}}}
   else{const nx=clamp(a.x,s.x,s.x+s.w),ny=clamp(a.y,s.y,s.y+s.h),dx=a.x-nx,dy=a.y-ny,d=hyp(dx,dy);if(d<14){if(d>.01){a.x=nx+dx/d*14;a.y=ny+dy/d*14}else{const l=a.x-s.x,r=s.x+s.w-a.x,t=a.y-s.y,b=s.y+s.h-a.y,m=min(l,r,t,b);if(m===l)a.x=s.x-14;else if(m===r)a.x=s.x+s.w+14;else if(m===t)a.y=s.y-14;else a.y=s.y+s.h+14}}}}
- a.x=clamp(a.x,WXL+30,WW-30);a.y=clamp(a.y,30,WH-30);
+ a.x=clamp(a.x,WXL+30,WW-30);a.y=clamp(a.y,30,min(WH,WHMAX)-30);
  if(a.x>QX-22&&a.y>QY-22){if(a.x-(QX-22)<a.y-(QY-22))a.x=QX-22;else a.y=QY-22}
  /* Phase 5: the L-shaped world – only the plot column reaches below 1560 */
- if(WH>WHM&&a.x>OUTX-30&&a.y>WHM-30){if(a.x-(OUTX-30)<a.y-(WHM-30))a.x=OUTX-30;else a.y=WHM-30}}
+ if(WH>WHM&&!bandOn()&&a.x>OUTX-30&&a.y>WHM-30){if(a.x-(OUTX-30)<a.y-(WHM-30))a.x=OUTX-30;else a.y=WHM-30}}
 const near=(a,x,y,r)=>hyp(a.x-x,a.y-y)<r;
 const stackKinds=a=>{const o=[],seen={};for(let i=a.stack.length-1;i>=0;i--){const it=a.stack[i];if(!seen[it.k]){seen[it.k]=1;o.push(it)}}return o};
 
@@ -211,7 +213,9 @@ function handNext(k){if(k==='billet'&&B_('vv')&&S.tg.strang&&!lv('varm'))return 
 function bestYard(h){let best=null,bv=-1;for(const id of['y0','y1']){const s=SRCm[id];if(!s.open())continue;let v=count(s)+(h&&h.src===s?3:0);if(v>bv){bv=v;best=s}}return best||SRCm.y0}
 function bestSell(h){const d=S.dest,from=(h&&h.src)||h||P;const dock=()=>{let best=TGm.bil1,bd=1e9;for(const id of['bil1','bil2','rjsale']){const z=TGm[id];if(!z.open())continue;const d=hyp(z.x-from.x,z.y-from.y);if(d<bd){bd=d;best=z}}return best};
  if(d==='dock')return dock();if(d&&d!=='best'&&TGm[d]&&TGm[d].open())return TGm[d];
- let b=dock();for(const k of['tog','kai'])if(TGm[k].open()&&SELLM[k]()>SELLM[b.sell]()*1.08)b=TGm[k];return b}
+ let b=dock();for(const k of['tog','kai'])if(TGm[k].open()&&SELLM[k]()>SELLM[b.sell]()*1.08)b=TGm[k];
+ /* Phase 6: with maglev freight the sales truck (bil1) is the feeder to the maglev terminal – the best price for everything */
+ if(B_('mag')&&SELLM.mag()>SELLM[b.sell]()*1.08)b=TGm.bil1;return b}
 const prodTgt=(h,k)=>{const n=handNext(k);return n&&n.open()&&freeFor(n,k)>0?n:bestSell(h)};
 function pairNeed(sid,tid){const Sx=SRCm[sid];if(!Sx.open())return -1;const n=count(Sx);if(n<=0)return -1;
  if(tid==='PROD')return .4+min(.5,n/16);const Z=TGm[tid];if(!Z.open())return -1;const fr=freeFor(Z,Sx.kind);if(fr<=0)return -1;
@@ -866,7 +870,7 @@ function updP3(dt){updSH(dt);
 /* ---------- vehicles ---------- */
 /* once the railway (and the quay) exist, the sales truck becomes a feeder: what it buys goes at the best of the train/ship price,
    and every full load is driven round to the shipping yard and lifted into the wagons or the ship's holds */
-const feedTo=()=>B_('kai')&&(!B_('tog')||SELLM.kai()>=SELLM.tog())?'kai':B_('tog')?'tog':null;
+const feedTo=()=>B_('mag')?'mag':B_('kai')&&(!B_('tog')||SELLM.kai()>=SELLM.tog())?'kai':B_('tog')?'tog':null;
 const FEED={q:0,t:-1,to:'tog',n:0,cap:12},FEED_IN=2.4,FEED_STEP=.28,FEED_OUT=2.2;
 const feedEnd=()=>FEED_IN+FEED.cap*FEED_STEP+.5+FEED_OUT;
 function updFeed(dt){if(FEED.t<0){if(FEED.q>0){const to=feedTo();FEED.q--;if(to){FEED.t=0;FEED.to=to;FEED.n=0}}return}
@@ -899,12 +903,12 @@ function layoutPads(){let key='';for(const u of UP)key+=upOpen(u)?1:0;if(key===l
   if((d.x!==nx||d.y!==ny)&&d.x>-9000&&near(P,nx,ny,40))d.lock=true;d.slot=i;d.x=nx;d.y=ny}}
 /* the upgrade a station pad shows: one already part-paid, else what limits the line, else the cheapest */
 /* which upgrades fix what this station is waiting on right now */
-function urgentIds(st){switch(st){
+function urgentIds(st){if(ZN[st]&&ZN[st].ne)return neUrgent(st);/* Phase 6: 5g_new_eras.js */switch(st){
  case'rj':{if(RJ.starve>1.5)return['malmkran','malmtog','skip'];if(F.waitHM>1.5){if((!castTorp()&&S.rj.hearth>=hearthCap()*.6)||RJ.stopT>1.5)return['torpn','torp'];if(!RJ.lim)return['rjsize']}return[]}
  case'rjsup':{const o=[];if(RJ.lim)o.push(RJ.lim);for(const q of rjReq())if(!lv(q))o.push(q);if(F.waitHM>1.5&&!RJ.lim)o.push('sinter');return o}
  case'sup':{const o=[];if(F.lim)o.push(F.lim);for(const s of E_().req)if(!lv(s))o.push(s);if(F.elekOut)o.push('elekkran');return o}
  case'skrap':{const l=csLim();if(l==='band')return['charge'];if(l==='kran')return['kran','magnet'];if(l==='yard')return['yard','yard2'];return F.starve>1.5?['kran','charge','yard','yard2']:[]}
- case'ovn':return era()>=8&&P5.carLim>.3?['ltcn','ltc']:era()===10&&(G.chgFull||0)>.6?['indmw','tapauto']:F.waitLadle>2?['ladle']:F.stop?['slaggbil','slagcap']:(G.chgFull||0)>.6&&!F.lim?['furnace','power','refine']:[];
+ case'ovn':return era()>=8&&P5.carLim>.3?['ltcn','ltc']:era()>=10&&(G.chgFull||0)>.6?['indmw','tapauto']:F.waitLadle>2?['ladle']:F.stop?['slaggbil','slagcap']:(G.chgFull||0)>.6&&!F.lim?['furnace','power','refine']:[];
  case'lf':return oseLim()?['osekran']:carOn()?(F.state==='ready'&&!tapLadle()&&CAR.L&&CAR.L.state==='lf'?['lft']:[]):LADLES.some(l=>l.state==='await'&&l.next==='lf')?['lft']:[];
  case'blokk':return LADLES.some(l=>l.state==='await'&&l.next==='pit'&&l.steel>.01)?['kokup','solid','kokbig']:[];
  case'strang':return LADLES.some(l=>l.state==='await'&&l.next==='tur'&&l.steel>.01)&&LADLES.some(l=>l.state==='cast')?['caster','strands','turret']:[];
@@ -914,7 +918,7 @@ function urgentIds(st){switch(st){
  /* Phase 5: the plant is "the furnace" in eras 8–9 – its own upgrades when nothing holds it back; the transfer cars when it is held */
  case'moe':return era()===8?(P5.held>.15?[]:['rect','cells','anode']):[];
  case'pls':return era()===9?(P5.held>.15?[]:{mw:['pmw','ptorch'],fines:['fines'],h2:['cond']}[plsLim()]||[]):[];
- case'ew':return era()===10&&F.starve>1.5?(ewLim()==='harv'?['harv']:['ewcur','tanks']):[];
+ case'ew':return era()>=10&&F.starve>1.5?(ewLim()==='harv'?['harv']:['ewcur','tanks']):[];
  case'esf':return era()===7&&(F.waitHM>1.5||ESF.hmShort>.5)?(esfLim()==='full'||RJ.stopT>1.5?['etorpn','etorp']:esfLim()==='mw'?['esfmw']:[]):[];
  case'gjv':if(PILE.billet.length>20&&B_('vv')&&!lv('varm'))return['magkran','varm'];
  default:{const n=NODE[st];return n&&n.util>.9&&n.in.length>=n.cap*.5?[{gjv:'gjvup',vv:'vvup',tc:'tcup',stel:'stelup',nett:'nettup',kob:'kobup',rob:'robspd'}[st],'bjelke','splitt','stelmor']:[]}}}
@@ -954,7 +958,7 @@ function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';kit
  else if(d.kind==='restart'){S.paid[key]=0;restartUnit(d.u);return}
  S.paid[key]=0;syncHelpers();syncLadles();layoutPads();sfx('buy');buzz([20,30,20]);confetti(d.x,d.y);
  ftext(nm+'!',d.x,d.y-50,C.good);if(d.kind!=='build')toast(t_('{0} – kjøpt!',nm));save()}
-function onBuild(b){S.st.eraT[b.id]=S.st.play;if(typeof adMoment==='function')adMoment('build',3500);kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitProg('era',{era:e,id:b.id});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();
+function onBuild(b){S.st.eraT[b.id]=S.st.play;if(typeof adMoment==='function')adMoment('build',3500);kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitProg('era',{era:e,id:b.id});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();neOnBuild(b);/* Phase 6 */
  if(b.era){const E=E_();if(F.state==='tapping')finishTap();
   if(F.ch){const c=F.ch;if(c.hm!=null){F.solid+=c.s+c.hm;F.scIn+=c.s;F.hmIn+=c.hm}else if(!c.done)addSolid(c.amt)}if(F.hmCh){F.bath+=F.hmCh.amt;F.hmIn+=F.hmCh.amt;F.hmCh=null}
   F.ch=null;F.roof=0;F.smDoor=-1;F.tilt=0;F.lance=0;F.bath=min(F.bath,fcap());F.solid=min(F.solid,max(0,fcap()-F.bath));
@@ -1028,7 +1032,7 @@ const swTxt=id=>id==='drimix'?t_('DRI-andel')+': '+Math.round(S.drimix*100)+' %'
 
 /* ---------- station status: every built station says what it is doing or waiting for ---------- */
 const NODEZ={gjv:'gjv',vv:'vv',tc:'tc',stel:'stel',nett:'nett',kob:'kob',rob:'rob'};
-function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>t_(SUPN[x]);
+function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>t_(SUPN[x]);if(z.ne)return neStatus(id);/* Phase 6: 5g_new_eras.js */
  switch(id){
  case'skrap':{if(era()>=8)return{lv:0,t:t_('Hviler – stålet lages av malm')};const l=csLim();if(l==='band')return{lv:2,t:t_('Flaskehals: chargeringsbåndet')};if(l==='kran')return{lv:2,t:t_('Flaskehals: chargeringskranen')};if(l==='yard')return{lv:2,t:t_('Flaskehals: skraptilførsel')};
   if(F.starve>1.5)return{lv:2,t:t_('Flaskehals: skrap til ovnen')};if(S.chg>=chgCap()-1)return{lv:1,t:era()===0?t_('Skrapkassa er full (litt kjøleskrap)'):t_('Chargering full')};return{lv:0,t:tf(flow('skrap','ovn'))+' t/min'}}
@@ -1226,6 +1230,7 @@ function updPLS(dt){const P=S.p5,fr=min(finesRate()*dt,max(0,finesCap()-P.fines)
 /* electrowinning: plates grow on the cathodes; the harvest robots lift them to the stacker (the outlet) */
 const ewLim=()=>EW.L.harv>EW.L.tanks?'harv':'tanks';
 function updEW(dt){const P=S.p5,g=min(ewRate()*dt,max(0,cathCap()-P.cath));P.cath+=g;EW.rate=g/max(dt,1e-6);if(g>0)rec('ew',g);
+ neFeed(dt);/* Phase 6 (5g): the strip line's plate robot takes plates off the cathodes before the harvest robots */
  const room=max(0,hearthCap()-S.rj.hearth),h=min(harvR()*dt,P.cath,room);P.cath-=h;S.rj.hearth+=h;EW.harv=h/max(dt,1e-6);if(h>0){rec('o:ew',h);rec('harv',h)}S.st.p5=(S.st.p5||0)+h;
  /* which side limits the outlet when the furnace is short: the robots (plates pile up on the cathodes) or the tanks */
  const k=min(1,dt*.25),hl=P.cath>=cathCap()*.85&&room>.5;EW.L.harv+=((hl?1:0)-EW.L.harv)*k;EW.L.tanks+=((!hl&&P.cath<cathCap()*.3&&room>.5?1:0)-EW.L.tanks)*k;

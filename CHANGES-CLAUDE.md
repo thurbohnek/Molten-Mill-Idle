@@ -1,5 +1,16 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-11 – future-grenen: fire nye eraer etter 2050 (lokal gren `future`, ikke pushet)
+
+- **Ny fil-innhold `src/5g_new_eras.js`** (designnotat øverst i fila). Spillet slutter nå i era 14 (2100) i stedet for era 10:
+  - **Era 11 · 2060 Båndstøping** (bygg `strip` 3e10, `eroll` 5e10): plater tas rett fra katodene i karhallen (før høsterobotene), smeltes i induksjonsfordeler, støpes mellom to stålbånd, valses endeløst, kveiles. Produkt `scoil` (34/t, ×1,3 med endeløs valsing).
+  - **Era 12 · 2070 Maglev** (bygg `mag` 8e10): nytt utløp `SELLM.mag` = skip ×1,2 (+ Kapselfart/Rørvakuum). `feedTo()` gir `mag`, lastebilen ved SALG blir mater til terminalen.
+  - **Era 13 · 2085 Månebase** (bygg `lpad` 1,3e11, `moon` 2,2e11): regolitt → smelteelektrolyse → romstål `lsteel` (120/t) + O₂ som drivstoff.
+  - **Era 14 · 2100 Asteroideraffineri** (bygg `ast` 4,5e11, `smir` 1e12 = siste bygg): lasere, magneter, induksjon, solkraft → `feni` (160/t).
+- **Kart:** jordbåndet y 1560–2400 under hele verket blir gåbart (fem tomter), romområdet y 2440–3400 (WHS) åpnes for kameraet når romhavna står, men er aldri gåbart.
+- **Delte filer:** 1_core (data, era(), SELLM.mag, S.ne), 2_gfx (L-kant), 3_sim (blockedPt/collide/setWorldH, solids, feedTo, bestSell, status/urgentIds/onBuild/updEW-kroker), 4_game (neUpd, endDone i siste era, 40 s avslutning med Måne/asteroide), 5_draw (tegnekroker), 5b_info (tekster), 5c_grime (FEEDP-vakt), 6_main (toEra 11–14).
+- **Tester:** ny `tests/era14test.js`; i18ntest, endingtest og harness6 oppdatert til 15 eraer. Skjermbilder i `/home/claude/fut_shots/eras/`.
+
 ## 2026-12-10 – spill-chatten for Molten (v7.12.1, på `main` og `live`, «Games live» må kjøres)
 
 - **Kameraet etter et sveip:** å gå henter aldri kameraet tilbake. Bare et trykk på boblen med mannen i kanten gjør det. Dette fjerner `G.free&&G.pin`-regelen fra v7.11.3, slik Ørjan vil ha det («som i appen»). flingtest er oppdatert.

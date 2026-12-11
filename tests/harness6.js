@@ -82,7 +82,9 @@ function layoutCheck(W,tag){const R=worldRects(W),out=[];
  /* the Phase 4/5 passes come after the older ones; the random stream is restored after them, so a SEED run starts exactly as it
     did before Phase 4 (comparable era timings) */
  const OLDB=BL.findIndex(b=>b.id==='h2');let rs=null;
- const STEPS=[...BL.slice(0,BL.findIndex(b=>b.id==='esf')+1).map(b=>W=>W.build(b.id)),W=>W.toEra(7),W=>{W.toEra(7);W.build('moe')},W=>W.toEra(8),W=>{W.toEra(8);W.build('pls')},W=>W.toEra(9),W=>{W.toEra(9);W.build('ew')},W=>W.toEra(10)];
+ const STEPS=[...BL.slice(0,BL.findIndex(b=>b.id==='esf')+1).map(b=>W=>W.build(b.id)),W=>W.toEra(7),W=>{W.toEra(7);W.build('moe')},W=>W.toEra(8),W=>{W.toEra(8);W.build('pls')},W=>W.toEra(9),W=>{W.toEra(9);W.build('ew')},W=>W.toEra(10),
+  /* Phase 6: strip casting, endless rolling, maglev, the spaceport, the Moon base, the asteroid refinery, the solar mirrors */
+  W=>W.toEra(11),W=>{W.toEra(11);W.build('eroll')},W=>W.toEra(12),W=>{W.toEra(12);W.build('lpad')},W=>W.toEra(13),W=>W.toEra(14),W=>{W.toEra(14);W.build('smir')}];
  for(let ph=0;ph<=STEPS.length;ph++)for(const late of[0,1]){if(ph===OLDB+1&&!late&&global.__sdGet)rs=global.__sdGet();const W=boot();W.S.heats=99;W.S.st.slagT=999;if(ph)STEPS[ph-1](W);
   if(late){for(const u of W.UP)if(['malmkran','torpn','koks','cowper','sinter','kran','magkran','varm','rullkob','ktrans','kalk','o2','kull','lans','kanal','hette','yard2','elekkran','slaggbil'].includes(u.id))W.S.lv[u.id]=Math.max(W.S.lv[u.id]||0,u.max>2?3:1);W.setLv('ladle',2);W.setLv('strands',7);W.bakeFloor();W.rebuildSolids()}
   /* one pad per upgrade: every available upgrade must have a visible pad in its station row (no row overflow) */
