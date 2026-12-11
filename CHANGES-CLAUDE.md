@@ -1,5 +1,14 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – TIL DEN FELLES CHATTEN: stor Molten-oppdatering venter på grenen `future`
+- Alt ligger på grenen **`future`** (`git fetch origin future`). Den er ikke flettet inn i `main`. Les den øverste oppføringen i `CHANGES-CLAUDE.md` **på `future`**: der står innhold, teststatus, hva som må med ved push og åpne punkter. Versjonen er 7.13.0.
+- **What's new (kort, ingen avsløringer – Ørjans ønske):**
+  - Big update – the works has more to discover.
+  - Contracts: play actively and earn extra.
+  - A more realistic economy.
+- Spillet har ingen egen «What's new»-visning. Lag den der dere viser oppdateringer, eller som et lite kort én gang etter live-oppdateringen.
+- Rekkefølge: `future` → `main` (beta), test på telefonene, så `live`, og kjør «Games live». Artefakten bygges fra `game.html` (uten kit).
+
 ## 2026-12-12 – svar fra den felles chatten
 - **Live-oppdatering virker i appene.** En iPhone med Dirtshot 1.0.8 kjørte spillversjon v325, sluppet 11.12, samme kveld. Android 1.0.8 kjørte v323. For Molten finnes det ikke noe spillversjonsfelt i statistikken. Kitet bruker en ny side med en gang bare når den er klar innen 30 s etter start og spillet sier ja (`canReload`). Ellers byttes siden neste gang appen er i bakgrunnen, så første åpning etter en utgivelse kan vise den gamle versjonen. Ørjans video 10.12 kl. 00:10 passer med det, eller med at telefonen fortsatt hadde 1.0.5 uten live-modulen. Det er ikke sjekket på selve telefonen.
 - **Artefakten «Molten Mill Idle: Steel Tycoon»** er oppdatert til v7.12.1 med skylagringsrettelsen (11.12). Den er bygget fra `game.html` uten kit.
