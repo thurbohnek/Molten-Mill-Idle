@@ -506,6 +506,8 @@ const mbZone=u=>{const m=S.mb[u];return m&&m.p?ZN[m.p]:null};
 const eraOpen=i=>i<=era()||!!(ERA[i].gate&&B_(ERA[i].gate));
 /* (only for the era that is running or the next one: an old era's need does not reopen a plant later) */
 const restartOK=u=>!!MBU[u].re&&ERA.some((e,i)=>e.needs.indexOf(u)>=0&&eraOpen(i)&&i>=era()&&i<=era()+1);
+/* a plant that a later (or the running) era still needs: only then its Restart pad is shown and it is kept off the demolish hint */
+const mbFuture=u=>!!MBU[u].re&&ERA.some((e,i)=>e.needs.indexOf(u)>=0&&i>=era());
 /* the LD converter runs again (electric smelting era) */
 const ldRun=()=>mbSt('ld')==='run';
 const rjGone=()=>mbSt('rj')==='gone';

@@ -935,7 +935,7 @@ function vis(d){switch(d.kind){
  case'prestige':return S.ph>=PRES_PH;
  case'demol':return mbOn(d.u)&&mbPadPos(d);
  /* the LD converter demolished: in the electric smelting era it can be built again, in the melt shop */
- case'restart':if(rebuildLD(d)){d.x=990;d.y=1040;d.st='ovn';return true}if(rebuildDRI(d))return mbPadPos(d);return mbOn(d.u)&&mbPadPos(d)}return false}
+ case'restart':if(rebuildLD(d)){d.x=990;d.y=1040;d.st='ovn';return true}if(rebuildDRI(d))return mbPadPos(d);return mbOn(d.u)&&mbFuture(d.u)&&mbPadPos(d)}return false}
 const rebuildLD=d=>d.u==='ld'&&mbSt('ld')==='gone'&&B_('esf')&&!ldRun()&&era()<8;
 /* Phase 5: the demolished H₂ plant is rebuilt in place for the plasma reactor */
 const rebuildDRI=d=>d.u==='dri'&&mbSt('dri')==='gone'&&B_('pls')&&era()===8;

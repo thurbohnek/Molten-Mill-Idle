@@ -43,7 +43,7 @@ const ctActive=()=>ctVisible()&&G.mode==='play'&&!END.on&&CT.idle<CT_CFG.idle;
 /* an offer may pop up now (nothing else on screen asks for attention) */
 const ctCalm=()=>ctActive()&&!G.modal&&!G.mapOn&&!ctMenuOn()&&!(ecT>0)&&(S.heats>=2||S.pres.n>0);
 /* ---- sales window: tonnes per product key (and '@kai' = shipped by sea) in buckets of CT_CFG.bin s ---- */
-function ctSold(it,z){if(!it||!(it.t>0))return;const b=CT.b[CT.b.length-1],k=it.k;b[k]=(b[k]||0)+it.t;const sea=z&&z.sell==='kai';if(sea)b['@kai']=(b['@kai']||0)+it.t;
+function ctSold(it,z){if(!it||!(it.t>0))return;const b=CT.b[CT.b.length-1],k=it.k;b[k]=(b[k]||0)+it.t;const sea=z&&(z.sell==='kai'||z.sell==='mag');/* (maglev freight takes over the export: a sea contract still running when it opens counts its shipments) */if(sea)b['@kai']=(b['@kai']||0)+it.t;
  const c=S.ct;if(c&&c.got<c.n&&(c.kind==='sea'?sea:c.k===k))c.got=min(c.n,c.got+it.t)}
 /* t/s of a key over the window */
 function ctRate(k){const span=min(CT.seen,CT_CFG.win);if(span<=0)return 0;let s=0;for(const b of CT.b)s+=b[k]||0;return s/span}
@@ -56,7 +56,7 @@ const ctPick=a=>a[floor(Math.random()*a.length)];
 const ctRound=v=>v<20?max(2,Math.round(v)):v<200?Math.round(v/5)*5:(()=>{const p=Math.pow(10,floor(Math.log10(v))-1);return Math.round(v/p)*p})();
 const ctName=c=>c.kind==='sea'?t_('Skipet ut'):t_(PR[c.k]?PR[c.k].n:c.k);
 /* a new offer from what the works sells now; null when nothing fits */
-function ctMake(force){const ps=ctProducts(),sea=B_('kai')&&ctRate('@kai')*60>=CT_CFG.minTpm;if(!ps.length&&!sea)return null;if(!(S.rate>0))return null;
+function ctMake(force){const ps=ctProducts(),sea=B_('kai')&&feedTo()!=='mag'&&ctRate('@kai')*60>=CT_CFG.minTpm;/* no new sea offers once maglev is the outlet */if(!ps.length&&!sea)return null;if(!(S.rate>0))return null;
  const ks=Object.keys(CT_CFG.kinds).filter(k=>k==='sea'?sea:ps.length>0);let kind=force&&ks.indexOf(force)>=0?force:null;
  if(!kind){let w=0;for(const k of ks)w+=CT_CFG.kinds[k].w;let x=Math.random()*w;for(const k of ks){x-=CT_CFG.kinds[k].w;if(x<=0){kind=k;break}}kind=kind||ks[0]}
  const kc=CT_CFG.kinds[kind],p=kind==='sea'?{k:'@kai',r:ctRate('@kai')}:ctPick(ps),m=ctPick(kc.min),dur=m*60,n=ctRound(p.r*dur*rnd(kc.mult[0],kc.mult[1]));

@@ -132,7 +132,7 @@ function tutor(){const L=tapLadle();
  return{m:t_(F.state==='refine'?'Raffinerer … <span>{0} °C</span>':'Ovnen smelter … <span>{0} °C</span>',Math.round(F.temp))}}
 const PW=d=>d.kind==='build'||d.kind==='restart'?40:d.kind==='hire'?3:d.kind==='demol'?.6:1;
 /* the goal / bot never suggests tearing down a plant a later era will restart (the LD converter) */
-const keepIt=d=>d.kind==='demol'&&MBU[d.u].re&&ERA.some(e=>e.needs.indexOf(d.u)>=0);
+const keepIt=d=>d.kind==='demol'&&mbFuture(d.u);/* (a plant no later era restarts may be suggested for demolition) */
 function recommend(){let best=null,bs=1e99;for(const d of PADS){if(!payable(d)||keepIt(d))continue;const left=cost(d)-(S.paid[paidKey(d)]||0);let w=PW(d);
   if(d.kind==='up'){if(padUrgent(d))w=6;else if({kran:1,operator:1,yard2:1,truck:1,ladle:1}[d.u.id])w=1.6}
   const sc=left/w;if(sc<bs){bs=sc;best={d,left}}}return best}
@@ -168,7 +168,7 @@ function goal(skipStand){const pg=phaseGoal();let x=null,y=null,sub='';
  /* production stands because a supply the player carries is empty where it is used, while there is more to fetch: carry it before
     any purchase (a tester with ore in the yard and an empty blast furnace was told to buy the coke plant and did not see why nothing happened) */
  {const st=carryTask(true);if(st){const m=st.m.charAt(0).toLowerCase()+st.m.slice(1);return{m:pg?pg.m:'',p:pg&&pg.p,x:st.x,y:st.y,k:'stall',sub:t_(STALL[st.k][0])+' – '+m}}}
- if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon: {0} {1}',padName(nb),kr(cost(nb)))}}
+ if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon bygget – oppgrader den: {0} · {1}',padName(nb),kr(cost(nb)))}}/* (the pad is an upgrade of the new station, not a station of its own) */
  /* a bottleneck that has stood for a while: point at the upgrade that fixes it when it is affordable; when it is a couple of minutes
     of income away, save up for it instead of suggesting other buys (review B: lime held a test player back for 110 minutes) */
  {const bn=bottlenecks().length>0;if(!bn)G.bnSince=0;else if(!G.bnSince)G.bnSince=T;
@@ -324,6 +324,7 @@ const PCOL={o2:'#bfe3ff',plate:'#aab2bc',pellet:'#9a5a46',h2:'#9fd8ff',dri:'#8c9
 const PNAME={o2:'Oksygen',plate:'Jernplater',pellet:'Pellets',h2:'Hydrogen',dri:'DRI (jernsvamp)',malm:'Malm',rajern:'Råjern (flytende)',pig:'Masseljern',skrap:'Skrap',stal:'Flytende stål',ingot:'Støpeblokk',billet:'Emne',rebar:'Armeringsstål',tcore:'Bråkjølt armering',coil:'Valstråd',mesh:'Armeringsnett',bent:'Bøyd armering',slag:'Slagg',ebar:'Endeløs armering',cage:'Armeringskurv'};
 /* value per tonne used for kr/min on the map: scrap 1,0 · liquid steel ~1,27 · products by the price ladder */
 const VALT=p=>({o2:o2Val(),plate:7,pellet:1.2,h2:20,dri:4,malm:1.5,rajern:6,skrap:7.5,stal:9.5,slag:PR.slag.p}[p]||PR[p].p)*BASEP()*gm();
+const MDIM={moon:1,ast:1,strip:1};
 const MEDG=[['malm','rj','malm'],['rj','ovn','rajern'],['rj','salg','pig'],['skrap','ovn','skrap'],['ovn','lf','stal'],['ovn','blokk','stal'],['ovn','strang','stal'],['lf','blokk','stal'],['lf','strang','stal'],['strang','gjv','billet'],['gjv','vv','billet'],['vv','tc','rebar'],['vv','stel','rebar'],['vv','kob','rebar'],['tc','kob','tcore'],['stel','nett','coil'],
  ['pel','dri','pellet'],['h2','dri','h2'],['dri','ovn','dri'],['dri','esf','dri'],['esf','ovn','rajern'],['esf','salg','slag'],
  ['moe','ovn','stal'],['moe','salg','o2'],['h2','pls','h2'],['pls','ovn','stal'],['ew','ovn','plate'],
@@ -365,7 +366,7 @@ function renderMap(){if(!G.mapOn)return;const money=MMODE==='money',FN='font-fam
   h+=`<path d="${d}" fill="none" stroke="${RJ.lim===s?'#ff6b5a':'#7d8590'}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".85"/>`;if(on)h+=`<path class="flow" d="${d}" fill="none" stroke="#c9ced6" stroke-width="1.5" stroke-dasharray="2 14" stroke-linecap="round"/>`}
  for(const s of['kalk','o2','kull']){if(!mBuilt(s)||mHidden(s))continue;const A=MN[s],B=MN.ovn,off=(['kalk','o2','kull'].indexOf(s)-1)*18,d=`M${A.x},${A.y+16} C${A.x},${A.y+76} ${B.x+off},${B.y-87} ${B.x+off},${B.y-27}`,on=rate('s:'+s)>.01;
   h+=`<path d="${d}" fill="none" stroke="${F.lim===s?'#ff6b5a':'#7d8590'}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".85"/>`;if(on)h+=`<path class="flow" d="${d}" fill="none" stroke="#c9ced6" stroke-width="1.5" stroke-dasharray="2 14" stroke-linecap="round"/>`}
- for(const e of MEDG){if(!mBuilt(e[0])||!mBuilt(e[1])||mHidden(e[0])||mHidden(e[1]))continue;const v=edgeV(e);if(v<.005)continue;const val=e[1]==='salg'?rate('v:'+e[0]):v*VALT(e[2]);
+ for(const e of MEDG){if(!mBuilt(e[0])||!mBuilt(e[1])||mHidden(e[0])||mHidden(e[1]))continue;const v=edgeV(e);if(v<.005){/* the Moon base, the asteroid refinery and the strip line keep their links (dim) while they ship nothing: they come in batches */if(MDIM[e[0]]||e[1]==='strip')h+=`<path d="${mPath(e[0],e[1])}" fill="none" stroke="${PCOL[e[2]]||'#7d8590'}" stroke-width="2.5" stroke-opacity=".35" stroke-dasharray="6 6"/>`;continue}const val=e[1]==='salg'?rate('v:'+e[0]):v*VALT(e[2]);
   const w=money?2+min(16,Math.log10(1+val)*2.2):2+min(14,Math.sqrt(v)*1.1),col=money?'#ffcf33':PCOL[e[2]],d=mPath(e[0],e[1]);
   h+=`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${w+3}"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity=".88"/><path class="flow" d="${d}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="${max(1.4,w*.32)}" stroke-dasharray="2 14" stroke-linecap="round"/>`}
  const nb=nextBuild();

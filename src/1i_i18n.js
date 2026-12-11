@@ -263,7 +263,7 @@ const EN={
  'Mål: bygg <span>{0}</span> – gå på ruta':'Goal: build <span>{0}</span> – step on the pad','Mål: tjen {0} → <span>{1}</span>':'Goal: earn {0} → <span>{1}</span>',
  'Ovnen er klar – gå på TAPP':'The furnace is ready – step on TAP','Slaggpotta er full! {0} først':'The slag pot is full! {0} first','Ovnen står!':'The furnace has stopped!',
  'Slaggpotta er full – bær slagg til slaggplassen':'The slag pot is full – carry slag to the slag yard','fikser flaskehalsen':'fixes the bottleneck',
- 'Ny stasjon: {0} {1}':'New station: {0} {1}','Kjøp: {0} – {1}':'Buy: {0} – {1}','Hent {0} ved {1}':'Collect {0} at {1}','Neste: {0} – {1}':'Next: {0} – {1}',
+ 'Ny stasjon bygget – oppgrader den: {0} · {1}':'New station built – upgrade it: {0} · {1}','Kjøp: {0} – {1}':'Buy: {0} – {1}','Hent {0} ved {1}':'Collect {0} at {1}','Neste: {0} – {1}':'Next: {0} – {1}',
  'Fullt utbygd! Tjen mest mulig.':'Fully built! Earn as much as you can.',
  /* HUD */
  'Fase {0} · Nivå {1}':'Phase {0} · Level {1}','chargerer':'charging','blåser {0} %':'blowing {0}%','venter på råjern':'waiting for hot metal','{0} %':'{0}%',

@@ -450,10 +450,10 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
   if(cl){f.fillStyle='rgba(55,60,68,.55)';f.fillRect(-340,POS.torpA-16,POS.torpX1+410,54)}}}
   else{f.fillStyle='rgba(0,0,0,.22)';f.fillRect(20,CSG.y-34,CSG.xf-20,68);f.fillStyle='rgba(0,0,0,.18)';SK.rr(f,SLAGP.x-60,SLAGP.y-50,120,104,10);f.fill()}}
  /* Phase 4: pellet yard bed, the siding the pellet trains come in on, the furnace platform and slag bay of the ESF */
- if(B_('h2')){const Y=P4G.yard;f.fillStyle='#2e3238';SK.rr(f,Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40,10);f.fill();f.strokeStyle='#1b1e23';f.lineWidth=5;f.strokeRect(Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40);
+ if(B_('h2')&&mbSt('dri')!=='gone'){const Y=P4G.yard;f.fillStyle='#2e3238';SK.rr(f,Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40,10);f.fill();f.strokeStyle='#1b1e23';f.lineWidth=5;f.strokeRect(Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40);
   const ty=P4G.rail;f.fillStyle='#2b2826';f.fillRect(WX0+10,ty-20,-1270-WX0,40);for(let x=WX0+14;x<-1272;x+=16){f.fillStyle='#4a3f36';f.fillRect(x,ty-17,7,34)}f.fillStyle=C.rail;f.fillRect(WX0+10,ty-11,-1270-WX0,4);f.fillRect(WX0+10,ty+7,-1270-WX0,4);
   f.fillStyle='rgba(0,0,0,.18)';f.beginPath();f.arc(P4G.shaft.x,P4G.shaft.y,P4G.shaft.R+30,0,TAU);f.fill()}
- if(B_('esf')){const E=ESFG;f.fillStyle='rgba(0,0,0,.2)';SK.rr(f,E.x0-110,E.y0-30,E.x1-E.x0+150,E.trafo.y+E.trafo.h+16-(E.y0-30),14);f.fill()}
+ if(B_('esf')&&mbSt('esf')!=='gone'){const E=ESFG;f.fillStyle='rgba(0,0,0,.2)';SK.rr(f,E.x0-110,E.y0-30,E.x1-E.x0+150,E.trafo.y+E.trafo.h+16-(E.y0-30),14);f.fill()}
  /* Phase 5: the transfer line (up the corridor, then along the old torpedo tracks) and the plots' foundations */
  if(era()>=8)p5Floor(f);
  /* crane rails */
