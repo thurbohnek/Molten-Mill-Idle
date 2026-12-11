@@ -109,7 +109,7 @@ function hazardBar(g,x,y,w,h){g.save();rr(g,x,y,w,h,2);g.clip();g.fillStyle='#15
 function parts(n,rate,seed,t,fn){for(let i=0;i<n;i++){const ph=t*rate+i/n,k=Math.floor(ph);fn(ph-k,hsh(seed+i*13.1+k*7.7),hsh(seed+i*3.3+k*1.9),i)}}
 function pathPts(g,p){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1])}
 /* pipe on supports, optional animated flow dashes */
-function pipe(g,p,w,col,t,o){o=o||{};g.lineJoin='round';g.lineCap=o.cap||'round';
+function pipe(g,p,w,col,t,o){if(FUT()&&FUTOK&&futPipe(g,p,w,col,t,o))return;o=o||{};g.lineJoin='round';g.lineCap=o.cap||'round';
   g.save();g.translate(1.5,2.5);pathPts(g,p);g.strokeStyle='rgba(0,0,0,.32)';g.lineWidth=w+2;g.stroke();g.restore();
   pathPts(g,p);g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=w+2;g.stroke();
   pathPts(g,p);g.strokeStyle=col;g.lineWidth=w;g.stroke();
@@ -120,7 +120,7 @@ function hose(g,x1,y1,cx,cy,x2,y2,w,col,t,flow){g.lineCap='round';const P=()=>{g
   P();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=w+2;g.stroke();P();g.strokeStyle=col;g.lineWidth=w;g.stroke();
   if(flow){g.setLineDash([2,5]);g.lineDashOffset=RM?0:-t*24;P();g.strokeStyle=flow;g.lineWidth=Math.max(1,w*.5);g.stroke();g.setLineDash([])}g.lineCap='butt'}
 /* conveyor belt in local frame (x along belt) */
-function belt(g,x1,y1,x2,y2,w,t,o){o=o||{};const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);g.save();g.translate(x1,y1);g.rotate(a);
+function belt(g,x1,y1,x2,y2,w,t,o){if(FUT()&&FUTOK&&futBelt(g,x1,y1,x2,y2,w,t,o))return;o=o||{};const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);g.save();g.translate(x1,y1);g.rotate(a);
   g.fillStyle='rgba(0,0,0,.3)';g.fillRect(2,-w/2+3,L,w+2);
   if(o.trestle){for(let s=10;s<L-4;s+=22){g.fillStyle='#262a30';g.fillRect(s,-w/2-5,3,w+10)}}
   g.fillStyle='#50555d';g.fillRect(0,-w/2-2,L,w+4);g.fillStyle='#202328';g.fillRect(0,-w/2,L,w);
@@ -128,7 +128,7 @@ function belt(g,x1,y1,x2,y2,w,t,o){o=o||{};const L=Math.hypot(x2-x1,y2-y1),a=Mat
   if(o.items)o.items(g,L,w,t);g.restore()}
 function rail(g,x0,x1,y,gauge){gauge=gauge||0;g.fillStyle='#2b2620';for(let x=x0;x<x1;x+=7)g.fillRect(x,y-gauge/2-4,3,gauge+8);g.fillStyle='#6d6358';g.fillRect(x0,y-gauge/2-1.5,x1-x0,2.2);if(gauge)g.fillRect(x0,y+gauge/2-.5,x1-x0,2.2)}
 function railV(g,x,y0,y1,gauge){g.fillStyle='#2b2620';for(let y=y0;y<y1;y+=7)g.fillRect(x-gauge/2-4,y,gauge+8,3);g.fillStyle='#6d6358';g.fillRect(x-gauge/2-1.5,y0,2.2,y1-y0);g.fillRect(x+gauge/2-.5,y0,2.2,y1-y0)}
-function fan(g,x,y,r,t,sp){g.fillStyle='#24272c';circ(g,x,y,r);g.fill();g.strokeStyle='#5b616a';g.lineWidth=1.2;circ(g,x,y,r);g.stroke();const a0=RM?0:t*(sp||6);g.fillStyle='#8a929c';for(let i=0;i<4;i++){g.save();g.translate(x,y);g.rotate(a0+i*PI/2);ell(g,r*.45,0,r*.42,r*.16);g.fill();g.restore()}g.fillStyle='#3a3f46';circ(g,x,y,r*.18);g.fill()}
+function fan(g,x,y,r,t,sp){if(FUT()&&FUTOK&&futFan(g,x,y,r,t,sp))return;g.fillStyle='#24272c';circ(g,x,y,r);g.fill();g.strokeStyle='#5b616a';g.lineWidth=1.2;circ(g,x,y,r);g.stroke();const a0=RM?0:t*(sp||6);g.fillStyle='#8a929c';for(let i=0;i<4;i++){g.save();g.translate(x,y);g.rotate(a0+i*PI/2);ell(g,r*.45,0,r*.42,r*.16);g.fill();g.restore()}g.fillStyle='#3a3f46';circ(g,x,y,r*.18);g.fill()}
 function pulse(t,P){P=P||.7;if(RM)return 0;const k=Math.floor(t/P),f=(t%P)/P;return k+ease(f/.35)}
 
 /* scrap chunk */
@@ -144,7 +144,7 @@ function pile(g,x,y,w,h,kind,s){shadow(g,x+w/2+3,y+h/2+4,w*.48,h*.46,.22);
 /* ================= equipment components ================= */
 /* Electric arc furnace, top-down. Local frame: transformer side = −x. Angles in local frame. */
 
-function ladle(g,x,y,r,t,o){o=o||{};shadow(g,x+r*.14,y+r*.22,r*1.08,r*.98,.35);g.save();g.translate(x,y);g.rotate(o.rot||0);
+function ladle(g,x,y,r,t,o){if(FUT()&&FUTOK&&futLadleSK(g,x,y,r,t,o))return;o=o||{};shadow(g,x+r*.14,y+r*.22,r*1.08,r*.98,.35);g.save();g.translate(x,y);g.rotate(o.rot||0);
   g.fillStyle='#4a4f56';g.fillRect(-r*1.2,-r*.13,r*.26,r*.26);g.fillRect(r*.94,-r*.13,r*.26,r*.26);g.fillStyle='#2a2d31';g.fillRect(-r*1.2,-r*.05,r*.1,r*.1);g.fillRect(r*1.1,-r*.05,r*.1,r*.1);
   g.fillStyle='#50555c';circ(g,0,0,r);g.fill();g.strokeStyle='#26292d';g.lineWidth=1.5;circ(g,0,0,r);g.stroke();
   g.fillStyle='#3a3030';circ(g,0,0,r*.86);g.fill();
@@ -268,7 +268,7 @@ function smFurnace(g,cx,cy,t,o){o=o||{};const W=170,H=210,x0=cx-W/2,y0=cy-H/2,he
   /* tap hole + short spout on the right side */
   box(g,x0+W-4,cy-10,26,20,'#7c4a3a','#2a1712',4);g.fillStyle=o.tapping?heat(.95):'#3a2018';g.fillRect(x0+W,cy-4,22,8);}
 /* ingot mould seen from above (skisse style): cast iron box, hot-top collar, cavity that glows when filled */
-function mould(g,x,y,S,fill,hot,o){o=o||{};shadow(g,x+3,y+4,S*1.05,S*.95,.35);box(g,x-S,y-S,S*2,S*2,'#3b3f46','#1c1e22',3);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x-S,y-S,S*2,S*.35);
+function mould(g,x,y,S,fill,hot,o){if(FUT()&&FUTOK&&futMould(g,x,y,S,fill,hot,o))return;o=o||{};shadow(g,x+3,y+4,S*1.05,S*.95,.35);box(g,x-S,y-S,S*2,S*2,'#3b3f46','#1c1e22',3);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x-S,y-S,S*2,S*.35);
   if(o.top!==false){g.fillStyle='#9b7b4f';g.fillRect(x-S*.7,y-S*.7,S*1.4,S*1.4);g.fillStyle='#7d613c';g.fillRect(x-S*.58,y-S*.58,S*1.16,S*1.16)}
   const iw=S*.95;g.fillStyle='#17120f';g.fillRect(x-iw/2,y-iw/2,iw,iw);
   if(fill>0){const q=iw*(.35+.65*fill);g.fillStyle=heat(clamp(hot,0,1)*.95);g.globalAlpha=.35+.65*fill;g.fillRect(x-q/2,y-q/2,q,q);g.globalAlpha=1}}

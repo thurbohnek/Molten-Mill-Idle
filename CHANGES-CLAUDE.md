@@ -1,5 +1,17 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-11 – framtidslooken gjort ferdig for era 8–14 (gren `fut2-plant`, ikke pushet)
+
+- **Venstre tomter med nytt innhold** (5e): H₂-DRI (hvite pelletvogner, lukket rørtransportør, hvit elektrolysørhall, hvit sjaktovn og pipe), smelteelektrolyse (hvit likeretter og cellehall, hvit anodeportal), plasmareaktor (hvit silo, reaktor, kondensator) og kald elektrolyse (hvit tankhall med turkise bad, hvit høsteportal). Statiske haller ligger i hurtigbuffer (fSpr). De mørke glassrammene over hallene er fjernet.
+- **Støping og blokkstøping:** hvit dreietårn med turkise armer, hvit fordelervogn med glassluker, lyse kjølebedder og rullebaner, og støpeteknikken (EMS, induksjonsvarme, IR-kamera, inspeksjonsbue, sliperobot) i samme stil (5f). Blokkstøpeplaten og kokillelageret (den mørke klumpen øverst midt på kartet) er hvite (5e).
+- **Felles deler i era ≥ 8:** øser, kokiller, robotarmer, rør, transportbånd og vifter tegnes lyse (kroker øverst i SK.pipe/belt/fan/ladle/mould i 2_gfx og robotArm i 5_draw). Rullebanene i gulvet er lyse, og alle gulvringer (også TAP, PLATE, CLEAN) er hologrammer.
+- **5f:** mørkt glass er byttet til lyst himmelblått glass (samme som 5e), og lastebilbåsene, gjennomføringen, kaia, vognene og skipslasterommet er lyse.
+- **5g:** båndgulvet bruker samme flis og LED-linjer som verket over, og tomtene har samme hvite glassvegg. Kontrollrommet og maglevhallen har lyst dekke.
+- **Lagt ned:** hele det kalde bildet er frostet, så transformatorene stikker ikke ut mørke.
+- **Overgang 7 → 8:** en lyssveip over skjermen (2,3 s). Foran linja ligger det gamle verket dempet, bak den kommer det lyse fram. Den venter til erakortet er lukket, vises én gang per lagring (`S.futRev`), hoppes over ved trykk og vises ikke med redusert bevegelse. Krok: `futReveal()` i draw().
+- **Era 7 er uendret** (sammenlignet piksel for piksel). FPS i headless Chromium er innenfor ±5 % før og etter (era 9 og 13).
+- **Tester:** i18ntest, era10test, era14test, endingtest og harness6 60 består. textcol6 gir de samme gamle funnene i tidlige eraer og ingen i era 8–10. Skjermbilder ligger i `/home/claude/fut_shots/polish/` (before_*/after_*).
+
 ## 2026-12-11 – future-grenen: fire nye eraer etter 2050 (lokal gren `future`, ikke pushet)
 
 - **Ny fil-innhold `src/5g_new_eras.js`** (designnotat øverst i fila). Spillet slutter nå i era 14 (2100) i stedet for era 10:
