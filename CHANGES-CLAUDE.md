@@ -1,5 +1,12 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-11 – feiljakt i spillogikken etter future-endringene (gren `rev-plant`, ikke pushet)
+
+- **Kontrakter ser salget fra era 11–14:** `neSell()` (5g) gikk utenom `sell()`, så stålkveil, romstål og nikkelstål ble aldri tilbudt som kontrakt og telte ikke på en løpende kontrakt. Nå meldes hvert salg til `ctSold()`. Test: contracttest 10b.
+- **Pengeformat over $1T:** `fmt()` stoppet på T («$1000000T» ved 1e18). Nå Qa, Qi, Sx … Dc og så e-notasjon, ∞ for uendelig. Test: era14test 7.
+- **devBuild** (testkroken) setter byggeruta på plass før kjøpet (konfetti og tekst havnet på NaN).
+- Ingen balansetall er endret. Prober: alle eraer 0–14 med devMax i Playwright (874×402 og 390×844) uten sidefeil, lagre/laste i hver era og midt i sekvenser, nytt verk fra era 14, slutten (hopp over, fortsett, se igjen, nytt verk), vaskelaget, tilfeldig fuzzing med lagring/lasting.
+
 ## 2026-12-11 – framtidslooken gjort ferdig for era 8–14 (gren `fut2-plant`, ikke pushet)
 
 - **Venstre tomter med nytt innhold** (5e): H₂-DRI (hvite pelletvogner, lukket rørtransportør, hvit elektrolysørhall, hvit sjaktovn og pipe), smelteelektrolyse (hvit likeretter og cellehall, hvit anodeportal), plasmareaktor (hvit silo, reaktor, kondensator) og kald elektrolyse (hvit tankhall med turkise bad, hvit høsteportal). Statiske haller ligger i hurtigbuffer (fSpr). De mørke glassrammene over hallene er fjernet.
