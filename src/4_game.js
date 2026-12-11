@@ -18,6 +18,7 @@ function ws(x,y){return[(x-cam.x)*zoom+cssW/2+shx,(y-cam.y)*zoom+cssH/2+shy]}
 const J={on:false,id:0,ox:0,oy:0,x:0,y:0,lx:0,ly:0,drag:false,lp:false};const JR=48;const keys={};
 const HUDM={t:-9,top:0,bot:0};
 function update(dt){
+ if(!S.futClr&&FUT()&&G.mode==='play')futClear();/* (5h) the old furnaces go when the future arrives, once per save */
  T+=dt;S.st.play+=dt;endTick(dt);eraCarry();kitTick(dt);
  let ix=0,iy=0;
  if(!G.modal&&!G.mapOn&&!END.on){
@@ -52,9 +53,9 @@ function update(dt){
  /* the furnace / caster desk: leaving the desk hands control back */
  if(G.ctl&&!near(P,ctlDesk(G.ctl).x,ctlDesk(G.ctl).y+STAND,70)){G.ctl=null;hudT=0}
  G.stT=(G.stT||0)+dt;if(G.stT>storeIv()){G.stT=0;for(const k in ST)if(ST[k]<storeMax())ST[k]++}
- updDRI(dt);updRJ(dt);updFurnace(dt);updParked(dt);updCar(dt);for(const L of LADLES)updLadle(L,dt);
+ updDRI(dt);neUpd(dt);/* Phase 6 (5g): takes plates from the tank house's stacker before the plate wagons */updRJ(dt);updFurnace(dt);updParked(dt);updCar(dt);for(const L of LADLES)updLadle(L,dt);
  for(const c of CRANES)updCrane(c,dt,c===cr?ix:0,c===cr?iy:0);
- updPit(dt);updCaster(dt);updEndless(dt);updFlow(dt);updP3(dt);updRates(dt);
+ updPit(dt);updCaster(dt);updEndless(dt);updFlow(dt);updP3(dt);updRates(dt);ctTick(dt);
  updVeh(VEH.bil1,dt,520);updVeh(VEH.bil2,dt,900);updVeh(VEH.tog,dt,1200);updVeh(VEH.kai,dt,1100);updFeed(dt);if(G.mode==='play')lifeTick(dt);
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985}
  for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.t+=dt/f.d;if(f.t>=1)flyers.splice(i,1)}
@@ -64,11 +65,11 @@ function update(dt){
  checkLevel();G.lvlFx=max(0,G.lvlFx-dt);G.chFx=max(0,G.chFx-dt);
  if(!workAvail()){G.idleT+=dt;G.idleS+=dt}else if(!workAvail(1))G.idleS+=dt;
  /* camera: follows the player, or the crane hook while you steer a crane */
- const vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),fx=cr?cr.x:P.x+P.vx*.15,fy=cr?cr.y:P.y+P.vy*.15;
+ const vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),fx=cr?cr.x:P.x+P.vx*.15,fy=(cr?cr.y:P.y+P.vy*.15)-ctCamDy()/* contract card / pill under the goal bar */;
  /* after a swipe the camera stays where you put it, until you walk again */
  if(!G.free&&!END.on){cam.x=lerp(cam.x,fx,lk);cam.y=lerp(cam.y,fy,lk)}
  if(T-HUDM.t>.5){HUDM.t=T;try{const st=$('stage').getBoundingClientRect(),g=$('goal').getBoundingClientRect(),s=$('stat').getBoundingClientRect();
-   if(g.height>0)HUDM.top=g.bottom-st.top+10;if(s.height>0)HUDM.bot=st.bottom-s.top+10}catch(e){}}
+   if(g.height>0)HUDM.top=max(g.bottom-st.top,ctHudBottom())+10;if(s.height>0)HUDM.bot=st.bottom-s.top+10}catch(e){}}
  const pt=max(150,HUDM.top/zoom),pb=max(90,HUDM.bot/zoom);
  /* a flung camera glides on and slows down (see flingFrom); it stops at the edge of the works */
  if(G.fling){const f=G.fling;if(END.on||G.mapOn||G.modal||G.crane||!G.free)G.fling=null;else{const k=Math.exp(-dt*(f.k||1.5));cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(Math.hypot(f.vx,f.vy)*zoom<18)G.fling=null}}
@@ -84,7 +85,7 @@ function update(dt){
  hud();if(G.mapOn){G.mapT=(G.mapT||0)+dt;if(G.mapT>1){G.mapT=0;renderMap()}}
  if(INFO.on){INFO.t+=dt;if(INFO.t>1){INFO.t=0;refreshInfo()}}
 }
-function checkLevel(){let n=0;while(S.earned>=LVL_T(S.lvl)&&n<5){const b=Math.round(LVL_T(S.lvl)*.1);S.lvl++;n++;S.money+=b;
+function checkLevel(){let n=0;while(S.lvE>=LVL_T(S.lvl)&&n<5){const b=dfl(Math.round(LVL_T(S.lvl)*.1));S.lvl++;n++;S.money+=b;
   toast(t_('Verksnivå {0}! Bonus +{1}',S.lvl+1,kr(b)),true);sfx('mile');buzz([30,40,30,40,60]);G.lvlFx=1.6;confetti(P.x,P.y-30,60)}}
 
 /* ---------- goals: the phase goal on top, the next useful action under it, an arrow to where to go ---------- */
@@ -132,7 +133,7 @@ function tutor(){const L=tapLadle();
  return{m:t_(F.state==='refine'?'Raffinerer … <span>{0} °C</span>':'Ovnen smelter … <span>{0} °C</span>',Math.round(F.temp))}}
 const PW=d=>d.kind==='build'||d.kind==='restart'?40:d.kind==='hire'?3:d.kind==='demol'?.6:1;
 /* the goal / bot never suggests tearing down a plant a later era will restart (the LD converter) */
-const keepIt=d=>d.kind==='demol'&&MBU[d.u].re&&ERA.some(e=>e.needs.indexOf(d.u)>=0);
+const keepIt=d=>d.kind==='demol'&&mbFuture(d.u);/* (a plant no later era restarts may be suggested for demolition) */
 function recommend(){let best=null,bs=1e99;for(const d of PADS){if(!payable(d)||keepIt(d))continue;const left=cost(d)-(S.paid[paidKey(d)]||0);let w=PW(d);
   if(d.kind==='up'){if(padUrgent(d))w=6;else if({kran:1,operator:1,yard2:1,truck:1,ladle:1}[d.u.id])w=1.6}
   const sc=left/w;if(sc<bs){bs=sc;best={d,left}}}return best}
@@ -151,7 +152,7 @@ function goalProg(k,c,have){let g=S.gE;
 /* Phase 4: once the electric smelting furnace stands, the goal is to restart (or rebuild) the LD converter */
 function rsGoal(){const u=B_('pls')&&era()===8?'dri':B_('esf')&&!ldRun()&&era()<8?'ld':null;if(!u)return null;const d=PAD['rst_'+u];if(!vis(d))return null;const c=cost(d),paid=S.paid[paidKey(d)]||0,left=c-paid,nm=t_(rebuildX(d)?'Bygg opp igjen':'Start igjen')+': '+mbName(u);
  return{m:S.money>=left?t_('Mål: <span>{0}</span> – gå på ruta',nm):t_('Mål: tjen {0} → <span>{1}</span>',kr(c),nm),p:goalProg('rs:'+u,c,S.money+paid),b:{id:'_rs',x:d.x,y:d.y,cost:left,d:u==='dri'?'Plasmareaktoren trenger hydrogen: start elektrolysørene i det gamle DRI-anlegget igjen.':'Den elektriske smelteovnen trenger konverteren: grønt råjern går med torpedovogn til LD-konverteren.'}}}
-function phaseGoal(){const b=nextBuild();if(!b){const rg=rsGoal();if(rg)return rg}if(!b)return S.ph>=BUILDS.length?{m:presGain()>0?t_('Mål: <span>Nytt verk</span> er klart'):t_('Mål: tjen {0} → <span>Nytt verk</span>',kr(PRES_NEED)),p:clamp(S.earned/PRES_NEED,0,1)}:null;
+function phaseGoal(){const b=nextBuild();if(!b){const rg=rsGoal();if(rg)return rg}if(!b)return S.ph>=BUILDS.length?{m:presGain()>0?t_('Mål: <span>Nytt verk</span> er klart'):t_('Mål: tjen {0} → <span>Nytt verk</span>',kr(presNeed())),p:clamp(S.lvE/PRES_NEED,0,1)}:null;
  const left=b.cost-(S.paid['b:'+b.id]||0);return{m:S.money>=left?t_('Mål: bygg <span>{0}</span> – gå på ruta',t_(b.n)):t_('Mål: tjen {0} → <span>{1}</span>',kr(b.cost),t_(b.n)),p:goalProg('b:'+b.id,b.cost,S.money+(S.paid['b:'+b.id]||0)),b}}
 function goal(skipStand){const pg=phaseGoal();let x=null,y=null,sub='';
  if(S.heats<2&&!S.pres.n){const t=tutor();return{m:t.m,x:t.x,y:t.y,sub:'',p:null}}
@@ -168,7 +169,7 @@ function goal(skipStand){const pg=phaseGoal();let x=null,y=null,sub='';
  /* production stands because a supply the player carries is empty where it is used, while there is more to fetch: carry it before
     any purchase (a tester with ore in the yard and an empty blast furnace was told to buy the coke plant and did not see why nothing happened) */
  {const st=carryTask(true);if(st){const m=st.m.charAt(0).toLowerCase()+st.m.slice(1);return{m:pg?pg.m:'',p:pg&&pg.p,x:st.x,y:st.y,k:'stall',sub:t_(STALL[st.k][0])+' – '+m}}}
- if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon: {0} {1}',padName(nb),kr(cost(nb)))}}
+ if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon bygget – oppgrader den: {0} · {1}',padName(nb),kr(cost(nb)))}}/* (the pad is an upgrade of the new station, not a station of its own) */
  /* a bottleneck that has stood for a while: point at the upgrade that fixes it when it is affordable; when it is a couple of minutes
     of income away, save up for it instead of suggesting other buys (review B: lime held a test player back for 110 minutes) */
  {const bn=bottlenecks().length>0;if(!bn)G.bnSince=0;else if(!G.bnSince)G.bnSince=T;
@@ -191,7 +192,7 @@ const focusName=()=>{const k=S.ph?BUILDS[S.ph-1].sn:'Masovn og Bessemer';return 
 function hud(){const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
  /* a long money figure must not squeeze the phase chip into "…": shrink the money chip instead */
  if(hudT<=1){const cvE=$('cv');try{if(cvE.scrollWidth>cvE.clientWidth+1&&!lastHud.tight){lastHud.tight=mvT.length;$('money').classList.add('tight')}else if(lastHud.tight&&mvT.length<lastHud.tight){lastHud.tight=0;$('money').classList.remove('tight')}}catch(e){}}
- const a=S.lvl?LVL_T(S.lvl-1):0,b=LVL_T(S.lvl),pr=clamp((S.earned-a)/(b-a),0,1);const w=Math.round(pr*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
+ const a=S.lvl?LVL_T(S.lvl-1):0,b=LVL_T(S.lvl),pr=clamp((S.lvE-a)/(b-a),0,1);const w=Math.round(pr*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
  hudT-=1;if(hudT>0&&gCache.m!=null)return;hudT=6;
  gCache=goal();setT('gm',gCache.m,1);setT('gs',gCache.sub||'');setT('gc',carryLine());const gp=gCache.p==null?'':Math.round(gCache.p*100)+'%';if(lastHud.gp!==gp){lastHud.gp=gp;$('gbar').hidden=gp==='';$('gbi').style.width=gp||'0%'}
  const bad=bottlenecks().length>0;if(lastHud.bad!==bad){lastHud.bad=bad;$('mapBtn').classList.toggle('bad',bad)}
@@ -276,7 +277,7 @@ function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'f
  const bm=BASEP()*gm();const kt=v=>NO_()?L1(v)+' kr/t':'$'+L1(v)+'/t';
  $('prices').innerHTML=PRK.map(k=>{const on=prodOn(k);return'<span'+(on?'':' class="lk"')+'>'+t_(PR[k].n)+(k==='ingot'&&B_('strang')?' ('+t_('spesialstål')+')':'')+'</span><b'+(on?'':' class="lk"')+'>'+(on?kt(val(refItem(k))*bm):t_('låst'))+'</b>'}).join('')+(slagOn()?'<span>'+t_(PR.slag.n)+'</span><b>'+kt(PR.slag.p*(1+.15*lv('slagcap'))*bm)+'</b>':'');
  const st=S.st,m=floor(st.play/60),pd=st.prod||{},K=(k,v)=>t_(k)+': <b>'+v+'</b>',pc=v=>t_('{0} %',v);
- $('stats').innerHTML=K('Spilletid',m>=60?t_('{0} t {1} min',floor(m/60),m%60):m+' min')+'<br>'+K('Ovn',year()+' · '+t_(E_().n))+(kwh()?' · '+kwh()+' kWh/t':'')+(rjClosed()?'':'<br>'+K('Råjern',t_(RJE[rjEra()].n))+' · '+t_('{0} t laget',fmt(S.st.hm||0)))+'<br>'+K('Charger tappet',fmt(S.heats))+' · '+K('Skrap smeltet',fmt(st.scrap)+' t')+'<br>'+K('Støpeblokker',fmt(pd.ingot||0))+' · '+K('Emner',fmt(pd.billet||0))+'<br>'+K('Armering',fmt((pd.rebar||0)+(pd.tcore||0)))+' · '+K('Valstråd',fmt(pd.coil||0))+'<br>'+K('Utbytte blokk',pc(Math.round((1-crop(lv('hette')))/(1+RUNNER)*100)))+' · '+K('streng',pc(lv('torch')?99:98))+'<br>'+(AUTO()?K('CO₂ per tonn',t_('{0} t CO₂/t stål',dsep(co2t().toFixed(2))))+(lv('pass')?' · '+K('Grønn pris','×'+dsep(greenK().toFixed(2))):'')+'<br>'+(B_('strang')?K('Overheting',Math.round(CAST.sh)+' °C')+' · '+K('Emnefeil',t_('{0} %',Math.round(P3.dq*100)))+'<br>':'')+K('Kobber i skrapet',dsep(cuPct().toFixed(2))+' %')+(S.st.byp?' · '+K('Biprodukter',kr(S.st.byp)):'')+(S.st.ord?' · '+K('Ordre levert',S.st.ord):'')+'<br>':K('CO₂ per tonn',t_('{0} t CO₂/t stål',dsep(co2t().toFixed(2))))+'<br>')+K('Solgt',fmt(st.sold))+' '+t_('stk')+' · '+K('Inntekt',kr(S.rate*60,'/min'))+'<br>'+K('Tjent totalt',kr(S.life))+'<br>'+K('Nytt verk',S.pres.n)+' · '+K('Ekspertise',S.pres.pts)+' (×'+L1(1+.5*S.pres.pts)+')'}
+ $('stats').innerHTML=K('Spilletid',m>=60?t_('{0} t {1} min',floor(m/60),m%60):m+' min')+'<br>'+K('Ovn',year()+' · '+t_(E_().n))+(kwh()?' · '+kwh()+' kWh/t':'')+(rjClosed()?'':'<br>'+K('Råjern',t_(RJE[rjEra()].n))+' · '+t_('{0} t laget',fmt(S.st.hm||0)))+'<br>'+K('Charger tappet',fmt(S.heats))+' · '+K('Skrap smeltet',fmt(st.scrap)+' t')+'<br>'+K('Støpeblokker',fmt(pd.ingot||0))+' · '+K('Emner',fmt(pd.billet||0))+'<br>'+K('Armering',fmt((pd.rebar||0)+(pd.tcore||0)))+' · '+K('Valstråd',fmt(pd.coil||0))+'<br>'+K('Utbytte blokk',pc(Math.round((1-crop(lv('hette')))/(1+RUNNER)*100)))+' · '+K('streng',pc(lv('torch')?99:98))+'<br>'+(AUTO()?K('CO₂ per tonn',t_('{0} t CO₂/t stål',dsep(co2t().toFixed(2))))+(lv('pass')?' · '+K('Grønn pris','×'+dsep(greenK().toFixed(2))):'')+'<br>'+(B_('strang')?K('Overheting',Math.round(CAST.sh)+' °C')+' · '+K('Emnefeil',t_('{0} %',Math.round(P3.dq*100)))+'<br>':'')+K('Kobber i skrapet',dsep(cuPct().toFixed(2))+' %')+(S.st.byp?' · '+K('Biprodukter',kr(S.st.byp)):'')+(S.st.ord?' · '+K('Ordre levert',S.st.ord):'')+'<br>':K('CO₂ per tonn',t_('{0} t CO₂/t stål',dsep(co2t().toFixed(2))))+'<br>')+K('Solgt',fmt(st.sold))+' '+t_('stk')+' · '+K('Inntekt',kr(S.rate*60,'/min'))+'<br>'+K('Tjent totalt',kr(S.life))+'<br>'+K('Nytt verk',S.pres.n)+' · '+K('Ekspertise',S.pres.pts)+' (×'+L1(1+.5*S.pres.pts)+')'+ctStats()}
 function openMenu(on){if(on)hideInfo();menu.classList.toggle('on',on);mBtn.setAttribute('aria-expanded',on?'true':'false');$('resetRow').hidden=false;$('resetConf').hidden=true;if(on){openMap(false);syncMenu();/* always open at the top (language, how to play), not where it was left */try{menu.scrollTop=0}catch(e){}}}
 mBtn.addEventListener('click',e=>{initAudio();openMenu(!menu.classList.contains('on'));e.stopPropagation()});
 $('mSound').addEventListener('click',()=>{toggleMute()});$('mZo').addEventListener('click',()=>setUZ(UZ/1.15));$('mZi').addEventListener('click',()=>setUZ(UZ*1.15));
@@ -300,14 +301,14 @@ $('mResetYes').addEventListener('click',()=>{doReset();openMenu(false)});
 function toggleMute(){S.mute=!S.mute;if(AU.m)AU.m.gain.value=S.mute?0:.7;syncMenu();save()}
 function showModal(title,html,yes,onYes,start){hideInfo();G.modal=onYes||(()=>{});$('mdT').textContent=title;$('mdP').innerHTML=html;$('mdYes').textContent=yes;$('mdNo').hidden=!!start;$('modal').classList.toggle('start',!!start);$('modal').classList.add('on');J.on=false;try{$('mdYes').focus()}catch(e){}}
 /* the start card: what the game is and the year it starts in; shown once on a new game, and again from the menu */
-function showStart(){const y=ERA[0].yr;showModal(t_('Slik spiller du'),'<b>'+t_('{0}. Du overtar et lite jernverk: en koksmasovn og en Bessemer-konverter.',y)+'</b><br>'+t_('Bær malm og skrap, stå på rutene for å kjøpe oppgraderinger og ansette hjelpere.')+'<br>'+t_('Bygg verket ut gjennom over hundre år med stålproduksjon – helt fram til moderne lysbueovn og valseverk.'),t_('Start'),()=>{},true);if(!S.introSeen){S.introSeen=1;save()}}
+function showStart(){const y=ERA[0].yr;showModal(t_('Slik spiller du'),'<b>'+t_('{0}. Du overtar et lite jernverk: en koksmasovn og en Bessemer-konverter.',y)+'</b><br>'+t_('Bær malm og skrap, stå på rutene for å kjøpe oppgraderinger og ansette hjelpere.')+'<br>'+t_('Bygg verket ut gjennom over to hundre år med stålproduksjon – fra 1880 til Månen og asteroidene.'),t_('Start'),()=>{},true);if(!S.introSeen){S.introSeen=1;save()}}
 $('mHow').addEventListener('click',()=>{openMenu(false);showStart()});
 /* a press outside the box dismisses the card / cancels the question */
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeModal()});
 function closeModal(){G.modal=null;$('modal').classList.remove('on');try{cv.focus({preventScroll:true})}catch(e){}}
 $('mdYes').addEventListener('click',()=>{const f=G.modal;closeModal();if(f)f()});
 $('mdNo').addEventListener('click',closeModal);
-function openPresModal(){const g=presGain();if(g<1){showModal(t_('Nytt verk'),t_('Du trenger mer inntekt i dette verket. Tjen <b>{0}</b> totalt for første ekspertisepoeng.',kr(PRES_NEED)),'OK',null);return}
+function openPresModal(){const g=presGain();if(g<1){showModal(t_('Nytt verk'),t_('Du trenger mer inntekt i dette verket. Tjen <b>{0}</b> totalt for første ekspertisepoeng.',kr(presNeed())),'OK',null);return}
  showModal(t_('Start nytt verk?'),t_('Du bygger et nytt stålverk fra bunnen. Du får <b>+{0} ekspertise</b> – all inntekt blir <b>×{1}</b> for alltid.<br>Penger, stasjoner og oppgraderinger nullstilles.',g,L1(1+.5*(S.pres.pts+g))),t_('Start nytt verk'),doPrestige)}
 
 /* ---------- KART: schematic of the whole line with measured flows (rolling averages) ---------- */
@@ -324,6 +325,7 @@ const PCOL={o2:'#bfe3ff',plate:'#aab2bc',pellet:'#9a5a46',h2:'#9fd8ff',dri:'#8c9
 const PNAME={o2:'Oksygen',plate:'Jernplater',pellet:'Pellets',h2:'Hydrogen',dri:'DRI (jernsvamp)',malm:'Malm',rajern:'Råjern (flytende)',pig:'Masseljern',skrap:'Skrap',stal:'Flytende stål',ingot:'Støpeblokk',billet:'Emne',rebar:'Armeringsstål',tcore:'Bråkjølt armering',coil:'Valstråd',mesh:'Armeringsnett',bent:'Bøyd armering',slag:'Slagg',ebar:'Endeløs armering',cage:'Armeringskurv'};
 /* value per tonne used for kr/min on the map: scrap 1,0 · liquid steel ~1,27 · products by the price ladder */
 const VALT=p=>({o2:o2Val(),plate:7,pellet:1.2,h2:20,dri:4,malm:1.5,rajern:6,skrap:7.5,stal:9.5,slag:PR.slag.p}[p]||PR[p].p)*BASEP()*gm();
+const MDIM={moon:1,ast:1,strip:1};
 const MEDG=[['malm','rj','malm'],['rj','ovn','rajern'],['rj','salg','pig'],['skrap','ovn','skrap'],['ovn','lf','stal'],['ovn','blokk','stal'],['ovn','strang','stal'],['lf','blokk','stal'],['lf','strang','stal'],['strang','gjv','billet'],['gjv','vv','billet'],['vv','tc','rebar'],['vv','stel','rebar'],['vv','kob','rebar'],['tc','kob','tcore'],['stel','nett','coil'],
  ['pel','dri','pellet'],['h2','dri','h2'],['dri','ovn','dri'],['dri','esf','dri'],['esf','ovn','rajern'],['esf','salg','slag'],
  ['moe','ovn','stal'],['moe','salg','o2'],['h2','pls','h2'],['pls','ovn','stal'],['ew','ovn','plate'],
@@ -331,7 +333,7 @@ const MEDG=[['malm','rj','malm'],['rj','ovn','rajern'],['rj','salg','pig'],['skr
 const mClosed=id=>!!MN[id].rj&&rjClosed()&&!rjGone()||!!MN[id].p4&&mbOn(id==='esf'?'esf':'dri');
 /* Phase 5: the old ironworks and the laid-down Phase 4 plants (except the H₂ plant, which comes back) leave the map from era 8;
    the Phase 5 plants show while they run or are being prepared (or are the next build) */
-const p5Run=id=>era()===({moe:8,pls:9,ew:10})[id];
+const p5Run=id=>id==='ew'?era()>=10:era()===({moe:8,pls:9})[id];
 const mHidden=id=>era()>=8&&(MN[id].rj||MN[id].sup||(id==='pel'||id==='dri'||id==='esf'))||!!MN[id].p5&&!mBuilt(id)&&!(nextBuild()&&nextBuild().z===id);
 function p5MapPos(){for(const id of['moe','pls','ew']){const o=MN[id];if(p5Run(id)){o.x=320;o.y=330}else{o.x=320;o.y=425}}}
 const mBuilt=id=>MN[id].p5?B_(MN[id].p5)&&!mbOn(MN[id].p5)&&mbSt(MN[id].p5)!=='gone':MN[id].p4?(id==='esf'?B_('esf'):B_('h2')):id==='endl'?lv('endless')>0&&stOn('endl'):id==='rob'?lv('robot')>0:id==='salg'||(mClosed(id)||MN[id].rj&&rjGone()?false:id==='malm'?true:MN[id].rj&&MN[id].sup?rjReq().indexOf(id)>=0||lv(id)>0:MN[id].sup?E_().req.indexOf(id)>=0||lv(id)>0:stOn(id==='blokk'?'blokk':id));
@@ -365,7 +367,7 @@ function renderMap(){if(!G.mapOn)return;const money=MMODE==='money',FN='font-fam
   h+=`<path d="${d}" fill="none" stroke="${RJ.lim===s?'#ff6b5a':'#7d8590'}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".85"/>`;if(on)h+=`<path class="flow" d="${d}" fill="none" stroke="#c9ced6" stroke-width="1.5" stroke-dasharray="2 14" stroke-linecap="round"/>`}
  for(const s of['kalk','o2','kull']){if(!mBuilt(s)||mHidden(s))continue;const A=MN[s],B=MN.ovn,off=(['kalk','o2','kull'].indexOf(s)-1)*18,d=`M${A.x},${A.y+16} C${A.x},${A.y+76} ${B.x+off},${B.y-87} ${B.x+off},${B.y-27}`,on=rate('s:'+s)>.01;
   h+=`<path d="${d}" fill="none" stroke="${F.lim===s?'#ff6b5a':'#7d8590'}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".85"/>`;if(on)h+=`<path class="flow" d="${d}" fill="none" stroke="#c9ced6" stroke-width="1.5" stroke-dasharray="2 14" stroke-linecap="round"/>`}
- for(const e of MEDG){if(!mBuilt(e[0])||!mBuilt(e[1])||mHidden(e[0])||mHidden(e[1]))continue;const v=edgeV(e);if(v<.005)continue;const val=e[1]==='salg'?rate('v:'+e[0]):v*VALT(e[2]);
+ for(const e of MEDG){if(!mBuilt(e[0])||!mBuilt(e[1])||mHidden(e[0])||mHidden(e[1]))continue;const v=edgeV(e);if(v<.005){/* the Moon base, the asteroid refinery and the strip line keep their links (dim) while they ship nothing: they come in batches */if(MDIM[e[0]]||e[1]==='strip')h+=`<path d="${mPath(e[0],e[1])}" fill="none" stroke="${PCOL[e[2]]||'#7d8590'}" stroke-width="2.5" stroke-opacity=".35" stroke-dasharray="6 6"/>`;continue}const val=e[1]==='salg'?rate('v:'+e[0]):v*VALT(e[2]);
   const w=money?2+min(16,Math.log10(1+val)*2.2):2+min(14,Math.sqrt(v)*1.1),col=money?'#ffcf33':PCOL[e[2]],d=mPath(e[0],e[1]);
   h+=`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${w+3}"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity=".88"/><path class="flow" d="${d}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="${max(1.4,w*.32)}" stroke-dasharray="2 14" stroke-linecap="round"/>`}
  const nb=nextBuild();
@@ -380,7 +382,7 @@ function renderMap(){if(!G.mapOn)return;const money=MMODE==='money',FN='font-fam
   h+=`<g class="node${sel?' sel':''}" data-id="${id}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${t_(o.n)}${bad?', '+t_('flaskehals'):''}">`;
   if(bad)h+=`<rect class="pulse" x="${x-5}" y="${y-5}" width="${w+10}" height="${hh+10}" rx="14" fill="none" stroke="#ff6b5a" stroke-width="2"/>`;
   h+=`<rect class="nb" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${sup?16:10}" fill="${fill}" stroke="${stc}" stroke-width="1.5"/>`;
-  if(o.sale)h+=`<text x="${o.x}" y="${o.y-14}" text-anchor="middle" fill="#f4f1ea" font-size="15" font-weight="800" ${FN}>${t_('SALG')}</text><text x="${o.x}" y="${o.y+6}" text-anchor="middle" fill="#a7adb7" font-size="10.5" ${FN}>${t_(B_('kai')?'bil · tog · kai':B_('tog')?'bil · tog':'lastebil')}</text><text x="${o.x}" y="${o.y+28}" text-anchor="middle" fill="#ffcf33" font-size="12" font-weight="800" ${FN}>${NO_()?fmt(income):'$'+fmt(income)}</text><text x="${o.x}" y="${o.y+43}" text-anchor="middle" fill="#a7adb7" font-size="10" ${FN}>${NO_()?'kr/min':t_('per min')}</text>`;
+  if(o.sale)h+=`<text x="${o.x}" y="${o.y-14}" text-anchor="middle" fill="#f4f1ea" font-size="15" font-weight="800" ${FN}>${t_('SALG')}</text><text x="${o.x}" y="${o.y+6}" text-anchor="middle" fill="#a7adb7" font-size="10.5" ${FN}>${t_(B_('mag')?'bil · tog · kai · maglev':B_('kai')?'bil · tog · kai':B_('tog')?'bil · tog':'lastebil')}</text><text x="${o.x}" y="${o.y+28}" text-anchor="middle" fill="#ffcf33" font-size="12" font-weight="800" ${FN}>${NO_()?fmt(income):'$'+fmt(income)}</text><text x="${o.x}" y="${o.y+43}" text-anchor="middle" fill="#a7adb7" font-size="10" ${FN}>${NO_()?'kr/min':t_('per min')}</text>`;
   else if(sup)h+=`<text x="${o.x}" y="${o.y-2}" text-anchor="middle" fill="#f4f1ea" font-size="11" font-weight="700" ${FN}>${t_(o.n)}</text><text x="${o.x}" y="${o.y+11}" text-anchor="middle" fill="${(o.rj?RJ.lim:F.lim)===id?'#ff6b5a':sc}" font-size="9" ${FN}>${lv(id)?stat:t_('ikke bygget')}</text>`;
   else{h+=`<text x="${o.x}" y="${o.y-8}" text-anchor="middle" fill="#f4f1ea" font-size="12" font-weight="700" ${FN}>${id==='rj'?t_('kart§'+RJE[rjEra()].k.replace('EL-RÅJERNSOVN','EL-RÅJERN')):id==='ovn'?t_('kart§'+E_().k.replace('-KONVERTER','').replace('-LYSBUEOVN',' EAF').replace('LYSBUEOVN','EAF').replace('-OVN','').replace('INDUKSJONSOVN','INDUKSJON')):t_(o.n)}</text><text x="${o.x}" y="${o.y+10}" text-anchor="middle" fill="${sc}" font-size="10.5" font-weight="600" ${FN}>${stat}</text>`;
    if(bad)h+=`<rect x="${o.x-40}" y="${y-11}" width="80" height="16" rx="5" fill="#ff6b5a"/><text x="${o.x}" y="${y+1}" text-anchor="middle" fill="#1a0b08" font-size="9.5" font-weight="800" ${FN}>${t_('FLASKEHALS')}</text>`;
@@ -454,16 +456,23 @@ $('mMoney').addEventListener('click',()=>{MMODE='money';$('mProd').setAttribute(
 /* ---------- the ending: once the 2050 plant is complete and has run for a while, a camera flight over the whole works
    tells the story from 1880 to 2050, then a card sums up the run and offers New Mill. It plays once per mill (S.endSeen)
    and can be watched again from the menu. The plant keeps running underneath; only the camera and the HUD are taken over. ---------- */
-const END={on:false,t:0,k:null,ei:-1,card:false,w0:0},END_DUR=30,END_ERA=2.55;
-const endDone=()=>S.ph>=BUILDS.length&&era()===10;
+const END={on:false,t:0,k:null,ei:-1,card:false,w0:0},END_DUR=40,END_ERA=2.6;
+/* Phase 6: the game ends in era 14 (the asteroid refinery, 2100) once every build is done */
+const endDone=()=>S.ph>=BUILDS.length&&era()===ERA.length-1;
 function endKeys(){const cx=(WW+WXL)/2,wAll=(WW-WXL)*1.04;
  return[{t:0,x:cam.x,y:cam.y,w:cssW/zoom},{t:4,x:-1150,y:1760,w:1500},{t:9,x:-1020,y:820,w:1600},{t:14,x:1150,y:950,w:1650},
-  {t:19,x:2650,y:560,w:1800},{t:24,x:3560,y:720,w:1600},{t:END_DUR,x:cx,y:null,w:wAll}]}
+  {t:18,x:2650,y:560,w:1800},{t:22,x:3560,y:720,w:1600},
+  /* Phase 6: each shot sits in the middle of its era's caption (era i is shown from i·END_ERA s; the shots used to run ~2.5 s
+     ahead: the Moon under 'Maglev freight'): the tank house (2050), the strip line (2060), the maglev terminal (2070),
+     the Moon base (2085) and the asteroid refinery (2100) */
+  {t:10.5*END_ERA,x:-1220,y:2170,w:1500},{t:11.5*END_ERA,x:150,y:2100,w:1700},{t:12.5*END_ERA,x:3000,y:2120,w:1700},{t:13.5*END_ERA,x:-250,y:2900,w:2100},{t:14.5*END_ERA,x:2950,y:2930,w:2000},{t:END_DUR,x:cx,y:null,w:wAll}]}
 function endCam(){const k=END.k;if(!k)return;let i=0;while(i<k.length-2&&END.t>=k[i+1].t)i++;const a=k[i],b=k[i+1];
  const u=clamp((END.t-a.t)/(b.t-a.t),0,1),e=u*u*(3-2*u),w=a.w*Math.pow(b.w/a.w,e);zoom=cssW/w;
  /* the last shot shows the whole works high in the picture, with the summary card under it */
  const vh=cssH/zoom,yEnd=WH/2+vh*.2,ay=a.y==null?yEnd:a.y,by=b.y==null?yEnd:b.y;
- cam.x=lerp(a.x,b.x,e);cam.y=lerp(ay,by,e)}
+ cam.x=lerp(a.x,b.x,e);cam.y=lerp(ay,by,e);
+ /* a tall (portrait) view never shows empty void under the world's bottom edge: the bottom stays just above the caption */
+ if(a.y!=null&&b.y!=null){cam.y=min(cam.y,WH-vh/2+150/zoom);/* nor a black strip left of the works (x < WXL) or right of WW */const vw=cssW/zoom;if(vw<WW-WXL)cam.x=clamp(cam.x,WXL+vw/2,WW-vw/2)}}
 const tons=v=>v>=1e6?dsep((v/1e6).toFixed(1))+' Mt':v>=1e4?Math.round(v/1e3)+' kt':Math.round(v)+' t';
 const dec2=v=>dsep(v.toFixed(2));
 function durTxt(s){const h=floor(s/3600),m=floor(s%3600/60);return h?t_('{0} t {1} min',h,m):t_('{0} min',m)}
@@ -472,8 +481,8 @@ function startEnding(){if(END.on)return;try{openMenu(false)}catch(e){}if(G.mapOn
  try{kitEv('ending',{min:Math.round((S.st.play||0)/60),works:(S.pres&&S.pres.n||0)+1})}catch(e){}
  try{const d=$('enDots');d.innerHTML='';for(let i=0;i<ERA.length;i++)d.appendChild(document.createElement('i'));
   $('enY').textContent=ERA[0].yr+' – '+ERA[ERA.length-1].yr;$('enT').textContent=t_('Verket er komplett');
-  $('enS').textContent=t_('170 år med stål – fra Bessemer til kald elektrolyse');$('enSkip').textContent=t_('Hopp over');
-  $('enCard').classList.remove('on');$('ending').classList.add('on');$('stage').classList.add('cine')}catch(e){}
+  $('enS').textContent=t_('220 år med stål – fra Bessemer til asteroidene');$('enSkip').textContent=t_('Hopp over');
+  $('enCard').classList.remove('on');$('ending').classList.remove('card');$('ending').classList.add('on');$('stage').classList.add('cine')}catch(e){}
  save()}
 function endShowCard(){if(END.card)return;END.card=true;try{
  const rows=[[t_('Spilletid'),durTxt(S.st.play||0)],[t_('Charger'),String(S.st.heats||S.heats||0)]];
@@ -481,11 +490,11 @@ function endShowCard(){if(END.card)return;END.card=true;try{
  rows.push([t_('Varer solgt'),String(S.st.sold||0)],[t_('Tjent totalt'),kr(S.life)],[t_('CO₂ per tonn stål'),dec2(CO2E[0])+' → '+dec2(co2t())+' t']);
  $('enRows').innerHTML=rows.map(r=>'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('');
  $('enCy').textContent=(S.pres&&S.pres.n?t_('Verk nr. {0}',S.pres.n+1)+' · ':'')+ERA[ERA.length-1].yr;$('enCt').textContent=t_('Ditt stålverk');
- const g=presGain();$('enCp').innerHTML=t_('Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050.')+'<br>'+
-  (g>0?t_('Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.',g,L1(1+.5*(S.pres.pts+g))):t_('Tjen {0} totalt for å starte et nytt verk.',kr(PRES_NEED)));
+ const g=presGain();$('enCp').innerHTML=t_('Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050. Nå kommer jernet fra Månen og asteroidene.')+'<br>'+
+  (g>0?t_('Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.',g,L1(1+.5*(S.pres.pts+g))):t_('Tjen {0} totalt for å starte et nytt verk.',kr(presNeed())));
  $('enKeep').textContent=t_('Fortsett');$('enNew').textContent=t_('Nytt verk');$('enNew').disabled=g<1;
- $('enSkip').style.visibility='hidden';$('enCard').classList.add('on')}catch(e){}}
-function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
+ $('enSkip').style.visibility='hidden';$('enCard').classList.add('on');$('ending').classList.add('card')}catch(e){}}
+function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on','card');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
 function endTick(dt){try{$('mEndRow').hidden=!S.endSeen}catch(e){}
  if(!END.on){if(endDone()&&!S.endSeen&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
    if(!busy){G.endW=(G.endW||0)+dt;if(G.endW>40)startEnding()}}return}

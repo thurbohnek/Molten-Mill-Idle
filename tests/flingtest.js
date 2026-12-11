@@ -33,7 +33,8 @@ await p.waitForTimeout(300);const z0=await st();await swipe(30,10,0);await p.wai
 ok(z1.f===0&&z1.x>zr.lo+5,'zoomed out (zoom '+zr.z.toFixed(2)+'): one 300 px swipe from the middle does not reach the edge ('+Math.round(z0.x)+' -> '+Math.round(z1.x)+', edge '+Math.round(zr.lo)+')');
 ok((z0.x-z1.x)*zr.z<300+box.w*.8,'and the glide is under one screen width ('+Math.round((z0.x-z1.x)*zr.z)+' px on screen)');
 /* the player cannot zoom out so far that the pads, prices and labels are left out (a tester at zoom ~0.27 saw none) */
-const zf=await p.evaluate(()=>{const W=window.__smelt;W.setUZ(.03);const z=W.zoom;W.setUZ(1);return z});ok(zf>=.499,'zooming out stops where pads and prices are still drawn (zoom '+zf.toFixed(2)+')');
+const zf=await p.evaluate(()=>{const W=window.__smelt;W.setUZ(.03);const z=W.zoom;W.setUZ(1);return z});ok(zf<.3,'the player can zoom out to see the whole works (zoom '+zf.toFixed(2)+')');
+const zd=await p.evaluate(async()=>{const W=window.__smelt;W.S.money=1e9;W.setUZ(.03);await new Promise(r=>setTimeout(r,400));const n=W.G.padDots;W.setUZ(1);return n});ok(zd>0,'zoomed far out, affordable pads show as coin markers ('+zd+')');
 /* a walk that starts while the worker is off-screen (his edge bubble shows) brings the camera back to him */
 await p.evaluate(()=>{const W=window.__smelt;W.setUZ(1);W.G.free=true;W.G.fling=null;W.cam.x=W.P.x+3000});await p.waitForTimeout(300);
 const w1=await p.evaluate(()=>{const W=window.__smelt,pin=!!W.G.pin,ok=W.goTo(W.P.x+30,W.P.y);return{pin,ok,free:W.G.free}});

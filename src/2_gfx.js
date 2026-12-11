@@ -109,7 +109,7 @@ function hazardBar(g,x,y,w,h){g.save();rr(g,x,y,w,h,2);g.clip();g.fillStyle='#15
 function parts(n,rate,seed,t,fn){for(let i=0;i<n;i++){const ph=t*rate+i/n,k=Math.floor(ph);fn(ph-k,hsh(seed+i*13.1+k*7.7),hsh(seed+i*3.3+k*1.9),i)}}
 function pathPts(g,p){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1])}
 /* pipe on supports, optional animated flow dashes */
-function pipe(g,p,w,col,t,o){o=o||{};g.lineJoin='round';g.lineCap=o.cap||'round';
+function pipe(g,p,w,col,t,o){if(FUT()&&FUTOK&&futPipe(g,p,w,col,t,o))return;o=o||{};g.lineJoin='round';g.lineCap=o.cap||'round';
   g.save();g.translate(1.5,2.5);pathPts(g,p);g.strokeStyle='rgba(0,0,0,.32)';g.lineWidth=w+2;g.stroke();g.restore();
   pathPts(g,p);g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=w+2;g.stroke();
   pathPts(g,p);g.strokeStyle=col;g.lineWidth=w;g.stroke();
@@ -120,7 +120,7 @@ function hose(g,x1,y1,cx,cy,x2,y2,w,col,t,flow){g.lineCap='round';const P=()=>{g
   P();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=w+2;g.stroke();P();g.strokeStyle=col;g.lineWidth=w;g.stroke();
   if(flow){g.setLineDash([2,5]);g.lineDashOffset=RM?0:-t*24;P();g.strokeStyle=flow;g.lineWidth=Math.max(1,w*.5);g.stroke();g.setLineDash([])}g.lineCap='butt'}
 /* conveyor belt in local frame (x along belt) */
-function belt(g,x1,y1,x2,y2,w,t,o){o=o||{};const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);g.save();g.translate(x1,y1);g.rotate(a);
+function belt(g,x1,y1,x2,y2,w,t,o){if(FUT()&&FUTOK&&futBelt(g,x1,y1,x2,y2,w,t,o))return;o=o||{};const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);g.save();g.translate(x1,y1);g.rotate(a);
   g.fillStyle='rgba(0,0,0,.3)';g.fillRect(2,-w/2+3,L,w+2);
   if(o.trestle){for(let s=10;s<L-4;s+=22){g.fillStyle='#262a30';g.fillRect(s,-w/2-5,3,w+10)}}
   g.fillStyle='#50555d';g.fillRect(0,-w/2-2,L,w+4);g.fillStyle='#202328';g.fillRect(0,-w/2,L,w);
@@ -128,7 +128,7 @@ function belt(g,x1,y1,x2,y2,w,t,o){o=o||{};const L=Math.hypot(x2-x1,y2-y1),a=Mat
   if(o.items)o.items(g,L,w,t);g.restore()}
 function rail(g,x0,x1,y,gauge){gauge=gauge||0;g.fillStyle='#2b2620';for(let x=x0;x<x1;x+=7)g.fillRect(x,y-gauge/2-4,3,gauge+8);g.fillStyle='#6d6358';g.fillRect(x0,y-gauge/2-1.5,x1-x0,2.2);if(gauge)g.fillRect(x0,y+gauge/2-.5,x1-x0,2.2)}
 function railV(g,x,y0,y1,gauge){g.fillStyle='#2b2620';for(let y=y0;y<y1;y+=7)g.fillRect(x-gauge/2-4,y,gauge+8,3);g.fillStyle='#6d6358';g.fillRect(x-gauge/2-1.5,y0,2.2,y1-y0);g.fillRect(x+gauge/2-.5,y0,2.2,y1-y0)}
-function fan(g,x,y,r,t,sp){g.fillStyle='#24272c';circ(g,x,y,r);g.fill();g.strokeStyle='#5b616a';g.lineWidth=1.2;circ(g,x,y,r);g.stroke();const a0=RM?0:t*(sp||6);g.fillStyle='#8a929c';for(let i=0;i<4;i++){g.save();g.translate(x,y);g.rotate(a0+i*PI/2);ell(g,r*.45,0,r*.42,r*.16);g.fill();g.restore()}g.fillStyle='#3a3f46';circ(g,x,y,r*.18);g.fill()}
+function fan(g,x,y,r,t,sp){if(FUT()&&FUTOK&&futFan(g,x,y,r,t,sp))return;g.fillStyle='#24272c';circ(g,x,y,r);g.fill();g.strokeStyle='#5b616a';g.lineWidth=1.2;circ(g,x,y,r);g.stroke();const a0=RM?0:t*(sp||6);g.fillStyle='#8a929c';for(let i=0;i<4;i++){g.save();g.translate(x,y);g.rotate(a0+i*PI/2);ell(g,r*.45,0,r*.42,r*.16);g.fill();g.restore()}g.fillStyle='#3a3f46';circ(g,x,y,r*.18);g.fill()}
 function pulse(t,P){P=P||.7;if(RM)return 0;const k=Math.floor(t/P),f=(t%P)/P;return k+ease(f/.35)}
 
 /* scrap chunk */
@@ -144,7 +144,7 @@ function pile(g,x,y,w,h,kind,s){shadow(g,x+w/2+3,y+h/2+4,w*.48,h*.46,.22);
 /* ================= equipment components ================= */
 /* Electric arc furnace, top-down. Local frame: transformer side = −x. Angles in local frame. */
 
-function ladle(g,x,y,r,t,o){o=o||{};shadow(g,x+r*.14,y+r*.22,r*1.08,r*.98,.35);g.save();g.translate(x,y);g.rotate(o.rot||0);
+function ladle(g,x,y,r,t,o){if(FUT()&&FUTOK&&futLadleSK(g,x,y,r,t,o))return;o=o||{};shadow(g,x+r*.14,y+r*.22,r*1.08,r*.98,.35);g.save();g.translate(x,y);g.rotate(o.rot||0);
   g.fillStyle='#4a4f56';g.fillRect(-r*1.2,-r*.13,r*.26,r*.26);g.fillRect(r*.94,-r*.13,r*.26,r*.26);g.fillStyle='#2a2d31';g.fillRect(-r*1.2,-r*.05,r*.1,r*.1);g.fillRect(r*1.1,-r*.05,r*.1,r*.1);
   g.fillStyle='#50555c';circ(g,0,0,r);g.fill();g.strokeStyle='#26292d';g.lineWidth=1.5;circ(g,0,0,r);g.stroke();
   g.fillStyle='#3a3030';circ(g,0,0,r*.86);g.fill();
@@ -268,7 +268,7 @@ function smFurnace(g,cx,cy,t,o){o=o||{};const W=170,H=210,x0=cx-W/2,y0=cy-H/2,he
   /* tap hole + short spout on the right side */
   box(g,x0+W-4,cy-10,26,20,'#7c4a3a','#2a1712',4);g.fillStyle=o.tapping?heat(.95):'#3a2018';g.fillRect(x0+W,cy-4,22,8);}
 /* ingot mould seen from above (skisse style): cast iron box, hot-top collar, cavity that glows when filled */
-function mould(g,x,y,S,fill,hot,o){o=o||{};shadow(g,x+3,y+4,S*1.05,S*.95,.35);box(g,x-S,y-S,S*2,S*2,'#3b3f46','#1c1e22',3);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x-S,y-S,S*2,S*.35);
+function mould(g,x,y,S,fill,hot,o){if(FUT()&&FUTOK&&futMould(g,x,y,S,fill,hot,o))return;o=o||{};shadow(g,x+3,y+4,S*1.05,S*.95,.35);box(g,x-S,y-S,S*2,S*2,'#3b3f46','#1c1e22',3);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x-S,y-S,S*2,S*.35);
   if(o.top!==false){g.fillStyle='#9b7b4f';g.fillRect(x-S*.7,y-S*.7,S*1.4,S*1.4);g.fillStyle='#7d613c';g.fillRect(x-S*.58,y-S*.58,S*1.16,S*1.16)}
   const iw=S*.95;g.fillStyle='#17120f';g.fillRect(x-iw/2,y-iw/2,iw,iw);
   if(fill>0){const q=iw*(.35+.65*fill);g.fillStyle=heat(clamp(hot,0,1)*.95);g.globalAlpha=.35+.65*fill;g.fillRect(x-q/2,y-q/2,q,q);g.globalAlpha=1}}
@@ -394,11 +394,19 @@ const FS=1,fc=document.createElement('canvas');fc.width=(WW-WX0)*FS;fc.height=WH
 const fc2=document.createElement('canvas');fc2.width=(OUTX-WX0)*FS;fc2.height=(WHMAX-WHM)*FS;
 /* which zone plot is next to be built (only that one is shown before it exists) */
 const nextBuild=()=>{const b=BUILDS[S.ph]||null;return b&&b.after&&!b.after()?null:b};/* Phase 5: a plot build waits for the era before it */
-const zoneShown=z=>(z.rj&&!rjGone())||(z.mbu&&mbOn(z.mbu))||zoneBuilt(z)||(nextBuild()&&ZN[nextBuild().z]===z)||(z.id==='gjv'||z.id==='vv')&&nextBuild()&&nextBuild().id==='vv'||(z.id==='salg2'&&nextBuild()&&nextBuild().id==='stel');
+const zoneShown=z=>(z.rj&&!rjGone())||zoneClr(z)/* a cleared site (5h) */||(z.mbu&&mbOn(z.mbu))||zoneBuilt(z)||(nextBuild()&&ZN[nextBuild().z]===z)||(z.id==='gjv'||z.id==='vv')&&nextBuild()&&nextBuild().id==='vv'||(z.id==='salg2'&&nextBuild()&&nextBuild().id==='stel');
 /* the goal banner floats over the top of the screen: a zone name under it slides down to just below it (PLB = banner in world units, set each frame) */
 let PLB=null;
-function zonePlate(z){const p=zonePlate0(z);if(PLB&&p.y<PLB.y&&PLB.y<z.y1-60&&p.x<PLB.x1&&p.x+plateW(p)>PLB.x0)p.y=PLB.y;return p}
-function zonePlate0(z){const nb=nextBuild(),built=zoneBuilt(z);let t=t_(z.n);if(z.id==='ovn')t=t_('STÅLVERK')+' · '+t_(E_().k);if(z.id==='rj')t=t_('RÅJERNSVERK')+' · '+t_(rjEra()?'EL-OVN':'MASOVN');
+/* The plate (and its status chip) only slides where the strip below the banner is free: sliding onto a pad row covered the
+   'MELT SHOP · …' plate with pad labels and hid the labels of the pads under the chip. The floor bake always uses zonePlate0
+   (the banner position at bake time used to be baked into the floor); a slid plate is drawn live by drawStatus, so it only slides
+   when the baked one is wholly under the banner (a half-hidden one peeking out above the slid copy looked like two plates). */
+function zonePlate(z){const p=zonePlate0(z);if(PLB&&p.y>=PLB.y0-2&&p.y+p.h<=PLB.y-4&&PLB.y<z.y1-60&&p.x<PLB.x1&&p.x+plateW(p)>PLB.x0&&plateFree(p.x,PLB.y,plateW(p)+190,p.h))p.y=PLB.y;return p}
+function plateFree(x,y,w,h){const ov=(a,b,c,d)=>x<a+c&&a<x+w&&y-4<b+d&&b<y+h+4;
+ for(const d of PADS){if(!(padMaks(d)||vis(d)))continue;const row=d.kind==='up'||d.kind==='hire',s=d.kind==='build'?34:row?24:30;if(ov(d.x-(row?37:60),d.y-s-(row?64:36),row?74:120,s*2+(row?64:36)))return false}
+ for(const q of SW)if(q.on()&&ov(q.x-38,q.y-24,76,44))return false;
+ return!ov(GAUGE.x-60,GAUGE.y-22,120,48)}
+function zonePlate0(z){if(zoneClr(z))return clrPlate(z);const nb=nextBuild(),built=zoneBuilt(z);let t=t_(z.n);if(z.id==='ovn')t=t_('STÅLVERK')+' · '+t_(E_().k);if(z.id==='rj')t=t_('RÅJERNSVERK')+' · '+t_(rjEra()?'EL-OVN':'MASOVN');
  if(z.rj&&rjClosed())return{t:t_(z.n)+' · '+t_('NEDLAGT'),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#6b7079'};
  if(z.mbu&&mbOn(z.mbu))return{t:t_('LAGT NED')+' · '+t_(z.n),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#8d96a3'};
  if(z.mbp){const u=MBK.find(k=>mbOn(k)&&S.mb[k].p===z.id);return{t:t_('LAGT NED')+' · '+(u?mbName(u).toUpperCase():''),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#8d96a3'}}
@@ -422,8 +430,10 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
  f.strokeStyle='rgba(0,0,0,.2)';f.lineWidth=1;f.beginPath();for(let x=24-48*34;x<WW;x+=48){f.moveTo(x+.5,0);f.lineTo(x+.5,WH)}for(let y=24;y<WH;y+=48){f.moveTo(0,y+.5);f.lineTo(WW,y+.5)}f.stroke();
  for(let i=0;i<620;i++){const x=WXL0+r()*(WW-WXL0),y=r()*WH,rad=3+r()*18;f.fillStyle=r()>.5?'rgba(0,0,0,.06)':'rgba(255,255,255,.025)';f.beginPath();f.arc(x,y,rad,0,TAU);f.fill()}
  if(WXL<WXL0){const r2=seeded(11);for(let i=0;i<110;i++){const x=WX0+r2()*(WXL0-WX0),y=r2()*WH,rad=3+r2()*18;f.fillStyle=r2()>.5?'rgba(0,0,0,.06)':'rgba(255,255,255,.025)';f.beginPath();f.arc(x,y,rad,0,TAU);f.fill()}}
+ if(FUT())futFloor(f,oy);/* the future look (5e) */
  /* zones: tinted floor + dashed border (plates are drawn on top later) */
- for(const z of ZONES){if(!zoneShown(z))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
+ flowSync();const KO=clrKO();/* (5h) the flow line's route, and where a cleared site's trees must not stand */
+ for(const z of ZONES){if(!zoneShown(z))continue;if(zoneClr(z)){clrBake(f,z,KO);continue}if(FUT()&&futZoneBake(f,z))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
   f.fillStyle=z.rj&&rjClosed()?'rgba(0,0,0,.16)':built?rgba(z.col,z.sup?.08:.075):'rgba(0,0,0,.12)';SK.rr(f,z.x0,z.y0,w,h,16);f.fill();
   f.setLineDash(built?[10,7]:[6,8]);f.strokeStyle=built?rgba(z.col,.7):z.rj?'rgba(244,241,234,.18)':'rgba(244,241,234,.28)';f.lineWidth=2;SK.rr(f,z.x0+1,z.y0+1,w-2,h-2,16);f.stroke();f.setLineDash([])}
  /* scrap yards (bays with low walls) */
@@ -441,10 +451,10 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
   if(cl){f.fillStyle='rgba(55,60,68,.55)';f.fillRect(-340,POS.torpA-16,POS.torpX1+410,54)}}}
   else{f.fillStyle='rgba(0,0,0,.22)';f.fillRect(20,CSG.y-34,CSG.xf-20,68);f.fillStyle='rgba(0,0,0,.18)';SK.rr(f,SLAGP.x-60,SLAGP.y-50,120,104,10);f.fill()}}
  /* Phase 4: pellet yard bed, the siding the pellet trains come in on, the furnace platform and slag bay of the ESF */
- if(B_('h2')){const Y=P4G.yard;f.fillStyle='#2e3238';SK.rr(f,Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40,10);f.fill();f.strokeStyle='#1b1e23';f.lineWidth=5;f.strokeRect(Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40);
+ if(B_('h2')&&mbSt('dri')!=='gone'){const Y=P4G.yard;f.fillStyle='#2e3238';SK.rr(f,Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40,10);f.fill();f.strokeStyle='#1b1e23';f.lineWidth=5;f.strokeRect(Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40);
   const ty=P4G.rail;f.fillStyle='#2b2826';f.fillRect(WX0+10,ty-20,-1270-WX0,40);for(let x=WX0+14;x<-1272;x+=16){f.fillStyle='#4a3f36';f.fillRect(x,ty-17,7,34)}f.fillStyle=C.rail;f.fillRect(WX0+10,ty-11,-1270-WX0,4);f.fillRect(WX0+10,ty+7,-1270-WX0,4);
   f.fillStyle='rgba(0,0,0,.18)';f.beginPath();f.arc(P4G.shaft.x,P4G.shaft.y,P4G.shaft.R+30,0,TAU);f.fill()}
- if(B_('esf')){const E=ESFG;f.fillStyle='rgba(0,0,0,.2)';SK.rr(f,E.x0-110,E.y0-30,E.x1-E.x0+150,E.trafo.y+E.trafo.h+16-(E.y0-30),14);f.fill()}
+ if(B_('esf')&&mbSt('esf')!=='gone'){const E=ESFG;f.fillStyle='rgba(0,0,0,.2)';SK.rr(f,E.x0-110,E.y0-30,E.x1-E.x0+150,E.trafo.y+E.trafo.h+16-(E.y0-30),14);f.fill()}
  /* Phase 5: the transfer line (up the corridor, then along the old torpedo tracks) and the plots' foundations */
  if(era()>=8)p5Floor(f);
  /* crane rails */
@@ -479,14 +489,16 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
  if(B_('stel')){const p=POS.truck2;f.fillStyle='#2c3036';f.fillRect(p.x-140,p.y-46,300,92);f.fillStyle=hazPat(f);f.fillRect(p.x-144,p.y-46,7,92)}
  /* utlasting: rails along the top, quay + water in the bottom-right corner */
  if(zoneShown(ZN.utlast)){const ry=POS.railY,rx=ZN.utlast.x0+10;f.fillStyle='#2b2826';f.fillRect(rx,ry-26,WW-rx,52);for(let x=rx+4;x<WW;x+=18){f.fillStyle='#4a3f36';f.fillRect(x,ry-23,8,46)}f.fillStyle=C.rail;f.fillRect(rx,ry-14,WW-rx,5);f.fillRect(rx,ry+10,WW-rx,5);f.fillStyle='#8d8579';f.fillRect(rx,ry-14,WW-rx,1.5);f.fillRect(rx,ry+10,WW-rx,1.5)}
- {const qy=QY,wg=f.createLinearGradient(0,qy,0,WH);wg.addColorStop(0,C.water2);wg.addColorStop(1,C.water);f.fillStyle=wg;f.fillRect(QX,qy,WW-QX,WH-qy);
+ {const qy=QY,wg=f.createLinearGradient(0,qy,0,min(WH,WHM))/* the baked sea ends at WHM: its colour there must be C.water, where the band's sea (5g) starts – it showed a seam */;wg.addColorStop(0,C.water2);wg.addColorStop(1,C.water);f.fillStyle=wg;f.fillRect(QX,qy,WW-QX,WH-qy);
   f.fillStyle=hazPat(f);f.fillRect(QX,qy-8,WW-QX,8);f.fillStyle='#22262c';for(let x=QX+50;x<WW;x+=140){f.fillRect(x,qy-20,14,12)}
   f.strokeStyle='rgba(255,255,255,.08)';f.lineWidth=2;for(let i=0;i<22;i++){const x=QX+10+r()*(WW-QX-40),y=qy+20+r()*(WH-qy-30);f.beginPath();f.moveTo(x,y);f.quadraticCurveTo(x+12,y-4,x+24,y);f.stroke()}}
  /* border */
  f.fillStyle='#1d2026';if(WXL>WX0)f.fillRect(WX0,0,WXL-WX0,WH);f.fillRect(WXL,0,WW-WXL,10);f.fillRect(WXL,0,10,WH);f.fillRect(WXL,WH-10,QX-WXL,10);f.fillRect(WW-10,0,10,QY);
- if(WH>WHM){f.fillRect(OUTX,WHM-10,QX-OUTX,10);f.fillRect(OUTX-10,WHM-10,10,WH-WHM+10)}/* the L-shaped edge of the Phase 5 column */
+ if(WH>WHM&&!bandOn()){f.fillRect(OUTX,WHM-10,QX-OUTX,10);f.fillRect(OUTX-10,WHM-10,10,WH-WHM+10)}/* the L-shaped edge of the Phase 5 column (Phase 6: the band below is open) */
+ if(FUT())futFloorTop(f);
+ flowBake(f);/* (5h) the material flow line: painted on the floor, under every machine, pad and name plate */
  /* zone name plates */
- f.textBaseline='middle';for(const z of ZONES){if(!zoneShown(z))continue;const p=zonePlate(z),w=plateW(p,f);SK.box(f,p.x,p.y,w,p.h,p.col,null,10);f.font=`800 11px ${FONT}`;f.textAlign='center';f.fillStyle='#111';f.fillText(p.t,p.x+w/2,p.y+p.h/2+.5)}
+ f.textBaseline='middle';for(const z of ZONES){if(!zoneShown(z))continue;const p=zonePlate0(z),w=plateW(p,f);SK.box(f,p.x,p.y,w,p.h,p.col,null,10);f.font=`800 11px ${FONT}`;f.textAlign='center';f.fillStyle='#111';f.fillText(p.t,p.x+w/2,p.y+p.h/2+.5)}
 }
 
 /* Phase 5 floor: sleepers + rails of tracks A and B (vertical in the corridor, then east to the melt shop), buffer stops at the

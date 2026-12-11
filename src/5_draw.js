@@ -3,7 +3,7 @@ let VX0=0,VY0=0,VX1=0,VY1=0;
 const inView=(x,y,r)=>x+r>VX0&&x-r<VX1&&y+r>VY0&&y-r<VY1;
 const stackSp=n=>n>18?max(3.2,126/n):7;
 const g=ctx;
-function drawWorker(a,vest,helmet,cap){const x=a.x,y=a.y,bob=a.moving?Math.abs(Math.sin(a.walk))*2:0,sw=a.moving?Math.sin(a.walk)*4:0;
+function drawWorker(a,vest,helmet,cap){if(FUT()&&futWorker(a,vest,helmet,cap))return;const x=a.x,y=a.y,bob=a.moving?Math.abs(Math.sin(a.walk))*2:0,sw=a.moving?Math.sin(a.walk)*4:0;
  shadow(x,y+3,14,7,.35);
  ctx.fillStyle='#262a33';rr(x-8,y-6+sw*.6,6,11,3);ctx.fill();rr(x+2,y-6-sw*.6,6,11,3);ctx.fill();
  ctx.fillStyle=mix(vest,'#000000',.25);rr(x-11,y-21-bob,22,19,8);ctx.fill();
@@ -20,13 +20,13 @@ function drawWorker(a,vest,helmet,cap){const x=a.x,y=a.y,bob=a.moving?Math.abs(M
 /* a static text label on the floor: drawn in the label pass, so it is never drawn under the HUD or across another label */
 function labFix(k,t,x,y,fs,col,wt){wt=wt||800;ctx.font=`${wt} ${fs}px ${FONT}`;const w=ctx.measureText(t).width+8,h=fs*1.2+4;LBL.push({k,x:x-w/2,y:y-h/2,w,h,pr:1,ax:null,fix:1,f:(lx,ly)=>txt(t,lx+w/2,ly+h/2,fs,col,wt,'center',3)})}
 /* floor rings (drop / sale / station inputs) */
-function padRing(x,y,r,label,glow,fill,col){if(!inView(x,y,r+10))return;ctx.fillStyle='rgba(0,0,0,.3)';circ(x+2,y+4,r);ctx.fill();ctx.fillStyle=col||HZ;circ(x,y,r);ctx.fill();ctx.fillStyle=glow?mix('#20242c',C.molten,glow):'#20242c';circ(x,y,r-7);ctx.fill();
+function padRing(x,y,r,label,glow,fill,col){if(FUT()&&futPad(x,y,r,label,glow,fill,col))return;if(!inView(x,y,r+10))return;ctx.fillStyle='rgba(0,0,0,.3)';circ(x+2,y+4,r);ctx.fill();ctx.fillStyle=col||HZ;circ(x,y,r);ctx.fill();ctx.fillStyle=glow?mix('#20242c',C.molten,glow):'#20242c';circ(x,y,r-7);ctx.fill();
  if(fill!=null){ctx.save();circ(x,y,r-7);ctx.clip();ctx.fillStyle=rgba(fill>=1?C.good:fill<.25?C.danger:C.hazard,.35);const h=(r-7)*2*clamp(fill,0,1);ctx.fillRect(x-r,y+r-7-h,2*r,h);ctx.restore()}
  txt(label,x,y+1,label.length>5?(label.length>8?8.5:10.5):13,glow?'#fff':col?C.ui:C.hazard,800);LOBS.push({x:x-r,y:y-r,w:2*r,h:2*r,ring:1})}
 /* ---- scrap yards: pile size follows the tonnes lying there ---- */
 /* the scrap pile is cached per yard and only redrawn when its size changes noticeably */
 const YC={};
-function drawYard(s){if(!s.open()||!inView(s.x,s.y,170))return;const n=min(170,Math.round(yardT(s)*(s.kind==='ore'?1.6:2.2))),q=n<20?n:Math.round(n/6)*6;
+function drawYard(s){if(FUT()&&s.kind!=='ore'&&futYard(s))return;if(!s.open()||!inView(s.x,s.y,170))return;const n=min(170,Math.round(yardT(s)*(s.kind==='ore'?1.6:2.2))),q=n<20?n:Math.round(n/6)*6;
  let c=YC[s.id];if(!c){c=YC[s.id]={cv:document.createElement('canvas'),n:-1};c.cv.width=440;c.cv.height=520}
  if(c.n!==q){c.n=q;const f=c.cv.getContext('2d');f.setTransform(2,0,0,2,0,0);f.clearRect(0,0,220,260);const ox=110,oy=130;SK.shadow(f,ox+4,oy+6,82*min(1,.35+q/170),104*min(1,.35+q/170),.25);
   for(let i=0;i<q;i++){const a=hsh(i*2.1+s.x)*TAU,r=Math.sqrt(hsh(i*5.3+s.y))*min(1,.4+q/150),px=ox+Math.cos(a)*80*r,py=oy+Math.sin(a)*106*r,cc=hsh(i*1.7);if(s.kind==='ore'){f.fillStyle=cc>.6?'#4a3a36':cc>.3?'#6b3d33':'#5a4440';SK.circ(f,px,py,3+cc*2.5);f.fill();f.fillStyle='rgba(255,210,190,.18)';SK.circ(f,px-1,py-1,1.2);f.fill()}else SK.chunk(f,px,py,4+cc*6,hsh(i*3.1),SK.SCRAPC[floor(cc*4.99)%5])}}
@@ -79,7 +79,7 @@ function drawFurnace(){const x=F.x,y=F.y;if(!inView(x,y,260))return;const e=era(
  if(ET()==='sm'){SK.smFurnace(g,x,y,T,{heat:clamp(.25+.75*F.bath/fcap(),0,1),door:F.ch?F.smDoor:-1,tapping:F.state==='tapping'&&F.tapT>.6,fire:F.state!=='tapping'});return}
  g.save();g.translate(x,y);g.rotate(tl*.25);SK.eaf(g,0,0,92,T,ROT,furnOpts());g.restore()}
 /* supply plants (blue zone) and the pipes / belt that feed the furnace; flow animates with real use */
-function drawSupply(){if(!inView(800,170,360))return;const u=s=>supCap(s)>0?clamp(rate('s:'+s)/(supCap(s)*60),0,1):0;const lim=F.lim;
+function drawSupply(){if(!inView(800,170,360))return;if(FUT()&&futSupply())return;const u=s=>supCap(s)>0?clamp(rate('s:'+s)/(supCap(s)*60),0,1):0;const lim=F.lim;
  const sp=s=>16+50*u(s);
  /* lime / dolomite: day silos → weigh hoppers → inclined belt to the roof 5th hole */
  if(lv('kalk')){const cols=['#e9e4d6','#c9a98a','#e9e4d6'];const n=min(3,1+floor(lv('kalk')/6));for(let i=0;i<3;i++){const sx=948+i*36;if(i<n){SK.silo(g,sx,86,15,cols[i]);SK.box(g,sx-7,106,14,11,'#3b4048','#17191c',2);g.fillStyle=u('kalk')>.02?'#5fd38d':'#565d67';g.fillRect(sx-4,109,8,3)}}
@@ -127,7 +127,7 @@ function drawLadle(L){if(!inView(L.x,L.y,60))return;const f=L.sm>0?clamp(L.steel
  const sc=L.state==='carried'?1.12:1;SK.ladle(g,L.x,L.y,26*sc,T,{fill:L.steel>.01?max(.15,f):0,eye:L.state==='lf'||L.state==='cast',rot:L.arm!=null&&L.state!=='carried'?armA(L.arm)-PI/2:0});
  if(L.steel>.05&&L.state!=='filling'){const t=tf(L.steel)+' t';ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+8;LBL.push({k:'L'+L.i,x:L.x-w/2,y:L.y-50,w,h:16,pr:0,f:(lx,ly)=>txt(t,lx+w/2,ly+8,11,C.moltenhi,800,'center',3)})}}
 /* ---- the ladle car: a low rail car with a hydraulic table, four wheels on the 40 px gauge, a cable reel and a beacon ---- */
-function drawLadleCar(){if(!carOn())return;const x=CAR.x,y=POS.tap.y,mv=Math.abs(CAR.v)>4,rot=CAR.rot/7,on=mv&&(RM||Math.sin(T*14)>0);
+function drawLadleCar(){if(!carOn())return;if(FUT()&&futLadleCar())return;const x=CAR.x,y=POS.tap.y,mv=Math.abs(CAR.v)>4,rot=CAR.rot/7,on=mv&&(RM||Math.sin(T*14)>0);
  /* warning lights at the walkway crossing flash while the car moves */
  if(inView(POS.rail.w1,y,60))for(const wy of[y-36,y+36]){const wx=POS.rail.w1+6;g.fillStyle='#22252b';SK.circ(g,wx,wy,5);g.fill();g.fillStyle=on?'#ff4a2a':'#5a2018';SK.circ(g,wx,wy,3.2);g.fill()}
  if(!inView(x,y,90))return;
@@ -142,7 +142,7 @@ function drawLadleCar(){if(!carOn())return;const x=CAR.x,y=POS.tap.y,mv=Math.abs
  /* cable reel on the west end, beacon on the east end (flashes while the car moves) */
  g.fillStyle='#22252b';SK.circ(g,x-37,y+10,5.5);g.fill();g.strokeStyle='#e0a83a';g.lineWidth=1.4;SK.circ(g,x-37,y+10,3.6);g.stroke();
  g.fillStyle=on?'#ffb020':'#6a4a12';SK.circ(g,x+37,y-10,3.6);g.fill();if(on&&!RM){g.fillStyle='rgba(255,176,32,.25)';SK.circ(g,x+37,y-10,8);g.fill()}}
-function drawLF(){if(!B_('lf')||!inView(POS.lf.x,POS.lf.y,200))return;const cx=POS.lf.x,cy=POS.lf.y,L=LADLES.find(l=>l.state==='lf'),R=44;
+function drawLF(){if(!B_('lf')||!inView(POS.lf.x,POS.lf.y,200))return;if(FUT()&&futLF())return;const cx=POS.lf.x,cy=POS.lf.y,L=LADLES.find(l=>l.state==='lf'),R=44;
  if(!carOn())SK.rail(g,cx-70,cx+70,cy,40);
  /* alloy bins → weigh hopper → chute into the roof */
  const bins=['#8a8f99','#c9ced6','#6f747c','#2b2b2e','#dfe3e8','#b8b0a0'];const nb=2+min(4,floor(lv('lfq')/3));for(let i=0;i<nb;i++)SK.box(g,cx-70+i*24,POS.bins.y-26,20,20,bins[i],'rgba(0,0,0,.5)',2);
@@ -157,7 +157,7 @@ function drawLF(){if(!B_('lf')||!inView(POS.lf.x,POS.lf.y,200))return;const cx=P
  for(let i=0;i<2;i++){const x=cx+R+14+i*26,y=cy-R-8;g.fillStyle='#2a2d33';SK.circ(g,x,y,11);g.fill();g.strokeStyle='#8b939e';g.lineWidth=1;for(let k=1;k<3;k++){SK.circ(g,x,y,k*4);g.stroke()}const a=RM?0:T*(L?3:0)+i;SK.line(g,x,y,x+Math.cos(a)*10,y+Math.sin(a)*10,'#f5c518',1.5)}}
 /* ---- blokkstøping: bottom plate with up to 12 moulds around the trumpet, runners under the plate ---- */
 const MOULD=[];{const xs=[-88,-50,50,88],ys=[-52,0,52];for(const y of ys)for(const x of xs)MOULD.push([x,y])}MOULD.sort((a,b)=>hyp(a[0],a[1])-hyp(b[0],b[1]));
-function drawPit(){const p=POS.pit;if(!inView(p.x,p.y,200))return;const PW_=240,PH=168,x0=p.x-PW_/2,y0=p.y-PH/2;
+function drawPit(){if(FUT()&&futPit())return;const p=POS.pit;if(!inView(p.x,p.y,200))return;const PW_=240,PH=168,x0=p.x-PW_/2,y0=p.y-PH/2;
  SK.shadow(g,p.x+4,p.y+6,PW_*.52,PH*.52,.3);SK.box(g,x0,y0,PW_,PH,'#565b62','#2a2d31',6);g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;for(let x=x0+14;x<x0+PW_;x+=22){g.beginPath();g.moveTo(x,y0+3);g.lineTo(x,y0+PH-3);g.stroke()}
  const st=PIT.state,n=PIT.n,pour=st==='pour',f=PIT.fill,pt=pitTimes(),solidK=st==='solid'?PIT.t/pt.solid:st==='strip'?1:0;
  const hotK=st==='pour'?1:st==='solid'?1-solidK*.5:st==='strip'?.5-.3*min(1,PIT.t/pt.strip):0,lift=st==='strip'?ease(min(1,PIT.t/(pt.strip*.7))):0;
@@ -172,7 +172,7 @@ function drawPit(){const p=POS.pit;if(!inView(p.x,p.y,200))return;const PW_=240,
  if(st==='prep'){const k=PIT.t/PIT.dur;txt(t_(PIT.kanal?'Kanalstein klar':'Murer kanaler …'),p.x,y0+PH+12,10,C.ui,700,'center',3);g.fillStyle='#262a32';g.fillRect(p.x-30,y0+PH+20,60,4);g.fillStyle=C.hazard;g.fillRect(p.x-30,y0+PH+20,60*k,4)}
  if(st==='strip'){const k=lift;g.fillStyle='#3a3f47';g.fillRect(x0-10,y0-20-k*30,PW_+20,10);g.fillStyle=C.hazard;g.fillRect(x0-10,y0-20-k*30,PW_+20,3)}
  if(PIT.state==='idle'&&LADLES.some(l=>l.state==='pit')&&S.kok.slots<1)txt(t_('Mangler kokiller!'),p.x,y0+PH+12,11,C.danger,800,'center',3)}
-function drawKok(){const p=POS.koklag;if(inView(p.x,p.y,90)){SK.box(g,p.x-60,p.y-30,120,64,'#3a3e45','#16181c',5);const nr=min(S.kok.ready,12),cool=S.kok.cool,nc=min(cool.length,6);
+function drawKok(){if(FUT()&&futKok())return;const p=POS.koklag;if(inView(p.x,p.y,90)){SK.box(g,p.x-60,p.y-30,120,64,'#3a3e45','#16181c',5);const nr=min(S.kok.ready,12),cool=S.kok.cool,nc=min(cool.length,6);
   for(let i=0;i<nr;i++)SK.mould(g,p.x-46+(i%6)*18.4,p.y-16+floor(i/6)*18,7.5,0,0,{top:false});
   for(let i=0;i<nc;i++)SK.mould(g,p.x-46+(i%6)*18.4,p.y+20,7.5,.8,clamp(cool[i]/coolT(),0,1)*.7,{top:false});
   labFix('koklag',t_('KOKILLER · {0} klare',S.kok.ready)+(cool.length?' · '+t_('{0} kjøles',cool.length):''),p.x,p.y-42,9.5,C.ui)}
@@ -233,7 +233,7 @@ function drawShroudPark(){const on=LADLES.some(l=>l.state==='cast')&&CAST.rf>=1,
  SK.shadow(g,x+2,y+3,8,7,.3);g.fillStyle='#2a2d31';circ(x,y,6);g.fill();g.fillStyle='#c79a1e';circ(x,y,3);g.fill();
  if(on){SK.line(g,x,y,x+12,y-10,'#1d1f23',4);SK.line(g,x,y,x+12,y-10,'#c79a1e',2);return}
  SK.line(g,x,y,x-9,y-7,'#1d1f23',4);SK.line(g,x,y,x-9,y-7,'#c79a1e',2);/* parked shroud in the manipulator fork, collar up */g.lineCap='round';SK.line(g,x-11,y-8,x-15,y+14,'#3a3e45',8);SK.line(g,x-11,y-8,x-15,y+14,'#cfc6b4',5);g.lineCap='butt';g.fillStyle='#6b7079';circ(x-11,y-8,4);g.fill();g.fillStyle='#2a2d31';circ(x-11,y-8,2);g.fill()}
-function drawCaster(){if(!B_('strang')||!inView(1540,830,320))return;const n=nStr(),flow=CAST.flow,cx=CUTX(),v=castV(),nOn=flow?min(n,CAST.nOn||n):n,osc=RM?0:Math.sin((CAST.pos||0)*TAU*2.2);/* strands move with the controlled casting speed (CAST.pos); closed strands stand still */
+function drawCaster(){if(FUT()&&futCaster())return;if(!B_('strang')||!inView(1540,830,320))return;const n=nStr(),flow=CAST.flow,cx=CUTX(),v=castV(),nOn=flow?min(n,CAST.nOn||n):n,osc=RM?0:Math.sin((CAST.pos||0)*TAU*2.2);/* strands move with the controlled casting speed (CAST.pos); closed strands stand still */
  /* floor: run-out table bed, spray chamber pit, cooling bed */
  g.fillStyle='#1d2025';g.fillRect(1488,TD.y0-6,52,TD.y1-TD.y0+12);
  g.fillStyle='#2a2d33';g.fillRect(1568,TD.y0+2,84,TD.y1-TD.y0-4);
@@ -287,7 +287,7 @@ function drawCaster(){if(!B_('strang')||!inView(1540,830,320))return;const n=nSt
  drawCastTech(n,nOn)}
 /* ---- downstream stations ---- */
 function nodeQ(id){const n=NODE[id];return n.in.length+(n.cur?1:0)}
-function drawGjv(){if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return;const x0=2035,x1=2275,y0=520,h=160,walk=lv('bjelke')>0,fl=i=>RM?.7:.5+.5*Math.sin(T*9+i*1.7),busy=!!NODE.gjv.cur;
+function drawGjv(){if(FUT()&&futGjv())return;if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return;const x0=2035,x1=2275,y0=520,h=160,walk=lv('bjelke')>0,fl=i=>RM?.7:.5+.5*Math.sin(T*9+i*1.7),busy=!!NODE.gjv.cur;
  SK.shadow(g,(x0+x1)/2+4,y0+h/2+5,(x1-x0)/2+6,h/2+4,.3);SK.box(g,x0-6,y0-6,x1-x0+12,h+12,'#5a5f66','#1c1e22',5);SK.box(g,x0,y0,x1-x0,h,'#2a1d18',null,3);
  for(let i=0;i<10;i++){const bx=x0+12+i*24;[y0-3,y0+h+3].forEach(by=>{g.fillStyle=`rgba(255,${120+80*fl(i)|0},40,${busy?.5+.4*fl(i+2):.25})`;SK.circ(g,bx,by,2.4);g.fill()})}
  const q=min(14,nodeQ('gjv')),n=NODE.gjv,pp=n.cur?n.p:0;
@@ -296,7 +296,7 @@ function drawGjv(){if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return;const x
  if(!walk&&q){const rx=x0-40+pp*8;SK.box(g,rx,y0+h/2-8,30,16,'#4a5058','#111',2)}
  const sp=RM?.6:max(0,Math.sin(T*3));if(busy)SK.parts(8,2.5,y0,T,(f,a)=>{g.fillStyle=`rgba(160,210,255,${.7*(1-f)*sp})`;SK.circ(g,x1+8+f*14,y0+h/2+(a-.5)*30*f,1.5);g.fill()})}
 const STANDS=[[2330,'H'],[2366,'V'],[2402,'H'],[2448,'V'],[2484,'H'],[2540,'H'],[2576,'V'],[2612,'H']];
-function drawVV(){if(!B_('vv')||!inView(2600,600,320))return;const y=600,n=NODE.vv,busy=!!n.cur,loop=RM?12:12+6*Math.sin(T*2.2);
+function drawVV(){if(FUT()&&futVV())return;if(!B_('vv')||!inView(2600,600,320))return;const y=600,n=NODE.vv,busy=!!n.cur,loop=RM?12:12+6*Math.sin(T*2.2);
  g.fillStyle='#2a2d33';g.fillRect(2310,y-10,320,20);
  if(busy){g.lineCap='round';const xs=[2296].concat(STANDS.map(a=>a[0])).concat([2640]);for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1],w=max(1.6,7-i*.7);g.beginPath();g.moveTo(a,y);if(a===2484){g.lineTo(2498,y);g.bezierCurveTo(2508,y,2510,y+loop,2512,y+loop);g.bezierCurveTo(2522,y+loop,2526,y,2540,y)}else g.lineTo(b,y);g.strokeStyle=SK.heat(.84-i*.01);g.lineWidth=w;g.stroke()}g.lineCap='butt'}
  STANDS.forEach(([x,k])=>{if(k==='H'){SK.line(g,x,y+30,x,y+52,'#5b616a',3);SK.box(g,x-11,y+50,22,20,'#3d4756','#14171c',3)}else{SK.line(g,x,y-30,x,y-52,'#5b616a',3);SK.box(g,x-11,y-70,22,20,'#3d4756','#14171c',3)}
@@ -305,26 +305,26 @@ function drawVV(){if(!B_('vv')||!inView(2600,600,320))return;const y=600,n=NODE.
  SK.box(g,2650,420,236,362,'#2e3238','#15171a',4);for(let x=2662;x<2880;x+=18){g.fillStyle='#4b5058';g.fillRect(x,424,3,354)}
  const fl=rate('o:vv'),P=1.2,st=RM||fl<.01?0:T/P,f=st-floor(st),lift=f<.4?ease(f/.4):1,nb=min(18,Math.round(Math.sqrt(fl)*3)+(busy?3:0));
  for(let r=0;r<nb;r++){const yy=770-(r+lift)*19;if(yy<430)continue;g.fillStyle=SK.heat(clamp(.7-r*.04,.1,1));g.fillRect(2656,yy-1.6,224,3.2)}}
-function drawTC(){if(!B_('tc')||!inView(POS.tc.x,POS.tc.y,160))return;const y=600,busy=!!NODE.tc.cur;
+function drawTC(){if(FUT()&&futTC())return;if(!B_('tc')||!inView(POS.tc.x,POS.tc.y,160))return;const y=600,busy=!!NODE.tc.cur;
  if(busy)for(let x=2930;x<3126;x+=2){const k=x<2960?.8:x<3060?lerp(.8,.12,clamp((x-2960)/30,0,1)):lerp(.12,.42,clamp((x-3060)/60,0,1));g.fillStyle=SK.heat(k);g.fillRect(x,y-3,2.4,6)}
  SK.shadow(g,3010,y+6,70,30,.3);SK.box(g,2950,y-26,120,52,'#3d4756','#14171c',5);g.fillStyle='rgba(58,143,208,.5)';g.fillRect(2954,y-22,112,44);
  for(let i=0;i<8;i++)for(let j=0;j<2;j++){g.fillStyle='#9cc8ff';SK.circ(g,2962+i*14,y-14+j*28,2.2);g.fill()}
  if(busy)SK.parts(14,.35,6,T,(f,a)=>{g.fillStyle=`rgba(230,236,242,${.36*(1-f)})`;SK.circ(g,2960+a*100-f*20,y-30-f*42,5+f*12);g.fill()})}
-function drawStel(){if(!B_('stel')||!inView(POS.stel.x+150,150,360))return;const y=150,busy=!!NODE.stel.cur;
+function drawStel(){if(FUT()&&futStel())return;if(!B_('stel')||!inView(POS.stel.x+150,150,360))return;const y=150,busy=!!NODE.stel.cur;
  g.fillStyle=busy?SK.heat(.8):'#3a2018';g.fillRect(2622,y-2,60,4);SK.box(g,2630,y-16,48,32,'#3d4756','#14171c',4);for(let i=0;i<6;i++){g.strokeStyle='#8b939e';g.lineWidth=2;g.beginPath();g.moveTo(2636+i*7,y-10);g.lineTo(2640+i*7,y+10);g.stroke()}
  g.fillStyle=busy?SK.heat(.7):'#3a2018';g.fillRect(2678,y-1.5,70,3);SK.box(g,2690,y-12,44,24,'#2f5f8a','#14171c',4);g.fillStyle='rgba(160,210,255,.4)';g.fillRect(2694,y-8,36,16);
  SK.box(g,2800,y-40,200,80,'#2a2d33','#111',4);for(let i=0;i<5;i++)SK.fan(g,2822+i*40,y,12,T,lv('stelmor')?12:6);
  g.save();g.beginPath();g.rect(2802,y-40,196,80);g.clip();if(busy){const off=RM?0:(T*14)%5;for(let i=-2;i<42;i++){const x=2800+i*5+off;const k=clamp(.62-(x-2800)/200*.55,.08,1);g.strokeStyle=SK.heat(k);g.lineWidth=1.6;SK.ell(g,x,y,22,34,0);g.stroke()}}g.restore();
  SK.shadow(g,2774,y+4,22,22,.3);g.fillStyle='#4a5058';SK.circ(g,2772,y,21);g.fill();const a0=RM?0:T*14*(busy?1:0);g.strokeStyle=busy?SK.heat(.75):'#5a3a2a';g.lineWidth=2.4;g.beginPath();for(let s=0;s<=1;s+=.04){const a=a0+s*TAU*1.5,r=4+s*14;s?g.lineTo(2772+Math.cos(a)*r,y+Math.sin(a)*r):g.moveTo(2772+Math.cos(a)*r,y+Math.sin(a)*r)}g.stroke();
  g.fillStyle='#3a3f46';SK.circ(g,3040,y,22);g.fill();g.strokeStyle='#8b939e';g.lineWidth=1.5;SK.circ(g,3040,y,22);g.stroke()}
-function drawNett(){if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return;const busy=!!NODE.nett.cur,P=.9,st=RM?.5:T/P,f=st-floor(st),adv=busy?(f<.35?ease(f/.35):1):0,step=16,off=busy?(floor(st)%1000+adv)*step:0;
+function drawNett(){if(FUT()&&futNett())return;if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return;const busy=!!NODE.nett.cur,P=.9,st=RM?.5:T/P,f=st-floor(st),adv=busy?(f<.35?ease(f/.35):1):0,step=16,off=busy?(floor(st)%1000+adv)*step:0;
  const ys=[];for(let i=0;i<8;i++)ys.push(120+i*14);
  SK.coilTop(g,3196,140,15,'#8a7a6a');SK.coilTop(g,3196,196,15,'#8a7a6a');
  SK.box(g,3222,110,20,110,'#3b4048','#111',3);ys.forEach(y=>{g.fillStyle='#a7774f';g.fillRect(3242,y-1,170,2)});
  for(let x=3330+(off%step);x<3412;x+=step){g.fillStyle='#b98a62';g.fillRect(x-1,ys[0]-6,2,ys[7]-ys[0]+12)}
  SK.shadow(g,3320,168,12,64,.3);SK.box(g,3310,96,20,150,'#4a5058','#1d2024',3);SK.hazardBar(g,3310,96,20,5);
  const fl=busy&&f>.4&&f<.8;ys.forEach(y=>{SK.box(g,3312,y-4,16,8,'#2a2d33','#111',2);if(fl){const gr=g.createRadialGradient(3320,y,0,3320,y,8);gr.addColorStop(0,'rgba(235,245,255,.98)');gr.addColorStop(1,'rgba(120,170,255,0)');g.fillStyle=gr;SK.circ(g,3320,y,8);g.fill()}})}
-function drawKob(){if(!B_('kob')||!inView(POS.kob.x,POS.kob.y,200))return;const busy=!!NODE.kob.cur;
+function drawKob(){if(FUT()&&futKob())return;if(!B_('kob')||!inView(POS.kob.x,POS.kob.y,200))return;const busy=!!NODE.kob.cur;
  g.fillStyle='#2a2d33';g.fillRect(3262,880,156,24);g.fillStyle='rgba(255,255,255,.07)';for(let x=3264;x<3418;x+=8)g.fillRect(x,880,3,24);
  for(let i=0;i<2;i++){const x=3300+i*80,y=960;SK.shadow(g,x+3,y+4,24,22,.3);g.fillStyle='#4a5058';SK.circ(g,x,y,22);g.fill();g.strokeStyle='#22262b';g.lineWidth=2;SK.circ(g,x,y,22);g.stroke();
   const a=busy?NODE.kob.p*PI/2*(i?-1:1):0;g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#c9ced6';SK.circ(g,14,0,4);g.fill();g.restore();g.fillStyle='#2a2d33';SK.circ(g,x,y,6);g.fill();
@@ -380,7 +380,7 @@ function drawCowpers(){if(rjEra()){/* electric furnace: three single-phase trans
  SK.pipe(g,[[-150,330],[-150,176],[-480,176]],5,'#55595f',T);
  if(n)SK.pipe(g,[[-490,226],[-214,226],[-214,470],[-262,486]],9,'#7a5a4a',T,{flow:on?'#ffb070':null,speed:30});
  for(let i=0;i<4;i++){const x=-470+i*70;if(i<n)SK2.cowper(g,x,240,T,i===act,on)}}
-function drawRJ(){if(rjGone()||!inView(-368,570,560))return;const cl=rjClosed(),run=rjRun(),el=rjEra();
+function drawRJ(){if(rjGone()||!inView(-368,570,560))return;if(FUT()&&futRJ())return;const cl=rjClosed(),run=rjRun(),el=rjEra();
  drawOreTrain();drawCoke();drawCowpers();
  /* dust catcher + downcomer */
  SK2.cyl(g,-150,426,24,0,110,'#55595f','#9aa2ac',28);SK2.cap(g,-150,426-112*OK,22,'#6a7078');
@@ -427,11 +427,11 @@ function mbSprite(u){const G2=mbGeo(u),M=MBU[u],z=G2.z,W2=z.x1-z.x0,H2=z.y1-z.y0
  q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(70,74,82,.55)';q.fillRect(0,0,c.width,c.height);q.fillStyle='rgba(12,14,18,.35)';q.fillRect(0,0,c.width,c.height);q.globalCompositeOperation='source-over';
  /* hazard tape across the access + a stencil on the floor */
  return c}
-function drawMB(){for(const u of MBK){if(!mbOn(u)||u==='rj')continue;const G2=mbGeo(u);if(!G2)continue;const z=G2.z;if(!inView((z.x0+z.x1)/2,(z.y0+z.y1)/2,260))continue;
+function drawMB(){if(FUT()&&futMB())return;for(const u of MBK){if(!mbOn(u)||u==='rj')continue;const G2=mbGeo(u);if(!G2)continue;const z=G2.z;if(!inView((z.x0+z.x1)/2,(z.y0+z.y1)/2,260))continue;
   if(!MBC[u])continue;try{ctx.drawImage(MBC[u],z.x0,z.y0,z.x1-z.x0,z.y1-z.y0)}catch(e){}
   /* stencil + chain: mothballed */const t=t_('LAGT NED');txt(t,G2.cx,G2.cy+(MBU[u].kind==='sm'?112:116),12,'rgba(244,241,234,.42)',800,'center');LOBS.push({x:G2.cx-50,y:G2.cy+104,w:100,h:22})}}
 /* ---- the control room (arc-furnace eras): a glazed room by the ladle bay with a mimic wall and the furnace, ladle-crane and caster desks ---- */
-function drawCR(){if(!AUTO())return;const b=CRB;if(!inView((b.x0+b.x1)/2,(b.y0+b.y1)/2,200))return;
+function drawCR(){if(!AUTO())return;if(FUT()&&futCR())return;const b=CRB;if(!inView((b.x0+b.x1)/2,(b.y0+b.y1)/2,200))return;
  ctx.fillStyle='rgba(20,30,40,.75)';rr(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,12);ctx.fill();ctx.strokeStyle='rgba(127,224,255,.55)';ctx.lineWidth=2;rr(b.x0+1,b.y0+1,b.x1-b.x0-2,b.y1-b.y0-2,12);ctx.stroke();
  /* the mimic wall: the plant as a lit diagram */
  const wx=b.x0+10,wy=b.y0,ww=b.x1-b.x0-20;ctx.fillStyle='#0d1117';rr(wx,wy,ww,18,4);ctx.fill();
@@ -443,14 +443,14 @@ function drawCR(){if(!AUTO())return;const b=CRB;if(!inView((b.x0+b.x1)/2,(b.y0+b
  /* whoever holds a desk gets a ring */
  for(const d of ctlDesks()){if((d.crane&&G.crane===d.crane)||G.ctl===d.id){const hw=max(24,(seatsAt(d.id==='furnace'?'ovn':'strang')*SEAT+20)/2);ctx.strokeStyle=rgba(C.good,.9);ctx.lineWidth=2.5;rr(d.x-hw,d.y-14,2*hw,42,8);ctx.stroke()}}}
 /* ---- automatic transport car (driverless): flat deck, beacon, the load on top ---- */
-function drawAGV(h){const x=h.x,y=h.y,a=hyp(h.vx,h.vy)>8?Math.atan2(h.vy,h.vx):(h.ang||0);h.ang=a;
+function drawAGV(h){if(FUT()&&futAGV(h))return;const x=h.x,y=h.y,a=hyp(h.vx,h.vy)>8?Math.atan2(h.vy,h.vx):(h.ang||0);h.ang=a;
  shadow(x+2,y+6,22,9,.3);ctx.save();ctx.translate(x,y-4);ctx.rotate(a);
  ctx.fillStyle='#e0b020';rr(-20,-11,40,22,5);ctx.fill();ctx.fillStyle='#3a3f46';rr(-16,-8,32,16,3);ctx.fill();ctx.fillStyle='#16181c';for(const[px,py]of[[-14,-12],[10,-12],[-14,10],[10,10]])ctx.fillRect(px,py,6,3);
  ctx.fillStyle='#111';ctx.fillRect(14,-9,4,18);ctx.restore();
  const n=min(h.stack.length,6);for(let i=0;i<n;i++)drawItem(h.stack[i],x,y-8-i*4,.75);
  const bl=RM?1:(Math.sin(T*8+h.gi)>0?1:.25);ctx.fillStyle=rgba('#ffb030',bl);circ(x,y-16-n*4,2.6);ctx.fill()}
 /* ---- cranes ---- */
-function drawCraneBridge(c){if(!c.built())return;const d=c.d,x=c.x,y=c.y;if(!inView(x,(d.y0+d.y1)/2,(d.y1-d.y0)/2+40))return;const man=G.crane===c.id;
+function drawCraneBridge(c){if(!c.built())return;if(FUT()&&futCrane(c))return;const d=c.d,x=c.x,y=c.y;if(!inView(x,(d.y0+d.y1)/2,(d.y1-d.y0)/2+40))return;const man=G.crane===c.id;
  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x-4,d.y0,18,d.y1-d.y0);
  const big=c.id==='skrap'&&CS(),hl=1-c.h,my=y+6+10*hl,mr=c.id==='ose'?10:big?13+3*c.h:9+2.5*c.h;
  if(c.id!=='ose'){SK.shadow(g,x+3+5*c.h,my+4+6*c.h,mr*1.1,mr*.75,.35);SK.line(g,x-3,y,x-3,my,'#15161a',1.3);SK.line(g,x+3,y,x+3,my,'#15161a',1.3);
@@ -465,18 +465,18 @@ function drawCraneBridge(c){if(!c.built())return;const d=c.d,x=c.x,y=c.y;if(!inV
  SK.box(g,x-13,y-11,26,18,'#c79a1e','#5a4510',3);g.fillStyle='#55595f';g.fillRect(x-9,y-7,18,6);
  if(man){g.strokeStyle=C.hazard;g.lineWidth=2;g.setLineDash([5,4]);g.lineDashOffset=-T*20;SK.circ(g,x,y,34);g.stroke();g.setLineDash([]);const j=c.job;if(j){const t=c.state==='toPick'||c.state==='idle'?j.from:j.to;if(t){g.strokeStyle='rgba(245,197,24,.8)';g.lineWidth=2;SK.circ(g,t.x,t.y,26+Math.sin(T*6)*3);g.stroke()}}}}
 /* ---- vehicles ---- */
-function drawTruckV(cx,cy,v,kind){const o=v.off;g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
+function drawTruckV(cx,cy,v,kind){if(FUT()&&futTruckV(cx,cy,v))return;const o=v.off;g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
  SK.box(g,-40,-110,80,170,'#5a5f66','#3a3d42',6);g.strokeStyle='#2c2f35';g.lineWidth=3;g.strokeRect(-34,-104,68,158);SK.box(g,-38,62,76,46,C.truck,mix(C.truck,'#000000',.4),8);g.fillStyle='#9fd0ff';g.fillRect(-30,92,60,8);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/2),c=i%2;SK.billetBar(g,-30+c*32,-96+r*24,28,8,.06)}g.restore()}
-function drawTruckH(cx,cy,v){const o=v.off;g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
+function drawTruckH(cx,cy,v){if(FUT()&&futTruckH(cx,cy,v))return;const o=v.off;g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
  SK.box(g,-150,-36,240,72,'#5a5f66','#3a3d42',6);SK.box(g,94,-34,54,68,C.truck,mix(C.truck,'#000000',.4),8);g.fillStyle='#9fd0ff';g.fillRect(132,-26,8,52);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/4),c=i%4;SK.bundle(g,-140+c*56,-28+r*20,50,3,[.2,.5,.8],C.rebar)}g.restore()}
-function drawTrain(){if(!B_('tog')||!inView(QX+300,POS.railY,700))return;const v=VEH.tog,y=POS.railY;g.save();g.beginPath();g.rect(0,y-80,WW,160);g.clip();g.translate(v.off,0);g.globalAlpha=1-clamp(v.off/1400,0,.6);
+function drawTrain(){if(FUT()&&futTrain())return;if(!B_('tog')||!inView(QX+300,POS.railY,700))return;const v=VEH.tog,y=POS.railY;g.save();g.beginPath();g.rect(0,y-80,WW,160);g.clip();g.translate(v.off,0);g.globalAlpha=1-clamp(v.off/1400,0,.6);
  const lx=3900;SK.box(g,lx,y-24,110,48,'#c0392b','#7d241b',6);g.fillStyle='#1d2026';g.fillRect(lx+64,y-20,36,40);g.fillStyle='#9fd0ff';g.fillRect(lx+68,y-16,28,8);
  const ld=v.drive?v.cap:v.load;for(let w=0;w<3;w++){const wx=lx-132-w*132;SK.box(g,wx,y-22,120,44,'#5a5f66','#3a3d42',4);for(let i=0;i<8;i++){if(w*8+i>=ld)break;SK.bundle(g,wx+8,y-18+i*4.6,104,1,[.2,.5,.8],C.rebar)}}g.restore()}
 /* the feeder truck at the shipping yard: in from the east edge, parks beside the train (or above the quay), lifts the bundles over, drives out */
 const FEEDP={tog:{x:4090,y:404,tx:3828,ty:300},kai:{x:4090,y:786,tx:3900,ty:1010}};
-function drawFeeder(){if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!inView(p.x,p.y,500))return;const t=FEED.t,tOut=feedEnd()-FEED_OUT;
+function drawFeeder(){if(FUT()&&futFeeder())return;if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!p||!inView(p.x,p.y,500))return;const t=FEED.t,tOut=feedEnd()-FEED_OUT;
  const dx=t<FEED_IN?(1-ease(t/FEED_IN))*360:t>tOut?ease((t-tOut)/FEED_OUT)*360:0,left=FEED.cap-FEED.n;
  g.save();g.beginPath();g.rect(QX,0,WW-QX,WH);g.clip();const out=t>tOut;g.translate(p.x+dx+(out?60:0),p.y);if(!out)g.scale(-1,1);/* cab first: west in, turned round and east out */
  SK.shadow(g,0,40,150,14,.3);SK.box(g,-150,-36,240,72,'#5a5f66','#3a3d42',6);SK.box(g,94,-34,54,68,C.truck,mix(C.truck,'#000000',.4),8);g.fillStyle='#9fd0ff';g.fillRect(132,-26,8,52);
@@ -484,7 +484,14 @@ function drawFeeder(){if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!inView(p.x,p
  /* the bundle in the air */
  if(t>=FEED_IN&&FEED.n<FEED.cap){const f=clamp(((t-FEED_IN)%FEED_STEP)/FEED_STEP,0,1),e=ease(f),x=lerp(p.x-40,p.tx,e),y=lerp(p.y-10,p.ty,e)-Math.sin(PI*e)*70;
   g.save();g.translate(x,y);SK.bundle(g,-26,-5,52,3,[.2,.5,.8],C.rebar);g.restore()}}
-function drawShip(){if(!B_('kai')||!inView(QX+400,QY+150,500))return;const v=VEH.kai,bob=RM?0:Math.sin(T*.9)*1.2;g.save();g.beginPath();g.rect(QX,QY,WW-QX,WH-QY);g.clip();g.translate(QX+60+v.off,QY+120+bob);
+/* zoomed far out (below PLAY_ZMIN the pads, prices and labels would be pixel noise): every pad the player can pay for
+   now shows as a pulsing coin marker of fixed screen size, so the overview never looks like there is nothing to do */
+function drawPadDots(){const r=7/zoom,pu=RM?1:.75+.25*Math.sin(T*4);let n=0;
+ for(const d of PADS){if(d.x<-9000||!vis(d)||!payable(d))continue;let c;try{c=cost(d)}catch(e){continue}if(!(c<=S.money+.01)||!inView(d.x,d.y,r*3))continue;n++;
+  ctx.fillStyle='rgba(255,214,0,'+(.25*pu)+')';circ(d.x,d.y,r*2.2*pu);ctx.fill();ctx.fillStyle='#ffd600';circ(d.x,d.y,r);ctx.fill();
+  ctx.strokeStyle='#5a4500';ctx.lineWidth=r*.22;ctx.stroke();ctx.fillStyle='#3a2c00';ctx.font='900 '+(r*1.25)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',d.x,d.y+r*.05)}
+ G.padDots=n;if(!G.zoHint&&G.mode==='play'){G.zoHint=1;toast(t_('Zoom inn for å se og kjøpe oppgraderinger'))}}
+function drawShip(){if(FUT()&&futShip())return;if(!B_('kai')||!inView(QX+400,QY+150,500))return;const v=VEH.kai,bob=RM?0:Math.sin(T*.9)*1.2;g.save();g.beginPath();g.rect(QX,QY,WW-QX,WH-QY);g.clip();g.translate(QX+60+v.off,QY+120+bob);
  SK.shadow(g,330,40,320,30,.35);g.fillStyle=C.ship;SK.rr(g,0,0,620,120,46);g.fill();g.fillStyle='#b9bec5';SK.rr(g,8,8,604,104,40);g.fill();
  const ld=v.drive?v.cap:v.load;for(let h=0;h<5;h++){const hx=60+h*96;SK.box(g,hx,22,84,76,'#2a2d33','#111',3);for(let i=0;i<8;i++){if(h*8+i>=ld)break;SK.bundle(g,hx+6,28+i*8,72,2,[.2,.5,.8],C.rebar)}}
  SK.box(g,560,20,40,80,'#e9edf2','#555',4);g.restore()}
@@ -551,14 +558,14 @@ function icon(d,x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle=C.hazard;ctx.st
   default:ctx.beginPath();ctx.moveTo(-8,4);ctx.lineTo(0,-6);ctx.lineTo(8,4);ctx.stroke()}}ctx.restore()}
 /* operator desks: idle helpers whose route is covered by a crane / conveyor work here; the tapper has his own desk by TAPP */
 const TAPPER={x:TAPDESK.x,y:TAPDESK.y-24,vx:0,stack:[],moving:false,walk:0};
-function desk(x,y,lab,on,arm,n){if(!inView(x,y,80))return;const hw=max(19,((n||1)*SEAT+12)/2);shadow(x+2,y+9,hw+3,6,.3);ctx.fillStyle='#2b2f37';rr(x-hw,y-8,2*hw,18,4);ctx.fill();ctx.fillStyle='#454b55';rr(x-hw,y-10,2*hw,6,3);ctx.fill();
+function desk(x,y,lab,on,arm,n){if(FUT()&&futDesk(x,y,lab,on,arm,n))return;if(!inView(x,y,80))return;const hw=max(19,((n||1)*SEAT+12)/2);shadow(x+2,y+9,hw+3,6,.3);ctx.fillStyle='#2b2f37';rr(x-hw,y-8,2*hw,18,4);ctx.fill();ctx.fillStyle='#454b55';rr(x-hw,y-10,2*hw,6,3);ctx.fill();
  const gl=on?(RM?.8:.6+.25*Math.sin(T*3.1+x)):.25,ns=max(1,n||1);
  /* one screen per seat */for(let i=0;i<ns;i++){const sx=x+(i-(ns-1)/2)*SEAT;ctx.fillStyle=rgba('#7fe0ff',gl);ctx.fillRect(sx-8,y-6,11,8);ctx.fillStyle=rgba(on?'#5fd38d':'#7d8590',on?.9:.5);ctx.fillRect(sx+4,y-6,5,3)}
  ctx.fillStyle=rgba('#ffcf33',on&&!RM&&Math.sin(T*7+x)>0?.95:.35);circ(x+hw-5,y+3,2);ctx.fill();
  if(arm!=null){ctx.strokeStyle='#c9ced6';ctx.lineWidth=2.5;ctx.lineCap='round';const a=-PI/2+arm*.9,ax=x+hw-5;ctx.beginPath();ctx.moveTo(ax,y-4);ctx.lineTo(ax+Math.cos(a)*12,y-4+Math.sin(a)*12);ctx.stroke();ctx.fillStyle='#e84d3a';circ(ax+Math.cos(a)*12,y-4+Math.sin(a)*12,2.6);ctx.fill();ctx.lineCap='butt'}
  txt(lab,x,y+17,7.5,C.uidim,800,'center',2);LOBS.push({x:x-hw-3,y:y-12,w:2*hw+6,h:34})}
 /* an operator in his chair, seen from behind, facing the screens on the desk */
-function drawSeated(h,col){const x=h.x,y=h.y;shadow(x,y+5,10,5,.3);
+function drawSeated(h,col){if(FUT()&&futSeated(h,col))return;const x=h.x,y=h.y;shadow(x,y+5,10,5,.3);
  ctx.fillStyle='#1d2026';rr(x-9,y-4,18,12,4);ctx.fill();/* chair */ctx.fillStyle='#3a3f46';rr(x-8,y-3,16,4,2);ctx.fill();
  ctx.fillStyle=mix(col,'#000000',.2);rr(x-8,y-10,16,13,6);ctx.fill();/* back */ctx.fillStyle='#e9eef2';ctx.fillRect(x-6,y-6,12,2);
  const tw=RM?0:Math.sin(T*6+h.gi*1.7);ctx.fillStyle=col;rr(x-10,y-3+tw*.6,5,6,2);ctx.fill();rr(x+5,y-3-tw*.6,5,6,2);ctx.fill();/* hands on the desk */
@@ -582,9 +589,12 @@ function chipLayout(z,txt0){const p=zonePlate(z),pw=plateW(p),x=p.x+pw+6,y=p.y;
   if(clear){let f2=10.5;ctx.font=`800 ${f2}px ${FONT}`;while(ctx.measureText(t).width+24>uR-ux&&f2>9){f2-=.5;ctx.font=`800 ${f2}px ${FONT}`}if(ctx.measureText(t).width+24<=uR-ux)return{x:ux,y:uy,w:ctx.measureText(t).width+24,h:20,t,fs:f2};ctx.font=`800 ${fs}px ${FONT}`}
   t=t.replace(/ \(.*\)$/,'');while(t.length>6&&ctx.measureText(t+'…').width+24>R-x)t=t.slice(0,-1);if(t!==txt0&&!txt0.startsWith(t+' ('))t+='…'}
  return{x,y,w:ctx.measureText(t).width+24,h:20,t,fs}}
-function drawStatus(){for(const z of ZONES){if(!zoneBuilt(z)||!inView(z.x0+120,z.y0+20,160))continue;const p=zonePlate(z),pw=plateW(p);LOBS.push({x:p.x,y:p.y,w:pw,h:p.h});
+function drawStatus(){for(const z of ZONES){if(!zoneShown(z)||!inView(z.x0+120,z.y0+20,160))continue;const p=zonePlate(z),pw=plateW(p);LOBS.push({x:p.x,y:p.y,w:pw,h:p.h});
+  /* slid below the goal banner (zonePlate): the plate is drawn live here, the baked one stays under the banner */
+  if(PLB&&p.y===PLB.y&&p.y!==z.y0+12){SK.box(ctx,p.x,p.y,pw,p.h,p.col,null,10);txt(p.t,p.x+pw/2,p.y+p.h/2+.5,11,'#111',800)}
+  if(!zoneBuilt(z))continue;
   const s=status(z.id);if(!s||!s.lv||!s.t)continue;const col=s.lv===2?C.danger:C.hazard,L=chipLayout(z,s.t),x=L.x,y=L.y,w=L.w,t=L.t,fs=L.fs;
-  const a=s.lv===2&&!RM?.8+.2*Math.sin(T*5):1;ctx.globalAlpha=a;ctx.fillStyle='rgba(16,19,26,.92)';rr(x,y,w,20,10);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.5;rr(x+.5,y+.5,w-1,19,10);ctx.stroke();ctx.fillStyle=col;circ(x+10,y+10,4);ctx.fill();txt(t,x+16,y+10.5,fs,col,800,'left');ctx.globalAlpha=1;LOBS.push({x,y,w,h:20})}}
+  /* a red chip pulses its frame and dot only: a fading dark chip turned a washed-out grey on the light floor of the future eras */const a=s.lv===2&&!RM?.6+.4*Math.sin(T*5):1;ctx.fillStyle='rgba(16,19,26,.94)';rr(x,y,w,20,10);ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=1.5;rr(x+.5,y+.5,w-1,19,10);ctx.stroke();ctx.fillStyle=col;circ(x+10,y+10,4);ctx.fill();ctx.globalAlpha=1;txt(t,x+16,y+10.5,fs,col,800,'left');LOBS.push({x,y,w,h:20})}}
 const GAUGE={x:966,y:356};
 function drawGauge(){const x=GAUGE.x,y=GAUGE.y,cap=fcap();if(!inView(x,y,80))return;ctx.fillStyle='rgba(14,17,23,.92)';rr(x-60,y-22,120,48,10);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;rr(x-60,y-22,120,48,10);ctx.stroke();LOBS.push({x:x-60,y:y-22,w:120,h:48});
  const tc=F.temp>=1600?C.moltenhi:F.temp>=1560?C.molten:C.ui;txt(Math.round(F.temp/5)*5+' °C'/* 5 °C steps: the number does not flicker every frame */,x,y-6,15,tc,800);
@@ -596,7 +606,7 @@ function drawGauge(){const x=GAUGE.x,y=GAUGE.y,cap=fcap();if(!inView(x,y,80))ret
    if two still intersect, push the later one up above it. Greedy in a fixed order, so it never jitters. ---- */
 const LBL=[],LOFF={},LOBS=[];
 function drawLabels(){const vx0=cam.x-cssW/2/zoom,vx1=cam.x+cssW/2/zoom,m=6/zoom,G2=3,done=LOBS.slice();
- const vy0=cam.y-cssH/2/zoom,vy1=cam.y+cssH/2/zoom;if(HUDM.top>0)done.push({x:vx0-400,y:vy0-4000,w:vx1-vx0+800,h:4000+HUDM.top/zoom,hud:1});if(HUDM.bot>0)done.push({x:vx0-400,y:vy1-HUDM.bot/zoom,w:vx1-vx0+800,h:4000,hud:1});
+ const vy0=cam.y-cssH/2/zoom,vy1=cam.y+cssH/2/zoom;if(HUDM.top>0)done.push({x:vx0-400,y:vy0-4000,w:vx1-vx0+800,h:4000+HUDM.top/zoom,hud:1});if(HUDM.bot>0)done.push({x:vx0-400,y:vy1-HUDM.bot/zoom,w:vx1-vx0+800,h:4000,hud:1});{const cr=ctLabelRect();if(cr)done.push(cr)}/* contract card beside the goal bar */
  for(const L of LBL)L.e=L.ax!=null&&(L.ax<vx0||L.ax>vx1)?1:0;
  LBL.sort((a,b)=>a.e-b.e||b.pr-a.pr||a.y-b.y||a.x-b.x);
  let rg=false;/* moving tonnage labels (pr 0: ladles, torpedo cars) also keep off the floor rings */
@@ -634,7 +644,7 @@ function drawGoPath(){const g=G.go;if(!g||g.crane)return;const a=G.crane?CRm[G.c
 /* a tiny QR code: the digital product passport on a bundle */
 function qrTag(x,y,s){s=s||6;g.fillStyle='#f4f1ea';g.fillRect(x-s/2-1,y-s/2-1,s+2,s+2);g.fillStyle='#14161a';const k=s/3;for(let i=0;i<3;i++)for(let j=0;j<3;j++)if((i*7+j*3+i*j)%3!==1)g.fillRect(x-s/2+i*k,y-s/2+j*k,k,k)}
 /* an industrial robot seen from above: base, upper arm, forearm, tool. a1/a2 = joint angles; tool 'grip' | 'weld' | 'grind' */
-function robotArm(x,y,a1,a2,L1_,L2_,col,tool,on){SK.shadow(g,x+3,y+4,12,10,.3);g.fillStyle='#2a2d33';circ(x,y,11);g.fill();g.fillStyle=col;circ(x,y,8);g.fill();
+function robotArm(x,y,a1,a2,L1_,L2_,col,tool,on){if(FUT()&&FUTOK)return futRobotArm(x,y,a1,a2,L1_,L2_,col,tool,on);SK.shadow(g,x+3,y+4,12,10,.3);g.fillStyle='#2a2d33';circ(x,y,11);g.fill();g.fillStyle=col;circ(x,y,8);g.fill();
  const ex=x+Math.cos(a1)*L1_,ey=y+Math.sin(a1)*L1_,tx=ex+Math.cos(a1+a2)*L2_,ty=ey+Math.sin(a1+a2)*L2_;g.lineCap='round';
  SK.line(g,x,y,ex,ey,'#1d1f23',8);SK.line(g,x,y,ex,ey,col,5.5);SK.line(g,ex,ey,tx,ty,'#1d1f23',6);SK.line(g,ex,ey,tx,ty,mix(col,'#ffffff',.25),3.8);g.lineCap='butt';
  g.fillStyle='#2a2d33';circ(ex,ey,4.2);g.fill();g.fillStyle='#8b939e';circ(ex,ey,2);g.fill();
@@ -644,7 +654,7 @@ function robotArm(x,y,a1,a2,L1_,L2_,col,tool,on){SK.shadow(g,x+3,y+4,12,10,.3);g
  return[tx,ty]}
 /* a dashed outline where equipment can be bought (nothing built yet) */
 function siteBox(x,y,w,h){g.save();g.setLineDash([5,5]);g.strokeStyle='rgba(244,241,234,.18)';g.lineWidth=1.5;SK.rr(g,x,y,w,h,6);g.stroke();g.restore()}
-function cabinet(x,y,w,h,top){SK.shadow(g,x+w/2+3,y+h/2+4,w*.55,h*.5,.3);SK.box(g,x,y,w,h,'#3b4048','#15171a',4);g.fillStyle=top||'#4a5058';SK.rr(g,x+3,y+3,w-6,8,2);g.fill();
+function cabinet(x,y,w,h,top){if(FUT()&&futCabinet(x,y,w,h,top))return;SK.shadow(g,x+w/2+3,y+h/2+4,w*.55,h*.5,.3);SK.box(g,x,y,w,h,'#3b4048','#15171a',4);g.fillStyle=top||'#4a5058';SK.rr(g,x+3,y+3,w-6,8,2);g.fill();
  g.fillStyle='rgba(0,0,0,.25)';for(let yy=y+16;yy<y+h-6;yy+=5)g.fillRect(x+5,yy,w-10,1.5)}
 /* ---- casting tech on the caster: tundish heating, slag detection camera, EMS coils, inspection arch + grinding robot ---- */
 const ARCHX=1584;
@@ -679,7 +689,7 @@ function drawCastTech(n,nOn){if(!B_('strang')||!AUTO()||!inView(1540,830,340))re
 function defRing(x,y,L){g.strokeStyle=rgba('#ff3b30',RM?.95:.65+.35*Math.sin(T*9));g.lineWidth=2;SK.ell(g,x+L/2,y,L/2+5,8,0);g.stroke()}
 /* ---- endless line: the strand from the caster through the loop, induction heater, driven stands, quench, shear and bundler ---- */
 function elPts(){const n=nStr(),y0=SY(n-1),E=ELG;return[[1652,y0],[1772,y0],[E.bend,y0+18],[E.bend,E.y-18],[E.bend+18,E.y]]}
-function drawEndless(){if(!lv('endless')||!B_('strang'))return;const E=ELG,y=E.y,on=EL.outE>.02||EL.buf>.05,feed=CAST.flow&&elDiv()<.6,v=EL.v,off=RM?0:(EL.pos*30)%9;
+function drawEndless(){if(FUT()&&futEndless())return;if(!lv('endless')||!B_('strang'))return;const E=ELG,y=E.y,on=EL.outE>.02||EL.buf>.05,feed=CAST.flow&&elDiv()<.6,v=EL.v,off=RM?0:(EL.pos*30)%9;
  if(!inView((1652+E.end)/2,(SY(nStr()-1)+y)/2,(E.end-1652)/2+80))return;
  /* roller bed under the whole line */
  g.fillStyle='#24272c';g.fillRect(E.bend+10,y-9,E.end-E.bend-10,18);g.fillStyle='#4f555e';for(let x=E.bend+16;x<E.end;x+=12)g.fillRect(x,y-8,4,16);
@@ -726,7 +736,7 @@ function drawQA(){if(!zoneBuilt(ZN.qa)||!inView(2040,1380,300))return;const ids=
   else{/* surface scan of a billet with the defects marked */g.fillStyle='#565c65';g.fillRect(sx+3,sy+8,sw-6,8);const nd=min(4,Math.round(P3.dq*40));for(let k2=0;k2<nd;k2++){g.strokeStyle='#ff3b30';g.lineWidth=1.2;circ(sx+8+k2*8,sy+12,3);g.stroke()}}
   g.fillStyle=rgba('#5fd38d',RM?.9:.5+.4*Math.sin(T*3+i));circ(x+w-8,y+h-8,2.2);g.fill()}}
 /* ---- by-product plants: slag → cement, waste heat → district heating, CO₂ capture ---- */
-function drawByp(){if(!AUTO()||!inView(2720,1360,440))return;const B=BYPG,y0=B.y0,y1=B.y1,ym=(y0+y1)/2,arc=F.arc>0?F.arc:0;
+function drawByp(){if(FUT()&&futByp())return;if(!AUTO()||!inView(2720,1360,440))return;const B=BYPG,y0=B.y0,y1=B.y1,ym=(y0+y1)/2,arc=F.arc>0?F.arc:0;
  /* slag → cement: slag heap, crusher, conveyor, rotating ball mill, cement silo */
  {const l=lv('slagmill'),X=B.slag;if(!l)siteBox(X.x0,y0,X.x1-X.x0,y1-y0);else{const run=F.rate>0;
   for(let i=0;i<10;i++){const a=hsh(i)*PI,r=12+hsh(i+5)*22;drawSlag(X.x0+34+Math.cos(a)*r,ym+12-Math.sin(a)*r*.5,7,i)}
@@ -741,7 +751,7 @@ function drawByp(){if(!AUTO()||!inView(2720,1360,440))return;const B=BYPG,y0=B.y
   SK.pipe(g,[[X.x0,ym-20],[hx,ym-20]],7,'#c2410c',T,{flow:arc>0?'#ffb030':null,speed:20+40*arc});SK.pipe(g,[[X.x0,ym+20],[hx,ym+20]],7,'#2f6fb5',T,{flow:arc>0?'#9cc8ff':null,speed:20+40*arc});
   SK.shadow(g,hx+hw/2+3,ym+5,hw/2+4,36,.3);SK.box(g,hx,ym-34,hw,68,'#4a5058','#15171a',4);for(let k=0;k<9;k++){g.fillStyle=k%2?'#c2410c':'#2f6fb5';g.fillRect(hx+6+k*5.6,ym-28,3.6,56)}
   for(const[k,py]of[[0,ym-22],[1,ym+22]]){const px=hx+hw+30;SK.fan(g,px,py,12,T,arc>0?8+arc*10:0);SK.pipe(g,[[hx+hw,py],[px-12,py]],6,k?'#2f6fb5':'#c2410c',T)}
-  SK.pipe(g,[[hx+hw+42,ym-22],[X.x1-14,ym-22],[X.x1-14,WH-12]],7,'#c2410c',T,{flow:arc>0?'#ffb030':null,speed:20+40*arc});SK.pipe(g,[[hx+hw+42,ym+22],[X.x1-34,ym+22],[X.x1-34,WH-12]],7,'#2f6fb5',T,{flow:arc>0?'#9cc8ff':null,speed:20+40*arc})}}
+  SK.pipe(g,[[hx+hw+42,ym-22],[X.x1-14,ym-22],[X.x1-14,min(WH,WHM)-12]],7,'#c2410c',T,{flow:arc>0?'#ffb030':null,speed:20+40*arc});SK.pipe(g,[[hx+hw+42,ym+22],[X.x1-34,ym+22],[X.x1-34,min(WH,WHM)-12]],7,'#2f6fb5',T,{flow:arc>0?'#9cc8ff':null,speed:20+40*arc})}}
  /* CO₂ capture: absorber and stripper columns, compressor, CO₂ tank */
  {const l=lv('co2'),X=B.co2;if(!l)siteBox(X.x0,y0-6,X.x1-X.x0,y1-y0+6);else{const ax=X.x0+34,sx=X.x0+92,by=y1-12,run=arc>0;
   SK2.cyl(g,ax,by,20,0,96,'#8b939e','#c9ced6',18);SK2.cap(g,ax,by-96*OK,20,'#b9c1cb');SK2.cyl(g,sx,by,15,0,78,'#7d858f','#b9c1cb',16);SK2.cap(g,sx,by-78*OK,15,'#a7adb7');
@@ -752,7 +762,7 @@ function drawByp(){if(!AUTO()||!inView(2720,1360,440))return;const B=BYPG,y0=B.y
   SK.pipe(g,[[sx+15,by-30],[cx,by-30],[cx,ym+14-6]],3,'#565c65',T);SK.pipe(g,[[cx+cw,ym],[tx+tw/2,ym],[tx+tw/2,ym+10]],3,'#4f8fd8',T,{flow:run?'#ffffff':null});
   if(run&&!RM)SK.parts(10,.5,41,T,(f,a)=>{g.fillStyle=`rgba(235,240,245,${.28*(1-f)})`;SK.circ(g,ax+(a-.5)*14,by-96*OK-4-f*24,3+f*7);g.fill()})}}}
 /* ---- robot cells: two bending robots at the input table, two welding robots building cages on a jig ---- */
-function drawRob(){if(!lv('robot')||!inView(3340,1300,240))return;const n=NODE.rob,busy=!!n.cur,p=busy?n.p:0,b=ROBG.bend,w=ROBG.weld;
+function drawRob(){if(FUT()&&futRob())return;if(!lv('robot')||!inView(3340,1300,240))return;const n=NODE.rob,busy=!!n.cur,p=busy?n.p:0,b=ROBG.bend,w=ROBG.weld;
  for(const c of[b,w]){g.fillStyle='rgba(0,0,0,.18)';SK.rr(g,c.x,c.y,c.w,c.h,8);g.fill();g.save();g.setLineDash([6,4]);g.strokeStyle=rgba(C.hazard,.55);g.lineWidth=2;SK.rr(g,c.x+1,c.y+1,c.w-2,c.h-2,8);g.stroke();g.restore()}
  /* bending table: input rollers, a bar being bent into a shape */
  const ty=1200;g.fillStyle='#24272c';g.fillRect(b.x+4,ty-8,b.w-8,16);g.fillStyle='#4f555e';for(let x=b.x+8;x<b.x+b.w-6;x+=10)g.fillRect(x,ty-7,3,14);
@@ -766,7 +776,7 @@ function drawRob(){if(!lv('robot')||!inView(3340,1300,240))return;const n=NODE.r
  if(busy&&!RM)for(const tp of[t1,t2])SK.parts(6,3,tp[0],T,(f,a,bb)=>{g.fillStyle=`rgba(255,${210+40*a|0},150,${1-f})`;SK.circ(g,tp[0]+(a-.5)*16*f,tp[1]+(bb-.5)*16*f,1+(1-f));g.fill()});
  /* finished cages roll out toward the pile */g.fillStyle='#24272c';g.fillRect(3420,w.y+w.h,16,1430-(w.y+w.h));}
 /* ---- AI scrap sorting line in the scrap yard: conveyor, camera + laser hood, air jets kick copper into the reject bin ---- */
-function drawSort(){if(!AUTO()||!lv('sort')||!inView((SORTG.x0+SORTG.x1)/2,SORTG.y,240))return;const X=SORTG,y=X.y,sp=RM?0:T*(14+6*lv('sort'));
+function drawSort(){if(FUT())return;/* the laser sorting gate (5e) does it */if(!AUTO()||!lv('sort')||!inView((SORTG.x0+SORTG.x1)/2,SORTG.y,240))return;const X=SORTG,y=X.y,sp=RM?0:T*(14+6*lv('sort'));
  SK.belt(g,X.x0,y,X.x1-40,y,18,T,{speed:14+6*lv('sort'),items:(gg,L)=>{for(let i=0;i<14;i++){const x=((i*27+sp)%L);const cu=(i*7)%5===0;if(cu&&x>230)continue;
    SK.chunk(gg,x,(hsh(i)-.5)*8,cu?3.2:4.2,hsh(i+3),cu?'#c87533':SK.SCRAPC[i%5])}}});
  /* camera + laser hood */const hx=X.x0+120;SK.shadow(g,hx+20,y+6,26,20,.3);SK.box(g,hx,y-20,40,40,'#2a2d33','#111',5);g.fillStyle='#14171c';circ(hx+20,y,6);g.fill();g.fillStyle=rgba('#7fe0ff',RM?.9:.6+.4*Math.sin(T*6));circ(hx+20,y,2.4);g.fill();
@@ -791,6 +801,8 @@ function draw(){
  {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
   /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';
+ neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
+ flowPulse();/* (5h) light pulses along the flow line (future eras), under machines, pads and labels */
  drawGrimeFloor();drawSweeper();
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
@@ -806,7 +818,7 @@ function draw(){
  if(B_('kob'))padRing(POS.kobIn.x,POS.kobIn.y,36,t_('STENGER'),0,1-nodeRoom('kob')/NODE.kob.cap,'#3a6ea8');
  drawMovers();
  for(const s of SRC){if(s.yard)drawYard(s);else if(s.store)drawStore(s)}
- drawRJ();drawDRI();drawESF();drawMOE();drawPLS();drawEW();drawTorps();drawMB();drawCR();drawTwin();
+ drawRJ();drawDRI();drawESF();drawMOE();drawPLS();drawEW();if(FUT())futPlantsTop();neDraw();drawTorps();drawMB();drawCR();drawTwin();
  drawKok();for(const k of PRK)drawPileK(k);
  for(const z of TG)drawCash(z);
  drawSupply();if(E_().ch!=='belt'&&era()<8)dropRing();drawCharge();if(E_().ch==='belt')dropRing();drawPit();drawCaster();drawEndless();drawGjv();drawVV();drawTC();drawStel();drawNett();drawKob();drawQA();drawByp();drawRob();drawSort();drawOvnSide();
@@ -823,10 +835,10 @@ function draw(){
  ents.sort((a,b)=>a[0].y-b[0].y);for(const e of ents){if(e[4]===1)drawAGV(e[0]);else if(e[4]===2)drawSeated(e[0],e[1]);else drawWorker(e[0],e[1],e[2],e[3])}
  for(const L of LADLES)if(L.state==='carried')drawLadle(L);
  for(const c of CRANES)drawCraneBridge(c);
- for(const h of helpers)if(inCab(h)){const c=postCrane(h.r);if(!inView(c.x,c.y,40))continue;/* the crane driver in the cab */ctx.fillStyle=ROUTES[h.r].col;circ(c.x+5,c.y-3,4.2);ctx.fill();ctx.fillStyle='#f8f6ee';circ(c.x+5,c.y-5,3.2);ctx.fill();ctx.fillStyle='rgba(159,208,255,.55)';ctx.fillRect(c.x-10,c.y-7,8,5)}
+ for(const h of helpers)if(!FUT()&&inCab(h)){/* (no cab on the future gantry robots) */const c=postCrane(h.r);if(!inView(c.x,c.y,40))continue;/* the crane driver in the cab */ctx.fillStyle=ROUTES[h.r].col;circ(c.x+5,c.y-3,4.2);ctx.fill();ctx.fillStyle='#f8f6ee';circ(c.x+5,c.y-5,3.2);ctx.fill();ctx.fillStyle='rgba(159,208,255,.55)';ctx.fillRect(c.x-10,c.y-7,8,5)}
  ctx.restore();
  /* glow pass */
- PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
+ PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  drawEmissions();drawDrones();
  ctx.globalCompositeOperation='lighter';drawLifeGlow();
@@ -837,11 +849,13 @@ function draw(){
  if(inView(POS.pit.x,POS.pit.y,200)){const st=PIT.state;if(st==='pour'){const L=PIT.L;if(L){const w=PIT.fill<.08?PIT.fill/.08:PIT.fill>.94?(1-PIT.fill)/.06:1;stream(L.x,L.y+12,POS.pit.x,POS.pit.y-4,w)}glowC(POS.pit.x,POS.pit.y,160,C.molten,.35)}else if(st==='solid'||st==='strip'){glowC(POS.pit.x,POS.pit.y,140,C.molten,.2)}}
  if(B_('strang')&&inView(1500,830,260)){const k=CAST.tlev;if(k>.02)glowC(1450,830,150,C.molten,.14*k);if(CAST.pour)glowC(PBX,TUR.y,46,C.molten,.32);if(CAST.flow)glowC(1520,830,110,C.molten,.08)}
  if(LADLES.some(l=>l.state==='lf')&&inView(POS.lf.x,POS.lf.y,120)){const x=POS.lf.x,y=POS.lf.y;glowC(x,y,70,C.arc,.14);if(!RM){ctx.strokeStyle=rgba(C.arc,.9);ctx.lineWidth=2;for(let i=0;i<3;i++){const a=-PI/2+i*TAU/3;if(Math.random()<.6)bolt(x+Math.cos(a)*8,y+Math.sin(a)*8,rnd(6,14))}}}
- glowP4();glowP5();emSparks();if(NODE.gjv.cur)glowC(POS.gjv.x,POS.gjv.y,130,C.molten,.16);if(NODE.vv.cur)glowC(2470,600,110,C.molten,.14);
+ glowP4();glowP5();neGlow();emSparks();if(NODE.gjv.cur)glowC(POS.gjv.x,POS.gjv.y,130,C.molten,.16);if(NODE.vv.cur)glowC(2470,600,110,C.molten,.14);
  for(const p of parts){if(!inView(p.x,p.y,10))continue;const a=clamp(p.l/p.m,0,1);if(p.sq){ctx.globalCompositeOperation='source-over';ctx.fillStyle=p.c;ctx.globalAlpha=a;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter'}else{ctx.strokeStyle=rgba(p.c.startsWith('#')?p.c:C.moltenhi,a);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke()}}
  ctx.globalCompositeOperation='source-over';
+ neDrawOver();/* Phase 6: name plates of the plots on Earth and the plants in space */
  /* zoomed far out (only in the ending's camera now: play zoom stops at PLAY_ZMIN), labels, pads and chips would be 1-3 px noise (review D4) */
- if(zoom>=PLAY_ZMIN-.001){drawStatus();drawSwitches();drawUpPads();drawGauge();drawLabels()}else{LBL.length=0;LOBS.length=0}
+ /* the ending's camera flight is a cinematic: no pads, prices, chips or labels in it (at 874×402 it flew at zoom ≥ 0.5 and showed them all) */
+ if(zoom>=PLAY_ZMIN-.001&&!END.on){drawStatus();drawSwitches();drawUpPads();drawGauge();drawLabels()}else{LBL.length=0;LOBS.length=0;if(!END.on)drawPadDots()}
  for(const f of flyers){let ex,ey;if(f.tg.stack){ex=f.tg.x;ey=f.tg.y-40-f.i*stackSp(f.tg.stack.length)}else{ex=f.tg.x;ey=f.tg.y}const t=ease(min(1,f.t)),x=lerp(f.x0,ex,t),y=lerp(f.y0,ey,t)-Math.sin(PI*t)*40;
   if(!inView(x,y,30))continue;if(f.it)drawItem(f.it,x,y,1);else{ctx.fillStyle=C.coin;circ(x,y,5);ctx.fill();ctx.fillStyle='#c98a00';circ(x,y,2.5);ctx.fill()}}
  for(const t of texts){ctx.globalAlpha=clamp(1.2-t.a,0,1);txt(t.t,t.x,t.y,15,t.c,800,'center',4);ctx.globalAlpha=1}
@@ -853,6 +867,7 @@ function draw(){
  for(const c of coins){const t=ease(min(1,c.t)),x=lerp(c.x0,c.tx,t),y=lerp(c.y0,c.ty,t)-Math.sin(PI*t)*60;ctx.fillStyle=C.coin;circ(x,y,7);ctx.fill();ctx.fillStyle='#fff3b0';circ(x-2,y-2,2.5);ctx.fill();ctx.strokeStyle='#c98a00';ctx.lineWidth=1.5;circ(x,y,7);ctx.stroke()}
  if(G.lvlFx>0&&!RM){ctx.globalAlpha=clamp(G.lvlFx,0,1)*.35;ctx.strokeStyle=C.good;ctx.lineWidth=10;ctx.strokeRect(5,5,cssW-10,cssH-10);ctx.globalAlpha=1}
  if(G.chFx>0&&!RM){ctx.globalAlpha=clamp(G.chFx,0,1)*.4;ctx.strokeStyle=C.hazard;ctx.lineWidth=12;ctx.strokeRect(6,6,cssW-12,cssH-12);ctx.globalAlpha=1}
+ futReveal();/* era 7 → 8: the future look's light sweep, once per save (5e) */
  if(false){ctx.fillStyle='rgba(255,255,255,.08)';circ(J.ox,J.oy,JR);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.stroke();const dx=J.x-J.ox,dy=J.y-J.oy,m=hyp(dx,dy),k=m>JR?JR/m:1;ctx.fillStyle=G.crane?'rgba(224,176,32,.9)':'rgba(245,197,24,.85)';circ(J.ox+dx*k,J.oy+dy*k,22);ctx.fill()}
  else if(!S.moved&&!END.on){const a=.6+.4*Math.sin(T*4);ctx.globalAlpha=a;txt(t_('Trykk for å gå · sveip for å se deg rundt'),cssW/2,cssH-80,15,C.ui,800,'center',4);ctx.globalAlpha=1}}
 /* goal arrow: above pads and their labels, or at the screen edge pointing the way */
@@ -1042,7 +1057,7 @@ const DRIC=['#5f646c','#6d727a','#555a61','#787d84'];
 /* DRI pellets riding a belt (local frame of SK.belt): k = how busy the belt is */
 const driItems=(k,hot)=>(g2,L,w2,tt)=>{if(k<.02)return;const nn=max(5,floor(L/11));for(let i=0;i<nn;i++){if(hsh(i*3.7)>k+.15)continue;const p=((RM?i/nn:tt*.12*(.5+k)*140/L+i/nn)%1)*L;g2.fillStyle=hot&&i%3===0?'#a5552c':DRIC[i%4];SK.circ(g2,p,(hsh(i)-.5)*w2*.55,2.3);g2.fill()}};
 function belts(path,w,k,hot,o){for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];SK.belt(g,a[0],a[1],b[0],b[1],w,T,Object.assign({speed:12+40*k,items:driItems(k,hot)},o||{}))}}
-function drawDRI(){if(!B_('h2')||mbSt('dri')==='gone')return;const P_=P4G,D=S.dri,on=DRI.rate>.01,run=DRI.heat,hr=DRI.h2run;
+function drawDRI(){if(FUT()&&futDRI())return;if(!B_('h2')||mbSt('dri')==='gone')return;const P_=P4G,D=S.dri,on=DRI.rate>.01,run=DRI.heat,hr=DRI.h2run;
  /* pellet yard: the train on the siding tips its wagons, the pile grows with the stock */
  if(inView(-1430,400,240)){const y=P_.rail,cyc=DRI.trainT%10,full=D.pel>=pelCap()-1,w=full?-1:floor(cyc/2.2),tipK=full?0:Math.sin(PI*clamp((cyc%2.2)/1.8,0,1));
   for(let i=0;i<4;i++){const x=-1560+i*84,tip=i===w?tipK:0,empty=i<w&&!full;g.save();g.translate(x,y-tip*12);SK.box(g,-36,-14,72,28,'#5a4a42','#241a16',3);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-32,-10,64,20);
@@ -1117,10 +1132,10 @@ function glowP4(){if(B_('h2')&&DRI.rate>.01){const s=P4G.shaft;glowC(s.x,s.y-36*
  if(B_('esf')&&era()===7&&ESF.rate>.01){const E=ESFG;for(let i=0;i<6;i++){const x=E.x0+(i+.5)*(E.x1-E.x0)/6;glowC(x,E.cy,46,C.arc,.12*ESF.heat)}glowC(E.slag.x,E.slag.y,50,C.molten,.2)}}
 /* ---------- Phase 5 drawing (eras 8–10) ---------- */
 /* a plant laid down where it stands: a grey veil over it and a stencil (the floor stays) */
-function mbVeil(x0,y0,x1,y1,cx,cy){g.fillStyle='rgba(28,31,37,.62)';SK.rr(g,x0,y0,x1-x0,y1-y0,12);g.fill();txt(t_('LAGT NED'),cx,cy,12,'rgba(244,241,234,.5)',800,'center',3);LOBS.push({x:cx-50,y:cy-10,w:100,h:20})}
+function mbVeil(x0,y0,x1,y1,cx,cy){if(FUT()&&futVeil(x0,y0,x1,y1,cx,cy))return;g.fillStyle='rgba(28,31,37,.62)';SK.rr(g,x0,y0,x1-x0,y1-y0,12);g.fill();txt(t_('LAGT NED'),cx,cy,12,'rgba(244,241,234,.5)',800,'center',3);LOBS.push({x:cx-50,y:cy-10,w:100,h:20})}
 /* the induction holding furnace (eras 8–9) / induction furnace (era 10): a round crucible in a yoke frame with the copper coil
    showing at the joints, a tilting frame, the pouring spout toward the ladle car and the launder / plate feeder from the west */
-function drawIndF(){const x=F.x,y=F.y,ind=ET()==='ind',fk=clamp(F.bath/fcap(),0,1),hot=clamp(.25+.75*fk,0,1),R=56,z=30;
+function drawIndF(){if(FUT()&&futIndF())return;const x=F.x,y=F.y,ind=ET()==='ind',fk=clamp(F.bath/fcap(),0,1),hot=clamp(.25+.75*fk,0,1),R=56,z=30;
  /* launder (liquid steel) or vibrating feeder (plates) from the transfer line's end into the furnace */
  {const ax=694,ay=688,bx=x-58,by=y-26,flow=ind?S.hm>1&&F.solid>0:TORPS.some(t=>t.st==='pour'&&t.pouring);
   g.save();g.translate(ax,ay);const a=Math.atan2(by-ay,bx-ax),L=hyp(bx-ax,by-ay);g.rotate(a);SK.box(g,-4,-11,L+8,22,'#4a4f56','#1b1e22',4);
@@ -1148,7 +1163,7 @@ function drawIndF(){const x=F.x,y=F.y,ind=ET()==='ind',fk=clamp(F.bath/fcap(),0,
  SK.shadow(g,-R-4,ty-R*.6+6,26,18,.3);g.fillStyle='#6b7079';SK.circ(g,-R+4,ty-R*.62,24);g.fill();g.strokeStyle='#3e434a';g.lineWidth=2;SK.circ(g,-R+4,ty-R*.62,15);g.stroke();
  g.restore()}
 /* transfer cars on the Phase 5 line: an open ladle on a self-propelled car (liquid steel) or a flat wagon stacked with plates */
-function drawP5Cars(){const pl=era()>=10;
+function drawP5Cars(){if(FUT()&&futP5Cars())return;const pl=era()>=10;
  for(const t of TORPS){const onA=t.st==='go'||t.st==='pour'||(t.st==='fill'&&fillQ()[0]===t&&Math.abs(t.x-POS.torpX0)<3),[x,y,a]=tlPt(t.x,onA);if(!inView(x,y,90))continue;
   const k=t.load/max(1,torpCap()),pour=t.st==='pour'&&t.pouring;g.save();g.translate(x,y);g.rotate(a);
   SK.shadow(g,3,4,62,20,.3);SK.box(g,-56,-17,112,34,'#3d434b','#1b1e22',4);SK.hazardBar(g,-56,-17,6,34);SK.hazardBar(g,50,-17,6,34);
@@ -1162,7 +1177,7 @@ function drawP5Cars(){const pl=era()>=10;
  /* the plant's outlet into the car at the fill point */
  const tc=castTorp();if(tc&&RJ.tapping){const[cx,cy]=tlPt(tc.x,true);if(!pl)stream(cx-16,TL.yF-4,cx,cy-8,.55)}}
 /* ---- era 8: molten oxide electrolysis ---- */
-function drawMOE(){if(!B_('moe')||mbSt('moe')==='gone')return;const m=P5G.moe;if(!inView((m.yx0+m.hx1)/2,(m.hy0+m.hy1)/2,460))return;
+function drawMOE(){if(FUT()&&futMOE())return;if(!B_('moe')||mbSt('moe')==='gone')return;const m=P5G.moe;if(!inView((m.yx0+m.hx1)/2,(m.hy0+m.hy1)/2,460))return;
  const run=era()===8,live=run?MOE.heat:0,mb=mbOn('moe'),n=nCell(),A=P5.an,flow=run&&MOE.rate>.01;
  /* transformer + rectifier yard: two transformers and the rectifier cabinet with its busbars */
  for(const yy of[m.hy0+6,m.hy0+86]){SK.box(g,m.yx0,yy,m.yx1-m.yx0,66,'#8a8a84','rgba(0,0,0,.45)',5);for(let q=0;q<7;q++){g.fillStyle=q%2?'#5c5c56':'#a3a39c';g.fillRect(m.yx0+4+q*10.5,yy+58,6,10)}
@@ -1202,7 +1217,7 @@ function drawMOE(){if(!B_('moe')||mbSt('moe')==='gone')return;const m=P5G.moe;if
  SK.box(g,-940,1276,46,40,'#3b4048','#15171a',4);SK.fan(g,-917,1296,12,T*(flow?1:0),8);
  if(mb)mbVeil(m.yx0-10,m.hy0-10,m.hx1+60,m.hy1+12,(m.hx0+m.hx1)/2,(m.hy0+m.hy1)/2)}
 /* ---- era 9: hydrogen plasma smelting ---- */
-function drawPLS(){if(!B_('pls')||mbSt('pls')==='gone')return;const q=P5G.pls;if(!inView(-1220,1760,460))return;
+function drawPLS(){if(FUT()&&futPLS())return;if(!B_('pls')||mbSt('pls')==='gone')return;const q=P5G.pls;if(!inView(-1220,1760,460))return;
  const run=era()===9,live=run?PLS.heat:0,mb=mbOn('pls'),on=run&&PLS.rate>.01,hk=clamp(PLS.rate/max(.01,plsCap()),0,1);
  /* H₂ in from the store and the condensed water back to the electrolysers, along the plant fence */
  SK.pipe(g,[[-1600,1604],[-1600,1640],[-1300,1640],[-1300,q.R.y-q.R.r+18]],5,'#cfd8e3',T,{flow:on?'#9fd8ff':null,speed:26});
@@ -1227,8 +1242,8 @@ function drawPLS(){if(!B_('pls')||mbSt('pls')==='gone')return;const q=P5G.pls;if
  {const top=st.y-70*OK,sk=on?hk:.12;if(RM){g.fillStyle=`rgba(244,248,252,${.25*sk})`;SK.circ(g,st.x+10,top-22,14);g.fill()}else SK.parts(8,.5,91,T,(f,a2)=>{g.fillStyle=`rgba(244,248,252,${(1-f)*.4*sk})`;SK.circ(g,st.x+f*30+(a2-.5)*8,top-6-f*56,6+f*16);g.fill()})}
  if(mb)mbVeil(s.x-s.r-14,c.y0-24,c.x1+14,R.y+R.r+14,R.x,R.y+R.r+2)}
 /* ---- era 10: low-temperature electrowinning ---- */
-function drawEW(){if(!B_('ew'))return;const w=P5G.ew;if(!inView(-1220,2160,460))return;
- const run=era()===10,live=run?EW.heat:0,n=nTankE(),cf=clamp(S.p5.cath/max(1,cathCap()),0,1),hv=P5.hv;
+function drawEW(){if(FUT()&&futEW())return;if(!B_('ew'))return;const w=P5G.ew;if(!inView(-1220,2160,460))return;
+ const run=era()>=10,live=run?EW.heat:0,n=nTankE(),cf=clamp(S.p5.cath/max(1,cathCap()),0,1),hv=P5.hv;
  /* dissolution tank: ore fines in a hot caustic bath, with an agitator */
  const l=w.leach;SK2.cyl(g,l.x,l.y,l.r,0,24,'#5d6a70','#9fb0b8',12);const lt=l.y-24*OK;SK2.cap(g,l.x,lt,l.r,'#5b636d');g.fillStyle=live>.05?'#3fa8a0':'#2c4a48';SK.circ(g,l.x,lt,l.r-7);g.fill();
  g.save();g.translate(l.x,lt);g.rotate(RM?0:T*2*live);g.fillStyle='#c9ced6';g.fillRect(-l.r+12,-2,2*l.r-24,4);g.restore();g.fillStyle='#2b2f35';SK.circ(g,l.x,lt,5);g.fill();

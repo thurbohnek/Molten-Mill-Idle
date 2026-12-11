@@ -371,7 +371,7 @@ function hitInfo(wx,wy){
  for(const d of ctlDesks()){if(inR(wx,wy,d.x-24,d.y-16,48,40))return{type:'misc',key:'misc:ctl_'+d.id,id:'ctl_'+d.id,d,x:d.x,y:d.y}}
  for(const u of MBK){if(!mbOn(u)||u==='rj')continue;const g2=mbGeo(u);if(g2&&inR(wx,wy,g2.z.x0,g2.z.y0+30,330,g2.z.y1-g2.z.y0-40))return{type:'mb',key:'mb:'+u,u,x:g2.cx,y:g2.cy}}
  if(AUTO()&&inR(wx,wy,CRB.x0,CRB.y0,CRB.x1-CRB.x0,CRB.y1-CRB.y0))return{type:'misc',key:'misc:cr',id:'cr',x:(CRB.x0+CRB.x1)/2,y:CRB.y0+40};
- {const p4=p4Hit(wx,wy);if(p4)return p4}{const p5=p5Hit(wx,wy);if(p5)return p5}
+ {const p4=p4Hit(wx,wy);if(p4)return p4}{const p5=p5Hit(wx,wy);if(p5)return p5}{const ne=neHit(wx,wy);if(ne)return ne}/* Phase 6 (5g) */
  if(CS()){const C=CSG,cs=(id,x,y)=>({type:'cs',key:'cs:'+id,id,x,y});
   if(hyp(wx-TROBP.x,wy-TROBP.y)<28||inR(wx,wy,882,686,30,76))return cs('robot',TROBP.x,TROBP.y);
   if(inR(wx,wy,POS.F.x-16,POS.F.y+84,32,SLAGP.y-SLAGP.h/2-POS.F.y-80))return cs('door',POS.F.x,POS.F.y+96);
@@ -423,8 +423,8 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
    return{t:upName(u),d:ixs(IX.up[u.id]),n}}
   if(d.kind==='hire'){const l=lv(d.h.id),N=d.h.costs.length,au=AUTO()&&IX.op[d.st];return{t:hName(d.h),d:au?ixs(IX.op[d.st]):ixs(IX.hire[d.st])+' '+ixs(IX.hire.all),n:t_(au?'Operatører {0} av {1}':'Hjelpere {0} av {1}',l,N)+(l<N?' · '+kr(cost(d)-(S.paid[paidKey(d)]||0)):'')}}
   if(d.kind==='build'){const b=nextBuild();if(!b)return null;const[,tx]=ix4(IX.misc.build);return{t:t_('Bygg: {0}',t_(b.n)),d:t_(b.d)+' '+tx,n:kr(b.cost)+' · '+t_('betalt {0}',kr(S.paid['b:'+b.id]||0))}}
-  if(d.kind==='demol'||d.kind==='restart'){const M=MBU[d.u],dm=d.kind==='demol',[ti,tx]=ix4(IX.misc[dm?'dem':d.u==='dri'?(rebuildDRI(d)?'rebuilddri':'rstdri'):rebuildLD(d)?'rebuild':'rst']);return{t:ti+': '+mbName(d.u),d:tx,n:dm?kr(cost(d)-(S.paid[paidKey(d)]||0))+' · '+t_('+{0} t skrap',M.scrap)+' · '+t_('vedlikehold {0}',kr(M.up,'/min')):restartOK(d.u)?kr(cost(d)):t_('Låst · ingen ovn trenger den ennå')}}
-  if(d.kind==='prestige'){const[ti,tx]=ix4(IX.misc.prestige);return{t:ti,d:tx,n:presGain()>0?t_('+{0} ekspertise',presGain()):t_('Tjen {0} totalt',kr(PRES_NEED))+' · '+kr(S.earned)}}return null}
+  if(d.kind==='demol'||d.kind==='restart'){const M=MBU[d.u],dm=d.kind==='demol',[ti,tx]=ix4(IX.misc[dm?'dem':d.u==='dri'?(rebuildDRI(d)?'rebuilddri':'rstdri'):rebuildLD(d)?'rebuild':'rst']);return{t:ti+': '+mbName(d.u),d:tx,n:dm?kr(cost(d)-(S.paid[paidKey(d)]||0))+' · '+t_('+{0} t skrap',M.scrap)+' · '+t_('vedlikehold {0}',kr(M.up*DEF(),'/min')):restartOK(d.u)?kr(cost(d)):t_('Låst · ingen ovn trenger den ennå')}}
+  if(d.kind==='prestige'){const[ti,tx]=ix4(IX.misc.prestige);return{t:ti,d:tx,n:presGain()>0?t_('+{0} ekspertise',presGain()):t_('Tjen {0} totalt',kr(presNeed()))+' · '+kr(S.earned)}}return null}
  case'sw':{const s=h.s;return{t:t_(s.lab),d:ixs(IX.sw[s.id]),n:t_('Nå: {0}',swTxt(s.id).replace(/^[^:]*: /,''))}}
  case'tap':{const[ti,tx]=ix4(IX.ring.tap);return{t:ti,d:tx+(lv('operator')?' '+ixs(IX.up.operator):''),n:furnNums()}}
  case'drop':{const E=E_();return{t:cap1(t_(E.ch==='conv'?'skrapkassa':E.ch==='box'?'chargeringskassene':E.ch==='bucket'?'skrapkurv':'Chargeringsbånd')),d:ixs(IX.drop[E.ch]),n:t_('Fylt {0}/{1} t',tf(S.chg),tf(chgCap()))}}
@@ -453,10 +453,11 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
   return{t:ti,d:tx,n}}
  case'helper':{const r=h.h.r,hi=HIRE[r];if(AUTO()&&IX.op[r])return{t:hName(hi),d:ixs(IX.op[r]),n:t_('Operatører {0} av {1}',lv(hi.id),hi.costs.length)};return{t:hName(hi),d:ixs(IX.hire[r])+' '+ixs(IX.hire.all),n:t_('Hjelpere {0} av {1}',lv(hi.id),hi.costs.length)}}
  case'agv':{const r=h.h.r,[ti,tx]=ix4(IX.misc.agv);return{t:ti,d:tx,n:t_('{0} vogner ved {1}',nAGV(r),t_(PR[AGVK[r]].n))+' · '+t_('last {0} stk',hcap())}}
- case'mb':{const u=h.u,M=MBU[u],[,tx]=ix4(IX.misc.mb),[,tr]=ix4(IX.misc.mbre);return{t:mbName(u)+' · '+M.yr,d:tx+(M.re?' '+tr:''),n:t_('LAGT NED')+' · '+t_('vedlikehold {0}',kr(M.up,'/min'))}}
+ case'mb':{const u=h.u,M=MBU[u],[,tx]=ix4(IX.misc.mb),[,tr]=ix4(IX.misc.mbre);return{t:mbName(u)+' · '+M.yr,d:tx+(mbFuture(u)?' '+tr:''),n:t_('LAGT NED')+' · '+t_('vedlikehold {0}',kr(M.up*DEF(),'/min'))}}
  case'furnace':{const E=E_();return{t:(era()===7?t_('LD-konverter')+' · '+t_(E.n):era()>=8?t_(ET()==='ind'?'Induksjonsovn':'Holdeovn')+' · '+t_(E.n):t_(E.n))+' · '+E.yr,d:ixs(IX.era[era()]),n:furnNums()}}
  case'p5':{const[ti,tx]=ix4(IX.p5[h.id]);return{t:ti,d:tx,n:p5Nums(h.id)}}
- case'rjf':{if(rjClosed()){const[,tx]=ix4(IX.misc.closed),[,tm]=ix4(IX.misc.mb);return{t:t_(RJE[rjEra()].n),d:tx+' '+tm,n:t_('NEDLAGT')+(mbOn('rj')?' · '+t_('vedlikehold {0}',kr(MBU.rj.up,'/min')):'')}}const st=status('rj');return{t:t_(RJE[rjEra()].n)+' · '+RJE[rjEra()].yr,d:ixs(IX.rje[rjEra()]),n:t_('{0} t/min råjern',tf(RJ.rate*60))+' · '+t_('i ovnen {0} t',tf(S.rj.hearth))+(st&&st.lv?' · '+st.t:'')}}
+ case'ne':{const[ti,tx]=ix4(IX.ne[h.id]);return{t:ti,d:tx,n:neNums(h.id)}}
+ case'rjf':{if(rjClosed()){const[,tx]=ix4(IX.misc.closed),[,tm]=ix4(IX.misc.mb);return{t:t_(RJE[rjEra()].n),d:tx+' '+tm,n:t_('NEDLAGT')+(mbOn('rj')?' · '+t_('vedlikehold {0}',kr(MBU.rj.up*DEF(),'/min')):'')}}const st=status('rj');return{t:t_(RJE[rjEra()].n)+' · '+RJE[rjEra()].yr,d:ixs(IX.rje[rjEra()]),n:t_('{0} t/min råjern',tf(RJ.rate*60))+' · '+t_('i ovnen {0} t',tf(S.rj.hearth))+(st&&st.lv?' · '+st.t:'')}}
  case'up':{const u=h.u;return infoFor({type:'pad',d:PAD['u_'+u.id]})}
  case'p4':{const[ti,tx]=ix4(IX.p4[h.id]);return{t:ti,d:tx,n:p4Nums(h.id)}}
  case'p3':{const id=h.id;if(IX.p3[id]){const[ti,tx]=ix4(IX.p3[id]);return{t:ti,d:tx,n:p3Nums(id)}}const u=UPm[id];if(!u)return null;return{t:upName(u),d:ixs(IX.up[id]),n:p3Nums(id)+' · '+upNums(u)}}
@@ -473,6 +474,7 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
   else if(h.id&&h.id.startsWith('ctl_')){const d=h.d||{};n=(d.crane?G.crane===d.crane:G.ctl===d.id)?t_('Du styrer'):t_('Automatikk');if(h.id==='ctl_furnace')n+=' · '+furnNums()}
   return{t:T2,d:tx,n}}
  case'zone':{const z=h.z,built=zoneBuilt(z),nb=nextBuild();
+  if(zoneClr(z))return{t:t_('Ryddet tomt')+(z.mbp?'':' · '+scase(t_(z.rj?'RÅJERNSVERK':z.n))),d:t_('Her sto et gammelt anlegg. Det er revet og tomta er ryddet – gress, trær og benker i stålverkets tid, et solcellefelt i framtida. Ingenting går her nå.'),n:t_('RYDDET TOMT')};
   if(!built&&!(z.rj&&rjClosed())){const[ti,tx]=ix4(IX.misc.plot);const b=nb&&(ZN[nb.z]===z||(nb.id==='vv'&&(z.id==='gjv'||z.id==='vv'))||(nb.id==='stel'&&z.id==='salg2'))?nb:null;
    return{t:ti+(b?' · '+t_(b.n):''),d:b?tx.replace('{0}',t_(b.n))+' '+t_(b.d):ixs(IX.zone[z.id]),n:b?kr(b.cost):''}}
   if(z.mbp){const u=MBK.find(k=>mbOn(k)&&S.mb[k].p===z.id);if(u)return infoFor({type:'mb',u})}
@@ -568,8 +570,55 @@ function p5Hit(wx,wy){const o=(id,x,y)=>({type:'p5',key:'p5:'+id,id,x,y}),g5=P5G
  if(B_('pls')&&mbSt('pls')!=='gone'&&!mbOn('pls')){const q=g5.pls;if(hyp(wx-q.silo.x,wy-q.silo.y)<q.silo.r+8)return o('silo',q.silo.x,q.silo.y);if(hyp(wx-q.R.x,wy-q.R.y)<q.R.r+8)return o('reactor',q.R.x,q.R.y);
   if(inR(wx,wy,q.cond.x0,q.cond.y0-30,q.cond.x1-q.cond.x0,q.cond.y1-q.cond.y0+30))return o('cond',(q.cond.x0+q.cond.x1)/2,(q.cond.y0+q.cond.y1)/2);if(Math.abs(wx+1603)<10&&wy>270&&wy<1650)return o('pipes',-1603,wy)}
  if(B_('ew')){const w=g5.ew;if(hyp(wx-w.leach.x,wy-w.leach.y)<w.leach.r+8)return o('leach',w.leach.x,w.leach.y);if(inR(wx,wy,w.rect.x0,w.rect.y0,w.rect.x1-w.rect.x0,w.rect.y1-w.rect.y0))return o('rect',(w.rect.x0+w.rect.x1)/2,(w.rect.y0+w.rect.y1)/2);
-  if(inR(wx,wy,w.stack.x-25,w.stack.y-30,50,60))return o('stack',w.stack.x,w.stack.y);if(era()===10){const gy=w.hy0+16+P5.hv.row*76+29;if(Math.abs(wy-gy)<14&&wx>w.hx0&&wx<w.hx1)return o('harv',wx,gy)}
+  if(inR(wx,wy,w.stack.x-25,w.stack.y-30,50,60))return o('stack',w.stack.x,w.stack.y);if(era()>=10){const gy=w.hy0+16+P5.hv.row*76+29;if(Math.abs(wy-gy)<14&&wx>w.hx0&&wx<w.hx1)return o('harv',wx,gy)}
   if(inR(wx,wy,w.hx0,w.hy0,w.hx1-w.hx0,w.hy1-w.hy0))return o('tankh',(w.hx0+w.hx1)/2,(w.hy0+w.hy1)/2)}
  if(era()>=8&&(Math.abs(wx-g5.A-14)<30&&wy>692&&wy<TL.yF+20||Math.abs(wy-707)<30&&wx>g5.A&&wx<680))return o('line',wx,wy);
  for(const u of['esf','dri','moe','pls'])if(mbOn(u)&&inZone(ZN[MBU[u].own],wx,wy,0)){const c=ownC(u);return{type:'mb',key:'mb:'+u,u,x:c.cx,y:c.cy}}
  return null}
+
+/* ---------- Phase 6 (2060 → 2100, 5g_new_eras.js): strip casting, maglev freight, the spaceport, the Moon base, the asteroid refinery ---------- */
+IX.era[11]=['Båndstøping (rundt 2060): induksjonsovnen smelter fortsatt plater til støpeøsene, men en ny linje under verket støper plater rett til tynt bånd mellom to kjølte stålbånd og valser det til kveil på minutter.','Strip casting (around 2060): the induction furnace still melts plates for the casting ladles, but a new line below the works casts plates straight into a thin strip between two cooled steel belts and rolls it to coil in minutes.'];
+IX.era[12]=['Maglev-frakt (rundt 2070): magnetsvevende godskapsler i et lavtrykksrør frakter all eksport – bedre pris enn skipet.','Maglev freight (around 2070): magnetically levitated cargo pods in a low-pressure tube carry all exports – a better price than the ship.'];
+IX.era[13]=['Månebase (rundt 2085): på Månen smeltes regolitt og splittes med strøm til jern og oksygen. Jernet blir romstål og flys ned med lastelandere.','Moon base (around 2085): on the Moon regolith is melted and split by electricity into iron and oxygen. The iron becomes space-grade steel and is flown down by cargo landers.'];
+IX.era[14]=['Asteroideraffineri (rundt 2100): en jern-nikkel-asteroide skjæres med lasere, metallet skilles ut med magneter og smeltes med induksjon – alt på solkraft.','Asteroid refinery (around 2100): an iron-nickel asteroid is cut by lasers, the metal separated by magnets and melted by induction – all on solar power.'];
+Object.assign(IX.up,{
+ bspd:['Båndstøperen: to vannkjølte stålbånd løper med stålet mellom seg. Raskere bånd støper mer bånd per minutt.','The belt caster: two water-cooled steel belts run with the steel between them. Faster belts cast more strip per minute.'],
+ tund:['Induksjonsfordeleren smelter jernplatene og holder stålet varmt foran båndstøperen. Mer induksjonseffekt smelter flere plater.','The induction tundish melts the iron plates and keeps the steel hot in front of the belt caster. More induction power melts more plates.'],
+ coiler:['En haspel til: mens én kveil tas av, vikler den neste allerede. Flere haspler tar unna mer bånd.','One more down-coiler: while one coil is taken off, the next is already winding. More coilers take away more strip.'],
+ gauge:['Valseverkene i linja valser båndet tynnere. Tynne varmvalsede kveiler kan erstatte kaldvalset stål og gir bedre pris.','The stands in the line roll the strip thinner. Thin hot-rolled coils can replace cold-rolled steel and fetch a better price.'],
+ magp:['Raskere kapsler i røret: varene kommer fram tidligere, og kjøperne betaler mer.','Faster pods in the tube: the goods arrive sooner and the buyers pay more.'],
+ vac:['Lavere trykk i røret gir mindre luftmotstand: flere kapsler i timen for samme strøm.','Lower pressure in the tube means less air drag: more pods an hour for the same power.'],
+ lcad:['Romhavna skyter opp og tar imot ferger oftere: lastelandere og returslepere får mer kapasitet.','The spaceport launches and receives shuttles more often: cargo landers and return tugs get more capacity.'],
+ mpow:['Større solcellefelt på Månen gir reaktorene mer strøm, så de smelter og splitter mer regolitt.','Bigger solar arrays on the Moon give the reactors more power, so they melt and split more regolith.'],
+ mexc:['Flere og større gravere henter regolitt fra gruva. Bare rundt en femdel av steinen blir jern.','More and bigger excavators bring regolith from the pit. Only about a fifth of the rock becomes iron.'],
+ mcell:['En reaktor til for smelteelektrolyse av regolitt: jern ved katoden, oksygen ved anoden.','One more reactor for molten regolith electrolysis: iron at the cathode, oxygen at the anode.'],
+ mland:['Større lastelandere frakter mer romstål fra Månen til romhavna.','Bigger cargo landers fly more space-grade steel from the Moon to the spaceport.'],
+ alas:['Sterkere skjærelasere på dronene rundt asteroiden skjærer løs mer jern-nikkel.','Stronger cutting lasers on the drones round the asteroid cut loose more iron-nickel.'],
+ amag:['Magnetseparatorene skiller metallet fra stein og støv. Flere separatorer tar imot mer.','The magnetic separators pick the metal out of the rock and dust. More separators take in more.'],
+ aind:['Induksjonssmelterne smelter metallet til nikkelstål. Mer effekt smelter mer.','The induction melters melt the metal into nickel steel. More power melts more.'],
+ atug:['Returslepere frakter metallet fra asteroiden hjem. Flere slepere frakter mer.','Return tugs bring the metal home from the asteroid. More tugs carry more.']});
+Object.assign(IX.zone,{
+ strip:['Båndstøping: jernplater fra karhallen smeltes og støpes mellom to kjølte stålbånd til et tynt bånd, som valses og vikles til kveil – fra flytende stål til kveil på minutter.','Strip casting: iron plates from the tank house are melted and cast between two cooled steel belts into a thin strip, which is rolled and coiled – from liquid steel to coil in minutes.'],
+ port:['Romhavna: gjenbrukbare ferger skyter opp med forsyninger og lander med romstål fra Månen og nikkelstål fra asteroiden.','The spaceport: reusable shuttles launch with supplies and land with space-grade steel from the Moon and nickel steel from the asteroid.'],
+ moon:['Månedrift: herfra styres og oppgraderes månebasen. Hologrammet viser basen live.','Lunar operations: the Moon base is run and upgraded from here. The hologram shows the base live.'],
+ ast:['Asteroidedrift: herfra styres og oppgraderes asteroideraffineriet. Hologrammet viser asteroiden og skjæredronene.','Asteroid operations: the asteroid refinery is run and upgraded from here. The hologram shows the asteroid and the cutter drones.'],
+ mag:['Maglev-terminalen: varene lastes i kapsler som svever på magneter gjennom et rør med lavt trykk.','The maglev terminal: goods are loaded into pods that float on magnets through a low-pressure tube.']});
+IX.ne={
+ magazine:['Platemagasin','En robot legger jernplatene fra karhallen inn i induksjonsfordeleren.','Plate magazine','A robot feeds the iron plates from the tank house into the induction tundish.'],
+ tundish:['Induksjonsfordeler','Plater smeltes med induksjon og holdes varme før støping – ingen flamme, ingen lysbue.','Induction tundish','Plates are melted by induction and kept hot before casting – no flame, no arc.'],
+ caster:['Båndstøper','Stålet størkner mellom to vannkjølte stålbånd som løper med det. Maskinen er mye mindre enn et strengstøpeanlegg og støper mye raskere.','Belt caster','The steel freezes between two water-cooled steel belts that run with it. The machine is far smaller than a continuous caster and casts much faster.'],
+ stands:['Valseverk i linja','Båndet går rett inn i valsene mens det er varmt – ingen oppvarmingsovn, ingen kapping.','In-line stands','The strip goes straight into the stands while it is hot – no reheating furnace, no cutting.'],
+ cooling:['Laminær kjøling','Vannteppe kjøler båndet kontrollert, så stålet får riktig struktur før det vikles.','Laminar cooling','Curtains of water cool the strip in a controlled way so the steel gets the right structure before coiling.'],
+ coilers:['Haspler','Båndet vikles til kveiler på 25 t som går rett til eksport.','Down-coilers','The strip is wound into 25 t coils that go straight to export.'],
+ rail:['Kveilbane','Selvkjørende vogner tar kveilene langs kanten av verket til havna.','Coil track','Driverless cars take the coils along the edge of the works to the harbour.'],
+ tube:['Maglev-rør','Kapslene svever på magneter i et rør med lavt trykk. Her går kveilene og romlasten til terminalen.','Maglev tube','The pods float on magnets in a low-pressure tube. Coils and space cargo ride it to the terminal.'],
+ terminal:['Maglev-terminal','Alt verket selger lastes i kapsler og sendes ut gjennom røret over havet.','Maglev terminal','Everything the works sells is loaded into pods and sent out through the tube over the sea.'],
+ pad:['Oppskytningsrampe','Gjenbrukbare ferger skyter opp med forsyninger og lander igjen med last fra rommet.','Launch pad','Reusable shuttles launch with supplies and land again with cargo from space.'],
+ holom:['Hologram: månebasen','Basen vist live: reaktorene som er i drift lyser opp.','Hologram: the Moon base','The base shown live: the reactors that run light up.'],
+ holoa:['Hologram: asteroiden','Asteroiden og skjæredronene vist live.','Hologram: the asteroid','The asteroid and the cutter drones shown live.'],
+ earth:['Jorda','Jorda stiger opp over månehorisonten. Herfra kommer forsyningene, og hit går stålet.','Earth','Earth rising over the lunar horizon. The supplies come from here, and the steel goes there.'],
+ moon:['Månen','Her skal månebasen stå. Bygg den fra kontrollrommet for månedrift.','The Moon','The Moon base will stand here. Build it from the lunar operations room.'],
+ moonbase:['Månebasen','Gravere henter regolitt, glasskuplene smelter og splitter den med strøm: jern og silisium ved katoden, oksygen ved anoden. Solcellefelt gir strømmen.','The Moon base','Excavators bring regolith, the glass domes melt and split it with electricity: iron and silicon at the cathode, oxygen at the anode. Solar arrays supply the power.'],
+ asteroid:['Jern-nikkel-asteroiden','En asteroide av nesten rent metall. Droner skjærer den opp med lasere.','The iron-nickel asteroid','An asteroid of almost pure metal. Drones cut it up with lasers.'],
+ refinery:['Asteroideraffineriet','Magnetringen skiller metallet fra steinen, induksjonsmodulen smelter det. Solvinger – og til slutt et speilfelt – gir kraften.','The asteroid refinery','The magnetic ring separates the metal from the rock, the induction module melts it. Solar wings – and at last a mirror array – supply the power.'],
+ space:['Rommet','Ferger, landere og slepere går mellom romhavna, Månen og asteroiden.','Space','Shuttles, landers and tugs travel between the spaceport, the Moon and the asteroid.']};

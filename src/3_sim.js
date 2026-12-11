@@ -8,7 +8,7 @@ function mbSolids(u){const G2=mbGeo(u),M=MBU[u];if(!G2)return[];const{cx,cy}=G2;
  if(M.kind==='sm')return[{x:cx-148,y:cy-90,w:296,h:180}];
  return[{x:cx,y:cy,r:94},{x:cx-56,y:cy-128,w:112,h:44}]}
 /* the world is 1140 tall until the first old plant is mothballed (or the control room is needed); then 1560 */
-function setWorldH(){const h=S.ph>=P5_PH?WHMAX:AUTO()||MBK.some(u=>S.mb&&S.mb[u])?WHM:WH0;if(h!==WH){WH=h;navDirty=true}/* Phase 5: the column under the Phase 4 plots grows down once the plasma plot is next */
+function setWorldH(){const h=spaceOn()?WHS:S.ph>=P5_PH?WHMAX:AUTO()||MBK.some(u=>S.mb&&S.mb[u])?WHM:WH0;if(h!==WH){WH=h;navDirty=true}/* Phase 5: the column under the Phase 4 plots grows down once the plasma plot is next */
  /* Phase 4: the world grows to the left once the hydrogen plant is the next build */
  const xl=S.ph>=P4_PH?WX0:WXL0;if(xl!==WXL){WXL=xl;navDirty=true}}
 const FURN_SOL=()=>ET()==='hold'||ET()==='ind'?[{x:POS.F.x,y:POS.F.y,r:84}]:ET()==='sm'?[{x:688,y:416,w:226,h:370}]:ET()==='conv'?[{x:POS.F.x,y:POS.F.y+6,r:90},{x:POS.F.x-50,y:POS.F.y-136,w:100,h:70}]:[{x:POS.F.x,y:POS.F.y,r:98}];
@@ -50,6 +50,8 @@ function rebuildSolids(){eraLayout();SOLIDS=FURN_SOL().slice();
  if(B_('h2')&&mbSt('dri')!=='gone')SOLIDS.push(...P4SOL());if(B_('esf')&&mbSt('esf')!=='gone')SOLIDS.push(...ESFSOL());
  /* Phase 5: the cell hall, the plasma reactor, the tank house */
  SOLIDS.push(...P5SOL());
+ /* Phase 6: the strip line, the spaceport, the control plots, the maglev terminal (5g_new_eras.js) */
+ SOLIDS.push(...neSolids());
  navDirty=true}
 /* the scrap yard is laid out per era (the Consteel line runs through it): pile 1, the hand-charging ring, the pad rows,
    the desk and the crane's reach move; everything that copied a position is updated here */
@@ -66,7 +68,7 @@ function eraLayout(){const L=CS()?LAY5:LAY0;if(layEra===era())return;layEra=era(
  for(const h of helpers)if(h.r==='skrap'&&h.state==='unload'&&h.tg===d){const[sx,sy]=slot(d,h.gi);h.x=sx;h.y=sy;h.vx=h.vy=0}}
 const NC=20,GW=Math.ceil((WW-WX0)/NC),GH=Math.ceil(WHMAX/NC);
 const BLK=new Uint8Array(GW*GH);let navDirty=true;let FIELDS={},nFields=0;const QUE=new Int32Array(GW*GH);
-function blockedPt(x,y,m){if(x<WXL+26||y<26||x>WW-26||y>WH-26||(x>QX-16&&y>QY-16)||(WH>WHM&&x>OUTX-26&&y>WHM-26))return true;
+function blockedPt(x,y,m){if(x<WXL+26||y<26||x>WW-26||y>min(WH,WHMAX)-26||(x>QX-16&&y>QY-16)||(WH>WHM&&!bandOn()&&x>OUTX-26&&y>WHM-26))return true;/* Phase 6: the Earth band opens; the space area below WHMAX is never walked */
  for(const s of SOLIDS){if(s.r){if(hyp(x-s.x,y-s.y)<s.r+m)return true}else if(x>s.x-m&&x<s.x+s.w+m&&y>s.y-m&&y<s.y+s.h+m)return true}return false}
 function rebuildNav(){for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)BLK[j*GW+i]=blockedPt(WX0+i*NC+NC/2,j*NC+NC/2,12)?1:0;FIELDS={};nFields=0;navDirty=false}
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -104,10 +106,10 @@ function planPath(ax,ay,tx,ty){if(navDirty)rebuildNav();const f=field(tx,ty);
 function collide(a){
  for(const s of SOLIDS){if(s.r){const dx=a.x-s.x,dy=a.y-s.y,d=hyp(dx,dy),m=s.r+14;if(d<m){if(d<.01){a.y=s.y+m}else{a.x=s.x+dx/d*m;a.y=s.y+dy/d*m}}}
   else{const nx=clamp(a.x,s.x,s.x+s.w),ny=clamp(a.y,s.y,s.y+s.h),dx=a.x-nx,dy=a.y-ny,d=hyp(dx,dy);if(d<14){if(d>.01){a.x=nx+dx/d*14;a.y=ny+dy/d*14}else{const l=a.x-s.x,r=s.x+s.w-a.x,t=a.y-s.y,b=s.y+s.h-a.y,m=min(l,r,t,b);if(m===l)a.x=s.x-14;else if(m===r)a.x=s.x+s.w+14;else if(m===t)a.y=s.y-14;else a.y=s.y+s.h+14}}}}
- a.x=clamp(a.x,WXL+30,WW-30);a.y=clamp(a.y,30,WH-30);
+ a.x=clamp(a.x,WXL+30,WW-30);a.y=clamp(a.y,30,min(WH,WHMAX)-30);
  if(a.x>QX-22&&a.y>QY-22){if(a.x-(QX-22)<a.y-(QY-22))a.x=QX-22;else a.y=QY-22}
  /* Phase 5: the L-shaped world – only the plot column reaches below 1560 */
- if(WH>WHM&&a.x>OUTX-30&&a.y>WHM-30){if(a.x-(OUTX-30)<a.y-(WHM-30))a.x=OUTX-30;else a.y=WHM-30}}
+ if(WH>WHM&&!bandOn()&&a.x>OUTX-30&&a.y>WHM-30){if(a.x-(OUTX-30)<a.y-(WHM-30))a.x=OUTX-30;else a.y=WHM-30}}
 const near=(a,x,y,r)=>hyp(a.x-x,a.y-y)<r;
 const stackKinds=a=>{const o=[],seen={};for(let i=a.stack.length-1;i>=0;i--){const it=a.stack[i];if(!seen[it.k]){seen[it.k]=1;o.push(it)}}return o};
 
@@ -171,13 +173,13 @@ const freeFor=(z,k)=>z.sell?1e9:z.free?max(0,z.free(k)):1e9;
 const VEH={bil1:{load:0,off:0,drive:0,cap:12},bil2:{load:0,off:0,drive:0,cap:12},tog:{load:0,off:0,drive:0,cap:24},kai:{load:0,off:0,drive:0,cap:40}};
 const itemVal=it=>it.k==='slag'?PR.slag.p*(it.t||2)*(1+.15*lv('slagcap'))*slagK():val(it);
 function sellVal(it,z){return itemVal(it)*SELLM[z.sell]()*gm()}
-function earn(pr){S.earned+=pr;S.life+=pr;G.earnWin+=pr}
+function earn(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF();G.earnWin+=pr}
 /* money earned while away counts for New Mill, but never feeds the income rate (S.rate): the next offline payout is worked out from
    S.rate, so a lump in the rate would make every absence pay ~65x more than the last */
-function earnAway(pr){S.earned+=pr;S.life+=pr}
+function earnAway(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF()}
 function sell(a,it,z){const pr=sellVal(it,z);if(a===P||a.agv)S.money+=pr;else z.cash=(z.cash||0)+pr;earn(pr);S.st.sold++;S.st.soldK[it.k]=(S.st.soldK[it.k]||0)+1;
  const src=it.k==='slag'?'ovn':PR[it.k].z;rec('f:'+src+'>salg',it.k==='slag'?E_().slag*.12:it.t);rec('v:'+src,pr);rec('v:salg',pr);
- if(VEH[z.id])VEH[z.id].load++;if(AUTO())ordSold(it);
+ if(VEH[z.id])VEH[z.id].load++;if(AUTO())ordSold(it);ctSold(it,z);
  const[sx,sy]=ws(a.x,a.y-40),onS=sx>-40&&sx<cssW+40&&sy>-40&&sy<cssH+40;
  if(onS){ftext('+'+kr(pr),a.x,a.y-60,a===P?C.coin:C.uidim);if(a===P&&coins.length<30){const[tx,ty]=moneyTarget();coins.push({x:sx,y:sy,x0:sx,y0:sy,tx,ty,t:0,d:.55+Math.random()*.15})}else bumpMoney();if(a===P)sfx('coin')}
  if(a===P)buzz(10)}
@@ -211,7 +213,9 @@ function handNext(k){if(k==='billet'&&B_('vv')&&S.tg.strang&&!lv('varm'))return 
 function bestYard(h){let best=null,bv=-1;for(const id of['y0','y1']){const s=SRCm[id];if(!s.open())continue;let v=count(s)+(h&&h.src===s?3:0);if(v>bv){bv=v;best=s}}return best||SRCm.y0}
 function bestSell(h){const d=S.dest,from=(h&&h.src)||h||P;const dock=()=>{let best=TGm.bil1,bd=1e9;for(const id of['bil1','bil2','rjsale']){const z=TGm[id];if(!z.open())continue;const d=hyp(z.x-from.x,z.y-from.y);if(d<bd){bd=d;best=z}}return best};
  if(d==='dock')return dock();if(d&&d!=='best'&&TGm[d]&&TGm[d].open())return TGm[d];
- let b=dock();for(const k of['tog','kai'])if(TGm[k].open()&&SELLM[k]()>SELLM[b.sell]()*1.08)b=TGm[k];return b}
+ let b=dock();for(const k of['tog','kai'])if(TGm[k].open()&&SELLM[k]()>SELLM[b.sell]()*1.08)b=TGm[k];
+ /* Phase 6: with maglev freight the sales truck (bil1) is the feeder to the maglev terminal – the best price for everything */
+ if(B_('mag')&&SELLM.mag()>SELLM[b.sell]()*1.08)b=TGm.bil1;return b}
 const prodTgt=(h,k)=>{const n=handNext(k);return n&&n.open()&&freeFor(n,k)>0?n:bestSell(h)};
 function pairNeed(sid,tid){const Sx=SRCm[sid];if(!Sx.open())return -1;const n=count(Sx);if(n<=0)return -1;
  if(tid==='PROD')return .4+min(.5,n/16);const Z=TGm[tid];if(!Z.open())return -1;const fr=freeFor(Z,Sx.kind);if(fr<=0)return -1;
@@ -866,7 +870,7 @@ function updP3(dt){updSH(dt);
 /* ---------- vehicles ---------- */
 /* once the railway (and the quay) exist, the sales truck becomes a feeder: what it buys goes at the best of the train/ship price,
    and every full load is driven round to the shipping yard and lifted into the wagons or the ship's holds */
-const feedTo=()=>B_('kai')&&(!B_('tog')||SELLM.kai()>=SELLM.tog())?'kai':B_('tog')?'tog':null;
+const feedTo=()=>B_('mag')?'mag':B_('kai')&&(!B_('tog')||SELLM.kai()>=SELLM.tog())?'kai':B_('tog')?'tog':null;
 const FEED={q:0,t:-1,to:'tog',n:0,cap:12},FEED_IN=2.4,FEED_STEP=.28,FEED_OUT=2.2;
 const feedEnd=()=>FEED_IN+FEED.cap*FEED_STEP+.5+FEED_OUT;
 function updFeed(dt){if(FEED.t<0){if(FEED.q>0){const to=feedTo();FEED.q--;if(to){FEED.t=0;FEED.to=to;FEED.n=0}}return}
@@ -899,12 +903,12 @@ function layoutPads(){let key='';for(const u of UP)key+=upOpen(u)?1:0;if(key===l
   if((d.x!==nx||d.y!==ny)&&d.x>-9000&&near(P,nx,ny,40))d.lock=true;d.slot=i;d.x=nx;d.y=ny}}
 /* the upgrade a station pad shows: one already part-paid, else what limits the line, else the cheapest */
 /* which upgrades fix what this station is waiting on right now */
-function urgentIds(st){switch(st){
+function urgentIds(st){if(ZN[st]&&ZN[st].ne)return neUrgent(st);/* Phase 6: 5g_new_eras.js */switch(st){
  case'rj':{if(RJ.starve>1.5)return['malmkran','malmtog','skip'];if(F.waitHM>1.5){if((!castTorp()&&S.rj.hearth>=hearthCap()*.6)||RJ.stopT>1.5)return['torpn','torp'];if(!RJ.lim)return['rjsize']}return[]}
  case'rjsup':{const o=[];if(RJ.lim)o.push(RJ.lim);for(const q of rjReq())if(!lv(q))o.push(q);if(F.waitHM>1.5&&!RJ.lim)o.push('sinter');return o}
  case'sup':{const o=[];if(F.lim)o.push(F.lim);for(const s of E_().req)if(!lv(s))o.push(s);if(F.elekOut)o.push('elekkran');return o}
  case'skrap':{const l=csLim();if(l==='band')return['charge'];if(l==='kran')return['kran','magnet'];if(l==='yard')return['yard','yard2'];return F.starve>1.5?['kran','charge','yard','yard2']:[]}
- case'ovn':return era()>=8&&P5.carLim>.3?['ltcn','ltc']:era()===10&&(G.chgFull||0)>.6?['indmw','tapauto']:F.waitLadle>2?['ladle']:F.stop?['slaggbil','slagcap']:(G.chgFull||0)>.6&&!F.lim?['furnace','power','refine']:[];
+ case'ovn':return era()>=8&&P5.carLim>.3?['ltcn','ltc']:era()>=10&&(G.chgFull||0)>.6?['indmw','tapauto']:F.waitLadle>2?['ladle']:F.stop?['slaggbil','slagcap']:(G.chgFull||0)>.6&&!F.lim?['furnace','power','refine']:[];
  case'lf':return oseLim()?['osekran']:carOn()?(F.state==='ready'&&!tapLadle()&&CAR.L&&CAR.L.state==='lf'?['lft']:[]):LADLES.some(l=>l.state==='await'&&l.next==='lf')?['lft']:[];
  case'blokk':return LADLES.some(l=>l.state==='await'&&l.next==='pit'&&l.steel>.01)?['kokup','solid','kokbig']:[];
  case'strang':return LADLES.some(l=>l.state==='await'&&l.next==='tur'&&l.steel>.01)&&LADLES.some(l=>l.state==='cast')?['caster','strands','turret']:[];
@@ -914,7 +918,7 @@ function urgentIds(st){switch(st){
  /* Phase 5: the plant is "the furnace" in eras 8–9 – its own upgrades when nothing holds it back; the transfer cars when it is held */
  case'moe':return era()===8?(P5.held>.15?[]:['rect','cells','anode']):[];
  case'pls':return era()===9?(P5.held>.15?[]:{mw:['pmw','ptorch'],fines:['fines'],h2:['cond']}[plsLim()]||[]):[];
- case'ew':return era()===10&&F.starve>1.5?(ewLim()==='harv'?['harv']:['ewcur','tanks']):[];
+ case'ew':return era()>=10&&F.starve>1.5?(ewLim()==='harv'?['harv']:['ewcur','tanks']):[];
  case'esf':return era()===7&&(F.waitHM>1.5||ESF.hmShort>.5)?(esfLim()==='full'||RJ.stopT>1.5?['etorpn','etorp']:esfLim()==='mw'?['esfmw']:[]):[];
  case'gjv':if(PILE.billet.length>20&&B_('vv')&&!lv('varm'))return['magkran','varm'];
  default:{const n=NODE[st];return n&&n.util>.9&&n.in.length>=n.cap*.5?[{gjv:'gjvup',vv:'vvup',tc:'tcup',stel:'stelup',nett:'nettup',kob:'kobup',rob:'robspd'}[st],'bjelke','splitt','stelmor']:[]}}}
@@ -931,16 +935,16 @@ function vis(d){switch(d.kind){
  case'prestige':return S.ph>=PRES_PH;
  case'demol':return mbOn(d.u)&&mbPadPos(d);
  /* the LD converter demolished: in the electric smelting era it can be built again, in the melt shop */
- case'restart':if(rebuildLD(d)){d.x=990;d.y=1040;d.st='ovn';return true}if(rebuildDRI(d))return mbPadPos(d);return mbOn(d.u)&&mbPadPos(d)}return false}
+ case'restart':if(rebuildLD(d)){d.x=990;d.y=1040;d.st='ovn';return true}if(rebuildDRI(d))return mbPadPos(d);return mbOn(d.u)&&mbFuture(d.u)&&mbPadPos(d)}return false}
 const rebuildLD=d=>d.u==='ld'&&mbSt('ld')==='gone'&&B_('esf')&&!ldRun()&&era()<8;
 /* Phase 5: the demolished H₂ plant is rebuilt in place for the plasma reactor */
 const rebuildDRI=d=>d.u==='dri'&&mbSt('dri')==='gone'&&B_('pls')&&era()===8;
 const rebuildX=d=>rebuildLD(d)||rebuildDRI(d);
-function cost(d){switch(d.kind){case'up':return upCost(d.u);case'hire':return d.h.costs[min(lv(d.h.id),d.h.costs.length-1)];case'build':{const b=nextBuild();return b?b.cost:0}case'demol':return MBU[d.u].dem;case'restart':return restartOK(d.u)?(rebuildX(d)?MBU[d.u].rb:MBU[d.u].rc):0}return 0}
+function cost(d){switch(d.kind){case'up':return upCost(d.u);case'hire':return hireCost(d.h);case'build':{const b=nextBuild();return b?b.cost:0}case'demol':return mbCost(d.u,'dem');case'restart':return restartOK(d.u)?mbCost(d.u,rebuildX(d)?'rb':'rc'):0}return 0}
 function padName(d){switch(d.kind){case'up':return upName(d.u);case'hire':return hName(d.h);case'build':{const b=nextBuild();return b?t_('Bygg: {0}',t_(b.n)):''}case'prestige':return t_('Nytt verk');case'demol':return t_('Riv');case'restart':return t_(rebuildX(d)?'Bygg opp igjen':'Start igjen')}return''}
 function padSub(d){switch(d.kind){case'up':{const u=d.u;if(u.person)return t_('Hjelpere {0} av {1}',lv(u.id),u.max);return lv(u.id)>=u.max?t_('MAKS'):t_('Nivå {0}/{1}',lv(u.id),u.max)}
  case'hire':return t_(AUTO()&&d.h.op?'Operatører {0} av {1}':'Hjelpere {0} av {1}',lv(d.h.id),d.h.costs.length);case'build':return t_('Fase {0} · ny stasjon',S.ph+2);
- case'prestige':return presGain()>0?t_('+{0} ekspertise',presGain()):t_('Tjen {0} totalt',kr(PRES_NEED));
+ case'prestige':return presGain()>0?t_('+{0} ekspertise',presGain()):t_('Tjen {0} totalt',kr(presNeed()));
  case'demol':return t_('+{0} t skrap',MBU[d.u].scrap);case'restart':return restartOK(d.u)?t_('Trengs nå'):t_('Låst')}return''}
 function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';kitBuy(d);
  if(d.kind==='up'){const u=d.u;nm=upName(u);S.lv[u.id]=lv(u.id)+1;
@@ -949,12 +953,15 @@ function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';kit
   if(P3SOL[u.id]){rebuildSolids();bakeFloor()}if(u.id==='endless'&&lv('endless')===1)toast(t_('Den nederste strengen går nå rett inn i den endeløse linja – ingen kapping, kjøleseng eller oppvarmingsovn.'));
   if(u.id==='kran'&&lv('kran')===1)toast(t_('Skrapkranen henter skrap selv.'))}
  else if(d.kind==='hire'){S.lv[d.h.id]=lv(d.h.id)+1;nm=hName(d.h)}
- else if(d.kind==='build'){const b=nextBuild();S.b[b.id]=1;S.ph++;nm=t_(b.n);onBuild(b)}
+ else if(d.kind==='build'){const b=nextBuild(),d0=DEF();S.b[b.id]=1;S.ph++;defShift(DEF()/d0);nm=t_(b.n);onBuild(b)}
  else if(d.kind==='demol'){S.paid[key]=0;demolish(d.u);sfx('buy');buzz([20,30,20]);return}
  else if(d.kind==='restart'){S.paid[key]=0;restartUnit(d.u);return}
  S.paid[key]=0;syncHelpers();syncLadles();layoutPads();sfx('buy');buzz([20,30,20]);confetti(d.x,d.y);
  ftext(nm+'!',d.x,d.y-50,C.good);if(d.kind!=='build')toast(t_('{0} – kjøpt!',nm));save()}
-function onBuild(b){S.st.eraT[b.id]=S.st.play;if(typeof adMoment==='function')adMoment('build',3500);kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitProg('era',{era:e,id:b.id});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();
+/* a new phase has a lower price level (ECONOMY SCALE in 1_core): the income average is converted (offline pay, contract rewards,
+   cleaning cost); money in hand is not */
+function defShift(r){if(!(r>0)||r===1)return;S.rate*=r;G.earnWin*=r}
+function onBuild(b){S.st.eraT[b.id]=S.st.play;if(typeof adMoment==='function')adMoment('build',3500);kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitProg('era',{era:e,id:b.id});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();neOnBuild(b);/* Phase 6 */
  if(b.era){const E=E_();if(F.state==='tapping')finishTap();
   if(F.ch){const c=F.ch;if(c.hm!=null){F.solid+=c.s+c.hm;F.scIn+=c.s;F.hmIn+=c.hm}else if(!c.done)addSolid(c.amt)}if(F.hmCh){F.bath+=F.hmCh.amt;F.hmIn+=F.hmCh.amt;F.hmCh=null}
   F.ch=null;F.roof=0;F.smDoor=-1;F.tilt=0;F.lance=0;F.bath=min(F.bath,fcap());F.solid=min(F.solid,max(0,fcap()-F.bath));
@@ -974,7 +981,7 @@ function closeRJ(){let t=S.hm+S.rj.hearth+RJ.pigAcc;for(const c of TORPS){t+=c.l
  /* the liquid iron left is cast to pigs and sold at once, together with any pig iron still lying at the ironworks */
  const n=floor(t/PIG_T+.5);let pv=0;for(let i=0;i<n;i++)pv+=val({k:'pig',t:PIG_T,q:1});for(const it of PILE.pig)pv+=val(it);const np=n+PILE.pig.length;PILE.pig.length=0;
  pv*=SELLM.dock()*gm();if(pv>0){S.money+=pv;earn(pv);rec('v:rj',pv);rec('v:salg',pv)}
- let ref=0;for(let i=0;i<lv('h_rj');i++)ref+=HIRE.rj.costs[i];S.lv.h_rj=0;
+ let ref=0;for(let i=0;i<lv('h_rj');i++)ref+=hireCost(HIRE.rj,i);S.lv.h_rj=0;
  for(const u of UP)if((u.st==='rj'||u.st==='rjsup')&&S.paid['u:'+u.id]>0){ref+=S.paid['u:'+u.id];S.paid['u:'+u.id]=0}if(S.paid.h_rj>0){ref+=S.paid.h_rj;S.paid.h_rj=0}
  for(let i=helpers.length-1;i>=0;i--){const h=helpers[i];if(h.r!=='rj')continue;for(const it of h.stack)if(it.k==='pig')addPile(it);helpers.splice(i,1)}helpers.forEach((h,i)=>h.gi=i);
  P.stack=P.stack.filter(i=>i.k!=='ore');
@@ -988,15 +995,15 @@ function closeRJ(){let t=S.hm+S.rj.hearth+RJ.pigAcc;for(const c of TORPS){t+=c.l
 function mbSync(){if(!S.mb||typeof S.mb!=='object'||Array.isArray(S.mb))S.mb={};const nu=[];
  for(const k in S.mb){const m=S.mb[k];if(!MBU[k]||!m||typeof m!=='object'||['mb','gone','run'].indexOf(m.st)<0||!B_(MBU[k].from)){delete S.mb[k];continue}
   if(m.st==='gone'||m.st==='run'){S.mb[k]={st:m.st};continue}if(MBU[k].when&&!MBU[k].when()){delete S.mb[k];continue}if(k==='rj')m.p='rj';else if(MBU[k].own)m.p=MBU[k].own;else if(MBPLOTS.indexOf(m.p)<0||MBK.some(o=>o!==k&&S.mb[o]&&S.mb[o].p===m.p&&S.mb[o].st!=='gone'&&MBK.indexOf(o)<MBK.indexOf(k)))m.p=null}
- for(const k of MBK){const m=S.mb[k];if(m&&m.st==='mb'&&m.p==null){const p=freePlot();if(p)m.p=p;else S.mb[k]={st:'gone'}}}
- for(const k of MBK){if(S.mb[k]||!B_(MBU[k].from)||(MBU[k].when&&!MBU[k].when()))continue;const p=k==='rj'?'rj':MBU[k].own||freePlot();S.mb[k]=p?{st:'mb',p}:{st:'gone'};if(p)nu.push(k)}
- return nu}
+ for(const k of MBK){const m=S.mb[k];if(m&&m.st==='mb'&&m.p==null){const p=mbPlot(k);if(p)m.p=p;else S.mb[k]={st:'gone'}}}
+ for(const k of MBK){if(S.mb[k]||!B_(MBU[k].from)||(MBU[k].when&&!MBU[k].when()))continue;const p=k==='rj'?'rj':MBU[k].own||mbPlot(k);/* (5h: the reserve row in time order where it can) */S.mb[k]=p?{st:'mb',p}:{st:'gone'};if(p)nu.push(k)}
+ clrSync();return nu}
 function freePlot(){for(const p of MBPLOTS)if(!MBK.some(k=>S.mb[k]&&S.mb[k].st==='mb'&&S.mb[k].p===p))return p;return null}
 /* a plant laid down where it stands: the centre of its plot (for sparks / bubbles) */
 const ownC=u=>{const z=ZN[MBU[u].own];return{cx:(z.x0+z.x1)/2,cy:(z.y0+z.y1)/2}};
-const mbUpkeep=()=>MBK.reduce((a,k)=>a+(mbOn(k)?MBU[k].up:0),0);
+const mbUpkeep=()=>MBK.reduce((a,k)=>a+(mbOn(k)?MBU[k].up:0),0)*DEF();
 const mbName=u=>t_(MBU[u].n);
-function demolish(u){const M=MBU[u];if(!mbOn(u))return;const g2=u==='rj'?{cx:POS.rjF.x,cy:POS.rjF.y}:M.own?ownC(u):mbGeo(u);S.mb[u]={st:'gone'};
+function demolish(u){const M=MBU[u];if(!mbOn(u))return;const g2=u==='rj'?{cx:POS.rjF.x,cy:POS.rjF.y}:M.own?ownC(u):mbGeo(u),p0=S.mb[u].p;S.mb[u]={st:'gone'};if(p0)clrMark(p0);/* (5h) the plot becomes a cleared site */
  /* a little scrap back to the scrap yard (it may lie above the yard's normal capacity until it is used) */
  S.yard.y0=yardT(SRCm.y0)+M.scrap;MBC[u]=null;
  rebuildSolids();bakeFloor();layKey='';layoutPads();if(g2){for(let i=0;i<4;i++)spark(g2.cx+rnd(-60,60),g2.cy+rnd(-50,50),8,140,'#c9ced6',.7);confetti(g2.cx,g2.cy,20)}
@@ -1028,7 +1035,7 @@ const swTxt=id=>id==='drimix'?t_('DRI-andel')+': '+Math.round(S.drimix*100)+' %'
 
 /* ---------- station status: every built station says what it is doing or waiting for ---------- */
 const NODEZ={gjv:'gjv',vv:'vv',tc:'tc',stel:'stel',nett:'nett',kob:'kob',rob:'rob'};
-function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>t_(SUPN[x]);
+function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>t_(SUPN[x]);if(z.ne)return neStatus(id);/* Phase 6: 5g_new_eras.js */
  switch(id){
  case'skrap':{if(era()>=8)return{lv:0,t:t_('Hviler – stålet lages av malm')};const l=csLim();if(l==='band')return{lv:2,t:t_('Flaskehals: chargeringsbåndet')};if(l==='kran')return{lv:2,t:t_('Flaskehals: chargeringskranen')};if(l==='yard')return{lv:2,t:t_('Flaskehals: skraptilførsel')};
   if(F.starve>1.5)return{lv:2,t:t_('Flaskehals: skrap til ovnen')};if(S.chg>=chgCap()-1)return{lv:1,t:era()===0?t_('Skrapkassa er full (litt kjøleskrap)'):t_('Chargering full')};return{lv:0,t:tf(flow('skrap','ovn'))+' t/min'}}
@@ -1094,7 +1101,7 @@ const oseLim=()=>G.oseQ>3&&(lv('osekran')<UPm.osekran.max||CRm.ose.busy>.88);
 function bottlenecks(){const o=[];for(const z of ZONES){const s=status(z.id);if(s&&s.lv===2)o.push([z.id,s.t])}return o}
 
 /* ---------- prestige / reset ---------- */
-function doPrestige(){const g=presGain();if(g<1)return;const keep={mute:S.mute,vib:S.vib,moved:true,infoHint:S.infoHint,life:S.life,st:S.st,pres:{pts:S.pres.pts+g,n:S.pres.n+1}};
+function doPrestige(){const g=presGain();if(g<1)return;const keep={mute:S.mute,vib:S.vib,moved:true,infoHint:S.infoHint,life:S.life,st:S.st,rep:S.rep|0/* contract reputation stays */,futRev:S.futRev/* the 2040 light sweep plays once per save, not again after New Mill */,pres:{pts:S.pres.pts+g,n:S.pres.n+1}};
  S=Object.assign(freshS(),keep);initRun();grimeReset();save();kitEv('prestige',{works:S.pres.n+1,gain:g});KIT_ERA=era();toast(t_('Nytt verk! Inntekt ×{0}',L1(gm())),true);confetti(P.x,P.y-30,70);sfx('mile');if(typeof adMoment==='function')adMoment('newworks',3000)}
 function doReset(){const keep={mute:S.mute,vib:S.vib,infoHint:S.infoHint};S=Object.assign(freshS(),keep);initRun();grimeReset();save();kitEv('reset',{});KIT_ERA=era();toast(t_('Nytt spill startet'));/* a reset is a new game: show the start card */showStart()}
 
@@ -1226,6 +1233,7 @@ function updPLS(dt){const P=S.p5,fr=min(finesRate()*dt,max(0,finesCap()-P.fines)
 /* electrowinning: plates grow on the cathodes; the harvest robots lift them to the stacker (the outlet) */
 const ewLim=()=>EW.L.harv>EW.L.tanks?'harv':'tanks';
 function updEW(dt){const P=S.p5,g=min(ewRate()*dt,max(0,cathCap()-P.cath));P.cath+=g;EW.rate=g/max(dt,1e-6);if(g>0)rec('ew',g);
+ neFeed(dt);/* Phase 6 (5g): the strip line's plate robot takes plates off the cathodes before the harvest robots */
  const room=max(0,hearthCap()-S.rj.hearth),h=min(harvR()*dt,P.cath,room);P.cath-=h;S.rj.hearth+=h;EW.harv=h/max(dt,1e-6);if(h>0){rec('o:ew',h);rec('harv',h)}S.st.p5=(S.st.p5||0)+h;
  /* which side limits the outlet when the furnace is short: the robots (plates pile up on the cathodes) or the tanks */
  const k=min(1,dt*.25),hl=P.cath>=cathCap()*.85&&room>.5;EW.L.harv+=((hl?1:0)-EW.L.harv)*k;EW.L.tanks+=((!hl&&P.cath<cathCap()*.3&&room>.5?1:0)-EW.L.tanks)*k;

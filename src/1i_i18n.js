@@ -186,7 +186,7 @@ const EN={
  'Pelletverk':'Pellet plant','Sinterverk':'Sinter plant','Bedre metallurgi':'Better metallurgy','Raskere behandling':'Faster treatment','Ny øsekran':'New ladle crane',
  'Flere kokiller':'More moulds','Større kokiller':'Bigger moulds','Raskere størkning':'Faster solidi­fication','Raskere kokillekran':'Faster mould crane',
  'Kanalsteinlager':'Runner-brick store','Varmholdsmasse':'Hot-top compound','Flere strenger':'More strands','Støpefart':'Casting speed','Skjærebrenner':'Cutting torch',
- 'Øsetårn (sekvens)':'Ladle turret (sequence)','Salgsavtale':'Sales contract','Nattskift':'Night shift','Skiftleder':'Shift supervisor','Renholdsavtale':'Cleaning contract','VASK':'CLEAN','Vaskelaget rydder: {0}':'The cleaning crew is on its way: {0}','Ryddig verk: +3 % inntekt i 10 min':'Tidy works: +3% income for 10 min','Verket er rent':'The works is clean','For lite penger ({0})':'Not enough money ({0})','Vask hvert {0}. min':'Cleans every {0} min','Det nye anlegget starter på nivå {0}':'The new plant starts at level {0}','Hjelperfart':'Helper speed','Hjelperkapasitet':'Helper capacity','Ovnskapasitet':'Furnace capacity',
+ 'Øsetårn (sekvens)':'Ladle turret (sequence)','Salgsavtale':'Sales contract','Nattskift':'Night shift','Skiftleder':'Shift supervisor','Zoom inn for å se og kjøpe oppgraderinger':'Zoom in to see and buy upgrades','Renholdsavtale':'Cleaning contract','VASK':'CLEAN','Vaskelaget rydder: {0}':'The cleaning crew is on its way: {0}','Ryddig verk: +3 % inntekt i 10 min':'Tidy works: +3% income for 10 min','Verket er rent':'The works is clean','For lite penger ({0})':'Not enough money ({0})','Vask hvert {0}. min':'Cleans every {0} min','Det nye anlegget starter på nivå {0}':'The new plant starts at level {0}','Hjelperfart':'Helper speed','Hjelperkapasitet':'Helper capacity','Ovnskapasitet':'Furnace capacity',
  'Bjelkeovn':'Walking-beam furnace','Magnetkran':'Magnet crane','Varminnsetting':'Hot charging','Valsefart':'Rolling speed','Splittvalsing':'Slit rolling',
  'Rullebane til klipp og bøy':'Roller table to cut & bend','Bråkjølingskapasitet':'Quench capacity','Finverksfart':'Finishing-block speed','Kjølevifter':'Cooling fans',
  'Kveiletransport':'Coil conveyor','Sveisefart':'Welding speed','Bøyefart':'Bending speed','Togavtale':'Rail contract','Kaiavtale':'Shipping contract',
@@ -263,7 +263,7 @@ const EN={
  'Mål: bygg <span>{0}</span> – gå på ruta':'Goal: build <span>{0}</span> – step on the pad','Mål: tjen {0} → <span>{1}</span>':'Goal: earn {0} → <span>{1}</span>',
  'Ovnen er klar – gå på TAPP':'The furnace is ready – step on TAP','Slaggpotta er full! {0} først':'The slag pot is full! {0} first','Ovnen står!':'The furnace has stopped!',
  'Slaggpotta er full – bær slagg til slaggplassen':'The slag pot is full – carry slag to the slag yard','fikser flaskehalsen':'fixes the bottleneck',
- 'Ny stasjon: {0} {1}':'New station: {0} {1}','Kjøp: {0} – {1}':'Buy: {0} – {1}','Hent {0} ved {1}':'Collect {0} at {1}','Neste: {0} – {1}':'Next: {0} – {1}',
+ 'Ny stasjon bygget – oppgrader den: {0} · {1}':'New station built – upgrade it: {0} · {1}','Kjøp: {0} – {1}':'Buy: {0} – {1}','Hent {0} ved {1}':'Collect {0} at {1}','Neste: {0} – {1}':'Next: {0} – {1}',
  'Fullt utbygd! Tjen mest mulig.':'Fully built! Earn as much as you can.',
  /* HUD */
  'Fase {0} · Nivå {1}':'Phase {0} · Level {1}','chargerer':'charging','blåser {0} %':'blowing {0}%','venter på råjern':'waiting for hot metal','{0} %':'{0}%',
@@ -286,7 +286,7 @@ const EN={
  'Del anonym spillstatistikk':'Share anonymous play stats','Tilbakemelding':'Feedback','Send':'Send',
  '{0}. Du overtar et lite jernverk: en koksmasovn og en Bessemer-konverter.':'{0}. You take over a small ironworks: a coke blast furnace and a Bessemer converter.',
  'Bær malm og skrap, stå på rutene for å kjøpe oppgraderinger og ansette hjelpere.':'Carry ore and scrap, stand on the pads to buy upgrades and hire helpers.',
- 'Bygg verket ut gjennom over hundre år med stålproduksjon – helt fram til moderne lysbueovn og valseverk.':'Grow the works through more than a century of steelmaking – all the way to a modern arc furnace and rolling mill.',
+ 'Bygg verket ut gjennom over to hundre år med stålproduksjon – fra 1880 til Månen og asteroidene.':'Grow the works through more than two centuries of steelmaking – from 1880 all the way to the Moon and the asteroids.',
  /* map */
  'KART':'MAP','Kart':'Map','Kart over linja':'Map of the line','Kart over produksjonslinja':'Map of the production line','Kartvisning':'Map view','Produktflyt':'Product flow',
  'Pengeflyt':'Money flow','Lukk kartet':'Close the map','Lukk':'Close','Linja fra skrap til salg':'The line from scrap to sale','Tilpass kartet':'Fit the map',

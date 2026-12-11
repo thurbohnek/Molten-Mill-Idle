@@ -33,10 +33,10 @@ function grimeInit(){if(GZ)return;GZ=[];
  GHOT=H.map(([x,y,r,kind,rate,on])=>{const idx=[],w=[];for(let yy=y-r;yy<=y+r;yy+=GC)for(let xx=x-r;xx<=x+r;xx+=GC){const d=hyp(xx-x,yy-y);if(d>r)continue;const k=gcell(xx,yy);if(k<0)continue;
    idx.push(k);w.push((1-d/r)*(.4+gnoise(floor((xx-GX0)/GC)+7,floor(yy/GC)+3)))}return{kind,rate,on,idx:Int32Array.from(idx),w:Float32Array.from(w)}})}
 const GK=.8/1800;/* a dusty wall in an old hall at full rate goes from clean to ~80 % in half an hour */
-const eraDust=()=>.15+.85*dirt();
+const eraDust=()=>FUT()?0:.15+.85*dirt();/* the future plants (5e) stay clean */
 const renhK=()=>1-.22*lv('renh');
 function dustAdd(L,dt,k){const D=DU[L.kind],idx=L.idx,w=L.w;for(let n=0;n<idx.length;n++){const c=idx[n],tot=DU[0][c]+DU[1][c]+DU[2][c]+DU[3][c];if(tot<1)D[c]+=k*w[n]*(1-tot)}}
-function dustTick(dt){grimeInit();const ek=eraDust()*renhK()*GK*dt;
+function dustTick(dt){grimeInit();if(FUT())futDustFade(dt);const ek=eraDust()*renhK()*GK*dt;
  for(const L of GZ){if(!zoneBuilt(L.z))continue;dustAdd(L,dt,ek*L.rate)}
  for(const H of GHOT){let on=false;try{on=H.on()}catch(e){}if(on)dustAdd(H,dt,ek*H.rate)}GR.dirty=true}
 function wearAt(x,y,k){const c=gcell(x,y);if(c<0)return;WEAR[c]+=k*(1-WEAR[c]);const k2=k*.35;
@@ -55,7 +55,7 @@ function grimePaint(){const W=GNX,H=GNY;if(!GR.mc){GR.mc=document.createElement(
  const top=new Uint8Array(GN);for(const L of GZ||[])if(L.top&&zoneBuilt(L.z))for(const c of L.idx)top[c]=1;
  for(let c=0;c<GN;c++){const d0=DU[0][c],d1=DU[1][c],d2=DU[2][c],d3=DU[3][c],dt=d0+d1+d2+d3,w=WEAR[c],p=POL[c];if(dt<.004&&w<.004&&p<.004)continue;
   let r=0,gg=0,b=0;if(dt>0){r=(d0*DUC[0][0]+d1*DUC[1][0]+d2*DUC[2][0]+d3*DUC[3][0])/dt;gg=(d0*DUC[0][1]+d1*DUC[1][1]+d2*DUC[2][1]+d3*DUC[3][1])/dt;b=(d0*DUC[0][2]+d1*DUC[1][2]+d2*DUC[2][2]+d3*DUC[3][2])/dt}
-  const ad=.62*min(1,dt)*(2-min(1,dt)),aw=.46*w,ap=.3*p;
+  const ad=.62*min(1,dt)*(2-min(1,dt)),aw=.46*w*(FUT()?.18:1),ap=.3*p*(FUT()?.4:1);
   /* wear under dust, polish on top */
   let a=ad+aw*(1-ad);let R=a>0?(r*ad+16*aw*(1-ad))/a:0,G_=a>0?(gg*ad+14*aw*(1-ad))/a:0,B=a>0?(b*ad+12*aw*(1-ad))/a:0;
   if(ap>0){const a2=ap+a*(1-ap);R=(196*ap+R*a*(1-ap))/a2;G_=(202*ap+G_*a*(1-ap))/a2;B=(210*ap+B*a*(1-ap))/a2;a=a2}
@@ -78,11 +78,11 @@ function drawGrimeTop(){if(GR.tp)grimeBlit(GR.tp,GR.ST,1)}
 const PUD=[[2990,700,70,()=>B_('tc')&&!!NODE.tc&&!!NODE.tc.cur],[3070,520,46,()=>B_('tc')],[1560,980,60,()=>B_('strang')&&CAST.flow>0],[1650,1040,40,()=>B_('strang')],
  [760,1060,54,()=>era()>=3&&era()<8],[2700,700,44,()=>B_('vv')&&!!NODE.vv.cur],[-1180,2300,60,()=>B_('ew')],[2560,1180,46,()=>AUTO()&&B_('vv')]].map(([x,y,r,on])=>({x,y,r,on,p:0}));
 function puddleTick(dt){for(const q of PUD){let on=false;try{on=q.on()}catch(e){}q.p=clamp(q.p+(on?dt/40:-dt/90),0,1)}}
-function drawPuddles(){for(const q of PUD){if(q.p<.02||!inView(q.x,q.y,q.r))continue;const r=q.r*(.4+.6*q.p),a=q.p;
+function drawPuddles(){if(FUT())return;for(const q of PUD){if(q.p<.02||!inView(q.x,q.y,q.r))continue;const r=q.r*(.4+.6*q.p),a=q.p;
  ctx.fillStyle=`rgba(46,62,76,${.42*a})`;ctx.beginPath();ctx.ellipse(q.x,q.y,r,r*.55,0,0,TAU);ctx.fill();
  ctx.beginPath();ctx.ellipse(q.x+r*.35,q.y+r*.12,r*.5,r*.3,.3,0,TAU);ctx.fill();
  ctx.strokeStyle=`rgba(190,215,235,${.3*a})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q.x-r*.2,q.y-r*.12,r*.5,r*.2,0,PI*1.1,PI*1.7);ctx.stroke();
- /* rings from drips */if(!RM){const ph=(T*.6+q.x*.01)%1;ctx.strokeStyle=`rgba(190,215,235,${.22*a*(1-ph)})`;ctx.beginPath();ctx.ellipse(q.x+r*.1,q.y,4+ph*r*.4,(4+ph*r*.4)*.5,0,0,TAU);ctx.stroke()}}}
+ /* rings from drips */if(!RM){const ph=((T*.6+q.x*.01)%1+1)%1;/* (x < 0: keep the phase positive, a negative radius threw) */ctx.strokeStyle=`rgba(190,215,235,${.22*a*(1-ph)})`;ctx.beginPath();ctx.ellipse(q.x+r*.1,q.y,4+ph*r*.4,(4+ph*r*.4)*.5,0,0,TAU);ctx.stroke()}}}
 /* ---------- the cleaning crew: a sweeper with brushes and a water spray drives lanes over the dirtiest halls ---------- */
 const CLEANP={x:1840,y:533,r:36};
 const SWEEP={on:false,q:[],z:null,path:null,i:0,s:0,x:0,y:0,a:0,fade:0,v:0};
@@ -104,7 +104,7 @@ function sweepTick(dt){if(!SWEEP.on)return;const p=SWEEP.path;if(SWEEP.i>=p.leng
  cleanAt(SWEEP.x,SWEEP.y);if(!WET.length||hyp(WET[WET.length-1].x-SWEEP.x,WET[WET.length-1].y-SWEEP.y)>14){WET.push({x:SWEEP.x,y:SWEEP.y,a:SWEEP.a,t:T});if(WET.length>260)WET.shift()}}
 function drawWet(){if(!WET.length)return;while(WET.length&&T-WET[0].t>9)WET.shift();for(const w of WET){if(!inView(w.x,w.y,40))continue;const k=1-(T-w.t)/9;
  ctx.fillStyle=`rgba(60,80,96,${.22*k})`;ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.a);ctx.fillRect(-9,-40,18,80);ctx.restore()}}
-function drawSweeper(){if(!SWEEP.on||SWEEP.fade<=0||!inView(SWEEP.x,SWEEP.y,80))return;const x=SWEEP.x,y=SWEEP.y;ctx.save();ctx.globalAlpha=SWEEP.fade;ctx.translate(x,y);ctx.rotate(SWEEP.a);
+function drawSweeper(){if(!SWEEP.on||SWEEP.fade<=0||!inView(SWEEP.x,SWEEP.y,80))return;if(FUT()&&futSweeper())return;const x=SWEEP.x,y=SWEEP.y;ctx.save();ctx.globalAlpha=SWEEP.fade;ctx.translate(x,y);ctx.rotate(SWEEP.a);
  SK.shadow(g,0,6,40,18,.3);SK.box(g,-34,-20,62,40,'#f2b21b',mix('#f2b21b','#000000',.45),7);SK.box(g,-30,-14,22,28,'#2a2f36','#15181c',4);g.fillStyle='#9fd0ff';g.fillRect(-28,-11,6,22);
  g.fillStyle='#3a3d42';g.fillRect(18,-24,10,48);/* brushes */for(const s of[-1,1]){g.save();g.translate(30,s*18);g.rotate((RM?0:T*14)*s);g.strokeStyle='#5a4b34';g.lineWidth=2;for(let k=0;k<6;k++){const a=k*PI/3;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*12,Math.sin(a)*12);g.stroke()}g.fillStyle='#3a2f22';circ(0,0,4);g.fill();g.restore()}
  /* water spray */if(!RM){g.fillStyle='rgba(200,225,245,.35)';for(let k=0;k<6;k++){const ph=(T*3+k/6)%1;circ(42+ph*16,(hsh(k+floor(T*3))-.5)*40,2+ph*3);g.fill()}}
@@ -131,7 +131,7 @@ const DRONE=[];
 function droneTick(dt){const n=era()>=7?3:0;while(DRONE.length<n)DRONE.push({x:1200+DRONE.length*500,y:600,tx:0,ty:0,w:0});DRONE.length=n;
  for(const d of DRONE){if(d.w>0){d.w-=dt;continue}const dx=d.tx-d.x,dy=d.ty-d.y,l=hyp(dx,dy);if(l<6||!d.tx){const zs=ZONES.filter(z=>zoneBuilt(z)&&!z.mbp);const z=zs[floor(Math.random()*zs.length)];if(z){d.tx=lerp(z.x0+40,z.x1-40,Math.random());d.ty=lerp(z.y0+40,z.y1-40,Math.random())}d.w=1+Math.random()*3;continue}
   const st=min(l,110*dt);d.x+=dx/l*st;d.y+=dy/l*st}}
-function drawDrones(){for(const d of DRONE){if(!inView(d.x,d.y,60))continue;const h=34,x=d.x,y=d.y-h;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(d.x,d.y+4,14,6,0,0,TAU);ctx.fill();
+function drawDrones(){if(FUT()&&futDrones())return;for(const d of DRONE){if(!inView(d.x,d.y,60))continue;const h=34,x=d.x,y=d.y-h;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(d.x,d.y+4,14,6,0,0,TAU);ctx.fill();
  ctx.strokeStyle='#2a2f36';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-12,y-12);ctx.lineTo(x+12,y+12);ctx.moveTo(x+12,y-12);ctx.lineTo(x-12,y+12);ctx.stroke();
  for(const[a,b]of[[-12,-12],[12,-12],[-12,12],[12,12]]){ctx.fillStyle='rgba(200,210,220,.35)';circ(x+a,y+b,7);ctx.fill()}ctx.fillStyle='#e8ecf0';circ(x,y,6);ctx.fill();
  ctx.fillStyle=(T*2+d.x)%1<.5?'#ff4d3a':'#3ad17a';circ(x,y+6,2);ctx.fill()}}
@@ -141,8 +141,8 @@ function lifeTick(dt){walkTick(dt);droneTick(dt);puddleTick(dt);sweepTick(dt);cl
  /* wear from feet and wheels, polish on the crane rails */
  if(P.moving)wearAt(P.x,P.y,.03*dt);for(const h of helpers)if(h.moving||hyp(h.vx||0,h.vy||0)>8)wearAt(h.x,h.y,(h.agv?.045:.03)*dt);
  for(const c of CRANES){if(!c.built())continue;const lx=CRL[c.id];CRL[c.id]=c.x;if(lx!=null&&Math.abs(c.x-lx)>.5){polAt(c.x,c.d.y0,.05*dt);polAt(c.x,c.d.y1,.05*dt)}}}
-function drawLifeGlow(){for(const c of CRANES){if(!c.built()||CRL[c.id]==null)continue;if(c.state&&c.state!=='idle')beacon(c.x+5,c.y-6,'#ffb020',1)}
- if(SWEEP.on&&SWEEP.fade>.5)beacon(SWEEP.x-10,SWEEP.y,'#ffb020',1);if(FEED.t>=0){const p=FEEDP[FEED.to];beacon(p.x,p.y-30,'#ffb020',.8)}
+function drawLifeGlow(){for(const c of CRANES){if(!c.built()||CRL[c.id]==null)continue;if(c.state&&c.state!=='idle')beacon(c.x+5,c.y-6,FUT()?'#4fd8ff':'#ffb020',1)}
+ if(SWEEP.on&&SWEEP.fade>.5)beacon(SWEEP.x-10,SWEEP.y,'#ffb020',1);if(FEED.t>=0&&FEEDP[FEED.to]){const p=FEEDP[FEED.to];beacon(p.x,p.y-30,'#ffb020',.8)}/* (no feeder truck at the maglev terminal: 5g draws the pods) */
  for(const h of helpers)if(h.agv)beacon(h.x,h.y-8,'#4aa8ff',.6);
  /* heat shimmer over hot metal */if(!RM){if(F.state!=='idle'&&era()<8)shimmer(F.x,F.y-60,120,160,F.state==='melt'||F.state==='refine'?1:.5);for(const L of LADLES)if(L.steel>0&&L.state!=='carried')shimmer(L.x,L.y-20,40,80,.6);if(PIT.state==='pour'||PIT.state==='solid')shimmer(POS.pit.x,POS.pit.y-20,90,110,.7);if(B_('strang')&&CAST.flow)shimmer(1500,800,80,90,.4)}}
 function shimmer(x,y,w,h,k){if(!inView(x,y-h/2,h))return;ctx.strokeStyle=`rgba(255,200,150,${.07*k})`;ctx.lineWidth=3;for(let i=0;i<4;i++){const x0=x-w/2+w*(i+.5)/4;ctx.beginPath();for(let s=0;s<=8;s++){const yy=y-s*h/8,xx=x0+Math.sin(T*5+s*1.3+i*2)*6*(s/8);if(s)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy)}ctx.stroke()}}

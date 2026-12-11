@@ -14,9 +14,119 @@
 - **Artefakten «Molten Mill Idle: Steel Tycoon»** er oppdatert til v7.12.1 med skylagringsrettelsen (11.12). Den er bygget fra `game.html` uten kit.
 - **studio.grane.app/molten/** er lik `live` (0cada72).
 
+## 2026-12-11 – spill-chatten for Molten: STOR OPPDATERING klar på grenen `future` (v7.13.0) – til den felles chatten
+
+**Status:** Alt ligger på grenen `origin/future` (flettet med siste `main`). Den er IKKE flettet inn i `main` og ikke pushet til `live`. Ørjan har sett den i forhåndsvisningen https://claude.ai/artifact/J1tyL8SWnrzJkMZjCRuwAw. Den felles chatten tar push: `future` → `main` (beta) → `live`, og kjører deretter «Games live».
+
+**«What's new» – kort tekst til spillerne (Ørjan: ikke avslør hva som venter, ingen detaljer):**
+- Big update – the works has more to discover.
+- Contracts: play actively and earn extra.
+- A more realistic economy.
+
+**Zoom (lagt til 11.12 kveld):** Spilleren kan igjen zoome ut til hele verket. Gulvet fra v7.11.3 (`PLAY_ZMIN`) er fjernet fra `uzMin()`. Under zoom 0,5 vises pads man har råd til som pulserende myntmarkører (`drawPadDots` i `5_draw.js`), og første gang kommer hintet «Zoom in to see and buy upgrades». Testeren som trodde spillet hadde stoppet ser dermed hva som kan kjøpes. `flingtest` er oppdatert.
+
+**Innhold (kort):**
+- Nye eraer 11–14: båndstøping 2060, maglev 2070, månebase 2085 og asteroideraffineri 2100 (`src/5g_new_eras.js`). Slutten er flyttet til era 14.
+- Framtidslook fra era 8: `src/5e_fut_plant.js` og `src/5f_fut_down.js`, med lyssveip ved første besøk.
+- Kontrakter for aktive spillere med omdømme (`src/4c_contracts.js`).
+- Ryddig oppsett (`src/5h_layout.js`):
+  - En revet tomt blir en ryddet tomt.
+  - Gamle ovner demonteres gratis når 2040 kommer.
+  - Flytlinje på gulvet.
+  - Reserveraden står i tidsrekkefølge.
+- Flatere økonomi med et prisnivå per fase (`DEF()`/`dfl()` i `1_core.js`). Siste bygg koster $1,5B, ikke $1T. Gamle lagringer regnes om én gang ved lasting.
+- Bot-tempo: ca. 16 t til era 10, ca. 22,4 t til slutten.
+- QA-runder for spillogikk og UI med flere rettelser. Se oppføringene under.
+
+**Tester:** Hele `npm test` består, det samme gjør `npm run test:browser`. `flingtest` er ustabil når CPU-en er belastet, men består når den kjøres alene.
+
+**Viktig ved push:**
+- `index.html` er bygd med kitet (`sh build.sh` etter `npm install` i `studio-kit/`).
+- Versjonen i `studio.config.json` er ikke endret.
+- Ingen nye native plugins, kjøp eller tillatelser, så det trengs ingen ny butikkversjon.
+- Artefakter: bruk `game.html` (uten kit). Med kitet viser artefakten «last ned fra App Store».
+
+**Åpne punkter (ikke blokkerende):**
+- Lange ventetider i plasmaeraen: karhall + induksjonsovn tar ca. 140 min til sammen. Må løses med inntekten i den eraen.
+- Båndtomtene i era 11–14 er store og ganske tomme.
+- Penger spart over et bygg er verdt ca. 30 % mer i neste fase (bevisst valg).
+- Videoen fra Ørjans telefon 10.12 viste at appen kjørte en eldre versjon enn den som lå ute. Det bør sjekkes at live-oppdatering faktisk tas i bruk.
+
 ## 2026-12-11 – støvkartet og zoomen holdes utenfor skylagringen
 - `src/6b_money.js`: `sk.cloud.skip` har nå `grime` og `uz` i tillegg til `own2x` og `bx`. Grunnen er at støv og slitasje (`molten.grime`, ca. 50 KB) ble sendt med skylagringen hver gang det ble lagret. Zoomen gjelder bare den ene telefonen.
 - Testet: `Studio.cloud.snapshot()` i nettleseren tar bare med `molten.save6` og kit-nøkkelen (1,4 KB i stedet for ca. 50 KB). savetest14, savestall, offlinetest og endingtest er grønne. Gitt videre fra Molten-chatten via Ørjan.
+
+## 2026-12-11 – ryddigere verk: ryddede tomter, flytlinje, gamle ovner demonteres ved 2040 (gren `lay-plant`, ikke pushet)
+
+- **Feil fra layout-gjennomgangen:** DRI- og ESF-rester (pelletsgård, spor, fundament) blir ikke liggende etter riving. Fjernvarmerørene i era 8–14 stopper ved verkets kant (y 1548) i stedet for å gå ut i båndet og rommet. Restart-puten vises bare når en senere era fortsatt trenger anlegget (`mbFuture`), så DRI-puten blir ikke stående «Låst» fra era 10. Et anlegg ingen senere era trenger kan nå foreslås revet. Ingen nye sjø-kontrakter når maglev er utløpet, og en løpende sjø-kontrakt teller maglev-frakt. Målbanneret sier «New station built – upgrade it: Cutting lasers · $72.6B» i stedet for «New station: Cutting lasers». På kartet beholder Månebase, Asteroideraffineri og båndstøping lenkene sine (dempet) når de ikke leverer noe.
+- **Ryddet tomt** (ny fil `src/5h_layout.js`, lastes rett etter 1i_i18n): en revet tomt beholder rammen og får skiltet «CLEARED SITE». Før 2040 er det grus, plen, trær og benker, og fra 2040 et solcellefelt med lys plenkant. Tomten gir ingen kollisjon og ingen bonus. Trær og paneler holdes unna skinner, bånd, puter og flytlinja. Trykk på tomten forklarer hva den er. Hvilke reservetomter som er ryddet lagres i `S.clr`, og gamle lagringer får dette regnet ut én gang.
+- **Når framtida kommer (første gang era 8):** de gamle ovnene ingen senere era bruker (Bessemer, SM, LD, råjernsverket, lysbueovnene og båndovnen) demonteres gratis. Skrapet går til skrapplassen slik `demolish()` gir det, og penger som allerede er betalt inn på riving betales tilbake. Det skjer én gang per lagring (`S.futClr`), også for lagringer som allerede er i era ≥ 8. Nytt verk og reset starter uten flagget. DRI, ESF, MOE og plasma står igjen, og DRI trengs i era 9.
+- **Flytlinje på gulvet:** viser materialveien i den eraen som går (råstoff → ovn → øseovn → støping → valseverk → utløp), fra 2040 med kildeanlegget og overføringsbanen, og i era 11–14 også båndlinja og koblingen fra overføringskorridoren. Før 2040 er den gule piler, fra 2040 en cyan ledning med lyspulser (ikke med redusert bevegelse). Den er bakt inn i gulvet under maskiner, puter og skilt. Båndet tegnes som før fra en hurtigbuffer, og gulvet bakes på nytt når ruta endres.
+- **Reserveraden i tidsrekkefølge** for nye nedleggelser fra venstre: Bessemer, SM, LD/båndovn, lysbue, [KR], UHP. Lagringer flyttes ikke.
+- **Tester:** mothballtest er utvidet med radrekkefølge, ryddede tomter, demonteringen i era 8, lagre/laste, Nytt verk og en gammel era-10-lagring. contracttest har fått 7b (maglev og sjø). i18ntest, era8test, era10test, era14test, endingtest, savetest14, contracttest og harness6 60 består. textcol6 gir de samme to gamle funnene som før, og solidshot6 er uten funn. Tiden per bilde i era 5 og 12 er innenfor ±5 % (støy). Skjermbilder ligger i `/home/claude/fut_shots/layout_after/`.
+
+## 2026-12-11 – feiljakt i spillogikken etter future-endringene (gren `rev-plant`, ikke pushet)
+
+- **Kontrakter ser salget fra era 11–14:** `neSell()` (5g) gikk utenom `sell()`, så stålkveil, romstål og nikkelstål ble aldri tilbudt som kontrakt og telte ikke på en løpende kontrakt. Nå meldes hvert salg til `ctSold()`. Test: contracttest 10b.
+- **Pengeformat over $1T:** `fmt()` stoppet på T («$1000000T» ved 1e18). Nå Qa, Qi, Sx … Dc og så e-notasjon, ∞ for uendelig. Test: era14test 7.
+- **devBuild** (testkroken) setter byggeruta på plass før kjøpet (konfetti og tekst havnet på NaN).
+- Ingen balansetall er endret. Prober: alle eraer 0–14 med devMax i Playwright (874×402 og 390×844) uten sidefeil, lagre/laste i hver era og midt i sekvenser, nytt verk fra era 14, slutten (hopp over, fortsett, se igjen, nytt verk), vaskelaget, tilfeldig fuzzing med lagring/lasting.
+
+## 2026-12-11 – UI-gjennomgang av era 0–14 på mobil (gren `rev-down`, ikke pushet)
+
+- **Sonenavnskilt:** skiltene ble bakt inn i gulvet der målbanneret sto da gulvet ble bakt, så «MELT SHOP · …» havnet under oppgraderingsputene (også i era 7). Gulvet bakes nå alltid på riktig plass (`zonePlate0`); et skilt (og statusbrikken) glir bare ned under banneret når det er helt skjult og det er fri plass uten puter (`plateFree`), og tegnes da live i `drawStatus`. Ingen doble skilt og ingen skjulte putenavn under brikken lenger.
+- **Røde statusbrikker** blinker bare med ramme og prikk; fyllet er tett, så de ble ikke grå/utvaska på det lyse gulvet.
+- **Månen** slutter ikke lenger med en loddrett kant ute i rommet (x 1560): overflaten bøyer ned som en horisont (`neLmb`, også i trykk-forklaringen).
+- **Havet** under verket og i båndet har samme fargeforløp (synlig skjøt ved y 1560 er borte).
+- **Avslutningen (40 s):** kamerabildene for 2050–2100 ligger midt i sin eratekst (Månen ble vist under «Maglev freight»), ingen puter/priser/brikker i filmen, ikke svart tomrom under/til venstre for verket, og oppsummeringskortet får plass på 874×402 (knappene var kuttet, tittelen dekket).
+- **Lyssveipen 7 → 8** vises ikke igjen etter Nytt verk (`S.futRev` beholdes i `doPrestige`).
+- **Tester:** textcol6 dekker era 11–14, båndet, zoom (`TCZ=0.5,0.8,1.3`), viewporter (`TCVP=390x844,874x402`), `TCONLY` og sjekker sonenavnskilt mot puter; contractshot kjører også era 8/11/14 (`CTERAS`); solidshot6 har era 8–14 (`SOLONLY`, `OUT`). Skjermbilder: `/home/claude/fut_shots/rev_ui/`.
+
+## 2026-12-11 – framtidslooken gjort ferdig for era 8–14 (gren `fut2-plant`, ikke pushet)
+
+- **Venstre tomter med nytt innhold** (5e): H₂-DRI (hvite pelletvogner, lukket rørtransportør, hvit elektrolysørhall, hvit sjaktovn og pipe), smelteelektrolyse (hvit likeretter og cellehall, hvit anodeportal), plasmareaktor (hvit silo, reaktor, kondensator) og kald elektrolyse (hvit tankhall med turkise bad, hvit høsteportal). Statiske haller ligger i hurtigbuffer (fSpr). De mørke glassrammene over hallene er fjernet.
+- **Støping og blokkstøping:** hvit dreietårn med turkise armer, hvit fordelervogn med glassluker, lyse kjølebedder og rullebaner, og støpeteknikken (EMS, induksjonsvarme, IR-kamera, inspeksjonsbue, sliperobot) i samme stil (5f). Blokkstøpeplaten og kokillelageret (den mørke klumpen øverst midt på kartet) er hvite (5e).
+- **Felles deler i era ≥ 8:** øser, kokiller, robotarmer, rør, transportbånd og vifter tegnes lyse (kroker øverst i SK.pipe/belt/fan/ladle/mould i 2_gfx og robotArm i 5_draw). Rullebanene i gulvet er lyse, og alle gulvringer (også TAP, PLATE, CLEAN) er hologrammer.
+- **5f:** mørkt glass er byttet til lyst himmelblått glass (samme som 5e), og lastebilbåsene, gjennomføringen, kaia, vognene og skipslasterommet er lyse.
+- **5g:** båndgulvet bruker samme flis og LED-linjer som verket over, og tomtene har samme hvite glassvegg. Kontrollrommet og maglevhallen har lyst dekke.
+- **Lagt ned:** hele det kalde bildet er frostet, så transformatorene stikker ikke ut mørke.
+- **Overgang 7 → 8:** en lyssveip over skjermen (2,3 s). Foran linja ligger det gamle verket dempet, bak den kommer det lyse fram. Den venter til erakortet er lukket, vises én gang per lagring (`S.futRev`), hoppes over ved trykk og vises ikke med redusert bevegelse. Krok: `futReveal()` i draw().
+- **Era 7 er uendret** (sammenlignet piksel for piksel). FPS i headless Chromium er innenfor ±5 % før og etter (era 9 og 13).
+- **Tester:** i18ntest, era10test, era14test, endingtest og harness6 60 består. textcol6 gir de samme gamle funnene i tidlige eraer og ingen i era 8–10. Skjermbilder ligger i `/home/claude/fut_shots/polish/` (before_*/after_*).
+
+## 2026-12-11 – flatere økonomi og nytt tempo (gren `fut2-contracts`, ikke pushet)
+
+- **Prisnivå per fase (deflator):** Alle tabeller står fortsatt i «designdollar». Spilleren ser og betaler dem × `DEFT[fase]`: 1 opp til $10k, deretter (1e4/C)^0,3 etter det dyreste bygget så langt. Beskrivelsen står i kommentaren «ECONOMY SCALE» ved `BASEP` i `1_core.js`.
+  - Inntekt: `BASEP()` × `DEF()` dekker alt salg (bil, tog, kai, maglev, linjeprodukter, slagg, O₂, fjernvarme, ordrer, prisvisning). Offline, kontrakter og vask følger av seg selv via `S.rate`.
+  - Kostnad: `upCost`, `hireCost`, `mbCost`, getteren `b.cost` for bygg, vedlikehold og nivåbonus.
+  - Ved nytt bygg blir `S.rate` regnet om. Penger i hånda blir ikke regnet om, så de krymper ikke på skjermen. De er i stedet verdt litt mer i neste fase (×1/r, vanligvis ca. 1,3).
+  - Nivåer og Nytt verk teller `S.lvE` (opptjent i designdollar). `PRES_NEED` er 8e9 designdollar, så første poeng kommer ved kaia og ca. 12 poeng ved slutten. Teksten viser målet i dagens penger (`presNeed()`).
+  - Gamle lagringer (uten `S.dv`) blir regnet om én gang (`defMigrate`).
+- **Tall nå:** første bygg $450, valseverk $22k, kai $73M, era 10-bygg $110–240M, siste bygg (Solspeil) $1,5B. Inntekt ved slutten ca. $37M/min (før: $1T-bygg).
+- **Tempo (harness-bot, SEED 7):** strang $3,5k (før 7k), billigere valseverk og el-råjernsovn, `MKT` høyere i LD-eraen. Dyrere bygg i midtspillet (uhp→kai, h2, hold, ind) og billigere bygg i era 11–14. LD-restart og DRI-restart er billigere.
+  - Før: era 10 etter 998 min, slutten etter >1460 min, verste ventetid 191 min (strang).
+  - Nå: era 10 etter ca. 16 t, slutten etter ca. 22 t, de fleste byggene 30–60 min.
+- **Tester:** ny del E i `savetest14` (konvertering av gammel lagring). `contracttest`, `mothballtest` og `harness6` (prestisjedelen) setter nå `S.lvE`. Den utrackede `tests/hlog.js` logger fasebytter og snapshots.
+
+## 2026-12-11 – future-grenen: fire nye eraer etter 2050 (lokal gren `future`, ikke pushet)
+
+- **Ny fil-innhold `src/5g_new_eras.js`** (designnotat øverst i fila). Spillet slutter nå i era 14 (2100) i stedet for era 10:
+  - **Era 11 · 2060 Båndstøping** (bygg `strip` 3e10, `eroll` 5e10): plater tas rett fra katodene i karhallen (før høsterobotene), smeltes i induksjonsfordeler, støpes mellom to stålbånd, valses endeløst, kveiles. Produkt `scoil` (34/t, ×1,3 med endeløs valsing).
+  - **Era 12 · 2070 Maglev** (bygg `mag` 8e10): nytt utløp `SELLM.mag` = skip ×1,2 (+ Kapselfart/Rørvakuum). `feedTo()` gir `mag`, lastebilen ved SALG blir mater til terminalen.
+  - **Era 13 · 2085 Månebase** (bygg `lpad` 1,3e11, `moon` 2,2e11): regolitt → smelteelektrolyse → romstål `lsteel` (120/t) + O₂ som drivstoff.
+  - **Era 14 · 2100 Asteroideraffineri** (bygg `ast` 4,5e11, `smir` 1e12 = siste bygg): lasere, magneter, induksjon, solkraft → `feni` (160/t).
+- **Kart:** jordbåndet y 1560–2400 under hele verket blir gåbart (fem tomter), romområdet y 2440–3400 (WHS) åpnes for kameraet når romhavna står, men er aldri gåbart.
+- **Delte filer:** 1_core (data, era(), SELLM.mag, S.ne), 2_gfx (L-kant), 3_sim (blockedPt/collide/setWorldH, solids, feedTo, bestSell, status/urgentIds/onBuild/updEW-kroker), 4_game (neUpd, endDone i siste era, 40 s avslutning med Måne/asteroide), 5_draw (tegnekroker), 5b_info (tekster), 5c_grime (FEEDP-vakt), 6_main (toEra 11–14).
+- **Tester:** ny `tests/era14test.js`; i18ntest, endingtest og harness6 oppdatert til 15 eraer. Skjermbilder i `/home/claude/fut_shots/eras/`.
+
+## 2026-12-11 – kontrakter for aktive spillere (gren `fut-contracts`, ikke pushet)
+
+- **Ny fil `src/4c_contracts.js`.** Mens spilleren faktisk spiller (appen synlig, i spillet, trykk eller tast siste 60 s) kommer det av og til et kontrakttilbud: «Deliver N t of <produkt> within M min», «Rush: N t of … in 3 min» eller «Ship N t by sea» (bare med kai). Første tilbud kommer etter ca. 3 min aktiv spilling, deretter hvert 3.–6. aktive minutt. Tilbudet går bort etter 45 s, og det er bare én om gangen. Tidtakerne står stille når spilleren er inaktiv eller borte.
+- **Produktet** hentes fra det verket faktisk selger nå (et glidende 3-minutters salgsvindu per varenøkkel, uten slagg), så nye produkter fra nye eraer virker uten endringer. N er 1,3–1,9 × det som selges av varen på M minutter (rush 1,25–1,5).
+- **Belønning:** S.rate × 240–360 s i penger pluss +1 omdømme (S.rep). Pengene telles mot Nytt verk, men mates ikke inn i S.rate (da ville offline-betalingen blitt blåst opp). Omdømme gir +2 % på grunnprisen (repK() i BASEP) per poeng, med avtagende effekt etter 20. Det beholdes ved Nytt verk og vises på belønningskortet og i menyens statistikk. Mislykket kontrakt gir en stille toast og ingen straff.
+- **UI:** tilbudskort med Accept/Decline og en tidslinje, en liten fremdriftspille (vare, x/N t, tid) og et belønningskort med myntlyd og konfetti. På stående skjerm ligger det under målbaren, og kameraet flytter mannen ned så han og rutene nær ham ikke dekkes. På lav og bred skjerm ligger det i kolonnen til venstre for målbaren, og tekstene i verden flytter seg unna. Alle tall står i CT_CFG øverst i fila.
+- **Kroker i delte filer:** BASEP ×repK() (1_core) · ctSold() i sell() og omdømmet i keep i doPrestige (3_sim) · ctTick() i update, kameraforskyvning, HUDM.top og ctStats() i menyen (4_game) · etikettpasset unngår kortet (5_draw) · `ct` i testkroken (6_main).
+- **Tester:** `tests/contracttest.js` (node) og `tests/contractshot.js` (Playwright, 390×844 og 874×402).
 
 ## 2026-12-10 – spill-chatten for Molten (v7.12.1, på `main` og `live`, «Games live» må kjøres)
 
