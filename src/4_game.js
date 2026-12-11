@@ -84,7 +84,7 @@ function update(dt){
  hud();if(G.mapOn){G.mapT=(G.mapT||0)+dt;if(G.mapT>1){G.mapT=0;renderMap()}}
  if(INFO.on){INFO.t+=dt;if(INFO.t>1){INFO.t=0;refreshInfo()}}
 }
-function checkLevel(){let n=0;while(S.earned>=LVL_T(S.lvl)&&n<5){const b=Math.round(LVL_T(S.lvl)*.1);S.lvl++;n++;S.money+=b;
+function checkLevel(){let n=0;while(S.lvE>=LVL_T(S.lvl)&&n<5){const b=dfl(Math.round(LVL_T(S.lvl)*.1));S.lvl++;n++;S.money+=b;
   toast(t_('Verksnivå {0}! Bonus +{1}',S.lvl+1,kr(b)),true);sfx('mile');buzz([30,40,30,40,60]);G.lvlFx=1.6;confetti(P.x,P.y-30,60)}}
 
 /* ---------- goals: the phase goal on top, the next useful action under it, an arrow to where to go ---------- */
@@ -151,7 +151,7 @@ function goalProg(k,c,have){let g=S.gE;
 /* Phase 4: once the electric smelting furnace stands, the goal is to restart (or rebuild) the LD converter */
 function rsGoal(){const u=B_('pls')&&era()===8?'dri':B_('esf')&&!ldRun()&&era()<8?'ld':null;if(!u)return null;const d=PAD['rst_'+u];if(!vis(d))return null;const c=cost(d),paid=S.paid[paidKey(d)]||0,left=c-paid,nm=t_(rebuildX(d)?'Bygg opp igjen':'Start igjen')+': '+mbName(u);
  return{m:S.money>=left?t_('Mål: <span>{0}</span> – gå på ruta',nm):t_('Mål: tjen {0} → <span>{1}</span>',kr(c),nm),p:goalProg('rs:'+u,c,S.money+paid),b:{id:'_rs',x:d.x,y:d.y,cost:left,d:u==='dri'?'Plasmareaktoren trenger hydrogen: start elektrolysørene i det gamle DRI-anlegget igjen.':'Den elektriske smelteovnen trenger konverteren: grønt råjern går med torpedovogn til LD-konverteren.'}}}
-function phaseGoal(){const b=nextBuild();if(!b){const rg=rsGoal();if(rg)return rg}if(!b)return S.ph>=BUILDS.length?{m:presGain()>0?t_('Mål: <span>Nytt verk</span> er klart'):t_('Mål: tjen {0} → <span>Nytt verk</span>',kr(PRES_NEED)),p:clamp(S.earned/PRES_NEED,0,1)}:null;
+function phaseGoal(){const b=nextBuild();if(!b){const rg=rsGoal();if(rg)return rg}if(!b)return S.ph>=BUILDS.length?{m:presGain()>0?t_('Mål: <span>Nytt verk</span> er klart'):t_('Mål: tjen {0} → <span>Nytt verk</span>',kr(presNeed())),p:clamp(S.lvE/PRES_NEED,0,1)}:null;
  const left=b.cost-(S.paid['b:'+b.id]||0);return{m:S.money>=left?t_('Mål: bygg <span>{0}</span> – gå på ruta',t_(b.n)):t_('Mål: tjen {0} → <span>{1}</span>',kr(b.cost),t_(b.n)),p:goalProg('b:'+b.id,b.cost,S.money+(S.paid['b:'+b.id]||0)),b}}
 function goal(skipStand){const pg=phaseGoal();let x=null,y=null,sub='';
  if(S.heats<2&&!S.pres.n){const t=tutor();return{m:t.m,x:t.x,y:t.y,sub:'',p:null}}
@@ -191,7 +191,7 @@ const focusName=()=>{const k=S.ph?BUILDS[S.ph-1].sn:'Masovn og Bessemer';return 
 function hud(){const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
  /* a long money figure must not squeeze the phase chip into "…": shrink the money chip instead */
  if(hudT<=1){const cvE=$('cv');try{if(cvE.scrollWidth>cvE.clientWidth+1&&!lastHud.tight){lastHud.tight=mvT.length;$('money').classList.add('tight')}else if(lastHud.tight&&mvT.length<lastHud.tight){lastHud.tight=0;$('money').classList.remove('tight')}}catch(e){}}
- const a=S.lvl?LVL_T(S.lvl-1):0,b=LVL_T(S.lvl),pr=clamp((S.earned-a)/(b-a),0,1);const w=Math.round(pr*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
+ const a=S.lvl?LVL_T(S.lvl-1):0,b=LVL_T(S.lvl),pr=clamp((S.lvE-a)/(b-a),0,1);const w=Math.round(pr*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
  hudT-=1;if(hudT>0&&gCache.m!=null)return;hudT=6;
  gCache=goal();setT('gm',gCache.m,1);setT('gs',gCache.sub||'');setT('gc',carryLine());const gp=gCache.p==null?'':Math.round(gCache.p*100)+'%';if(lastHud.gp!==gp){lastHud.gp=gp;$('gbar').hidden=gp==='';$('gbi').style.width=gp||'0%'}
  const bad=bottlenecks().length>0;if(lastHud.bad!==bad){lastHud.bad=bad;$('mapBtn').classList.toggle('bad',bad)}
@@ -307,7 +307,7 @@ $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeModa
 function closeModal(){G.modal=null;$('modal').classList.remove('on');try{cv.focus({preventScroll:true})}catch(e){}}
 $('mdYes').addEventListener('click',()=>{const f=G.modal;closeModal();if(f)f()});
 $('mdNo').addEventListener('click',closeModal);
-function openPresModal(){const g=presGain();if(g<1){showModal(t_('Nytt verk'),t_('Du trenger mer inntekt i dette verket. Tjen <b>{0}</b> totalt for første ekspertisepoeng.',kr(PRES_NEED)),'OK',null);return}
+function openPresModal(){const g=presGain();if(g<1){showModal(t_('Nytt verk'),t_('Du trenger mer inntekt i dette verket. Tjen <b>{0}</b> totalt for første ekspertisepoeng.',kr(presNeed())),'OK',null);return}
  showModal(t_('Start nytt verk?'),t_('Du bygger et nytt stålverk fra bunnen. Du får <b>+{0} ekspertise</b> – all inntekt blir <b>×{1}</b> for alltid.<br>Penger, stasjoner og oppgraderinger nullstilles.',g,L1(1+.5*(S.pres.pts+g))),t_('Start nytt verk'),doPrestige)}
 
 /* ---------- KART: schematic of the whole line with measured flows (rolling averages) ---------- */
@@ -485,7 +485,7 @@ function endShowCard(){if(END.card)return;END.card=true;try{
  $('enRows').innerHTML=rows.map(r=>'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('');
  $('enCy').textContent=(S.pres&&S.pres.n?t_('Verk nr. {0}',S.pres.n+1)+' · ':'')+ERA[ERA.length-1].yr;$('enCt').textContent=t_('Ditt stålverk');
  const g=presGain();$('enCp').innerHTML=t_('Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050. Nå kommer jernet fra Månen og asteroidene.')+'<br>'+
-  (g>0?t_('Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.',g,L1(1+.5*(S.pres.pts+g))):t_('Tjen {0} totalt for å starte et nytt verk.',kr(PRES_NEED)));
+  (g>0?t_('Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.',g,L1(1+.5*(S.pres.pts+g))):t_('Tjen {0} totalt for å starte et nytt verk.',kr(presNeed())));
  $('enKeep').textContent=t_('Fortsett');$('enNew').textContent=t_('Nytt verk');$('enNew').disabled=g<1;
  $('enSkip').style.visibility='hidden';$('enCard').classList.add('on')}catch(e){}}
 function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}

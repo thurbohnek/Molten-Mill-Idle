@@ -166,7 +166,7 @@ console.log('Nytt verk ready at (min):',global.__presT!=null?(global.__presT/60)
 console.log('prod',JSON.stringify(S.st.prod),'\nsoldK',JSON.stringify(S.st.soldK),'\ncastB',S.st.castB,'castS',S.st.castS,'slagStops',S.st.slagStops,'recovered',W.G.slagRecover,'stopNow',W.F.stop,'craneManSec',craneManT.toFixed(0));
 console.log('ladles',W.LADLES.map(l=>l.state+':'+l.steel.toFixed(1)).join(' '),'nodes',Object.values(W.NODE).map(n=>n.id+':'+n.in.length+(n.cur?'*':'')).join(' '),'piles',W.PRK.map(k=>k+':'+W.PILE[k].length).join(' '));
 console.log('routeTrips',JSON.stringify(routeTrips));
-let presOk='skipped';if(CHEAT){try{S.earned=4.1e10;const g=W.presGain();W.doPrestige();const ok1=W.S.pres.pts===g&&W.S.money===0&&!W.S.b.kai&&W.helpers.length===0;
+let presOk="skipped";if(CHEAT){try{S.earned=S.lvE=4.1e10;const g=W.presGain();W.doPrestige();const ok1=W.S.pres.pts===g&&W.S.money===0&&!W.S.b.kai&&W.helpers.length===0;
  for(let i=0;i<30*120;i++){botStep();W.update(DT);if(i%30===0)W.draw()}presOk=ok1&&isFinite(W.S.money)?'ok(+'+g+')':'BAD'}catch(e){presOk='EXC '+e.message}}
 console.log('prestige test:',presOk);
 console.log('levels',JSON.stringify(W.S.lv));

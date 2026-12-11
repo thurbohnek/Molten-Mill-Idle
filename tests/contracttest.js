@@ -50,7 +50,7 @@ let W=fresh();
  /* broken fields are dropped */
  const raw=JSON.parse(H.store.get('molten.save6'));raw.ct={kind:'nope',k:'x',n:-1};raw.rep='abc';raw.ctNext=-5;H.store.set('molten.save6',JSON.stringify(raw));const W3=H.boot();ok(W3.S.ct===null&&W3.S.rep===0&&W3.S.ctNext===CFG.first,'malformed contract / reputation are dropped');
  /* a New Mill keeps the reputation, ends the contract */
- W2.S.earned=W2.S.life=1e14;W2.doPrestige();ok(W2.S.rep===7&&!W2.S.ct,'New Mill keeps reputation 7, the contract ends');
+ W2.S.earned=W2.S.life=W2.S.lvE=1e14;W2.doPrestige();ok(W2.S.rep===7&&!W2.S.ct,'New Mill keeps reputation 7, the contract ends');
  for(let i=0;i<30;i++)W2.update(DT);ok(W2.S.ctNext>0&&isFinite(W2.S.ctNext)&&!W2.ct.CT.offer,'after a New Mill the offer timer is valid ('+W2.S.ctNext+')')}
 /* 9: reputation curve: +2 % per point, diminishing after 20 */
 {const V=H.boot(),K=r=>{V.S.rep=r;return V.ct.repK()};ok(Math.abs(K(0)-1)<1e-9&&Math.abs(K(1)-1.02)<1e-9&&Math.abs(K(20)-1.4)<1e-9,'rep 0/1/20 → ×1 / ×1.02 / ×1.4');

@@ -173,10 +173,10 @@ const freeFor=(z,k)=>z.sell?1e9:z.free?max(0,z.free(k)):1e9;
 const VEH={bil1:{load:0,off:0,drive:0,cap:12},bil2:{load:0,off:0,drive:0,cap:12},tog:{load:0,off:0,drive:0,cap:24},kai:{load:0,off:0,drive:0,cap:40}};
 const itemVal=it=>it.k==='slag'?PR.slag.p*(it.t||2)*(1+.15*lv('slagcap'))*slagK():val(it);
 function sellVal(it,z){return itemVal(it)*SELLM[z.sell]()*gm()}
-function earn(pr){S.earned+=pr;S.life+=pr;G.earnWin+=pr}
+function earn(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF();G.earnWin+=pr}
 /* money earned while away counts for New Mill, but never feeds the income rate (S.rate): the next offline payout is worked out from
    S.rate, so a lump in the rate would make every absence pay ~65x more than the last */
-function earnAway(pr){S.earned+=pr;S.life+=pr}
+function earnAway(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF()}
 function sell(a,it,z){const pr=sellVal(it,z);if(a===P||a.agv)S.money+=pr;else z.cash=(z.cash||0)+pr;earn(pr);S.st.sold++;S.st.soldK[it.k]=(S.st.soldK[it.k]||0)+1;
  const src=it.k==='slag'?'ovn':PR[it.k].z;rec('f:'+src+'>salg',it.k==='slag'?E_().slag*.12:it.t);rec('v:'+src,pr);rec('v:salg',pr);
  if(VEH[z.id])VEH[z.id].load++;if(AUTO())ordSold(it);ctSold(it,z);
@@ -940,11 +940,11 @@ const rebuildLD=d=>d.u==='ld'&&mbSt('ld')==='gone'&&B_('esf')&&!ldRun()&&era()<8
 /* Phase 5: the demolished H₂ plant is rebuilt in place for the plasma reactor */
 const rebuildDRI=d=>d.u==='dri'&&mbSt('dri')==='gone'&&B_('pls')&&era()===8;
 const rebuildX=d=>rebuildLD(d)||rebuildDRI(d);
-function cost(d){switch(d.kind){case'up':return upCost(d.u);case'hire':return d.h.costs[min(lv(d.h.id),d.h.costs.length-1)];case'build':{const b=nextBuild();return b?b.cost:0}case'demol':return MBU[d.u].dem;case'restart':return restartOK(d.u)?(rebuildX(d)?MBU[d.u].rb:MBU[d.u].rc):0}return 0}
+function cost(d){switch(d.kind){case'up':return upCost(d.u);case'hire':return hireCost(d.h);case'build':{const b=nextBuild();return b?b.cost:0}case'demol':return mbCost(d.u,'dem');case'restart':return restartOK(d.u)?mbCost(d.u,rebuildX(d)?'rb':'rc'):0}return 0}
 function padName(d){switch(d.kind){case'up':return upName(d.u);case'hire':return hName(d.h);case'build':{const b=nextBuild();return b?t_('Bygg: {0}',t_(b.n)):''}case'prestige':return t_('Nytt verk');case'demol':return t_('Riv');case'restart':return t_(rebuildX(d)?'Bygg opp igjen':'Start igjen')}return''}
 function padSub(d){switch(d.kind){case'up':{const u=d.u;if(u.person)return t_('Hjelpere {0} av {1}',lv(u.id),u.max);return lv(u.id)>=u.max?t_('MAKS'):t_('Nivå {0}/{1}',lv(u.id),u.max)}
  case'hire':return t_(AUTO()&&d.h.op?'Operatører {0} av {1}':'Hjelpere {0} av {1}',lv(d.h.id),d.h.costs.length);case'build':return t_('Fase {0} · ny stasjon',S.ph+2);
- case'prestige':return presGain()>0?t_('+{0} ekspertise',presGain()):t_('Tjen {0} totalt',kr(PRES_NEED));
+ case'prestige':return presGain()>0?t_('+{0} ekspertise',presGain()):t_('Tjen {0} totalt',kr(presNeed()));
  case'demol':return t_('+{0} t skrap',MBU[d.u].scrap);case'restart':return restartOK(d.u)?t_('Trengs nå'):t_('Låst')}return''}
 function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';kitBuy(d);
  if(d.kind==='up'){const u=d.u;nm=upName(u);S.lv[u.id]=lv(u.id)+1;
@@ -953,11 +953,14 @@ function buy(d){if(d.kind==='prestige')return;const key=paidKey(d);let nm='';kit
   if(P3SOL[u.id]){rebuildSolids();bakeFloor()}if(u.id==='endless'&&lv('endless')===1)toast(t_('Den nederste strengen går nå rett inn i den endeløse linja – ingen kapping, kjøleseng eller oppvarmingsovn.'));
   if(u.id==='kran'&&lv('kran')===1)toast(t_('Skrapkranen henter skrap selv.'))}
  else if(d.kind==='hire'){S.lv[d.h.id]=lv(d.h.id)+1;nm=hName(d.h)}
- else if(d.kind==='build'){const b=nextBuild();S.b[b.id]=1;S.ph++;nm=t_(b.n);onBuild(b)}
+ else if(d.kind==='build'){const b=nextBuild(),d0=DEF();S.b[b.id]=1;S.ph++;defShift(DEF()/d0);nm=t_(b.n);onBuild(b)}
  else if(d.kind==='demol'){S.paid[key]=0;demolish(d.u);sfx('buy');buzz([20,30,20]);return}
  else if(d.kind==='restart'){S.paid[key]=0;restartUnit(d.u);return}
  S.paid[key]=0;syncHelpers();syncLadles();layoutPads();sfx('buy');buzz([20,30,20]);confetti(d.x,d.y);
  ftext(nm+'!',d.x,d.y-50,C.good);if(d.kind!=='build')toast(t_('{0} – kjøpt!',nm));save()}
+/* a new phase has a lower price level (ECONOMY SCALE in 1_core): the income average is converted (offline pay, contract rewards,
+   cleaning cost); money in hand is not */
+function defShift(r){if(!(r>0)||r===1)return;S.rate*=r;G.earnWin*=r}
 function onBuild(b){S.st.eraT[b.id]=S.st.play;if(typeof adMoment==='function')adMoment('build',3500);kitEv('build',{id:b.id,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,min:Math.round((S.st.play||0)/60)});{const e=era();if(e>KIT_ERA){if(KIT_ERA>=0)kitProg('era',{era:e,id:b.id});KIT_ERA=e}}const nu=mbSync();if(b.id==='eaf1')autoGrant();rebuildSolids();bakeFloor();layoutPads();syncHelpers();neOnBuild(b);/* Phase 6 */
  if(b.era){const E=E_();if(F.state==='tapping')finishTap();
   if(F.ch){const c=F.ch;if(c.hm!=null){F.solid+=c.s+c.hm;F.scIn+=c.s;F.hmIn+=c.hm}else if(!c.done)addSolid(c.amt)}if(F.hmCh){F.bath+=F.hmCh.amt;F.hmIn+=F.hmCh.amt;F.hmCh=null}
@@ -978,7 +981,7 @@ function closeRJ(){let t=S.hm+S.rj.hearth+RJ.pigAcc;for(const c of TORPS){t+=c.l
  /* the liquid iron left is cast to pigs and sold at once, together with any pig iron still lying at the ironworks */
  const n=floor(t/PIG_T+.5);let pv=0;for(let i=0;i<n;i++)pv+=val({k:'pig',t:PIG_T,q:1});for(const it of PILE.pig)pv+=val(it);const np=n+PILE.pig.length;PILE.pig.length=0;
  pv*=SELLM.dock()*gm();if(pv>0){S.money+=pv;earn(pv);rec('v:rj',pv);rec('v:salg',pv)}
- let ref=0;for(let i=0;i<lv('h_rj');i++)ref+=HIRE.rj.costs[i];S.lv.h_rj=0;
+ let ref=0;for(let i=0;i<lv('h_rj');i++)ref+=hireCost(HIRE.rj,i);S.lv.h_rj=0;
  for(const u of UP)if((u.st==='rj'||u.st==='rjsup')&&S.paid['u:'+u.id]>0){ref+=S.paid['u:'+u.id];S.paid['u:'+u.id]=0}if(S.paid.h_rj>0){ref+=S.paid.h_rj;S.paid.h_rj=0}
  for(let i=helpers.length-1;i>=0;i--){const h=helpers[i];if(h.r!=='rj')continue;for(const it of h.stack)if(it.k==='pig')addPile(it);helpers.splice(i,1)}helpers.forEach((h,i)=>h.gi=i);
  P.stack=P.stack.filter(i=>i.k!=='ore');
@@ -998,7 +1001,7 @@ function mbSync(){if(!S.mb||typeof S.mb!=='object'||Array.isArray(S.mb))S.mb={};
 function freePlot(){for(const p of MBPLOTS)if(!MBK.some(k=>S.mb[k]&&S.mb[k].st==='mb'&&S.mb[k].p===p))return p;return null}
 /* a plant laid down where it stands: the centre of its plot (for sparks / bubbles) */
 const ownC=u=>{const z=ZN[MBU[u].own];return{cx:(z.x0+z.x1)/2,cy:(z.y0+z.y1)/2}};
-const mbUpkeep=()=>MBK.reduce((a,k)=>a+(mbOn(k)?MBU[k].up:0),0);
+const mbUpkeep=()=>MBK.reduce((a,k)=>a+(mbOn(k)?MBU[k].up:0),0)*DEF();
 const mbName=u=>t_(MBU[u].n);
 function demolish(u){const M=MBU[u];if(!mbOn(u))return;const g2=u==='rj'?{cx:POS.rjF.x,cy:POS.rjF.y}:M.own?ownC(u):mbGeo(u);S.mb[u]={st:'gone'};
  /* a little scrap back to the scrap yard (it may lie above the yard's normal capacity until it is used) */

@@ -1,5 +1,19 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-11 – flatere økonomi og nytt tempo (gren `fut2-contracts`, ikke pushet)
+
+- **Prisnivå per fase (deflator):** Alle tabeller står fortsatt i «designdollar». Spilleren ser og betaler dem × `DEFT[fase]`: 1 opp til $10k, deretter (1e4/C)^0,3 etter det dyreste bygget så langt. Beskrivelsen står i kommentaren «ECONOMY SCALE» ved `BASEP` i `1_core.js`.
+  - Inntekt: `BASEP()` × `DEF()` dekker alt salg (bil, tog, kai, maglev, linjeprodukter, slagg, O₂, fjernvarme, ordrer, prisvisning). Offline, kontrakter og vask følger av seg selv via `S.rate`.
+  - Kostnad: `upCost`, `hireCost`, `mbCost`, getteren `b.cost` for bygg, vedlikehold og nivåbonus.
+  - Ved nytt bygg blir `S.rate` regnet om. Penger i hånda blir ikke regnet om, så de krymper ikke på skjermen. De er i stedet verdt litt mer i neste fase (×1/r, vanligvis ca. 1,3).
+  - Nivåer og Nytt verk teller `S.lvE` (opptjent i designdollar). `PRES_NEED` er 8e9 designdollar, så første poeng kommer ved kaia og ca. 12 poeng ved slutten. Teksten viser målet i dagens penger (`presNeed()`).
+  - Gamle lagringer (uten `S.dv`) blir regnet om én gang (`defMigrate`).
+- **Tall nå:** første bygg $450, valseverk $22k, kai $73M, era 10-bygg $110–240M, siste bygg (Solspeil) $1,5B. Inntekt ved slutten ca. $37M/min (før: $1T-bygg).
+- **Tempo (harness-bot, SEED 7):** strang $3,5k (før 7k), billigere valseverk og el-råjernsovn, `MKT` høyere i LD-eraen. Dyrere bygg i midtspillet (uhp→kai, h2, hold, ind) og billigere bygg i era 11–14. LD-restart og DRI-restart er billigere.
+  - Før: era 10 etter 998 min, slutten etter >1460 min, verste ventetid 191 min (strang).
+  - Nå: era 10 etter ca. 16 t, slutten etter ca. 22 t, de fleste byggene 30–60 min.
+- **Tester:** ny del E i `savetest14` (konvertering av gammel lagring). `contracttest`, `mothballtest` og `harness6` (prestisjedelen) setter nå `S.lvE`. Den utrackede `tests/hlog.js` logger fasebytter og snapshots.
+
 ## 2026-12-11 – future-grenen: fire nye eraer etter 2050 (lokal gren `future`, ikke pushet)
 
 - **Ny fil-innhold `src/5g_new_eras.js`** (designnotat øverst i fila). Spillet slutter nå i era 14 (2100) i stedet for era 10:
