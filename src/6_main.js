@@ -89,7 +89,7 @@ let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,1.9)}catch(
    thought there was nothing to do; the map gives the overview of the whole works instead. Big screens (tablets) still
    zoom out further, as far as the whole works fits. */
 const PLAY_ZMIN=.5;
-function uzMin(){const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return max(min(.45,fit/BZ),PLAY_ZMIN/BZ)}
+function uzMin(){const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return max(min(.45,fit/BZ),.05/BZ)}/* the whole works may be seen at once; below PLAY_ZMIN the pads show as coin markers (drawPadDots) */
 function setUZ(v){UZ=clamp(v,uzMin(),1.9);zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=1.89}
 {let pin=null;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  cv.addEventListener('touchstart',e=>{if(e.touches.length===2&&!G.mapOn){pin={d:D(e.touches),z:UZ};J.on=false;G.fling=null;e.preventDefault()}},{passive:false});

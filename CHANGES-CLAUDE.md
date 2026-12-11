@@ -4,11 +4,12 @@
 
 **Status:** Alt ligger på grenen `origin/future` (flettet med siste `main`). Den er IKKE flettet inn i `main` og ikke pushet til `live`. Ørjan har sett den i forhåndsvisningen https://claude.ai/artifact/J1tyL8SWnrzJkMZjCRuwAw. Den felles chatten tar push: `future` → `main` (beta) → `live`, og kjører deretter «Games live».
 
-**«What's new» – kort tekst til spillerne (ikke alle detaljer, ikke bygd inn i spillet):**
-- Four new eras after 2050 – all the way to the Moon and the asteroids.
-- The future works from 2040: bright, clean and run by robots.
-- Contracts: play actively to earn extra and build reputation.
-- More realistic sums – and dust you can wash away.
+**«What's new» – kort tekst til spillerne (Ørjan: ikke avslør hva som venter, ingen detaljer):**
+- Big update – the works has more to discover.
+- Contracts: play actively and earn extra.
+- A more realistic economy.
+
+**Zoom (lagt til 11.12 kveld):** Spilleren kan igjen zoome ut til hele verket. Gulvet fra v7.11.3 (`PLAY_ZMIN`) er fjernet fra `uzMin()`. Under zoom 0,5 vises pads man har råd til som pulserende myntmarkører (`drawPadDots` i `5_draw.js`), og første gang kommer hintet «Zoom in to see and buy upgrades». Testeren som trodde spillet hadde stoppet ser dermed hva som kan kjøpes. `flingtest` er oppdatert.
 
 **Innhold (kort):**
 - Nye eraer 11–14: båndstøping 2060, maglev 2070, månebase 2085 og asteroideraffineri 2100 (`src/5g_new_eras.js`). Slutten er flyttet til era 14.

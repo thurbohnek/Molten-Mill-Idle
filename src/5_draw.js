@@ -484,6 +484,13 @@ function drawFeeder(){if(FUT()&&futFeeder())return;if(FEED.t<0)return;const p=FE
  /* the bundle in the air */
  if(t>=FEED_IN&&FEED.n<FEED.cap){const f=clamp(((t-FEED_IN)%FEED_STEP)/FEED_STEP,0,1),e=ease(f),x=lerp(p.x-40,p.tx,e),y=lerp(p.y-10,p.ty,e)-Math.sin(PI*e)*70;
   g.save();g.translate(x,y);SK.bundle(g,-26,-5,52,3,[.2,.5,.8],C.rebar);g.restore()}}
+/* zoomed far out (below PLAY_ZMIN the pads, prices and labels would be pixel noise): every pad the player can pay for
+   now shows as a pulsing coin marker of fixed screen size, so the overview never looks like there is nothing to do */
+function drawPadDots(){const r=7/zoom,pu=RM?1:.75+.25*Math.sin(T*4);let n=0;
+ for(const d of PADS){if(d.x<-9000||!vis(d)||!payable(d))continue;let c;try{c=cost(d)}catch(e){continue}if(!(c<=S.money+.01)||!inView(d.x,d.y,r*3))continue;n++;
+  ctx.fillStyle='rgba(255,214,0,'+(.25*pu)+')';circ(d.x,d.y,r*2.2*pu);ctx.fill();ctx.fillStyle='#ffd600';circ(d.x,d.y,r);ctx.fill();
+  ctx.strokeStyle='#5a4500';ctx.lineWidth=r*.22;ctx.stroke();ctx.fillStyle='#3a2c00';ctx.font='900 '+(r*1.25)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',d.x,d.y+r*.05)}
+ G.padDots=n;if(!G.zoHint&&G.mode==='play'){G.zoHint=1;toast(t_('Zoom inn for å se og kjøpe oppgraderinger'))}}
 function drawShip(){if(FUT()&&futShip())return;if(!B_('kai')||!inView(QX+400,QY+150,500))return;const v=VEH.kai,bob=RM?0:Math.sin(T*.9)*1.2;g.save();g.beginPath();g.rect(QX,QY,WW-QX,WH-QY);g.clip();g.translate(QX+60+v.off,QY+120+bob);
  SK.shadow(g,330,40,320,30,.35);g.fillStyle=C.ship;SK.rr(g,0,0,620,120,46);g.fill();g.fillStyle='#b9bec5';SK.rr(g,8,8,604,104,40);g.fill();
  const ld=v.drive?v.cap:v.load;for(let h=0;h<5;h++){const hx=60+h*96;SK.box(g,hx,22,84,76,'#2a2d33','#111',3);for(let i=0;i<8;i++){if(h*8+i>=ld)break;SK.bundle(g,hx+6,28+i*8,72,2,[.2,.5,.8],C.rebar)}}
@@ -848,7 +855,7 @@ function draw(){
  neDrawOver();/* Phase 6: name plates of the plots on Earth and the plants in space */
  /* zoomed far out (only in the ending's camera now: play zoom stops at PLAY_ZMIN), labels, pads and chips would be 1-3 px noise (review D4) */
  /* the ending's camera flight is a cinematic: no pads, prices, chips or labels in it (at 874×402 it flew at zoom ≥ 0.5 and showed them all) */
- if(zoom>=PLAY_ZMIN-.001&&!END.on){drawStatus();drawSwitches();drawUpPads();drawGauge();drawLabels()}else{LBL.length=0;LOBS.length=0}
+ if(zoom>=PLAY_ZMIN-.001&&!END.on){drawStatus();drawSwitches();drawUpPads();drawGauge();drawLabels()}else{LBL.length=0;LOBS.length=0;if(!END.on)drawPadDots()}
  for(const f of flyers){let ex,ey;if(f.tg.stack){ex=f.tg.x;ey=f.tg.y-40-f.i*stackSp(f.tg.stack.length)}else{ex=f.tg.x;ey=f.tg.y}const t=ease(min(1,f.t)),x=lerp(f.x0,ex,t),y=lerp(f.y0,ey,t)-Math.sin(PI*t)*40;
   if(!inView(x,y,30))continue;if(f.it)drawItem(f.it,x,y,1);else{ctx.fillStyle=C.coin;circ(x,y,5);ctx.fill();ctx.fillStyle='#c98a00';circ(x,y,2.5);ctx.fill()}}
  for(const t of texts){ctx.globalAlpha=clamp(1.2-t.a,0,1);txt(t.t,t.x,t.y,15,t.c,800,'center',4);ctx.globalAlpha=1}
