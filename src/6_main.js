@@ -124,7 +124,7 @@ window.__smelt={get S(){return S},FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest
   /* Phase 6: 11 = strip casting, 12 = maglev (after endless rolling), 13 = Moon base (after the spaceport), 14 = asteroid refinery */
   if(e>=11)bl('strip');if(e>=12)bl('mag');if(e>=13)bl('moon');if(e>=14)bl('ast')},
  /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
- /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard});
+ /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard,ct:CTAPI});
 /* the test hook stays out of the published game and the apps: only file:, localhost (not the apps' own localhost) or Studio.dev(true) */
 try{const l=window.location,nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
  if(nat||(l&&l.protocol&&l.protocol!=='file:'&&l.protocol!=='about:'&&l.hostname&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(l.hostname)&&localStorage.getItem('molten.kit.dev')!=='1'))delete window.__smelt}catch(e){}

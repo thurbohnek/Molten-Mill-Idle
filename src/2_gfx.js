@@ -422,8 +422,9 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
  f.strokeStyle='rgba(0,0,0,.2)';f.lineWidth=1;f.beginPath();for(let x=24-48*34;x<WW;x+=48){f.moveTo(x+.5,0);f.lineTo(x+.5,WH)}for(let y=24;y<WH;y+=48){f.moveTo(0,y+.5);f.lineTo(WW,y+.5)}f.stroke();
  for(let i=0;i<620;i++){const x=WXL0+r()*(WW-WXL0),y=r()*WH,rad=3+r()*18;f.fillStyle=r()>.5?'rgba(0,0,0,.06)':'rgba(255,255,255,.025)';f.beginPath();f.arc(x,y,rad,0,TAU);f.fill()}
  if(WXL<WXL0){const r2=seeded(11);for(let i=0;i<110;i++){const x=WX0+r2()*(WXL0-WX0),y=r2()*WH,rad=3+r2()*18;f.fillStyle=r2()>.5?'rgba(0,0,0,.06)':'rgba(255,255,255,.025)';f.beginPath();f.arc(x,y,rad,0,TAU);f.fill()}}
+ if(FUT())futFloor(f,oy);/* the future look (5e) */
  /* zones: tinted floor + dashed border (plates are drawn on top later) */
- for(const z of ZONES){if(!zoneShown(z))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
+ for(const z of ZONES){if(!zoneShown(z))continue;if(FUT()&&futZoneBake(f,z))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
   f.fillStyle=z.rj&&rjClosed()?'rgba(0,0,0,.16)':built?rgba(z.col,z.sup?.08:.075):'rgba(0,0,0,.12)';SK.rr(f,z.x0,z.y0,w,h,16);f.fill();
   f.setLineDash(built?[10,7]:[6,8]);f.strokeStyle=built?rgba(z.col,.7):z.rj?'rgba(244,241,234,.18)':'rgba(244,241,234,.28)';f.lineWidth=2;SK.rr(f,z.x0+1,z.y0+1,w-2,h-2,16);f.stroke();f.setLineDash([])}
  /* scrap yards (bays with low walls) */
@@ -485,6 +486,7 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
  /* border */
  f.fillStyle='#1d2026';if(WXL>WX0)f.fillRect(WX0,0,WXL-WX0,WH);f.fillRect(WXL,0,WW-WXL,10);f.fillRect(WXL,0,10,WH);f.fillRect(WXL,WH-10,QX-WXL,10);f.fillRect(WW-10,0,10,QY);
  if(WH>WHM&&!bandOn()){f.fillRect(OUTX,WHM-10,QX-OUTX,10);f.fillRect(OUTX-10,WHM-10,10,WH-WHM+10)}/* the L-shaped edge of the Phase 5 column (Phase 6: the band below is open) */
+ if(FUT())futFloorTop(f);
  /* zone name plates */
  f.textBaseline='middle';for(const z of ZONES){if(!zoneShown(z))continue;const p=zonePlate(z),w=plateW(p,f);SK.box(f,p.x,p.y,w,p.h,p.col,null,10);f.font=`800 11px ${FONT}`;f.textAlign='center';f.fillStyle='#111';f.fillText(p.t,p.x+w/2,p.y+p.h/2+.5)}
 }
