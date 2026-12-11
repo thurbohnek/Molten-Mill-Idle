@@ -94,6 +94,7 @@ const NEG={y0:1572,y1:2376,edge:2388,sy0:2440,
  moon:{x0:-1620,x1:1560,hx:-30,hy:2790,earth:{x:-520,y:2700,r:130},lpad:{x:930,y:3040},hab:{x:60,y:2960},reac:{x0:-430,y:3110,dx:120},sol:{x0:-1520,y0:2940},pit:{x:-1080,y:3260}},
  ast:{x:3000,y:2930,r:250,st:{x:2240,y:2900},mir:{x:2060,y:2620}}};
 const neHz=x=>NEG.moon.hy+Math.pow((x-NEG.moon.hx)/1600,2)*130;/* the lunar horizon */
+const neLmb=x=>{const M=NEG.moon;return x>M.x1-420?Math.pow((x-M.x1+420)/420,2.4)*(WHS-M.hy+120):0};/* the right end of the surface curves down (the Moon's limb) */
 /* ---------- rates (t per game second) ---------- */
 const neCad=()=>1+.1*lv('lcad');
 const neRates={
@@ -226,7 +227,7 @@ function neMoonC(){if(NE_MOONC)return NE_MOONC;const M=NEG.moon,W=Math.ceil((M.x
   const sh=q.createLinearGradient(E.x-E.r,0,E.x+E.r,0);sh.addColorStop(0,'rgba(2,6,16,0)');sh.addColorStop(.55,'rgba(2,6,16,.15)');sh.addColorStop(.8,'rgba(2,6,16,.78)');sh.addColorStop(1,'rgba(2,6,16,.92)');q.fillStyle=sh;q.fillRect(E.x-E.r,E.y-E.r,E.r*2,E.r*2);q.restore()}
  /* the surface below the curved horizon */
  /* the right end curves down to the bottom like the Moon's limb (it ended in a straight vertical cut in open space at x 1560) */
- const lmb=x=>x>M.x1-420?Math.pow((x-M.x1+420)/420,2.4)*(WHS-M.hy+120):0,hz=x=>neHz(x)+Math.sin(x*.013)*4+Math.sin(x*.041)*2+lmb(x);
+ const hz=x=>neHz(x)+Math.sin(x*.013)*4+Math.sin(x*.041)*2+neLmb(x);
  q.beginPath();q.moveTo(M.x0,WHS);for(let x=M.x0;x<=M.x1;x+=20)q.lineTo(x,hz(x));q.lineTo(M.x1,WHS);q.closePath();
  const sg=q.createLinearGradient(0,M.hy,0,WHS);sg.addColorStop(0,'#c9ccd1');sg.addColorStop(.25,'#9ea3aa');sg.addColorStop(1,'#62676f');q.fillStyle=sg;q.fill();
  q.save();q.clip();for(let i=0;i<70;i++){const x=M.x0+r()*(M.x1-M.x0),y=M.hy+30+r()*(WHS-M.hy-30),k=(y-M.hy)/(WHS-M.hy),rx=8+r()*60*(.4+k),ry=rx*(.28+.25*k);
@@ -439,7 +440,7 @@ function neDrawOver(){if(!NE_ON||!spaceOn())return;const tag=(x,y,t,col,sub)=>{i
 function neHit(wx,wy){if(!NE_ON||!bandOn())return null;const o=(id,x,y)=>({type:'ne',key:'ne:'+id,id,x,y}),L=NEG.L;
  if(spaceOn()&&wy>WHMAX){const M=NEG.moon,A=NEG.ast;if(hyp(wx-M.earth.x,wy-M.earth.y)<M.earth.r)return o('earth',M.earth.x,M.earth.y);
   if(B_('moon')&&hyp(wx-A.x,wy-A.y)<A.r*1.15)return o('asteroid',A.x,A.y);if(B_('ast')&&hyp(wx-A.st.x,wy-A.st.y)<200)return o('refinery',A.st.x,A.st.y);
-  if(wx<M.x1&&wy>neHz(wx)-40)return o(B_('moon')?'moonbase':'moon',wx,wy);return o('space',wx,wy)}
+  if(wx<M.x1&&wy>neHz(wx)+neLmb(wx)-40)return o(B_('moon')?'moonbase':'moon',wx,wy);return o('space',wx,wy)}
  if(B_('strip')&&Math.abs(wy-L.y)<60&&wx>L.mag0-10&&wx<L.coil0+4*L.cdx){const id=wx<L.mag1?'magazine':wx<L.tun1?'tundish':wx<L.cas1?'caster':wx<L.st1+20?'stands':wx<L.cool1?'cooling':'coilers';return o(id,wx,L.y)}
  if(B_('strip')&&Math.abs(wy-NEG.edge)<16&&wx>L.chute)return o(B_('mag')?'tube':'rail',wx,NEG.edge);
  if(B_('lpad')&&hyp(wx-NEG.pad.x,wy-NEG.pad.y)<NEG.pad.r)return o('pad',NEG.pad.x,NEG.pad.y);

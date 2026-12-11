@@ -487,7 +487,7 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
  if(B_('stel')){const p=POS.truck2;f.fillStyle='#2c3036';f.fillRect(p.x-140,p.y-46,300,92);f.fillStyle=hazPat(f);f.fillRect(p.x-144,p.y-46,7,92)}
  /* utlasting: rails along the top, quay + water in the bottom-right corner */
  if(zoneShown(ZN.utlast)){const ry=POS.railY,rx=ZN.utlast.x0+10;f.fillStyle='#2b2826';f.fillRect(rx,ry-26,WW-rx,52);for(let x=rx+4;x<WW;x+=18){f.fillStyle='#4a3f36';f.fillRect(x,ry-23,8,46)}f.fillStyle=C.rail;f.fillRect(rx,ry-14,WW-rx,5);f.fillRect(rx,ry+10,WW-rx,5);f.fillStyle='#8d8579';f.fillRect(rx,ry-14,WW-rx,1.5);f.fillRect(rx,ry+10,WW-rx,1.5)}
- {const qy=QY,wg=f.createLinearGradient(0,qy,0,WH);wg.addColorStop(0,C.water2);wg.addColorStop(1,C.water);f.fillStyle=wg;f.fillRect(QX,qy,WW-QX,WH-qy);
+ {const qy=QY,wg=f.createLinearGradient(0,qy,0,min(WH,WHM))/* the baked sea ends at WHM: its colour there must be C.water, where the band's sea (5g) starts – it showed a seam */;wg.addColorStop(0,C.water2);wg.addColorStop(1,C.water);f.fillStyle=wg;f.fillRect(QX,qy,WW-QX,WH-qy);
   f.fillStyle=hazPat(f);f.fillRect(QX,qy-8,WW-QX,8);f.fillStyle='#22262c';for(let x=QX+50;x<WW;x+=140){f.fillRect(x,qy-20,14,12)}
   f.strokeStyle='rgba(255,255,255,.08)';f.lineWidth=2;for(let i=0;i<22;i++){const x=QX+10+r()*(WW-QX-40),y=qy+20+r()*(WH-qy-30);f.beginPath();f.moveTo(x,y);f.quadraticCurveTo(x+12,y-4,x+24,y);f.stroke()}}
  /* border */
