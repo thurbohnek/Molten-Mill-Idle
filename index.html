@@ -772,6 +772,8 @@ const era=()=>B_('ind')?10:B_('hold')?(B_('pls')&&mbSt('dri')==='run'?9:8):B_('e
 /* the conveyor-fed (Consteel) charging line runs: the conveyor-charged arc furnace, with or without DRI */
 const CS=()=>E_().ch==='belt';
 const E_=()=>ERA[era()];
+/* the future look (bright, clean, enclosed, robotic) from the first electrolysis era on – see 5e/5f */
+const FUT=()=>era()>=8;
 const ET=()=>E_().type;
 const isEAF=()=>ET()==='eaf';
 const slagOn=()=>era()>=2&&era()<8;/* the holding / induction furnace of the ore-electric eras makes (almost) no slag */
@@ -3674,6 +3676,7 @@ function eraCarry(){const e=era();if(e===G.lastEra)return;const prev=G.lastEra;G
  const cs=CARRY[e];if(!cs)return;let shown=false;
  for(const [to,from] of cs){let f=0;for(const id of from){const u=UP.find(u=>u.id===id);if(u)f=max(f,lv(id)/u.max)}
   for(const id of to){const u=UP.find(u=>u.id===id);if(!u)continue;const t=Math.round(f*u.max);if(t>lv(id)){S.lv[id]=t;if(!shown){shown=true;toast(t_('Det nye anlegget starter på nivå {0}',t))}}}}}
+/* 4c_contracts – placeholder, filled in on the future branch */
 /* ---------- draw ---------- */
 let VX0=0,VY0=0,VX1=0,VY1=0;
 const inView=(x,y,r)=>x+r>VX0&&x-r<VX1&&y+r>VY0&&y-r<VY1;
@@ -5134,6 +5137,9 @@ function grimeLoad(){try{const o=JSON.parse(localStorage.getItem(GKEY)||'null');
  for(let a=0;a<A.length;a++)for(let j=0;j<GNY;j++)for(let i=0;i<GNX;i++)A[a][j*GNX+i]=s.charCodeAt((a*hy+(j>>1))*hx+(i>>1))/255;
  /* dust kept settling while the player was away (up to eight hours) */const away=clamp((Date.now()-(o.t||Date.now()))/1000,0,8*3600);for(let t=away;t>60;t-=300)dustTick(min(300,t));GR.dirty=true}catch(e){}}
 function grimeReset(){for(const A of[WEAR,POL,...DU])A.fill(0);WALK.length=0;SWEEP.q.length=0;SWEEP.on=false;WET.length=0;GR.dirty=true;try{localStorage.removeItem(GKEY)}catch(e){}}
+/* 5e_fut_plant – placeholder, filled in on the future branch */
+/* 5f_fut_down – placeholder, filled in on the future branch */
+/* 5g_new_eras – placeholder, filled in on the future branch */
 
 /* ---------- tap-to-explain: a short tap on anything in the plant opens an explanation bubble ----------
    texts are [Norwegian, English]; titles reuse the game's names where they exist. */

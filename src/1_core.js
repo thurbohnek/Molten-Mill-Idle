@@ -505,6 +505,8 @@ const era=()=>B_('ind')?10:B_('hold')?(B_('pls')&&mbSt('dri')==='run'?9:8):B_('e
 /* the conveyor-fed (Consteel) charging line runs: the conveyor-charged arc furnace, with or without DRI */
 const CS=()=>E_().ch==='belt';
 const E_=()=>ERA[era()];
+/* the future look (bright, clean, enclosed, robotic) from the first electrolysis era on – see 5e/5f */
+const FUT=()=>era()>=8;
 const ET=()=>E_().type;
 const isEAF=()=>ET()==='eaf';
 const slagOn=()=>era()>=2&&era()<8;/* the holding / induction furnace of the ore-electric eras makes (almost) no slag */

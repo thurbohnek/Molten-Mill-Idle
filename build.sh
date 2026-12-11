@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 # game.html = the bare page (as published as a claude.ai artifact, which adds its own document skeleton)
-cat src/0_head.html src/1_core.js src/1i_i18n.js src/2_gfx.js src/3_sim.js src/4_game.js src/5_draw.js src/5c_grime.js src/5b_info.js src/6b_money.js src/6_main.js > game.html
+cat src/0_head.html src/1_core.js src/1i_i18n.js src/2_gfx.js src/3_sim.js src/4_game.js src/4c_contracts.js src/5_draw.js src/5c_grime.js src/5e_fut_plant.js src/5f_fut_down.js src/5g_new_eras.js src/5b_info.js src/6b_money.js src/6_main.js > game.html
 # the Rubik font is built into the page (no Google Fonts: works offline in the apps, nothing sent to Google)
 node tools-fonts.mjs game.html
 # index.html = standalone page for GitHub Pages / any web host: doctype, charset and a mobile viewport
