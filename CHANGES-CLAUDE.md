@@ -1,5 +1,46 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-11 – spill-chatten for Molten: STOR OPPDATERING klar på grenen `future` (v7.13.0) – til den felles chatten
+
+**Status:** Alt ligger på grenen `origin/future` (flettet med siste `main`). Den er IKKE flettet inn i `main` og ikke pushet til `live`. Ørjan har sett den i forhåndsvisningen https://claude.ai/artifact/J1tyL8SWnrzJkMZjCRuwAw. Den felles chatten tar push: `future` → `main` (beta) → `live`, og kjører deretter «Games live».
+
+**«What's new» – kort tekst til spillerne (ikke alle detaljer, ikke bygd inn i spillet):**
+- Four new eras after 2050 – all the way to the Moon and the asteroids.
+- The future works from 2040: bright, clean and run by robots.
+- Contracts: play actively to earn extra and build reputation.
+- More realistic sums – and dust you can wash away.
+
+**Innhold (kort):**
+- Nye eraer 11–14: båndstøping 2060, maglev 2070, månebase 2085 og asteroideraffineri 2100 (`src/5g_new_eras.js`). Slutten er flyttet til era 14.
+- Framtidslook fra era 8: `src/5e_fut_plant.js` og `src/5f_fut_down.js`, med lyssveip ved første besøk.
+- Kontrakter for aktive spillere med omdømme (`src/4c_contracts.js`).
+- Ryddig oppsett (`src/5h_layout.js`):
+  - En revet tomt blir en ryddet tomt.
+  - Gamle ovner demonteres gratis når 2040 kommer.
+  - Flytlinje på gulvet.
+  - Reserveraden står i tidsrekkefølge.
+- Flatere økonomi med et prisnivå per fase (`DEF()`/`dfl()` i `1_core.js`). Siste bygg koster $1,5B, ikke $1T. Gamle lagringer regnes om én gang ved lasting.
+- Bot-tempo: ca. 16 t til era 10, ca. 22,4 t til slutten.
+- QA-runder for spillogikk og UI med flere rettelser. Se oppføringene under.
+
+**Tester:** Hele `npm test` består, det samme gjør `npm run test:browser`. `flingtest` er ustabil når CPU-en er belastet, men består når den kjøres alene.
+
+**Viktig ved push:**
+- `index.html` er bygd med kitet (`sh build.sh` etter `npm install` i `studio-kit/`).
+- Versjonen i `studio.config.json` er ikke endret.
+- Ingen nye native plugins, kjøp eller tillatelser, så det trengs ingen ny butikkversjon.
+- Artefakter: bruk `game.html` (uten kit). Med kitet viser artefakten «last ned fra App Store».
+
+**Åpne punkter (ikke blokkerende):**
+- Lange ventetider i plasmaeraen: karhall + induksjonsovn tar ca. 140 min til sammen. Må løses med inntekten i den eraen.
+- Båndtomtene i era 11–14 er store og ganske tomme.
+- Penger spart over et bygg er verdt ca. 30 % mer i neste fase (bevisst valg).
+- Videoen fra Ørjans telefon 10.12 viste at appen kjørte en eldre versjon enn den som lå ute. Det bør sjekkes at live-oppdatering faktisk tas i bruk.
+
+## 2026-12-11 – støvkartet og zoomen holdes utenfor skylagringen
+- `src/6b_money.js`: `sk.cloud.skip` har nå `grime` og `uz` i tillegg til `own2x` og `bx`. Grunnen er at støv og slitasje (`molten.grime`, ca. 50 KB) ble sendt med skylagringen hver gang det ble lagret. Zoomen gjelder bare den ene telefonen.
+- Testet: `Studio.cloud.snapshot()` i nettleseren tar bare med `molten.save6` og kit-nøkkelen (1,4 KB i stedet for ca. 50 KB). savetest14, savestall, offlinetest og endingtest er grønne. Gitt videre fra Molten-chatten via Ørjan.
+
 ## 2026-12-11 – ryddigere verk: ryddede tomter, flytlinje, gamle ovner demonteres ved 2040 (gren `lay-plant`, ikke pushet)
 
 - **Feil fra layout-gjennomgangen:** DRI- og ESF-rester (pelletsgård, spor, fundament) blir ikke liggende etter riving. Fjernvarmerørene i era 8–14 stopper ved verkets kant (y 1548) i stedet for å gå ut i båndet og rommet. Restart-puten vises bare når en senere era fortsatt trenger anlegget (`mbFuture`), så DRI-puten blir ikke stående «Låst» fra era 10. Et anlegg ingen senere era trenger kan nå foreslås revet. Ingen nye sjø-kontrakter når maglev er utløpet, og en løpende sjø-kontrakt teller maglev-frakt. Målbanneret sier «New station built – upgrade it: Cutting lasers · $72.6B» i stedet for «New station: Cutting lasers». På kartet beholder Månebase, Asteroideraffineri og båndstøping lenkene sine (dempet) når de ikke leverer noe.
