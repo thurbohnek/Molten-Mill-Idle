@@ -286,7 +286,7 @@ const EN={
  'Del anonym spillstatistikk':'Share anonymous play stats','Tilbakemelding':'Feedback','Send':'Send',
  '{0}. Du overtar et lite jernverk: en koksmasovn og en Bessemer-konverter.':'{0}. You take over a small ironworks: a coke blast furnace and a Bessemer converter.',
  'Bær malm og skrap, stå på rutene for å kjøpe oppgraderinger og ansette hjelpere.':'Carry ore and scrap, stand on the pads to buy upgrades and hire helpers.',
- 'Bygg verket ut gjennom over hundre år med stålproduksjon – helt fram til moderne lysbueovn og valseverk.':'Grow the works through more than a century of steelmaking – all the way to a modern arc furnace and rolling mill.',
+ 'Bygg verket ut gjennom over to hundre år med stålproduksjon – fra 1880 til Månen og asteroidene.':'Grow the works through more than two centuries of steelmaking – from 1880 all the way to the Moon and the asteroids.',
  /* map */
  'KART':'MAP','Kart':'Map','Kart over linja':'Map of the line','Kart over produksjonslinja':'Map of the production line','Kartvisning':'Map view','Produktflyt':'Product flow',
  'Pengeflyt':'Money flow','Lukk kartet':'Close the map','Lukk':'Close','Linja fra skrap til salg':'The line from scrap to sale','Tilpass kartet':'Fit the map',

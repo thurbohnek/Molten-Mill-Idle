@@ -1346,7 +1346,7 @@ const EN={
  'Del anonym spillstatistikk':'Share anonymous play stats','Tilbakemelding':'Feedback','Send':'Send',
  '{0}. Du overtar et lite jernverk: en koksmasovn og en Bessemer-konverter.':'{0}. You take over a small ironworks: a coke blast furnace and a Bessemer converter.',
  'Bær malm og skrap, stå på rutene for å kjøpe oppgraderinger og ansette hjelpere.':'Carry ore and scrap, stand on the pads to buy upgrades and hire helpers.',
- 'Bygg verket ut gjennom over hundre år med stålproduksjon – helt fram til moderne lysbueovn og valseverk.':'Grow the works through more than a century of steelmaking – all the way to a modern arc furnace and rolling mill.',
+ 'Bygg verket ut gjennom over to hundre år med stålproduksjon – fra 1880 til Månen og asteroidene.':'Grow the works through more than two centuries of steelmaking – from 1880 all the way to the Moon and the asteroids.',
  /* map */
  'KART':'MAP','Kart':'Map','Kart over linja':'Map of the line','Kart over produksjonslinja':'Map of the production line','Kartvisning':'Map view','Produktflyt':'Product flow',
  'Pengeflyt':'Money flow','Lukk kartet':'Close the map','Lukk':'Close','Linja fra skrap til salg':'The line from scrap to sale','Tilpass kartet':'Fit the map',
@@ -3518,7 +3518,7 @@ $('mResetYes').addEventListener('click',()=>{doReset();openMenu(false)});
 function toggleMute(){S.mute=!S.mute;if(AU.m)AU.m.gain.value=S.mute?0:.7;syncMenu();save()}
 function showModal(title,html,yes,onYes,start){hideInfo();G.modal=onYes||(()=>{});$('mdT').textContent=title;$('mdP').innerHTML=html;$('mdYes').textContent=yes;$('mdNo').hidden=!!start;$('modal').classList.toggle('start',!!start);$('modal').classList.add('on');J.on=false;try{$('mdYes').focus()}catch(e){}}
 /* the start card: what the game is and the year it starts in; shown once on a new game, and again from the menu */
-function showStart(){const y=ERA[0].yr;showModal(t_('Slik spiller du'),'<b>'+t_('{0}. Du overtar et lite jernverk: en koksmasovn og en Bessemer-konverter.',y)+'</b><br>'+t_('Bær malm og skrap, stå på rutene for å kjøpe oppgraderinger og ansette hjelpere.')+'<br>'+t_('Bygg verket ut gjennom over hundre år med stålproduksjon – helt fram til moderne lysbueovn og valseverk.'),t_('Start'),()=>{},true);if(!S.introSeen){S.introSeen=1;save()}}
+function showStart(){const y=ERA[0].yr;showModal(t_('Slik spiller du'),'<b>'+t_('{0}. Du overtar et lite jernverk: en koksmasovn og en Bessemer-konverter.',y)+'</b><br>'+t_('Bær malm og skrap, stå på rutene for å kjøpe oppgraderinger og ansette hjelpere.')+'<br>'+t_('Bygg verket ut gjennom over to hundre år med stålproduksjon – fra 1880 til Månen og asteroidene.'),t_('Start'),()=>{},true);if(!S.introSeen){S.introSeen=1;save()}}
 $('mHow').addEventListener('click',()=>{openMenu(false);showStart()});
 /* a press outside the box dismisses the card / cancels the question */
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeModal()});
