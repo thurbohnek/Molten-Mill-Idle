@@ -1797,8 +1797,9 @@ const zoneShown=z=>(z.rj&&!rjGone())||(z.mbu&&mbOn(z.mbu))||zoneBuilt(z)||(nextB
 let PLB=null;
 /* The plate (and its status chip) only slides where the strip below the banner is free: sliding onto a pad row covered the
    'MELT SHOP · …' plate with pad labels and hid the labels of the pads under the chip. The floor bake always uses zonePlate0
-   (the banner position at bake time used to be baked into the floor); a slid plate is drawn live by drawStatus. */
-function zonePlate(z){const p=zonePlate0(z);if(PLB&&p.y<PLB.y&&p.y+p.h>PLB.y0&&PLB.y<z.y1-60&&p.x<PLB.x1&&p.x+plateW(p)>PLB.x0&&plateFree(p.x,PLB.y,plateW(p)+190,p.h))p.y=PLB.y;return p}
+   (the banner position at bake time used to be baked into the floor); a slid plate is drawn live by drawStatus, so it only slides
+   when the baked one is wholly under the banner (a half-hidden one peeking out above the slid copy looked like two plates). */
+function zonePlate(z){const p=zonePlate0(z);if(PLB&&p.y>=PLB.y0-2&&p.y+p.h<=PLB.y-4&&PLB.y<z.y1-60&&p.x<PLB.x1&&p.x+plateW(p)>PLB.x0&&plateFree(p.x,PLB.y,plateW(p)+190,p.h))p.y=PLB.y;return p}
 function plateFree(x,y,w,h){const ov=(a,b,c,d)=>x<a+c&&a<x+w&&y-4<b+d&&b<y+h+4;
  for(const d of PADS){if(!(padMaks(d)||vis(d)))continue;const row=d.kind==='up'||d.kind==='hire',s=d.kind==='build'?34:row?24:30;if(ov(d.x-(row?37:60),d.y-s-(row?64:36),row?74:120,s*2+(row?64:36)))return false}
  for(const q of SW)if(q.on()&&ov(q.x-38,q.y-24,76,44))return false;
