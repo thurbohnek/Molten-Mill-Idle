@@ -41,4 +41,11 @@ const IT=W=>2*(1+.25*W.lv('kokbig'));
  run(W,200,true);ok(until(W,W=>W.CRm.skrap.load>0&&W.LADLES.some(l=>l.state==='carried'),600),'D: crane loaded and a ladle in the air');
  W.P.stack=[{k:'billet',t:3,q:1,kk:0,age:0},{k:'billet',t:3,q:1,kk:0,age:0}];
  roundtrip(W,'D consteel',{steel:IT(W)*W.LADLES.length+8*12+W.CRm.skrap.load+1,iron:0.01})}
+/* E: a save from before the economy scale (no dv: money in design dollars) is converted once to today's price level */
+{store.delete('molten.save6');const W=boot();W.S.heats=99;upto(W,'kai');W.save();const raw=JSON.parse(store.get('molten.save6'));
+ delete raw.dv;delete raw.lvE;raw.money=2e9;raw.earned=1e10;raw.rate=1e6;raw.paid={'b:h2':1e9};raw.t=Date.now();store.set('molten.save6',JSON.stringify(raw));
+ const W2=boot(),d=W2.DEF(),S=W2.S;ok(d<.05&&S.dv===1,'E: old save in phase '+S.ph+', price level '+d.toFixed(4));
+ ok(Math.abs(S.money-2e9*d)<1&&Math.abs(S.rate-1e6*d)<1e-3&&Math.abs(S.paid['b:h2']-1e9*d)<1,'E: money, income rate and paid-in converted ($2B → '+W2.kr(S.money)+')');
+ ok(S.lvE===1e10&&Math.abs(S.earned-1e10*d)<1&&W2.presGain()===1,'E: design-dollar earnings kept for levels / New Mill (+'+W2.presGain()+'), the total shown is converted');
+ W2.save();const W3=boot();ok(Math.abs(W3.S.money-S.money)<1&&W3.S.lvE===1e10,'E: converted only once')}
 console.log(bad?'FAIL':'PASS');process.exit(bad?1:0);
