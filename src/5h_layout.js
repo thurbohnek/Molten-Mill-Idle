@@ -103,17 +103,17 @@ function flowPaths(){const e=era(),o=[],A=(p,m)=>o.push({p,m:m?1:0}),Fp=[POS.F.x
   else A([[w.leach.x,w.leach.y],[w.leach.x,2148],[w.hx1,2148],[w.hx1,w.fill],[a,w.fill]],1);
   A(TL.A.concat([Fp]),1);
   /* the strip line: plates from the tank house across the transfer corridor into the band, cast, rolled, coiled, out on the track */
-  if(e>=11){const L=NEG.L,y=L.y,ye=NEG.edge-30;A([[w.hx1,y],[L.mag0,y],[L.chute,y],[L.chute,ye],[B_('mag')?NEG.hall.x0:QX-30,ye]],1)}}
+  if(e>=11)try{const L=NEG.L,y=L.y,ye=NEG.edge-30;A([[w.hx1,y],[L.mag0,y],[L.chute,y],[L.chute,ye],[B_('mag')?NEG.hall.x0:QX-30,ye]],1)}catch(x){FLOW.late=1}/* (a bake while 5g is still loading: done again from flowPulse) */}
  /* downstream: furnace → (ladle furnace) → caster → (mill) → outlet */
  const d=[Fp,[POS.tap.x,POS.tap.y]];if(B_('lf'))d.push([POS.lf.x,POS.lf.y]);
  if(B_('strang')){d.push([1308,POS.lf.y],[1308,POS.strang.y],[POS.strang.x,POS.strang.y]);
   if(B_('vv')){d.push([1788,POS.strang.y],[1788,POS.gjv.y],[POS.gjv.x,POS.gjv.y],[POS.vv.x,POS.vv.y],[POS.kb.x,POS.kb.y]);if(B_('tc'))d.push([POS.tc.x,POS.tc.y]);d.push([3148,POS.tc.y]);
-   const out=feedTo();if(out==='mag')d.push([3148,NEG.hall.y0]);else if(out==='kai')d.push([3528,POS.tc.y],[3528,POS.kai.y],[POS.kai.x-60,POS.kai.y]);else if(out==='tog')d.push([3528,POS.tc.y],[3528,POS.tog.y],[POS.tog.x-60,POS.tog.y])}
+   const out=feedTo();if(out==='mag')d.push([3148,2032/* NEG.hall.y0 */]);else if(out==='kai')d.push([3528,POS.tc.y],[3528,POS.kai.y],[POS.kai.x-60,POS.kai.y]);else if(out==='tog')d.push([3528,POS.tc.y],[3528,POS.tog.y],[POS.tog.x-60,POS.tog.y])}
   else d.push([1788,POS.strang.y],[POS.truck1.x,POS.truck1.y])}
  else d.push([1308,POS.lf.y],[1308,POS.pit.y],[POS.pit.x,POS.pit.y]);
  A(d,1);return o}
 function flowKey(){return era()+':'+S.ph+':'+feedTo()+':'+lv('yard2')+':'+(FUT()&&FUTOK?1:0)}
-function flowSync(){const k=flowKey();if(k===FLOW.key)return false;FLOW.key=k;FLOW.paths=flowPaths();
+function flowSync(){const k=flowKey();if(k===FLOW.key)return false;FLOW.late=0;FLOW.paths=flowPaths();FLOW.key=FLOW.late?'':k;
  for(const f of FLOW.paths){let L=0;f.c=[0];for(let i=1;i<f.p.length;i++){L+=hyp(f.p[i][0]-f.p[i-1][0],f.p[i][1]-f.p[i-1][1]);f.c.push(L)}f.L=L}
  FLOW.band=null;return true}
 /* chevrons along a path into a Path2D-like target (canvas context or Path2D) */

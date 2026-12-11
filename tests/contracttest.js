@@ -43,6 +43,11 @@ let W=fresh();
 {const V=fresh(5);V.build('kai');V.ct.CT.offer={kind:'sea',k:'@kai',n:100,dur:360,cash:1,ttl:45};V.ct.ctAccept();const c=V.S.ct;
  V.ct.ctSold({k:'rebar',t:10},V.TGm.bil2);ok(c.got===0,'sea: a truck sale does not count');V.ct.ctSold({k:'rebar',t:10},V.TGm.kai);ok(c.got===10,'sea: a ship sale counts');
  ok(/by sea/.test(V.t_('Skip {0} t sjøveien innen {1} min',1,2)),'sea text in English')}
+/* 7b: maglev takes over the export – a running sea contract counts maglev shipments, and no new sea offers come */
+{const V=fresh(5);V.build('kai');V.ct.CT.offer={kind:'sea',k:'@kai',n:100,dur:360,cash:1,ttl:45};V.ct.ctAccept();const c=V.S.ct;
+ V.ct.ctSold({k:'scoil',t:12},{sell:'mag'});ok(c.got===12,'sea: a maglev shipment counts for a running sea contract');
+ V.S.b.mag=1;for(let i=0;i<30;i++)V.ct.ctSold({k:'rebar',t:50},{sell:'mag'});V.ct.CT.seen=200;let sea=0;for(let i=0;i<40;i++){const o=V.ct.ctMake('sea');if(o&&o.kind==='sea')sea++}
+ ok(V.feedTo()==='mag'&&sea===0,'maglev is the outlet: no sea offers');delete V.S.b.mag}
 /* 8: save/load round trip (running contract, reputation, offer timer); a pending offer is not restored */
 {const c=W.S.ct||(W.ct.CT.offer={kind:'std',k:'rebar',n:500,dur:360,cash:12345,ttl:45},W.ct.ctAccept(),W.S.ct);c.got=123;c.left=200;W.S.rep=7;W.S.ctNext=99;W.save();
  const W2=H.boot();const c2=W2.S.ct;ok(c2&&c2.k==='rebar'&&c2.n===500&&c2.got===123&&c2.left===200&&c2.cash===12345&&W2.S.rep===7,'save/load keeps the contract ('+(c2&&c2.got)+'/'+(c2&&c2.n)+', '+(c2&&c2.left)+' s) and reputation '+W2.S.rep);
