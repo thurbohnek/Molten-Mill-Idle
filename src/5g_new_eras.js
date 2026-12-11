@@ -205,9 +205,10 @@ Object.assign(PCOL,{scoil:'#8fe3ff',lsteel:'#e6ecff',feni:'#ffc98a'});Object.ass
 /* ======================= drawing: hyper-modern – bright white / teal, glass modules, light strips, holograms, no dust ======================= */
 const NC_={teal:'#3fe0d0',tealD:'#1b9e94',white:'#f4f8fb',shell:'#e3eaef',steel:'#9aa7b2',dark:'#26303a',glass:'rgba(214,244,250,.42)',floor:'#c2ccd3'};
 let NE_PAT=null,NE_STARS=null,NE_MOONC=null,NE_ASTC=null;
-function nePat(){if(NE_PAT)return NE_PAT;const c=document.createElement('canvas');c.width=c.height=48;const q=c.getContext('2d');if(!q)return NC_.floor;
- q.fillStyle=NC_.floor;q.fillRect(0,0,48,48);q.fillStyle='rgba(255,255,255,.35)';q.fillRect(0,0,48,1);q.fillRect(0,0,1,48);q.fillStyle='rgba(70,90,105,.16)';q.fillRect(24,0,1,48);q.fillRect(0,24,48,1);
- const r=seeded(31);for(let i=0;i<26;i++){q.fillStyle=r()<.5?'rgba(255,255,255,.12)':'rgba(60,80,95,.06)';q.fillRect(r()*48,r()*48,1.5,1.5)}
+/* the band floor is the same light tile as the works above it (5e FK.tiles: 48 px tiles on the 24 px offset, an LED line every
+   sixth tile), as one 288 px pattern anchored at the world origin, so the seams line up across the old floor's edge */
+function nePat(){if(NE_PAT)return NE_PAT;const c=document.createElement('canvas');c.width=c.height=288;const q=c.getContext('2d');if(!q)return NC_.floor;
+ if(typeof FK!=='undefined')FK.tiles(q,0,0,288,288);else{q.fillStyle=NC_.floor;q.fillRect(0,0,288,288)}
  NE_PAT=ctx.createPattern(c,'repeat')||NC_.floor;return NE_PAT}
 function neStars(){if(NE_STARS)return NE_STARS;const c=document.createElement('canvas');c.width=c.height=512;const q=c.getContext('2d');NE_STARS=c;if(!q)return c;const r=seeded(97);
  for(let i=0;i<150;i++){const x=r()*512,y=r()*512,s=r(),a=.35+.65*r();q.fillStyle=s>.93?`rgba(255,226,180,${a})`:s>.8?`rgba(170,205,255,${a})`:`rgba(255,255,255,${a})`;q.beginPath();q.arc(x,y,.5+1.3*s*s,0,TAU);q.fill();
@@ -258,9 +259,8 @@ function neDrawUnder(){if(!NE_ON||!bandOn())return;const g=ctx;
  if(inView(1400,WHM,2400)){g.fillStyle='rgba(255,255,255,.5)';g.fillRect(OUTX,WHM,QX-OUTX,2);neLight(OUTX+20,WHM+6,QX-20,WHM+6,.55,2)}
  /* plots: tinted floor, a lit border (dashed while it is only the next build), the name plate */
  for(const z of ZONES){if(!z.ne||!zoneShown(z)||!inView((z.x0+z.x1)/2,(z.y0+z.y1)/2,(z.x1-z.x0)/2+(z.y1-z.y0)/2))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
-  g.fillStyle=built?rgba(z.col,.13):'rgba(40,55,70,.07)';SK.rr(g,z.x0,z.y0,w,h,16);g.fill();
-  if(built){g.strokeStyle=rgba(z.col,.95);g.lineWidth=2.5;SK.rr(g,z.x0+1,z.y0+1,w-2,h-2,16);g.stroke();g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1;SK.rr(g,z.x0+5,z.y0+5,w-10,h-10,12);g.stroke()}
-  else{g.setLineDash([6,8]);g.strokeStyle='rgba(40,55,70,.4)';g.lineWidth=2;SK.rr(g,z.x0+1,z.y0+1,w-2,h-2,16);g.stroke();g.setLineDash([])}
+  /* the same white glazed wall with a glowing inner line as every plot of the works above (5e futZoneBake) */
+  if(!(typeof futZoneBake==='function'&&futZoneBake(g,z))){g.fillStyle=built?rgba(z.col,.07):'rgba(40,55,70,.05)';SK.rr(g,z.x0,z.y0,w,h,16);g.fill()}
   const p=zonePlate(z),pw=plateW(p);SK.box(g,p.x,p.y,pw,p.h,p.col,null,10);g.font=`800 11px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#111';g.fillText(p.t,p.x+pw/2,p.y+p.h/2+.5)}
  /* Earth's edge: a glazed railing; below it the space area (or nothing until the spaceport stands) */
  if(inView(1400,NEG.edge,3200)){const ex0=max(VX0,WX0),ex1=min(VX1,WW);g.fillStyle='#d9e2e8';g.fillRect(ex0,WHMAX-24,ex1-ex0,24);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(ex0,WHMAX-24,ex1-ex0,2);
@@ -281,7 +281,7 @@ const ceil48=x=>Math.ceil(x/48)*48;
 function neDraw(){if(!NE_ON||!bandOn())return;neDrawStrip();neDrawPort();neDrawHolo();neDrawMag();neDrawTrack();if(spaceOn())neDrawSpace()}
 function neDrawStrip(){if(!B_('strip')||!inView(150,NEG.L.y,980))return;const g=ctx,L=NEG.L,y=L.y,o=NE.strip,run=o.heat,on=o.r>.05,v=on?(RM?0:o.pos*4):0,nSt=2+(B_('eroll')?4:0),nC=1+lv('coiler');
  /* the line's control room: a glass pod with three desks and a hologram of the coil being wound */
- {const c=NEG.ctl,w=c.x1-c.x0,h=c.y1-c.y0;if(inView((c.x0+c.x1)/2,(c.y0+c.y1)/2,260)){neShell(c.x0,c.y0,w,h,18);g.fillStyle='#24303b';SK.rr(g,c.x0+10,c.y0+10,w-20,h-20,12);g.fill();
+ {const c=NEG.ctl,w=c.x1-c.x0,h=c.y1-c.y0;if(inView((c.x0+c.x1)/2,(c.y0+c.y1)/2,260)){neShell(c.x0,c.y0,w,h,18);g.fillStyle='#d3e3ec';SK.rr(g,c.x0+10,c.y0+10,w-20,h-20,12);g.fill();
   for(let i=0;i<3;i++){const dx=c.x0+40+i*64;g.fillStyle='#dfe7ec';SK.rr(g,dx,c.y1-52,48,18,5);g.fill();g.fillStyle='#10161c';g.fillRect(dx+4,c.y1-66,40,14);g.strokeStyle=NC_.teal;g.lineWidth=1.2;g.beginPath();for(let k=0;k<8;k++){const yy=c.y1-60+Math.sin((RM?0:T*2)+k+i)*3*run;k?g.lineTo(dx+6+k*5,yy):g.moveTo(dx+6,yy)}g.stroke()}
   const hx=c.x1-70,hy=c.y0+70,a=RM?0:T*(on?3:.4);g.fillStyle='#dfe7ec';SK.circ(g,hx,hy,30);g.fill();g.strokeStyle=rgba('#9ffcf0',.9);g.lineWidth=1.4;for(let k=1;k<6;k++){g.beginPath();g.ellipse(hx,hy-6,k*4.4,k*4.4*.55,0,a+k,a+k+PI*1.5);g.stroke()}
   g.beginPath();g.moveTo(hx-28,hy+2);g.lineTo(hx-60,hy+2);g.stroke();
@@ -301,14 +301,14 @@ function neDrawStrip(){if(!B_('strip')||!inView(150,NEG.L.y,980))return;const g=
   neShell(L.tun0,y-20,L.tun1-L.tun0,40,6);g.fillStyle=run>.3?neHot(.8):'#5d6670';g.fillRect(L.tun0+6,y-12,L.tun1-L.tun0-12,24)}
  /* twin-belt caster: the white housing, the two belts (rollers moving) and the thin glowing strip between them under glass */
  {const x0=L.cas0,x1=L.cas1,w=x1-x0;neShell(x0,y-50,w,100,14);
-  for(const s of[-1,1]){const by=y+s*30;g.fillStyle='#4a5866';SK.rr(g,x0+10,by-11,w-20,22,11);g.fill();g.fillStyle='#6e7d8b';for(let k=0;k<16;k++){const px=x0+20+(((k*18+v*2)%(w-40))+(w-40))%(w-40);g.fillRect(px,by-9,4,18)}}
+  for(const s of[-1,1]){const by=y+s*30;g.fillStyle='#a3b2bf';SK.rr(g,x0+10,by-11,w-20,22,11);g.fill();g.fillStyle='#d3dce3';for(let k=0;k<16;k++){const px=x0+20+(((k*18+v*2)%(w-40))+(w-40))%(w-40);g.fillRect(px,by-9,4,18)}}
   const sg=g.createLinearGradient(x0,0,x1,0);sg.addColorStop(0,run>.3?'#fff0a8':'#6f7882');sg.addColorStop(1,run>.3?'#ff8a2a':'#6f7882');g.fillStyle=sg;g.fillRect(x0+6,y-10,w-12,20);
   neGlass(x0+8,y-46,w-16,92,10);g.fillStyle=NC_.teal;for(let k=0;k<5;k++)g.fillRect(x0+30+k*(w-60)/4,y+46,10,3)}
  /* the strip: cools from orange to steel grey along the stands and the cooling hood */
  {const x0=L.cas1,x1=L.coil0-24;for(let x=x0;x<x1;x+=12){const k=run>.3?clamp(1-(x-x0)/(L.cool1-x0),0,1):0;g.fillStyle=neHot(k*.95);g.fillRect(x,y-10,13,20)}
   if(on&&!RM){g.fillStyle='rgba(255,255,255,.25)';for(let k=0;k<12;k++){const px=x0+((k*70+v*12)%(x1-x0));g.fillRect(px,y-9,3,18)}}}
  /* in-line stands: 2 hot-reduction stands, 6 with endless rolling */
- for(let i=0;i<nSt;i++){const x=lerp(L.st0,L.st1,nSt===1?.5:i/(nSt-1));neShell(x-14,y-42,28,84,6);g.fillStyle='#3a4652';g.fillRect(x-9,y-36,18,72);g.fillStyle='#8996a3';g.fillRect(x-6,y-34,5,68);g.fillRect(x+1,y-34,5,68);g.fillStyle=NC_.teal;g.fillRect(x-10,y-44,20,3)}
+ for(let i=0;i<nSt;i++){const x=lerp(L.st0,L.st1,nSt===1?.5:i/(nSt-1));neShell(x-14,y-42,28,84,6);g.fillStyle='#9aa7b3';g.fillRect(x-9,y-36,18,72);g.fillStyle='#d5dde4';g.fillRect(x-6,y-34,5,68);g.fillRect(x+1,y-34,5,68);g.fillStyle=NC_.teal;g.fillRect(x-10,y-44,20,3)}
  /* laminar cooling under a glass hood: water curtains */
  {const x0=L.cool0,x1=L.cool1;neGlass(x0,y-40,x1-x0,80,10);if(on){g.strokeStyle='rgba(120,200,255,.55)';g.lineWidth=2;for(let x=x0+16;x<x1-8;x+=22){const o2=RM?0:(T*120+x)%14;g.setLineDash([6,8]);g.lineDashOffset=-o2;g.beginPath();g.moveTo(x,y-36);g.lineTo(x,y-12);g.moveTo(x,y+12);g.lineTo(x,y+36);g.stroke()}g.setLineDash([])}}
  /* down-coilers (1 + Extra down-coiler) */
@@ -321,15 +321,15 @@ function neCoil(x,y,s){const g=ctx;g.fillStyle='#7d8892';SK.circ(g,x,y,11*s);g.f
 /* Earth's edge: the coil rail (era 11) or the maglev feeder tube (era 12+), coils / pods on it */
 function neDrawTrack(){if(!B_('strip'))return;const g=ctx,e=NEG.edge,x0=NEG.L.chute-20,mg=B_('mag'),x1=mg?NEG.hall.x0+40:WW;if(!inView((x0+x1)/2,e,(x1-x0)/2+40))return;
  const vx0=max(VX0,x0),vx1=min(VX1,x1);if(vx1<=vx0)return;
- if(!mg){g.fillStyle='#3a434c';for(let x=Math.ceil(vx0/16)*16;x<vx1;x+=16)g.fillRect(x,e-9,5,18);g.fillStyle='#c9d1d8';g.fillRect(vx0,e-6,vx1-vx0,2.5);g.fillRect(vx0,e+4,vx1-vx0,2.5)}
+ if(!mg){g.fillStyle='#b4c0cb';for(let x=Math.ceil(vx0/16)*16;x<vx1;x+=16)g.fillRect(x,e-9,5,18);g.fillStyle='#c9d1d8';g.fillRect(vx0,e-6,vx1-vx0,2.5);g.fillRect(vx0,e+4,vx1-vx0,2.5)}
  else{g.fillStyle='rgba(200,240,250,.35)';g.fillRect(vx0,e-10,vx1-vx0,20);g.fillStyle=rgba(NC_.teal,.7);g.fillRect(vx0,e-1,vx1-vx0,2)}
  for(const c of NE.strip.coils){const p=nePath(c);if(p.y<e-1||p.x<=NEG.L.chute+10||!inView(p.x,e,40))continue;
-  if(mg){g.fillStyle=NC_.white;SK.rr(g,p.x-26,e-8,52,16,8);g.fill();g.strokeStyle=NC_.teal;g.lineWidth=1.5;g.stroke();neCoil(p.x,e,.55)}else{g.fillStyle='#46525e';g.fillRect(p.x-18,e-7,36,14);neCoil(p.x,e-1,.75)}}
+  if(mg){g.fillStyle=NC_.white;SK.rr(g,p.x-26,e-8,52,16,8);g.fill();g.strokeStyle=NC_.teal;g.lineWidth=1.5;g.stroke();neCoil(p.x,e,.55)}else{g.fillStyle='#c3ccd5';g.fillRect(p.x-18,e-7,36,14);neCoil(p.x,e-1,.75)}}
  if(mg){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.5;g.beginPath();g.moveTo(vx0,e-10);g.lineTo(vx1,e-10);g.moveTo(vx0,e+10);g.lineTo(vx1,e+10);g.stroke()}}
 function neDrawPort(){if(!B_('lpad')||!inView(NEG.pad.x,NEG.pad.y,260))return;const g=ctx,p=NEG.pad,t=NEG.tower,ev=NE.port.ev;
  /* the pad: a white ring with landing lights, the flame trench, the tower */
  SK.shadow(g,p.x+6,p.y+10,p.r+6,p.r*.9,.15);g.fillStyle='#e9eef2';SK.circ(g,p.x,p.y,p.r);g.fill();g.strokeStyle='#b8c4cc';g.lineWidth=2;g.stroke();
- g.fillStyle='#d3dbe1';SK.circ(g,p.x,p.y,p.r-26);g.fill();g.fillStyle='#2b333b';g.fillRect(p.x-18,p.y-p.r+30,36,2*p.r-60);
+ g.fillStyle='#d3dbe1';SK.circ(g,p.x,p.y,p.r-26);g.fill();g.fillStyle='#aab6c1';g.fillRect(p.x-18,p.y-p.r+30,36,2*p.r-60);g.fillStyle=rgba(NC_.teal,.7);g.fillRect(p.x-18,p.y-p.r+30,2,2*p.r-60);g.fillRect(p.x+16,p.y-p.r+30,2,2*p.r-60);
  for(let i=0;i<16;i++){const a=i/16*TAU,on=RM||((floor(T*4)+i)%4===0);g.fillStyle=on?'#c8fff8':NC_.tealD;SK.circ(g,p.x+Math.cos(a)*(p.r-12),p.y+Math.sin(a)*(p.r-12),3.2);g.fill()}
  g.strokeStyle=rgba(NC_.teal,.6);g.lineWidth=3;SK.circ(g,p.x,p.y,p.r-26);g.stroke();
  neShell(t.x,t.y,t.w,t.h,4);g.strokeStyle='#b8c4cc';g.lineWidth=1;for(let yy=t.y+10;yy<t.y+t.h;yy+=12){g.beginPath();g.moveTo(t.x+3,yy);g.lineTo(t.x+t.w-3,yy+10);g.stroke()}g.fillStyle=NC_.teal;g.fillRect(t.x,t.y-2,t.w,3);g.fillStyle='#dfe7ec';g.fillRect(p.x+40,t.y+t.h-40,t.x-(p.x+40),8);
@@ -358,8 +358,8 @@ function neDrawMag(){if(!B_('mag'))return;const g=ctx,h=NEG.hall,e=NEG.etube;
    g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;g.beginPath();g.moveTo(x0,e-15);g.lineTo(x1,e-15);g.moveTo(x0,e+15);g.lineTo(x1,e+15);g.stroke()}}
  if(!inView((h.x0+h.x1)/2,(h.y0+h.y1)/2,320))return;
  /* the terminal hall: a dark deck under a glass roof – the magnetic guideway, three loading bays, pods */
- const W2=h.x1-h.x0,H2=h.y1-h.y0;neShell(h.x0,h.y0,W2,H2,18);g.fillStyle='#24303b';SK.rr(g,h.x0+12,h.y0+12,W2-24,H2-24,12);g.fill();
- g.fillStyle='#3a4754';g.fillRect(h.x0+30,e-16,W2-30,32);neLight(h.x0+30,e,h.x1,e,.9,2);
+ const W2=h.x1-h.x0,H2=h.y1-h.y0;neShell(h.x0,h.y0,W2,H2,18);g.fillStyle='#d3e3ec';SK.rr(g,h.x0+12,h.y0+12,W2-24,H2-24,12);g.fill();
+ g.fillStyle='#aab8c4';g.fillRect(h.x0+30,e-16,W2-30,32);neLight(h.x0+30,e,h.x1,e,.9,2);
  for(let i=0;i<3;i++){const bx=h.x0+110+i*150;g.fillStyle='#dfe7ec';SK.rr(g,bx-30,e+30,60,40,8);g.fill();g.fillStyle=NC_.teal;g.fillRect(bx-30,e+30,60,3);g.strokeStyle='#dfe7ec';g.lineWidth=4;g.beginPath();g.moveTo(bx,e+30);g.lineTo(bx+(RM?0:Math.sin(T*2+i)*10),e+14);g.stroke();
   g.fillStyle='#dfe7ec';SK.rr(g,bx-30,e-70,60,40,8);g.fill();g.fillStyle=NC_.teal;g.fillRect(bx-30,e-33,60,3)}
  /* pods in the bays, filling with the sales truck's bundles (and the coils from the line) */
