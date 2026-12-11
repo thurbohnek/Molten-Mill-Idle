@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – felles chat: `future` (v7.13.0) flettet inn i `main` (beta) + What's new-kort
+- `origin/future` er flettet inn i `main`, og konflikten i CHANGES er løst. Siden er bygget med kitet. **Den er ikke pushet til `live` ennå.** Den venter på test på telefonen (beta-kanalen).
+- **What's new** (`whatsNew()` i `src/6_main.js`): et kort med de tre linjene, som vises én gang per oppdatering (`S.wn = '7.13.0'`) for spillere som allerede har et verk. Nye spillere og Nytt verk/reset markerer det som sett uten å vise noe. Kortet venter hvis et annet kort eller reklame er oppe. Ved neste store oppdatering bytter dere `WN_ID` og `WN_LINES`.
+- **Tester:** savetest14, endingtest, offlinetest, era14test, contracttest, i18ntest, mothballtest og selltest består, og det samme gjør startcard14, inputtest14, pintest, tapwalk, infotest og padlock. I Playwright vises kortet én gang for en gammel lagring og ikke etter omstart. `flowtest6` går gjennom alle byggetilstander for 15 eraer og ble stoppet etter 30 min uten resultat. Den feilet ikke, men tar svært lang tid på 2 kjerner.
+
 ## 2026-12-12 – TIL DEN FELLES CHATTEN: stor Molten-oppdatering venter på grenen `future`
 - Alt ligger på grenen **`future`** (`git fetch origin future`). Den er ikke flettet inn i `main`. Les den øverste oppføringen i `CHANGES-CLAUDE.md` **på `future`**: der står innhold, teststatus, hva som må med ved push og åpne punkter. Versjonen er 7.13.0.
 - **What's new (kort, ingen avsløringer – Ørjans ønske):**
