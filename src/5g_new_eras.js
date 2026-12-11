@@ -113,7 +113,9 @@ const NE={strip:{r:0,lim:'',L:{belt:0,tund:0,coil:0,plates:0},heat:0,pos:0,coils
  flights:[],pods:[],port:{t:9,ev:null,ivT:0},magLoad:0};
 VEH.mag={load:0,off:0,drive:0,cap:30};
 function neSell(k,t,src,x,y){const pr=neVal(k,t);S.money+=pr;earn(pr);S.st.sold++;S.st.soldK[k]=(S.st.soldK[k]||0)+1;S.st.prod[k]=(S.st.prod[k]||0)+1;
- rec('f:'+src+'>salg',t);rec('v:'+src,pr);rec('v:salg',pr);if(x!=null){const[sx,sy]=ws(x,y);if(sx>-40&&sx<cssW+40&&sy>-40&&sy<cssH+40){ftext('+'+kr(pr),x,y,C.uidim);bumpMoney()}}return pr}
+ rec('f:'+src+'>salg',t);rec('v:'+src,pr);rec('v:salg',pr);
+ /* contracts (4c) see these sales too: coils, space steel and nickel steel can be offered, and count towards a running contract */
+ if(typeof ctSold==='function')ctSold({k,t},{sell:neOut()});if(x!=null){const[sx,sy]=ws(x,y);if(sx>-40&&sx<cssW+40&&sy>-40&&sy<cssH+40){ftext('+'+kr(pr),x,y,C.uidim);bumpMoney()}}return pr}
 /* L-smoothing of "what holds the line back" (like the plasma reactor's) */
 const neLimSet=(o,lim,dt)=>{const a=min(1,dt*.25);for(const k in o.L)o.L[k]+=((k===lim?1:0)-o.L[k])*a;let b='',bv=.5;for(const k in o.L)if(o.L[k]>bv){bv=o.L[k];b=k}o.lim=b};
 const neArgMin=o=>{let b=null,bv=1e99;for(const k in o)if(o[k]<bv){bv=o[k];b=k}return b};

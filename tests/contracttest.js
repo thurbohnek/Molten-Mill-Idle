@@ -58,6 +58,10 @@ let W=fresh();
 /* 10: new products from later eras work automatically (data-driven) */
 {const V=fresh(4);V.PR.lunar={n:'Månestål',p:40};V.ct.CT.seen=200;for(let i=0;i<10;i++)V.ct.ctSold({k:'lunar',t:500},V.TGm.bil1);ok(V.ct.ctProducts().some(p=>p.k==='lunar'),'a new product key (lunar) is offered once it sells');
  V.ct.ctSold({k:'slag',t:1e6},V.TGm.slagp);ok(!V.ct.ctProducts().some(p=>p.k==='slag'),'slag is never a contract product')}
+/* 10b: the Phase 6 lines (5g neSell: coils, space steel, nickel steel) bypass sell(), but their sales reach the contracts too */
+{const V=fresh(14);run(V,150,true);const sold=['scoil','lsteel','feni'].filter(k=>V.ct.CT.b.some(b=>b[k]>0));
+ ok(sold.length===3,'era 14: coil / space steel / nickel steel sales are seen by the contracts ('+sold.join(',')+')');
+ V.S.ct={kind:'std',k:'feni',n:1e6,got:0,dur:600,left:600,cash:1};run(V,60,true);ok(V.S.ct&&V.S.ct.got>0,'a running nickel-steel contract counts the tugs\' deliveries ('+(V.S.ct&&V.S.ct.got)+' t)')}
 /* 11: draws with the pill and card (no exceptions) */
 {let ex=0;try{W.ct.CT.offer={kind:'rush',k:'rebar',n:50,dur:180,cash:5,ttl:45};W.ct.ctUI(1);W.draw();W.ct.ctAccept();W.ct.ctUI(1);W.draw()}catch(e){ex++;console.log(e.stack)}ok(ex===0,'draw with offer / pill: no exceptions')}
 ok(H.errorsRef()===0,'no console errors');
