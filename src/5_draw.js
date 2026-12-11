@@ -20,7 +20,7 @@ function drawWorker(a,vest,helmet,cap){const x=a.x,y=a.y,bob=a.moving?Math.abs(M
 /* a static text label on the floor: drawn in the label pass, so it is never drawn under the HUD or across another label */
 function labFix(k,t,x,y,fs,col,wt){wt=wt||800;ctx.font=`${wt} ${fs}px ${FONT}`;const w=ctx.measureText(t).width+8,h=fs*1.2+4;LBL.push({k,x:x-w/2,y:y-h/2,w,h,pr:1,ax:null,fix:1,f:(lx,ly)=>txt(t,lx+w/2,ly+h/2,fs,col,wt,'center',3)})}
 /* floor rings (drop / sale / station inputs) */
-function padRing(x,y,r,label,glow,fill,col){if(!inView(x,y,r+10))return;ctx.fillStyle='rgba(0,0,0,.3)';circ(x+2,y+4,r);ctx.fill();ctx.fillStyle=col||HZ;circ(x,y,r);ctx.fill();ctx.fillStyle=glow?mix('#20242c',C.molten,glow):'#20242c';circ(x,y,r-7);ctx.fill();
+function padRing(x,y,r,label,glow,fill,col){if(FUT()&&futPad(x,y,r,label,glow,fill,col))return;if(!inView(x,y,r+10))return;ctx.fillStyle='rgba(0,0,0,.3)';circ(x+2,y+4,r);ctx.fill();ctx.fillStyle=col||HZ;circ(x,y,r);ctx.fill();ctx.fillStyle=glow?mix('#20242c',C.molten,glow):'#20242c';circ(x,y,r-7);ctx.fill();
  if(fill!=null){ctx.save();circ(x,y,r-7);ctx.clip();ctx.fillStyle=rgba(fill>=1?C.good:fill<.25?C.danger:C.hazard,.35);const h=(r-7)*2*clamp(fill,0,1);ctx.fillRect(x-r,y+r-7-h,2*r,h);ctx.restore()}
  txt(label,x,y+1,label.length>5?(label.length>8?8.5:10.5):13,glow?'#fff':col?C.ui:C.hazard,800);LOBS.push({x:x-r,y:y-r,w:2*r,h:2*r,ring:1})}
 /* ---- scrap yards: pile size follows the tonnes lying there ---- */
@@ -233,7 +233,7 @@ function drawShroudPark(){const on=LADLES.some(l=>l.state==='cast')&&CAST.rf>=1,
  SK.shadow(g,x+2,y+3,8,7,.3);g.fillStyle='#2a2d31';circ(x,y,6);g.fill();g.fillStyle='#c79a1e';circ(x,y,3);g.fill();
  if(on){SK.line(g,x,y,x+12,y-10,'#1d1f23',4);SK.line(g,x,y,x+12,y-10,'#c79a1e',2);return}
  SK.line(g,x,y,x-9,y-7,'#1d1f23',4);SK.line(g,x,y,x-9,y-7,'#c79a1e',2);/* parked shroud in the manipulator fork, collar up */g.lineCap='round';SK.line(g,x-11,y-8,x-15,y+14,'#3a3e45',8);SK.line(g,x-11,y-8,x-15,y+14,'#cfc6b4',5);g.lineCap='butt';g.fillStyle='#6b7079';circ(x-11,y-8,4);g.fill();g.fillStyle='#2a2d31';circ(x-11,y-8,2);g.fill()}
-function drawCaster(){if(!B_('strang')||!inView(1540,830,320))return;const n=nStr(),flow=CAST.flow,cx=CUTX(),v=castV(),nOn=flow?min(n,CAST.nOn||n):n,osc=RM?0:Math.sin((CAST.pos||0)*TAU*2.2);/* strands move with the controlled casting speed (CAST.pos); closed strands stand still */
+function drawCaster(){if(FUT()&&futCaster())return;if(!B_('strang')||!inView(1540,830,320))return;const n=nStr(),flow=CAST.flow,cx=CUTX(),v=castV(),nOn=flow?min(n,CAST.nOn||n):n,osc=RM?0:Math.sin((CAST.pos||0)*TAU*2.2);/* strands move with the controlled casting speed (CAST.pos); closed strands stand still */
  /* floor: run-out table bed, spray chamber pit, cooling bed */
  g.fillStyle='#1d2025';g.fillRect(1488,TD.y0-6,52,TD.y1-TD.y0+12);
  g.fillStyle='#2a2d33';g.fillRect(1568,TD.y0+2,84,TD.y1-TD.y0-4);
@@ -287,7 +287,7 @@ function drawCaster(){if(!B_('strang')||!inView(1540,830,320))return;const n=nSt
  drawCastTech(n,nOn)}
 /* ---- downstream stations ---- */
 function nodeQ(id){const n=NODE[id];return n.in.length+(n.cur?1:0)}
-function drawGjv(){if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return;const x0=2035,x1=2275,y0=520,h=160,walk=lv('bjelke')>0,fl=i=>RM?.7:.5+.5*Math.sin(T*9+i*1.7),busy=!!NODE.gjv.cur;
+function drawGjv(){if(FUT()&&futGjv())return;if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return;const x0=2035,x1=2275,y0=520,h=160,walk=lv('bjelke')>0,fl=i=>RM?.7:.5+.5*Math.sin(T*9+i*1.7),busy=!!NODE.gjv.cur;
  SK.shadow(g,(x0+x1)/2+4,y0+h/2+5,(x1-x0)/2+6,h/2+4,.3);SK.box(g,x0-6,y0-6,x1-x0+12,h+12,'#5a5f66','#1c1e22',5);SK.box(g,x0,y0,x1-x0,h,'#2a1d18',null,3);
  for(let i=0;i<10;i++){const bx=x0+12+i*24;[y0-3,y0+h+3].forEach(by=>{g.fillStyle=`rgba(255,${120+80*fl(i)|0},40,${busy?.5+.4*fl(i+2):.25})`;SK.circ(g,bx,by,2.4);g.fill()})}
  const q=min(14,nodeQ('gjv')),n=NODE.gjv,pp=n.cur?n.p:0;
@@ -296,7 +296,7 @@ function drawGjv(){if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return;const x
  if(!walk&&q){const rx=x0-40+pp*8;SK.box(g,rx,y0+h/2-8,30,16,'#4a5058','#111',2)}
  const sp=RM?.6:max(0,Math.sin(T*3));if(busy)SK.parts(8,2.5,y0,T,(f,a)=>{g.fillStyle=`rgba(160,210,255,${.7*(1-f)*sp})`;SK.circ(g,x1+8+f*14,y0+h/2+(a-.5)*30*f,1.5);g.fill()})}
 const STANDS=[[2330,'H'],[2366,'V'],[2402,'H'],[2448,'V'],[2484,'H'],[2540,'H'],[2576,'V'],[2612,'H']];
-function drawVV(){if(!B_('vv')||!inView(2600,600,320))return;const y=600,n=NODE.vv,busy=!!n.cur,loop=RM?12:12+6*Math.sin(T*2.2);
+function drawVV(){if(FUT()&&futVV())return;if(!B_('vv')||!inView(2600,600,320))return;const y=600,n=NODE.vv,busy=!!n.cur,loop=RM?12:12+6*Math.sin(T*2.2);
  g.fillStyle='#2a2d33';g.fillRect(2310,y-10,320,20);
  if(busy){g.lineCap='round';const xs=[2296].concat(STANDS.map(a=>a[0])).concat([2640]);for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1],w=max(1.6,7-i*.7);g.beginPath();g.moveTo(a,y);if(a===2484){g.lineTo(2498,y);g.bezierCurveTo(2508,y,2510,y+loop,2512,y+loop);g.bezierCurveTo(2522,y+loop,2526,y,2540,y)}else g.lineTo(b,y);g.strokeStyle=SK.heat(.84-i*.01);g.lineWidth=w;g.stroke()}g.lineCap='butt'}
  STANDS.forEach(([x,k])=>{if(k==='H'){SK.line(g,x,y+30,x,y+52,'#5b616a',3);SK.box(g,x-11,y+50,22,20,'#3d4756','#14171c',3)}else{SK.line(g,x,y-30,x,y-52,'#5b616a',3);SK.box(g,x-11,y-70,22,20,'#3d4756','#14171c',3)}
@@ -305,26 +305,26 @@ function drawVV(){if(!B_('vv')||!inView(2600,600,320))return;const y=600,n=NODE.
  SK.box(g,2650,420,236,362,'#2e3238','#15171a',4);for(let x=2662;x<2880;x+=18){g.fillStyle='#4b5058';g.fillRect(x,424,3,354)}
  const fl=rate('o:vv'),P=1.2,st=RM||fl<.01?0:T/P,f=st-floor(st),lift=f<.4?ease(f/.4):1,nb=min(18,Math.round(Math.sqrt(fl)*3)+(busy?3:0));
  for(let r=0;r<nb;r++){const yy=770-(r+lift)*19;if(yy<430)continue;g.fillStyle=SK.heat(clamp(.7-r*.04,.1,1));g.fillRect(2656,yy-1.6,224,3.2)}}
-function drawTC(){if(!B_('tc')||!inView(POS.tc.x,POS.tc.y,160))return;const y=600,busy=!!NODE.tc.cur;
+function drawTC(){if(FUT()&&futTC())return;if(!B_('tc')||!inView(POS.tc.x,POS.tc.y,160))return;const y=600,busy=!!NODE.tc.cur;
  if(busy)for(let x=2930;x<3126;x+=2){const k=x<2960?.8:x<3060?lerp(.8,.12,clamp((x-2960)/30,0,1)):lerp(.12,.42,clamp((x-3060)/60,0,1));g.fillStyle=SK.heat(k);g.fillRect(x,y-3,2.4,6)}
  SK.shadow(g,3010,y+6,70,30,.3);SK.box(g,2950,y-26,120,52,'#3d4756','#14171c',5);g.fillStyle='rgba(58,143,208,.5)';g.fillRect(2954,y-22,112,44);
  for(let i=0;i<8;i++)for(let j=0;j<2;j++){g.fillStyle='#9cc8ff';SK.circ(g,2962+i*14,y-14+j*28,2.2);g.fill()}
  if(busy)SK.parts(14,.35,6,T,(f,a)=>{g.fillStyle=`rgba(230,236,242,${.36*(1-f)})`;SK.circ(g,2960+a*100-f*20,y-30-f*42,5+f*12);g.fill()})}
-function drawStel(){if(!B_('stel')||!inView(POS.stel.x+150,150,360))return;const y=150,busy=!!NODE.stel.cur;
+function drawStel(){if(FUT()&&futStel())return;if(!B_('stel')||!inView(POS.stel.x+150,150,360))return;const y=150,busy=!!NODE.stel.cur;
  g.fillStyle=busy?SK.heat(.8):'#3a2018';g.fillRect(2622,y-2,60,4);SK.box(g,2630,y-16,48,32,'#3d4756','#14171c',4);for(let i=0;i<6;i++){g.strokeStyle='#8b939e';g.lineWidth=2;g.beginPath();g.moveTo(2636+i*7,y-10);g.lineTo(2640+i*7,y+10);g.stroke()}
  g.fillStyle=busy?SK.heat(.7):'#3a2018';g.fillRect(2678,y-1.5,70,3);SK.box(g,2690,y-12,44,24,'#2f5f8a','#14171c',4);g.fillStyle='rgba(160,210,255,.4)';g.fillRect(2694,y-8,36,16);
  SK.box(g,2800,y-40,200,80,'#2a2d33','#111',4);for(let i=0;i<5;i++)SK.fan(g,2822+i*40,y,12,T,lv('stelmor')?12:6);
  g.save();g.beginPath();g.rect(2802,y-40,196,80);g.clip();if(busy){const off=RM?0:(T*14)%5;for(let i=-2;i<42;i++){const x=2800+i*5+off;const k=clamp(.62-(x-2800)/200*.55,.08,1);g.strokeStyle=SK.heat(k);g.lineWidth=1.6;SK.ell(g,x,y,22,34,0);g.stroke()}}g.restore();
  SK.shadow(g,2774,y+4,22,22,.3);g.fillStyle='#4a5058';SK.circ(g,2772,y,21);g.fill();const a0=RM?0:T*14*(busy?1:0);g.strokeStyle=busy?SK.heat(.75):'#5a3a2a';g.lineWidth=2.4;g.beginPath();for(let s=0;s<=1;s+=.04){const a=a0+s*TAU*1.5,r=4+s*14;s?g.lineTo(2772+Math.cos(a)*r,y+Math.sin(a)*r):g.moveTo(2772+Math.cos(a)*r,y+Math.sin(a)*r)}g.stroke();
  g.fillStyle='#3a3f46';SK.circ(g,3040,y,22);g.fill();g.strokeStyle='#8b939e';g.lineWidth=1.5;SK.circ(g,3040,y,22);g.stroke()}
-function drawNett(){if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return;const busy=!!NODE.nett.cur,P=.9,st=RM?.5:T/P,f=st-floor(st),adv=busy?(f<.35?ease(f/.35):1):0,step=16,off=busy?(floor(st)%1000+adv)*step:0;
+function drawNett(){if(FUT()&&futNett())return;if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return;const busy=!!NODE.nett.cur,P=.9,st=RM?.5:T/P,f=st-floor(st),adv=busy?(f<.35?ease(f/.35):1):0,step=16,off=busy?(floor(st)%1000+adv)*step:0;
  const ys=[];for(let i=0;i<8;i++)ys.push(120+i*14);
  SK.coilTop(g,3196,140,15,'#8a7a6a');SK.coilTop(g,3196,196,15,'#8a7a6a');
  SK.box(g,3222,110,20,110,'#3b4048','#111',3);ys.forEach(y=>{g.fillStyle='#a7774f';g.fillRect(3242,y-1,170,2)});
  for(let x=3330+(off%step);x<3412;x+=step){g.fillStyle='#b98a62';g.fillRect(x-1,ys[0]-6,2,ys[7]-ys[0]+12)}
  SK.shadow(g,3320,168,12,64,.3);SK.box(g,3310,96,20,150,'#4a5058','#1d2024',3);SK.hazardBar(g,3310,96,20,5);
  const fl=busy&&f>.4&&f<.8;ys.forEach(y=>{SK.box(g,3312,y-4,16,8,'#2a2d33','#111',2);if(fl){const gr=g.createRadialGradient(3320,y,0,3320,y,8);gr.addColorStop(0,'rgba(235,245,255,.98)');gr.addColorStop(1,'rgba(120,170,255,0)');g.fillStyle=gr;SK.circ(g,3320,y,8);g.fill()}})}
-function drawKob(){if(!B_('kob')||!inView(POS.kob.x,POS.kob.y,200))return;const busy=!!NODE.kob.cur;
+function drawKob(){if(FUT()&&futKob())return;if(!B_('kob')||!inView(POS.kob.x,POS.kob.y,200))return;const busy=!!NODE.kob.cur;
  g.fillStyle='#2a2d33';g.fillRect(3262,880,156,24);g.fillStyle='rgba(255,255,255,.07)';for(let x=3264;x<3418;x+=8)g.fillRect(x,880,3,24);
  for(let i=0;i<2;i++){const x=3300+i*80,y=960;SK.shadow(g,x+3,y+4,24,22,.3);g.fillStyle='#4a5058';SK.circ(g,x,y,22);g.fill();g.strokeStyle='#22262b';g.lineWidth=2;SK.circ(g,x,y,22);g.stroke();
   const a=busy?NODE.kob.p*PI/2*(i?-1:1):0;g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#c9ced6';SK.circ(g,14,0,4);g.fill();g.restore();g.fillStyle='#2a2d33';SK.circ(g,x,y,6);g.fill();
@@ -465,18 +465,18 @@ function drawCraneBridge(c){if(!c.built())return;const d=c.d,x=c.x,y=c.y;if(!inV
  SK.box(g,x-13,y-11,26,18,'#c79a1e','#5a4510',3);g.fillStyle='#55595f';g.fillRect(x-9,y-7,18,6);
  if(man){g.strokeStyle=C.hazard;g.lineWidth=2;g.setLineDash([5,4]);g.lineDashOffset=-T*20;SK.circ(g,x,y,34);g.stroke();g.setLineDash([]);const j=c.job;if(j){const t=c.state==='toPick'||c.state==='idle'?j.from:j.to;if(t){g.strokeStyle='rgba(245,197,24,.8)';g.lineWidth=2;SK.circ(g,t.x,t.y,26+Math.sin(T*6)*3);g.stroke()}}}}
 /* ---- vehicles ---- */
-function drawTruckV(cx,cy,v,kind){const o=v.off;g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
+function drawTruckV(cx,cy,v,kind){if(FUT()&&futTruckV(cx,cy,v))return;const o=v.off;g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
  SK.box(g,-40,-110,80,170,'#5a5f66','#3a3d42',6);g.strokeStyle='#2c2f35';g.lineWidth=3;g.strokeRect(-34,-104,68,158);SK.box(g,-38,62,76,46,C.truck,mix(C.truck,'#000000',.4),8);g.fillStyle='#9fd0ff';g.fillRect(-30,92,60,8);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/2),c=i%2;SK.billetBar(g,-30+c*32,-96+r*24,28,8,.06)}g.restore()}
-function drawTruckH(cx,cy,v){const o=v.off;g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
+function drawTruckH(cx,cy,v){if(FUT()&&futTruckH(cx,cy,v))return;const o=v.off;g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
  SK.box(g,-150,-36,240,72,'#5a5f66','#3a3d42',6);SK.box(g,94,-34,54,68,C.truck,mix(C.truck,'#000000',.4),8);g.fillStyle='#9fd0ff';g.fillRect(132,-26,8,52);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/4),c=i%4;SK.bundle(g,-140+c*56,-28+r*20,50,3,[.2,.5,.8],C.rebar)}g.restore()}
-function drawTrain(){if(!B_('tog')||!inView(QX+300,POS.railY,700))return;const v=VEH.tog,y=POS.railY;g.save();g.beginPath();g.rect(0,y-80,WW,160);g.clip();g.translate(v.off,0);g.globalAlpha=1-clamp(v.off/1400,0,.6);
+function drawTrain(){if(FUT()&&futTrain())return;if(!B_('tog')||!inView(QX+300,POS.railY,700))return;const v=VEH.tog,y=POS.railY;g.save();g.beginPath();g.rect(0,y-80,WW,160);g.clip();g.translate(v.off,0);g.globalAlpha=1-clamp(v.off/1400,0,.6);
  const lx=3900;SK.box(g,lx,y-24,110,48,'#c0392b','#7d241b',6);g.fillStyle='#1d2026';g.fillRect(lx+64,y-20,36,40);g.fillStyle='#9fd0ff';g.fillRect(lx+68,y-16,28,8);
  const ld=v.drive?v.cap:v.load;for(let w=0;w<3;w++){const wx=lx-132-w*132;SK.box(g,wx,y-22,120,44,'#5a5f66','#3a3d42',4);for(let i=0;i<8;i++){if(w*8+i>=ld)break;SK.bundle(g,wx+8,y-18+i*4.6,104,1,[.2,.5,.8],C.rebar)}}g.restore()}
 /* the feeder truck at the shipping yard: in from the east edge, parks beside the train (or above the quay), lifts the bundles over, drives out */
 const FEEDP={tog:{x:4090,y:404,tx:3828,ty:300},kai:{x:4090,y:786,tx:3900,ty:1010}};
-function drawFeeder(){if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!inView(p.x,p.y,500))return;const t=FEED.t,tOut=feedEnd()-FEED_OUT;
+function drawFeeder(){if(FUT()&&futFeeder())return;if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!inView(p.x,p.y,500))return;const t=FEED.t,tOut=feedEnd()-FEED_OUT;
  const dx=t<FEED_IN?(1-ease(t/FEED_IN))*360:t>tOut?ease((t-tOut)/FEED_OUT)*360:0,left=FEED.cap-FEED.n;
  g.save();g.beginPath();g.rect(QX,0,WW-QX,WH);g.clip();const out=t>tOut;g.translate(p.x+dx+(out?60:0),p.y);if(!out)g.scale(-1,1);/* cab first: west in, turned round and east out */
  SK.shadow(g,0,40,150,14,.3);SK.box(g,-150,-36,240,72,'#5a5f66','#3a3d42',6);SK.box(g,94,-34,54,68,C.truck,mix(C.truck,'#000000',.4),8);g.fillStyle='#9fd0ff';g.fillRect(132,-26,8,52);
@@ -484,7 +484,7 @@ function drawFeeder(){if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!inView(p.x,p
  /* the bundle in the air */
  if(t>=FEED_IN&&FEED.n<FEED.cap){const f=clamp(((t-FEED_IN)%FEED_STEP)/FEED_STEP,0,1),e=ease(f),x=lerp(p.x-40,p.tx,e),y=lerp(p.y-10,p.ty,e)-Math.sin(PI*e)*70;
   g.save();g.translate(x,y);SK.bundle(g,-26,-5,52,3,[.2,.5,.8],C.rebar);g.restore()}}
-function drawShip(){if(!B_('kai')||!inView(QX+400,QY+150,500))return;const v=VEH.kai,bob=RM?0:Math.sin(T*.9)*1.2;g.save();g.beginPath();g.rect(QX,QY,WW-QX,WH-QY);g.clip();g.translate(QX+60+v.off,QY+120+bob);
+function drawShip(){if(FUT()&&futShip())return;if(!B_('kai')||!inView(QX+400,QY+150,500))return;const v=VEH.kai,bob=RM?0:Math.sin(T*.9)*1.2;g.save();g.beginPath();g.rect(QX,QY,WW-QX,WH-QY);g.clip();g.translate(QX+60+v.off,QY+120+bob);
  SK.shadow(g,330,40,320,30,.35);g.fillStyle=C.ship;SK.rr(g,0,0,620,120,46);g.fill();g.fillStyle='#b9bec5';SK.rr(g,8,8,604,104,40);g.fill();
  const ld=v.drive?v.cap:v.load;for(let h=0;h<5;h++){const hx=60+h*96;SK.box(g,hx,22,84,76,'#2a2d33','#111',3);for(let i=0;i<8;i++){if(h*8+i>=ld)break;SK.bundle(g,hx+6,28+i*8,72,2,[.2,.5,.8],C.rebar)}}
  SK.box(g,560,20,40,80,'#e9edf2','#555',4);g.restore()}
@@ -644,7 +644,7 @@ function robotArm(x,y,a1,a2,L1_,L2_,col,tool,on){SK.shadow(g,x+3,y+4,12,10,.3);g
  return[tx,ty]}
 /* a dashed outline where equipment can be bought (nothing built yet) */
 function siteBox(x,y,w,h){g.save();g.setLineDash([5,5]);g.strokeStyle='rgba(244,241,234,.18)';g.lineWidth=1.5;SK.rr(g,x,y,w,h,6);g.stroke();g.restore()}
-function cabinet(x,y,w,h,top){SK.shadow(g,x+w/2+3,y+h/2+4,w*.55,h*.5,.3);SK.box(g,x,y,w,h,'#3b4048','#15171a',4);g.fillStyle=top||'#4a5058';SK.rr(g,x+3,y+3,w-6,8,2);g.fill();
+function cabinet(x,y,w,h,top){if(FUT()&&futCabinet(x,y,w,h,top))return;SK.shadow(g,x+w/2+3,y+h/2+4,w*.55,h*.5,.3);SK.box(g,x,y,w,h,'#3b4048','#15171a',4);g.fillStyle=top||'#4a5058';SK.rr(g,x+3,y+3,w-6,8,2);g.fill();
  g.fillStyle='rgba(0,0,0,.25)';for(let yy=y+16;yy<y+h-6;yy+=5)g.fillRect(x+5,yy,w-10,1.5)}
 /* ---- casting tech on the caster: tundish heating, slag detection camera, EMS coils, inspection arch + grinding robot ---- */
 const ARCHX=1584;
@@ -679,7 +679,7 @@ function drawCastTech(n,nOn){if(!B_('strang')||!AUTO()||!inView(1540,830,340))re
 function defRing(x,y,L){g.strokeStyle=rgba('#ff3b30',RM?.95:.65+.35*Math.sin(T*9));g.lineWidth=2;SK.ell(g,x+L/2,y,L/2+5,8,0);g.stroke()}
 /* ---- endless line: the strand from the caster through the loop, induction heater, driven stands, quench, shear and bundler ---- */
 function elPts(){const n=nStr(),y0=SY(n-1),E=ELG;return[[1652,y0],[1772,y0],[E.bend,y0+18],[E.bend,E.y-18],[E.bend+18,E.y]]}
-function drawEndless(){if(!lv('endless')||!B_('strang'))return;const E=ELG,y=E.y,on=EL.outE>.02||EL.buf>.05,feed=CAST.flow&&elDiv()<.6,v=EL.v,off=RM?0:(EL.pos*30)%9;
+function drawEndless(){if(FUT()&&futEndless())return;if(!lv('endless')||!B_('strang'))return;const E=ELG,y=E.y,on=EL.outE>.02||EL.buf>.05,feed=CAST.flow&&elDiv()<.6,v=EL.v,off=RM?0:(EL.pos*30)%9;
  if(!inView((1652+E.end)/2,(SY(nStr()-1)+y)/2,(E.end-1652)/2+80))return;
  /* roller bed under the whole line */
  g.fillStyle='#24272c';g.fillRect(E.bend+10,y-9,E.end-E.bend-10,18);g.fillStyle='#4f555e';for(let x=E.bend+16;x<E.end;x+=12)g.fillRect(x,y-8,4,16);
@@ -726,7 +726,7 @@ function drawQA(){if(!zoneBuilt(ZN.qa)||!inView(2040,1380,300))return;const ids=
   else{/* surface scan of a billet with the defects marked */g.fillStyle='#565c65';g.fillRect(sx+3,sy+8,sw-6,8);const nd=min(4,Math.round(P3.dq*40));for(let k2=0;k2<nd;k2++){g.strokeStyle='#ff3b30';g.lineWidth=1.2;circ(sx+8+k2*8,sy+12,3);g.stroke()}}
   g.fillStyle=rgba('#5fd38d',RM?.9:.5+.4*Math.sin(T*3+i));circ(x+w-8,y+h-8,2.2);g.fill()}}
 /* ---- by-product plants: slag → cement, waste heat → district heating, CO₂ capture ---- */
-function drawByp(){if(!AUTO()||!inView(2720,1360,440))return;const B=BYPG,y0=B.y0,y1=B.y1,ym=(y0+y1)/2,arc=F.arc>0?F.arc:0;
+function drawByp(){if(FUT()&&futByp())return;if(!AUTO()||!inView(2720,1360,440))return;const B=BYPG,y0=B.y0,y1=B.y1,ym=(y0+y1)/2,arc=F.arc>0?F.arc:0;
  /* slag → cement: slag heap, crusher, conveyor, rotating ball mill, cement silo */
  {const l=lv('slagmill'),X=B.slag;if(!l)siteBox(X.x0,y0,X.x1-X.x0,y1-y0);else{const run=F.rate>0;
   for(let i=0;i<10;i++){const a=hsh(i)*PI,r=12+hsh(i+5)*22;drawSlag(X.x0+34+Math.cos(a)*r,ym+12-Math.sin(a)*r*.5,7,i)}
@@ -752,7 +752,7 @@ function drawByp(){if(!AUTO()||!inView(2720,1360,440))return;const B=BYPG,y0=B.y
   SK.pipe(g,[[sx+15,by-30],[cx,by-30],[cx,ym+14-6]],3,'#565c65',T);SK.pipe(g,[[cx+cw,ym],[tx+tw/2,ym],[tx+tw/2,ym+10]],3,'#4f8fd8',T,{flow:run?'#ffffff':null});
   if(run&&!RM)SK.parts(10,.5,41,T,(f,a)=>{g.fillStyle=`rgba(235,240,245,${.28*(1-f)})`;SK.circ(g,ax+(a-.5)*14,by-96*OK-4-f*24,3+f*7);g.fill()})}}}
 /* ---- robot cells: two bending robots at the input table, two welding robots building cages on a jig ---- */
-function drawRob(){if(!lv('robot')||!inView(3340,1300,240))return;const n=NODE.rob,busy=!!n.cur,p=busy?n.p:0,b=ROBG.bend,w=ROBG.weld;
+function drawRob(){if(FUT()&&futRob())return;if(!lv('robot')||!inView(3340,1300,240))return;const n=NODE.rob,busy=!!n.cur,p=busy?n.p:0,b=ROBG.bend,w=ROBG.weld;
  for(const c of[b,w]){g.fillStyle='rgba(0,0,0,.18)';SK.rr(g,c.x,c.y,c.w,c.h,8);g.fill();g.save();g.setLineDash([6,4]);g.strokeStyle=rgba(C.hazard,.55);g.lineWidth=2;SK.rr(g,c.x+1,c.y+1,c.w-2,c.h-2,8);g.stroke();g.restore()}
  /* bending table: input rollers, a bar being bent into a shape */
  const ty=1200;g.fillStyle='#24272c';g.fillRect(b.x+4,ty-8,b.w-8,16);g.fillStyle='#4f555e';for(let x=b.x+8;x<b.x+b.w-6;x+=10)g.fillRect(x,ty-7,3,14);
