@@ -56,8 +56,9 @@ function clrBake(f,z,K){const fut=FUT()&&FUTOK,w=z.x1-z.x0,h=z.y1-z.y0,r=seeded(
   f.fillStyle='#3b3f45';SK.rr(f,z.x0,z.y0,w,h,16);f.fill();
   for(let i=0;i<w*h/900;i++){f.fillStyle=r()<.5?'rgba(0,0,0,.14)':'rgba(255,255,255,.05)';f.fillRect(z.x0+8+r()*(w-16),z.y0+8+r()*(h-16),2,2)}
   const lx0=ix0+22,ly0=iy0+18,lx1=ix1-22,ly1=iy1-22;
-  if(lx1-lx0>60&&ly1-ly0>60){f.fillStyle='#36453a';SK.rr(f,lx0,ly0,lx1-lx0,ly1-ly0,12);f.fill();f.fillStyle='rgba(255,255,255,.025)';for(let x=lx0+4,k=0;x<lx1-4;x+=22,k++)if(k%2)f.fillRect(x,ly0+4,22,ly1-ly0-8);
-   f.strokeStyle='rgba(150,160,140,.35)';f.lineWidth=3;SK.rr(f,lx0+1,ly0+1,lx1-lx0-2,ly1-ly0-2,12);f.stroke()}
+  /* the lawn in cells, so a rail or conveyor that still crosses the plot keeps a gravel strip of its own */
+  if(lx1-lx0>60&&ly1-ly0>60){const c=22;for(let y=ly0;y<ly1-1;y+=c)for(let x=lx0,k=0;x<lx1-1;x+=c,k++){const cw=min(c,lx1-x),ch=min(c,ly1-y);if(koHit(K,x+cw/2,y+ch/2,14))continue;
+    f.fillStyle=k%2?'#384a3c':'#344538';f.fillRect(x,y,cw,ch)}}
   f.setLineDash([3,7]);f.strokeStyle='rgba(200,205,212,.45)';f.lineWidth=2.5;SK.rr(f,z.x0+3,z.y0+3,w-6,h-6,15);f.stroke();f.setLineDash([]);
   f.strokeStyle='rgba(244,241,234,.22)';f.lineWidth=2;SK.rr(f,z.x0+1,z.y0+1,w-2,h-2,16);f.stroke()}
  else{

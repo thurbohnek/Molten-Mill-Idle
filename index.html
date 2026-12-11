@@ -778,6 +778,8 @@ const mbZone=u=>{const m=S.mb[u];return m&&m.p?ZN[m.p]:null};
 const eraOpen=i=>i<=era()||!!(ERA[i].gate&&B_(ERA[i].gate));
 /* (only for the era that is running or the next one: an old era's need does not reopen a plant later) */
 const restartOK=u=>!!MBU[u].re&&ERA.some((e,i)=>e.needs.indexOf(u)>=0&&eraOpen(i)&&i>=era()&&i<=era()+1);
+/* a plant that a later (or the running) era still needs: only then its Restart pad is shown and it is kept off the demolish hint */
+const mbFuture=u=>!!MBU[u].re&&ERA.some((e,i)=>e.needs.indexOf(u)>=0&&i>=era());
 /* the LD converter runs again (electric smelting era) */
 const ldRun=()=>mbSt('ld')==='run';
 const rjGone=()=>mbSt('rj')==='gone';
@@ -1332,7 +1334,7 @@ const EN={
  'Mål: bygg <span>{0}</span> – gå på ruta':'Goal: build <span>{0}</span> – step on the pad','Mål: tjen {0} → <span>{1}</span>':'Goal: earn {0} → <span>{1}</span>',
  'Ovnen er klar – gå på TAPP':'The furnace is ready – step on TAP','Slaggpotta er full! {0} først':'The slag pot is full! {0} first','Ovnen står!':'The furnace has stopped!',
  'Slaggpotta er full – bær slagg til slaggplassen':'The slag pot is full – carry slag to the slag yard','fikser flaskehalsen':'fixes the bottleneck',
- 'Ny stasjon: {0} {1}':'New station: {0} {1}','Kjøp: {0} – {1}':'Buy: {0} – {1}','Hent {0} ved {1}':'Collect {0} at {1}','Neste: {0} – {1}':'Next: {0} – {1}',
+ 'Ny stasjon bygget – oppgrader den: {0} · {1}':'New station built – upgrade it: {0} · {1}','Kjøp: {0} – {1}':'Buy: {0} – {1}','Hent {0} ved {1}':'Collect {0} at {1}','Neste: {0} – {1}':'Next: {0} – {1}',
  'Fullt utbygd! Tjen mest mulig.':'Fully built! Earn as much as you can.',
  /* HUD */
  'Fase {0} · Nivå {1}':'Phase {0} · Level {1}','chargerer':'charging','blåser {0} %':'blowing {0}%','venter på råjern':'waiting for hot metal','{0} %':'{0}%',
@@ -1400,6 +1402,154 @@ function applyLangDom(){try{for(const e of document.querySelectorAll('[data-i]')
 function setLang(l){if(l!=='en'&&l!=='no')return;LANG=l;/* tests only: not remembered, players always get English */
  applyLangDom();for(const k in lastHud)delete lastHud[k];gCache={};hudT=0;for(const k in LABC)delete LABC[k];
  try{bakeFloor()}catch(e){}syncMenu();if(G.mapOn)renderMap();refreshInfo();sfx('tick',300)}
+
+/* ---------- layout tidy-up (5h; build.sh puts it right after 1i_i18n.js: mbSync() and the floor bake call it while the
+   later files load, so it holds only function declarations, plain data and EN text): cleared sites, the old furnaces dismantled when the future arrives, the flow line ----------
+   1. Cleared sites. A demolished plant leaves a tidy plot instead of a hole: the frame and a name plate ("CLEARED SITE") stay,
+      and the plot gets a surface – gravel, lawn, a few trees and benches in the industrial eras, a solar field with a pale
+      green park edge in the future eras (cyan / white). Purely visual: no solids (the trees are flat canopies seen from
+      above), no bonus. Which reserve plots are cleared is kept in S.clr ({mbp0:1,…}; a plot that gets a mothballed plant
+      again shows that plant); the ironworks and the plants on their own plots (DRI, ESF, MOE, plasma) are cleared when
+      their mothball state is 'gone'. Saves from before this file get S.clr worked out once (clrSync).
+   2. The future arrives (era 8, first time FUT() holds): the old furnaces that no later era restarts (Bessemer, open hearth,
+      LD, the ironworks, the arc furnaces, the conveyor-fed furnace – everything on the reserve plots and the ironworks;
+      not the plants on their own plots, and not one that mbFuture() says a later era needs) are dismantled for free.
+      The scrap goes to the scrap yard exactly as demolish() gives it; anything already paid into their Demolish pads is
+      paid back. Once per save (S.futClr; a New Mill or a reset starts without it). Hook: futClear() from update().
+   3. The flow line. A painted path on the floor showing where the material goes in the current era: raw materials →
+      furnace → ladle furnace → caster → mill → finishing → outlet (and the source plant + transfer line from era 8, the
+      strip line in eras 11–14 with its link from the transfer corridor). Amber chevrons on the dark floor in eras 0–7, a
+      cyan conduit with chevrons in the future eras. The static part is baked into the floor (flowBake, called from
+      bakeOn before the plates); the band (y ≥ 1560, x ≥ OUTX) is drawn live from a cached Path2D (flowBand, called from
+      neDrawUnder before the band's plates, like the band floor itself); the future eras get light pulses (flowPulse,
+      called right after the floor, under machines, pads and labels; none with reduced motion). A key (era, builds,
+      outlet) is checked once a second and the floor is baked again when the route changes.
+   4. The reserve row fills in time order where it can: Bessemer at the left (mbp4), then open hearth (mbp3), LD and later
+      the conveyor-fed furnace (mbp2), arc furnace (mbp0), UHP (mbp1). A plant keeps a plot it already has (saves are not
+      moved); when its own plot is taken it falls back to the first free one. ---------- */
+const MBPREF={bess:'mbp4',sm:'mbp3',ld:'mbp2',cs:'mbp2',eaf:'mbp0',uhp:'mbp1'};
+const mbTaken=p=>MBK.some(k=>S.mb[k]&&S.mb[k].st==='mb'&&S.mb[k].p===p);
+function mbPlot(k){const q=MBPREF[k];return q&&!mbTaken(q)?q:freePlot()}
+/* ---- 1. cleared sites ---- */
+const plotUnit=k=>k!=='rj'&&!MBU[k].own;
+function clrSync(){if(S.clr&&typeof S.clr==='object'&&!Array.isArray(S.clr)){for(const k in S.clr)if(MBPLOTS.indexOf(k)<0||S.clr[k]!==1)delete S.clr[k];return}
+ /* a save from before cleared sites: one plot per reserve-plot plant already demolished (its own plot when free, else the first free) */
+ S.clr={};if(!S.mb)return;for(const k of MBK){if(!plotUnit(k)||mbSt(k)!=='gone')continue;const q=MBPREF[k],p=q&&!mbTaken(q)&&!S.clr[q]?q:MBPLOTS.find(p=>!mbTaken(p)&&!S.clr[p]);if(p)S.clr[p]=1}}
+function clrMark(p){if(MBPLOTS.indexOf(p)<0)return;if(!S.clr||typeof S.clr!=='object')clrSync();S.clr[p]=1}
+const OWNZ={dri:'dri',esf:'esf',moe:'moe',pls:'pls'};
+function zoneClr(z){if(!S.mb)return false;if(z.mbp)return!!(S.clr&&S.clr[z.id])&&!mbTaken(z.id);
+ if(z.rj)return rjGone();if(z.mbu&&OWNZ[z.mbu])return mbSt(z.mbu)==='gone';return false}
+function clrPlate(z){return{t:t_('RYDDET TOMT')+(z.mbp?'':' · '+t_(z.id==='rjsup'||z.id==='rj'?'RÅJERNSVERK':z.n)),x:z.x0+12,y:z.y0+12,h:20,w:0,col:FUT()&&FUTOK?'#b9c6d2':'#8d96a3'}}
+/* keep-out for the trees and panels of a cleared site: rails, conveyors, the flow line, the pads standing there */
+function clrKO(){const L=[],P=[];const e=era();
+ if(e>=8){L.push([TL.A,46],[TL.B,46])}
+ if(e===7)L.push([[[ESFG.tapX-80,POS.torpA],[POS.torpX1+70,POS.torpA]],34],[[[ESFG.tapX+60,POS.torpB],[POS.torpX1,POS.torpB]],34]);
+ if(e===6||e===7)L.push([P4G.gal,34],[P4G.feed,34]);
+ if(e>=5&&e<8)L.push([[[20,CSG.y],[CSG.xf,CSG.y]],50]);
+ if(B_('pls')&&mbSt('pls')!=='gone')L.push([[[-1222,262],[-1222,276],[-1600,276],[-1600,1604]],22]);
+ for(const f of FLOW.paths)L.push([f.p,30]);
+ for(const d of PADS)if(d.kind!=='up'&&vis(d))P.push([d.x,d.y,80]);for(const d of PADS)if(d.kind==='up'&&d.slot>=0)P.push([d.x,d.y,70]);
+ for(const q of SW)if(q.on())P.push([q.x,q.y,60]);return{L,P}}
+const segD=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=clamp(t,0,1);return hyp(x-a[0]-t*dx,y-a[1]-t*dy)};
+function koHit(K,x,y,r){for(const[p,w]of K.L)for(let i=1;i<p.length;i++)if(segD(x,y,p[i-1],p[i])<w/2+r)return true;for(const[px,py,pr]of K.P)if(hyp(x-px,y-py)<pr+r)return true;return false}
+/* the cleared site's surface (baked into the floor, in the zone pass, before rails and plates) */
+function clrBake(f,z,K){const fut=FUT()&&FUTOK,w=z.x1-z.x0,h=z.y1-z.y0,r=seeded(31+ZONES.indexOf(z)*7);
+ const ix0=z.x0+14,iy0=z.y0+40,ix1=z.x1-14,iy1=z.y1-14;
+ if(!fut){
+  /* gravel bed, a low fence, a mown lawn in the middle with a gravel path round it */
+  f.fillStyle='#3b3f45';SK.rr(f,z.x0,z.y0,w,h,16);f.fill();
+  for(let i=0;i<w*h/900;i++){f.fillStyle=r()<.5?'rgba(0,0,0,.14)':'rgba(255,255,255,.05)';f.fillRect(z.x0+8+r()*(w-16),z.y0+8+r()*(h-16),2,2)}
+  const lx0=ix0+22,ly0=iy0+18,lx1=ix1-22,ly1=iy1-22;
+  /* the lawn in cells, so a rail or conveyor that still crosses the plot keeps a gravel strip of its own */
+  if(lx1-lx0>60&&ly1-ly0>60){const c=22;for(let y=ly0;y<ly1-1;y+=c)for(let x=lx0,k=0;x<lx1-1;x+=c,k++){const cw=min(c,lx1-x),ch=min(c,ly1-y);if(koHit(K,x+cw/2,y+ch/2,14))continue;
+    f.fillStyle=k%2?'#384a3c':'#344538';f.fillRect(x,y,cw,ch)}}
+  f.setLineDash([3,7]);f.strokeStyle='rgba(200,205,212,.45)';f.lineWidth=2.5;SK.rr(f,z.x0+3,z.y0+3,w-6,h-6,15);f.stroke();f.setLineDash([]);
+  f.strokeStyle='rgba(244,241,234,.22)';f.lineWidth=2;SK.rr(f,z.x0+1,z.y0+1,w-2,h-2,16);f.stroke()}
+ else{
+  /* future: pale lawn edge, a field of solar panels in rows, a white wall */
+  f.fillStyle='rgba(196,226,206,.55)';SK.rr(f,z.x0,z.y0,w,h,16);f.fill();
+  f.fillStyle='rgba(255,255,255,.55)';SK.rr(f,ix0+10,iy0+8,ix1-ix0-20,iy1-iy0-18,10);f.fill();
+  /* panels in blocks of four with lawn lanes between them */
+  const pw=40,ph=20,gx=5,gy=24,bw=4*pw+3*gx,lane=36,nb=max(1,floor((ix1-ix0-44+lane)/(bw+lane))),ox=ix0+(ix1-ix0-(nb*bw+(nb-1)*lane))/2;
+  for(let y=iy0+26;y+ph<iy1-22;y+=ph+gy)for(let b=0;b<nb;b++)for(let c=0;c<4;c++){const x=ox+b*(bw+lane)+c*(pw+gx);if(koHit(K,x+pw/2,y+ph/2,pw/2+4))continue;
+   f.fillStyle='rgba(60,80,100,.14)';f.fillRect(x+2,y+3,pw,ph);f.fillStyle='#3a78a8';f.fillRect(x,y,pw,ph);f.fillStyle='rgba(160,220,250,.4)';f.fillRect(x,y,pw,ph*.4);
+   f.strokeStyle='rgba(180,225,245,.55)';f.lineWidth=.8;f.beginPath();for(let k=1;k<4;k++){f.moveTo(x+k*pw/4,y);f.lineTo(x+k*pw/4,y+ph)}f.moveTo(x,y+ph/2);f.lineTo(x+pw,y+ph/2);f.stroke();
+   f.strokeStyle=FPAL.w;f.lineWidth=1.6;f.strokeRect(x,y,pw,ph)}
+  f.strokeStyle='rgba(120,138,156,.5)';f.lineWidth=5;SK.rr(f,z.x0+2,z.y0+2,w-4,h-4,15);f.stroke();f.strokeStyle=FPAL.w;f.lineWidth=3.4;SK.rr(f,z.x0+2,z.y0+2,w-4,h-4,15);f.stroke();
+  f.strokeStyle='rgba(60,205,240,.55)';f.lineWidth=1.4;SK.rr(f,z.x0+8,z.y0+8,w-16,h-16,11);f.stroke()}
+ /* trees (flat canopies) along the edge and a few benches, never on a rail, a pad or the flow line */
+ const tree=(x,y,s)=>{if(koHit(K,x,y,s+4))return;f.fillStyle=fut?'rgba(60,90,80,.16)':'rgba(0,0,0,.28)';SK.circ(f,x+4,y+5,s);f.fill();
+  f.fillStyle=fut?'#8fd3a6':'#3d5a3c';SK.circ(f,x,y,s);f.fill();f.fillStyle=fut?'#b8e8c6':'#4b6b47';SK.circ(f,x-s*.25,y-s*.25,s*.6);f.fill();if(fut){f.strokeStyle='rgba(255,255,255,.8)';f.lineWidth=1;SK.circ(f,x,y,s);f.stroke()}};
+ const step=150;for(let x=ix0+20;x<=ix1-20;x+=step){tree(x,iy0+4,9+r()*4);tree(x+step/2,iy1-8,9+r()*4)}
+ for(let y=iy0+60;y<=iy1-60;y+=step){tree(ix0+4,y,9+r()*4);tree(ix1-4,y+step/2,9+r()*4)}
+ const bench=(x,y)=>{if(koHit(K,x,y,26))return;f.fillStyle=fut?'rgba(60,90,110,.15)':'rgba(0,0,0,.3)';f.fillRect(x-20,y-3,44,12);f.fillStyle=fut?FPAL.w:'#7a5a3c';f.fillRect(x-22,y-6,44,10);f.fillStyle=fut?'rgba(60,205,240,.8)':'#5a4230';f.fillRect(x-22,y-6,44,2.5)};
+ if(fut)return;/* (the solar field has no benches) */
+ if(w>300&&h>300){bench(z.x0+w*.3,z.y0+h*.55);bench(z.x0+w*.7,z.y0+h*.55)}else bench(z.x0+w/2,z.y0+h*.6)}
+/* ---- 2. the old furnaces go when the future arrives ---- */
+function futClear(){if(S.futClr||!FUT())return 0;S.futClr=1;let n=0,sc=0,back=0;
+ for(const u of MBK){if(!plotUnit(u)&&u!=='rj')continue;if(!mbOn(u)||mbFuture(u))continue;const p=S.mb[u].p;
+  const pk='mb:'+u;if(S.paid[pk]>0){back+=S.paid[pk];S.paid[pk]=0}
+  S.mb[u]={st:'gone'};MBC[u]=null;if(p)clrMark(p);S.yard.y0=yardT(SRCm.y0)+MBU[u].scrap;sc+=MBU[u].scrap;n++}
+ if(back>0)S.money+=back;
+ if(n){rebuildSolids();bakeFloor();layKey='';layoutPads();collide(P);for(const h of helpers)collide(h);
+  toast(t_('De gamle ovnene er demontert – tomtene er ryddet · +{0} t skrap',sc),true);if(back>0)toast(t_('Innbetalt til riving tilbake · +{0}',kr(back)));save()}
+ return n}
+/* ---- 3. the flow line ---- */
+const FLOW={key:'',paths:[],chk:0,band:null,pl:[]};
+function flowPaths(){const e=era(),o=[],A=(p,m)=>o.push({p,m:m?1:0}),Fp=[POS.F.x,POS.F.y];
+ /* upstream: where the furnace's charge comes from */
+ if(e<=2){A([[POS.ore.x,POS.ore.y],[POS.skip.x,POS.skip.y],[POS.rjF.x,POS.rjF.y]],0);A([[POS.rjF.x,POS.rjF.y],[POS.rjF.x,POS.torpA],[668,POS.torpA],Fp],1);A([[POS.y0.x,POS.y0.y],[POS.drop.x,POS.drop.y],[POS.F.x-120,POS.F.y]],0)}
+ else if(e<=4){A([[POS.y0.x,POS.y0.y],[POS.drop.x,POS.drop.y],Fp],1);if(lv('yard2'))A([[POS.y1.x,POS.y1.y],[POS.drop.x,POS.drop.y]],0)}
+ else if(e<=6){A([[CSG.x0,CSG.y],Fp],1);if(e===6)A([[P4G.pile.x,P4G.pile.y],[P4G.shaft.x,P4G.shaft.y],[P4G.bin.x,P4G.bin.y]].concat(P4G.gal),0)}
+ else if(e===7){A([[P4G.pile.x,P4G.pile.y],[P4G.shaft.x,P4G.shaft.y],[P4G.bin.x,P4G.bin.y]],0);A([[P4G.bin.x,P4G.bin.y],[-1040,648],[-1166,648],[-1166,ESFG.cy],[ESFG.tapX,ESFG.cy],[ESFG.tapX,POS.torpA],[668,POS.torpA],Fp],1)}
+ else{const a=P5G.A,m=P5G.moe,q=P5G.pls,w=P5G.ew;
+  if(e===8)A([[m.hx0+20,(m.hy0+m.hy1)/2],[m.hx1,(m.hy0+m.hy1)/2],[m.hx1,m.fill],[a,m.fill]],1);
+  else if(e===9)A([[q.silo.x,q.silo.y],[q.R.x,q.R.y],[q.R.x,q.fill],[a,q.fill]],1);
+  else A([[w.leach.x,w.leach.y],[w.leach.x,2148],[w.hx1,2148],[w.hx1,w.fill],[a,w.fill]],1);
+  A(TL.A.concat([Fp]),1);
+  /* the strip line: plates from the tank house across the transfer corridor into the band, cast, rolled, coiled, out on the track */
+  if(e>=11)try{const L=NEG.L,y=L.y,ye=NEG.edge-30;A([[w.hx1,y],[L.mag0,y],[L.chute,y],[L.chute,ye],[B_('mag')?NEG.hall.x0:QX-30,ye]],1)}catch(x){FLOW.late=1}/* (a bake while 5g is still loading: done again from flowPulse) */}
+ /* downstream: furnace → (ladle furnace) → caster → (mill) → outlet */
+ const d=[Fp,[POS.tap.x,POS.tap.y]];if(B_('lf'))d.push([POS.lf.x,POS.lf.y]);
+ if(B_('strang')){d.push([1308,POS.lf.y],[1308,POS.strang.y],[POS.strang.x,POS.strang.y]);
+  if(B_('vv')){d.push([1788,POS.strang.y],[1788,POS.gjv.y],[POS.gjv.x,POS.gjv.y],[POS.vv.x,POS.vv.y],[POS.kb.x,POS.kb.y]);if(B_('tc'))d.push([POS.tc.x,POS.tc.y]);d.push([3148,POS.tc.y]);
+   const out=feedTo();if(out==='mag')d.push([3148,2032/* NEG.hall.y0 */]);else if(out==='kai')d.push([3528,POS.tc.y],[3528,POS.kai.y],[POS.kai.x-60,POS.kai.y]);else if(out==='tog')d.push([3528,POS.tc.y],[3528,POS.tog.y],[POS.tog.x-60,POS.tog.y])}
+  else d.push([1788,POS.strang.y],[POS.truck1.x,POS.truck1.y])}
+ else d.push([1308,POS.lf.y],[1308,POS.pit.y],[POS.pit.x,POS.pit.y]);
+ A(d,1);return o}
+function flowKey(){return era()+':'+S.ph+':'+feedTo()+':'+lv('yard2')+':'+(FUT()&&FUTOK?1:0)}
+function flowSync(){const k=flowKey();if(k===FLOW.key)return false;FLOW.late=0;FLOW.paths=flowPaths();FLOW.key=FLOW.late?'':k;
+ for(const f of FLOW.paths){let L=0;f.c=[0];for(let i=1;i<f.p.length;i++){L+=hyp(f.p[i][0]-f.p[i-1][0],f.p[i][1]-f.p[i-1][1]);f.c.push(L)}f.L=L}
+ FLOW.band=null;return true}
+/* chevrons along a path into a Path2D-like target (canvas context or Path2D) */
+function flowChev(t,f,sp,s){for(let d=sp/2;d<f.L-8;d+=sp){const q=flowAt(f,d);if(!q)continue;const c=Math.cos(q.a),n=Math.sin(q.a);
+ t.moveTo(q.x-c*s-n*s,q.y-n*s+c*s);t.lineTo(q.x,q.y);t.lineTo(q.x-c*s+n*s,q.y-n*s-c*s)}}
+function flowAt(f,d){const c=f.c;for(let i=1;i<c.length;i++){if(d<=c[i]){const a=f.p[i-1],b=f.p[i],l=c[i]-c[i-1]||1,k=(d-c[i-1])/l;return{x:a[0]+(b[0]-a[0])*k,y:a[1]+(b[1]-a[1])*k,a:Math.atan2(b[1]-a[1],b[0]-a[0])}}}return null}
+function flowStroke(g,clip){const fut=FUT()&&FUTOK;g.save();if(clip){g.beginPath();g.rect(clip[0],clip[1],clip[2]-clip[0],clip[3]-clip[1]);g.clip()}
+ g.lineCap='round';g.lineJoin='round';
+ for(const f of FLOW.paths){const w=f.m?1:.7;g.beginPath();f.p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));
+  if(fut){g.strokeStyle='rgba(60,205,240,.16)';g.lineWidth=22*w;g.stroke();g.strokeStyle='rgba(21,151,192,.55)';g.lineWidth=3*w;g.stroke();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.1;g.stroke()}
+  else{g.strokeStyle='rgba(245,197,24,.09)';g.lineWidth=24*w;g.stroke();g.setLineDash([2,10]);g.strokeStyle='rgba(245,197,24,.3)';g.lineWidth=2;g.stroke();g.setLineDash([])}
+  g.beginPath();flowChev(g,f,f.m?46:56,f.m?8:6);g.strokeStyle=fut?'rgba(21,151,192,.85)':'rgba(245,197,24,.8)';g.lineWidth=f.m?3.4:2.4;g.stroke()}
+ g.restore()}
+/* baked part (main floor and the plot column): called from bakeOn after the zone pass, before rails and the name plates */
+function flowBake(f){flowSync();flowStroke(f)}
+/* the band (drawn live like the band floor itself): clipped to the band so nothing is drawn twice */
+function flowBand(g){if(!FLOW.paths.length||!bandOn())return;if(!inView((OUTX+QX)/2,(WHM+WHMAX)/2,2600))return;flowStroke(g,[OUTX,WHM,QX,WHMAX])}
+/* light pulses along the conduit (future eras only; skipped under the name plates so no text is covered) */
+let FLPLT=null,FLPK='';
+function flowPulse(){FLOW.chk-=1/60;if(FLOW.chk<=0){FLOW.chk=1;if(flowKey()!==FLOW.key){FLOW.key='';bakeFloor()}}
+ if(!(FUT()&&FUTOK)||RM||END.on)return;const g=ctx;
+ const pk=FLOW.key+':'+(S.clr?Object.keys(S.clr).join(''):'');if(pk!==FLPK){FLPK=pk;FLPLT=[];for(const z of ZONES)if(zoneShown(z)){const p=zonePlate0(z);FLPLT.push([p.x-8,p.y-8,p.x+plateW(p)+8,p.y+p.h+8])}}
+ g.save();g.globalCompositeOperation='lighter';
+ for(const f of FLOW.paths){if(!f.m)continue;const sp=240,v=110,n=Math.ceil(f.L/sp);for(let i=0;i<n;i++){const d=((T*v)+i*sp)%(n*sp);if(d>f.L)continue;const q=flowAt(f,d);if(!q||!inView(q.x,q.y,20))continue;
+  let hid=false;for(const r of FLPLT)if(q.x>r[0]&&q.x<r[2]&&q.y>r[1]&&q.y<r[3]){hid=true;break}if(hid)continue;
+  g.fillStyle='rgba(79,216,255,.28)';SK.circ(g,q.x,q.y,9);g.fill();g.fillStyle='rgba(220,250,255,.85)';SK.circ(g,q.x,q.y,3.2);g.fill()}}
+ g.restore()}
+Object.assign(EN,{'RYDDET TOMT':'CLEARED SITE','Ryddet tomt':'Cleared site',
+ 'Her sto et gammelt anlegg. Det er revet og tomta er ryddet – gress, trær og benker i stålverkets tid, et solcellefelt i framtida. Ingenting går her nå.':'An old plant stood here. It was taken down and the plot tidied up – lawn, trees and benches in the steelworks days, a solar field in the future. Nothing runs here now.',
+ 'De gamle ovnene er demontert – tomtene er ryddet · +{0} t skrap':'The old furnaces were dismantled – the plots are now cleared sites · +{0} t scrap',
+ 'Innbetalt til riving tilbake · +{0}':'Paid back for demolition · +{0}'});
 
 /* ---------- audio ---------- */
 const AU={ac:null,m:null,hum:null,cr:null,roar:null,lastCoin:0,nb:null};
@@ -1796,7 +1946,7 @@ const FS=1,fc=document.createElement('canvas');fc.width=(WW-WX0)*FS;fc.height=WH
 const fc2=document.createElement('canvas');fc2.width=(OUTX-WX0)*FS;fc2.height=(WHMAX-WHM)*FS;
 /* which zone plot is next to be built (only that one is shown before it exists) */
 const nextBuild=()=>{const b=BUILDS[S.ph]||null;return b&&b.after&&!b.after()?null:b};/* Phase 5: a plot build waits for the era before it */
-const zoneShown=z=>(z.rj&&!rjGone())||(z.mbu&&mbOn(z.mbu))||zoneBuilt(z)||(nextBuild()&&ZN[nextBuild().z]===z)||(z.id==='gjv'||z.id==='vv')&&nextBuild()&&nextBuild().id==='vv'||(z.id==='salg2'&&nextBuild()&&nextBuild().id==='stel');
+const zoneShown=z=>(z.rj&&!rjGone())||zoneClr(z)/* a cleared site (5h) */||(z.mbu&&mbOn(z.mbu))||zoneBuilt(z)||(nextBuild()&&ZN[nextBuild().z]===z)||(z.id==='gjv'||z.id==='vv')&&nextBuild()&&nextBuild().id==='vv'||(z.id==='salg2'&&nextBuild()&&nextBuild().id==='stel');
 /* the goal banner floats over the top of the screen: a zone name under it slides down to just below it (PLB = banner in world units, set each frame) */
 let PLB=null;
 /* The plate (and its status chip) only slides where the strip below the banner is free: sliding onto a pad row covered the
@@ -1808,7 +1958,7 @@ function plateFree(x,y,w,h){const ov=(a,b,c,d)=>x<a+c&&a<x+w&&y-4<b+d&&b<y+h+4;
  for(const d of PADS){if(!(padMaks(d)||vis(d)))continue;const row=d.kind==='up'||d.kind==='hire',s=d.kind==='build'?34:row?24:30;if(ov(d.x-(row?37:60),d.y-s-(row?64:36),row?74:120,s*2+(row?64:36)))return false}
  for(const q of SW)if(q.on()&&ov(q.x-38,q.y-24,76,44))return false;
  return!ov(GAUGE.x-60,GAUGE.y-22,120,48)}
-function zonePlate0(z){const nb=nextBuild(),built=zoneBuilt(z);let t=t_(z.n);if(z.id==='ovn')t=t_('STÅLVERK')+' · '+t_(E_().k);if(z.id==='rj')t=t_('RÅJERNSVERK')+' · '+t_(rjEra()?'EL-OVN':'MASOVN');
+function zonePlate0(z){if(zoneClr(z))return clrPlate(z);const nb=nextBuild(),built=zoneBuilt(z);let t=t_(z.n);if(z.id==='ovn')t=t_('STÅLVERK')+' · '+t_(E_().k);if(z.id==='rj')t=t_('RÅJERNSVERK')+' · '+t_(rjEra()?'EL-OVN':'MASOVN');
  if(z.rj&&rjClosed())return{t:t_(z.n)+' · '+t_('NEDLAGT'),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#6b7079'};
  if(z.mbu&&mbOn(z.mbu))return{t:t_('LAGT NED')+' · '+t_(z.n),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#8d96a3'};
  if(z.mbp){const u=MBK.find(k=>mbOn(k)&&S.mb[k].p===z.id);return{t:t_('LAGT NED')+' · '+(u?mbName(u).toUpperCase():''),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#8d96a3'}}
@@ -1834,7 +1984,8 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
  if(WXL<WXL0){const r2=seeded(11);for(let i=0;i<110;i++){const x=WX0+r2()*(WXL0-WX0),y=r2()*WH,rad=3+r2()*18;f.fillStyle=r2()>.5?'rgba(0,0,0,.06)':'rgba(255,255,255,.025)';f.beginPath();f.arc(x,y,rad,0,TAU);f.fill()}}
  if(FUT())futFloor(f,oy);/* the future look (5e) */
  /* zones: tinted floor + dashed border (plates are drawn on top later) */
- for(const z of ZONES){if(!zoneShown(z))continue;if(FUT()&&futZoneBake(f,z))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
+ flowSync();const KO=clrKO();/* (5h) the flow line's route, and where a cleared site's trees must not stand */
+ for(const z of ZONES){if(!zoneShown(z))continue;if(zoneClr(z)){clrBake(f,z,KO);continue}if(FUT()&&futZoneBake(f,z))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
   f.fillStyle=z.rj&&rjClosed()?'rgba(0,0,0,.16)':built?rgba(z.col,z.sup?.08:.075):'rgba(0,0,0,.12)';SK.rr(f,z.x0,z.y0,w,h,16);f.fill();
   f.setLineDash(built?[10,7]:[6,8]);f.strokeStyle=built?rgba(z.col,.7):z.rj?'rgba(244,241,234,.18)':'rgba(244,241,234,.28)';f.lineWidth=2;SK.rr(f,z.x0+1,z.y0+1,w-2,h-2,16);f.stroke();f.setLineDash([])}
  /* scrap yards (bays with low walls) */
@@ -1852,10 +2003,10 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
   if(cl){f.fillStyle='rgba(55,60,68,.55)';f.fillRect(-340,POS.torpA-16,POS.torpX1+410,54)}}}
   else{f.fillStyle='rgba(0,0,0,.22)';f.fillRect(20,CSG.y-34,CSG.xf-20,68);f.fillStyle='rgba(0,0,0,.18)';SK.rr(f,SLAGP.x-60,SLAGP.y-50,120,104,10);f.fill()}}
  /* Phase 4: pellet yard bed, the siding the pellet trains come in on, the furnace platform and slag bay of the ESF */
- if(B_('h2')){const Y=P4G.yard;f.fillStyle='#2e3238';SK.rr(f,Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40,10);f.fill();f.strokeStyle='#1b1e23';f.lineWidth=5;f.strokeRect(Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40);
+ if(B_('h2')&&mbSt('dri')!=='gone'){const Y=P4G.yard;f.fillStyle='#2e3238';SK.rr(f,Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40,10);f.fill();f.strokeStyle='#1b1e23';f.lineWidth=5;f.strokeRect(Y.x0,Y.y0+40,Y.x1-Y.x0,Y.y1-Y.y0-40);
   const ty=P4G.rail;f.fillStyle='#2b2826';f.fillRect(WX0+10,ty-20,-1270-WX0,40);for(let x=WX0+14;x<-1272;x+=16){f.fillStyle='#4a3f36';f.fillRect(x,ty-17,7,34)}f.fillStyle=C.rail;f.fillRect(WX0+10,ty-11,-1270-WX0,4);f.fillRect(WX0+10,ty+7,-1270-WX0,4);
   f.fillStyle='rgba(0,0,0,.18)';f.beginPath();f.arc(P4G.shaft.x,P4G.shaft.y,P4G.shaft.R+30,0,TAU);f.fill()}
- if(B_('esf')){const E=ESFG;f.fillStyle='rgba(0,0,0,.2)';SK.rr(f,E.x0-110,E.y0-30,E.x1-E.x0+150,E.trafo.y+E.trafo.h+16-(E.y0-30),14);f.fill()}
+ if(B_('esf')&&mbSt('esf')!=='gone'){const E=ESFG;f.fillStyle='rgba(0,0,0,.2)';SK.rr(f,E.x0-110,E.y0-30,E.x1-E.x0+150,E.trafo.y+E.trafo.h+16-(E.y0-30),14);f.fill()}
  /* Phase 5: the transfer line (up the corridor, then along the old torpedo tracks) and the plots' foundations */
  if(era()>=8)p5Floor(f);
  /* crane rails */
@@ -1897,6 +2048,7 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
  f.fillStyle='#1d2026';if(WXL>WX0)f.fillRect(WX0,0,WXL-WX0,WH);f.fillRect(WXL,0,WW-WXL,10);f.fillRect(WXL,0,10,WH);f.fillRect(WXL,WH-10,QX-WXL,10);f.fillRect(WW-10,0,10,QY);
  if(WH>WHM&&!bandOn()){f.fillRect(OUTX,WHM-10,QX-OUTX,10);f.fillRect(OUTX-10,WHM-10,10,WH-WHM+10)}/* the L-shaped edge of the Phase 5 column (Phase 6: the band below is open) */
  if(FUT())futFloorTop(f);
+ flowBake(f);/* (5h) the material flow line: painted on the floor, under every machine, pad and name plate */
  /* zone name plates */
  f.textBaseline='middle';for(const z of ZONES){if(!zoneShown(z))continue;const p=zonePlate0(z),w=plateW(p,f);SK.box(f,p.x,p.y,w,p.h,p.col,null,10);f.font=`800 11px ${FONT}`;f.textAlign='center';f.fillStyle='#111';f.fillText(p.t,p.x+w/2,p.y+p.h/2+.5)}
 }
@@ -2851,7 +3003,7 @@ function vis(d){switch(d.kind){
  case'prestige':return S.ph>=PRES_PH;
  case'demol':return mbOn(d.u)&&mbPadPos(d);
  /* the LD converter demolished: in the electric smelting era it can be built again, in the melt shop */
- case'restart':if(rebuildLD(d)){d.x=990;d.y=1040;d.st='ovn';return true}if(rebuildDRI(d))return mbPadPos(d);return mbOn(d.u)&&mbPadPos(d)}return false}
+ case'restart':if(rebuildLD(d)){d.x=990;d.y=1040;d.st='ovn';return true}if(rebuildDRI(d))return mbPadPos(d);return mbOn(d.u)&&mbFuture(d.u)&&mbPadPos(d)}return false}
 const rebuildLD=d=>d.u==='ld'&&mbSt('ld')==='gone'&&B_('esf')&&!ldRun()&&era()<8;
 /* Phase 5: the demolished H₂ plant is rebuilt in place for the plasma reactor */
 const rebuildDRI=d=>d.u==='dri'&&mbSt('dri')==='gone'&&B_('pls')&&era()===8;
@@ -2908,15 +3060,15 @@ function closeRJ(){let t=S.hm+S.rj.hearth+RJ.pigAcc;for(const c of TORPS){t+=c.l
 function mbSync(){if(!S.mb||typeof S.mb!=='object'||Array.isArray(S.mb))S.mb={};const nu=[];
  for(const k in S.mb){const m=S.mb[k];if(!MBU[k]||!m||typeof m!=='object'||['mb','gone','run'].indexOf(m.st)<0||!B_(MBU[k].from)){delete S.mb[k];continue}
   if(m.st==='gone'||m.st==='run'){S.mb[k]={st:m.st};continue}if(MBU[k].when&&!MBU[k].when()){delete S.mb[k];continue}if(k==='rj')m.p='rj';else if(MBU[k].own)m.p=MBU[k].own;else if(MBPLOTS.indexOf(m.p)<0||MBK.some(o=>o!==k&&S.mb[o]&&S.mb[o].p===m.p&&S.mb[o].st!=='gone'&&MBK.indexOf(o)<MBK.indexOf(k)))m.p=null}
- for(const k of MBK){const m=S.mb[k];if(m&&m.st==='mb'&&m.p==null){const p=freePlot();if(p)m.p=p;else S.mb[k]={st:'gone'}}}
- for(const k of MBK){if(S.mb[k]||!B_(MBU[k].from)||(MBU[k].when&&!MBU[k].when()))continue;const p=k==='rj'?'rj':MBU[k].own||freePlot();S.mb[k]=p?{st:'mb',p}:{st:'gone'};if(p)nu.push(k)}
- return nu}
+ for(const k of MBK){const m=S.mb[k];if(m&&m.st==='mb'&&m.p==null){const p=mbPlot(k);if(p)m.p=p;else S.mb[k]={st:'gone'}}}
+ for(const k of MBK){if(S.mb[k]||!B_(MBU[k].from)||(MBU[k].when&&!MBU[k].when()))continue;const p=k==='rj'?'rj':MBU[k].own||mbPlot(k);/* (5h: the reserve row in time order where it can) */S.mb[k]=p?{st:'mb',p}:{st:'gone'};if(p)nu.push(k)}
+ clrSync();return nu}
 function freePlot(){for(const p of MBPLOTS)if(!MBK.some(k=>S.mb[k]&&S.mb[k].st==='mb'&&S.mb[k].p===p))return p;return null}
 /* a plant laid down where it stands: the centre of its plot (for sparks / bubbles) */
 const ownC=u=>{const z=ZN[MBU[u].own];return{cx:(z.x0+z.x1)/2,cy:(z.y0+z.y1)/2}};
 const mbUpkeep=()=>MBK.reduce((a,k)=>a+(mbOn(k)?MBU[k].up:0),0);
 const mbName=u=>t_(MBU[u].n);
-function demolish(u){const M=MBU[u];if(!mbOn(u))return;const g2=u==='rj'?{cx:POS.rjF.x,cy:POS.rjF.y}:M.own?ownC(u):mbGeo(u);S.mb[u]={st:'gone'};
+function demolish(u){const M=MBU[u];if(!mbOn(u))return;const g2=u==='rj'?{cx:POS.rjF.x,cy:POS.rjF.y}:M.own?ownC(u):mbGeo(u),p0=S.mb[u].p;S.mb[u]={st:'gone'};if(p0)clrMark(p0);/* (5h) the plot becomes a cleared site */
  /* a little scrap back to the scrap yard (it may lie above the yard's normal capacity until it is used) */
  S.yard.y0=yardT(SRCm.y0)+M.scrap;MBC[u]=null;
  rebuildSolids();bakeFloor();layKey='';layoutPads();if(g2){for(let i=0;i<4;i++)spark(g2.cx+rnd(-60,60),g2.cy+rnd(-50,50),8,140,'#c9ced6',.7);confetti(g2.cx,g2.cy,20)}
@@ -3253,6 +3405,7 @@ function ws(x,y){return[(x-cam.x)*zoom+cssW/2+shx,(y-cam.y)*zoom+cssH/2+shy]}
 const J={on:false,id:0,ox:0,oy:0,x:0,y:0,lx:0,ly:0,drag:false,lp:false};const JR=48;const keys={};
 const HUDM={t:-9,top:0,bot:0};
 function update(dt){
+ if(!S.futClr&&FUT()&&G.mode==='play')futClear();/* (5h) the old furnaces go when the future arrives, once per save */
  T+=dt;S.st.play+=dt;endTick(dt);eraCarry();kitTick(dt);
  let ix=0,iy=0;
  if(!G.modal&&!G.mapOn&&!END.on){
@@ -3367,7 +3520,7 @@ function tutor(){const L=tapLadle();
  return{m:t_(F.state==='refine'?'Raffinerer … <span>{0} °C</span>':'Ovnen smelter … <span>{0} °C</span>',Math.round(F.temp))}}
 const PW=d=>d.kind==='build'||d.kind==='restart'?40:d.kind==='hire'?3:d.kind==='demol'?.6:1;
 /* the goal / bot never suggests tearing down a plant a later era will restart (the LD converter) */
-const keepIt=d=>d.kind==='demol'&&MBU[d.u].re&&ERA.some(e=>e.needs.indexOf(d.u)>=0);
+const keepIt=d=>d.kind==='demol'&&mbFuture(d.u);/* (a plant no later era restarts may be suggested for demolition) */
 function recommend(){let best=null,bs=1e99;for(const d of PADS){if(!payable(d)||keepIt(d))continue;const left=cost(d)-(S.paid[paidKey(d)]||0);let w=PW(d);
   if(d.kind==='up'){if(padUrgent(d))w=6;else if({kran:1,operator:1,yard2:1,truck:1,ladle:1}[d.u.id])w=1.6}
   const sc=left/w;if(sc<bs){bs=sc;best={d,left}}}return best}
@@ -3403,7 +3556,7 @@ function goal(skipStand){const pg=phaseGoal();let x=null,y=null,sub='';
  /* production stands because a supply the player carries is empty where it is used, while there is more to fetch: carry it before
     any purchase (a tester with ore in the yard and an empty blast furnace was told to buy the coke plant and did not see why nothing happened) */
  {const st=carryTask(true);if(st){const m=st.m.charAt(0).toLowerCase()+st.m.slice(1);return{m:pg?pg.m:'',p:pg&&pg.p,x:st.x,y:st.y,k:'stall',sub:t_(STALL[st.k][0])+' – '+m}}}
- if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon: {0} {1}',padName(nb),kr(cost(nb)))}}
+ if(T<(G.chGuide||0)&&!BUILDS[S.ph-1]?.era){/* the arrow only points at an upgrade the player can afford right now */const nb=PADS.find(d=>d.kind==='up'&&vis(d)&&d.st===BUILDS[S.ph-1]?.z&&S.money+(S.paid[paidKey(d)]||0)>=cost(d));if(nb)return{m:pg?pg.m:'',p:pg&&pg.p,x:nb.x,y:nb.y,sub:t_('Ny stasjon bygget – oppgrader den: {0} · {1}',padName(nb),kr(cost(nb)))}}/* (the pad is an upgrade of the new station, not a station of its own) */
  /* a bottleneck that has stood for a while: point at the upgrade that fixes it when it is affordable; when it is a couple of minutes
     of income away, save up for it instead of suggesting other buys (review B: lime held a test player back for 110 minutes) */
  {const bn=bottlenecks().length>0;if(!bn)G.bnSince=0;else if(!G.bnSince)G.bnSince=T;
@@ -3559,6 +3712,7 @@ const PCOL={o2:'#bfe3ff',plate:'#aab2bc',pellet:'#9a5a46',h2:'#9fd8ff',dri:'#8c9
 const PNAME={o2:'Oksygen',plate:'Jernplater',pellet:'Pellets',h2:'Hydrogen',dri:'DRI (jernsvamp)',malm:'Malm',rajern:'Råjern (flytende)',pig:'Masseljern',skrap:'Skrap',stal:'Flytende stål',ingot:'Støpeblokk',billet:'Emne',rebar:'Armeringsstål',tcore:'Bråkjølt armering',coil:'Valstråd',mesh:'Armeringsnett',bent:'Bøyd armering',slag:'Slagg',ebar:'Endeløs armering',cage:'Armeringskurv'};
 /* value per tonne used for kr/min on the map: scrap 1,0 · liquid steel ~1,27 · products by the price ladder */
 const VALT=p=>({o2:o2Val(),plate:7,pellet:1.2,h2:20,dri:4,malm:1.5,rajern:6,skrap:7.5,stal:9.5,slag:PR.slag.p}[p]||PR[p].p)*BASEP()*gm();
+const MDIM={moon:1,ast:1,strip:1};
 const MEDG=[['malm','rj','malm'],['rj','ovn','rajern'],['rj','salg','pig'],['skrap','ovn','skrap'],['ovn','lf','stal'],['ovn','blokk','stal'],['ovn','strang','stal'],['lf','blokk','stal'],['lf','strang','stal'],['strang','gjv','billet'],['gjv','vv','billet'],['vv','tc','rebar'],['vv','stel','rebar'],['vv','kob','rebar'],['tc','kob','tcore'],['stel','nett','coil'],
  ['pel','dri','pellet'],['h2','dri','h2'],['dri','ovn','dri'],['dri','esf','dri'],['esf','ovn','rajern'],['esf','salg','slag'],
  ['moe','ovn','stal'],['moe','salg','o2'],['h2','pls','h2'],['pls','ovn','stal'],['ew','ovn','plate'],
@@ -3600,7 +3754,7 @@ function renderMap(){if(!G.mapOn)return;const money=MMODE==='money',FN='font-fam
   h+=`<path d="${d}" fill="none" stroke="${RJ.lim===s?'#ff6b5a':'#7d8590'}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".85"/>`;if(on)h+=`<path class="flow" d="${d}" fill="none" stroke="#c9ced6" stroke-width="1.5" stroke-dasharray="2 14" stroke-linecap="round"/>`}
  for(const s of['kalk','o2','kull']){if(!mBuilt(s)||mHidden(s))continue;const A=MN[s],B=MN.ovn,off=(['kalk','o2','kull'].indexOf(s)-1)*18,d=`M${A.x},${A.y+16} C${A.x},${A.y+76} ${B.x+off},${B.y-87} ${B.x+off},${B.y-27}`,on=rate('s:'+s)>.01;
   h+=`<path d="${d}" fill="none" stroke="${F.lim===s?'#ff6b5a':'#7d8590'}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".85"/>`;if(on)h+=`<path class="flow" d="${d}" fill="none" stroke="#c9ced6" stroke-width="1.5" stroke-dasharray="2 14" stroke-linecap="round"/>`}
- for(const e of MEDG){if(!mBuilt(e[0])||!mBuilt(e[1])||mHidden(e[0])||mHidden(e[1]))continue;const v=edgeV(e);if(v<.005)continue;const val=e[1]==='salg'?rate('v:'+e[0]):v*VALT(e[2]);
+ for(const e of MEDG){if(!mBuilt(e[0])||!mBuilt(e[1])||mHidden(e[0])||mHidden(e[1]))continue;const v=edgeV(e);if(v<.005){/* the Moon base, the asteroid refinery and the strip line keep their links (dim) while they ship nothing: they come in batches */if(MDIM[e[0]]||e[1]==='strip')h+=`<path d="${mPath(e[0],e[1])}" fill="none" stroke="${PCOL[e[2]]||'#7d8590'}" stroke-width="2.5" stroke-opacity=".35" stroke-dasharray="6 6"/>`;continue}const val=e[1]==='salg'?rate('v:'+e[0]):v*VALT(e[2]);
   const w=money?2+min(16,Math.log10(1+val)*2.2):2+min(14,Math.sqrt(v)*1.1),col=money?'#ffcf33':PCOL[e[2]],d=mPath(e[0],e[1]);
   h+=`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${w+3}"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity=".88"/><path class="flow" d="${d}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="${max(1.4,w*.32)}" stroke-dasharray="2 14" stroke-linecap="round"/>`}
  const nb=nextBuild();
@@ -3800,7 +3954,7 @@ const ctActive=()=>ctVisible()&&G.mode==='play'&&!END.on&&CT.idle<CT_CFG.idle;
 /* an offer may pop up now (nothing else on screen asks for attention) */
 const ctCalm=()=>ctActive()&&!G.modal&&!G.mapOn&&!ctMenuOn()&&!(ecT>0)&&(S.heats>=2||S.pres.n>0);
 /* ---- sales window: tonnes per product key (and '@kai' = shipped by sea) in buckets of CT_CFG.bin s ---- */
-function ctSold(it,z){if(!it||!(it.t>0))return;const b=CT.b[CT.b.length-1],k=it.k;b[k]=(b[k]||0)+it.t;const sea=z&&z.sell==='kai';if(sea)b['@kai']=(b['@kai']||0)+it.t;
+function ctSold(it,z){if(!it||!(it.t>0))return;const b=CT.b[CT.b.length-1],k=it.k;b[k]=(b[k]||0)+it.t;const sea=z&&(z.sell==='kai'||z.sell==='mag');/* (maglev freight takes over the export: a sea contract still running when it opens counts its shipments) */if(sea)b['@kai']=(b['@kai']||0)+it.t;
  const c=S.ct;if(c&&c.got<c.n&&(c.kind==='sea'?sea:c.k===k))c.got=min(c.n,c.got+it.t)}
 /* t/s of a key over the window */
 function ctRate(k){const span=min(CT.seen,CT_CFG.win);if(span<=0)return 0;let s=0;for(const b of CT.b)s+=b[k]||0;return s/span}
@@ -3813,7 +3967,7 @@ const ctPick=a=>a[floor(Math.random()*a.length)];
 const ctRound=v=>v<20?max(2,Math.round(v)):v<200?Math.round(v/5)*5:(()=>{const p=Math.pow(10,floor(Math.log10(v))-1);return Math.round(v/p)*p})();
 const ctName=c=>c.kind==='sea'?t_('Skipet ut'):t_(PR[c.k]?PR[c.k].n:c.k);
 /* a new offer from what the works sells now; null when nothing fits */
-function ctMake(force){const ps=ctProducts(),sea=B_('kai')&&ctRate('@kai')*60>=CT_CFG.minTpm;if(!ps.length&&!sea)return null;if(!(S.rate>0))return null;
+function ctMake(force){const ps=ctProducts(),sea=B_('kai')&&feedTo()!=='mag'&&ctRate('@kai')*60>=CT_CFG.minTpm;/* no new sea offers once maglev is the outlet */if(!ps.length&&!sea)return null;if(!(S.rate>0))return null;
  const ks=Object.keys(CT_CFG.kinds).filter(k=>k==='sea'?sea:ps.length>0);let kind=force&&ks.indexOf(force)>=0?force:null;
  if(!kind){let w=0;for(const k of ks)w+=CT_CFG.kinds[k].w;let x=Math.random()*w;for(const k of ks){x-=CT_CFG.kinds[k].w;if(x<=0){kind=k;break}}kind=kind||ks[0]}
  const kc=CT_CFG.kinds[kind],p=kind==='sea'?{k:'@kai',r:ctRate('@kai')}:ctPick(ps),m=ctPick(kc.min),dur=m*60,n=ctRound(p.r*dur*rnd(kc.mult[0],kc.mult[1]));
@@ -4705,6 +4859,7 @@ function draw(){
   /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';
  neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
+ flowPulse();/* (5h) light pulses along the flow line (future eras), under machines, pads and labels */
  drawGrimeFloor();drawSweeper();
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
@@ -6289,7 +6444,7 @@ function futByp(){if(!AUTO()||!inView(2720,1360,440))return true;const B=BYPG,y0
   fdMod('bxh',hx,ym-34,hw,68,{r:10,win:[[6,8,hw-12,52]]});for(let k=0;k<9;k++){g.fillStyle=k%2?rgba('#ff8a3c',arc>0?.75:.35):rgba('#5aa8ff',arc>0?.75:.35);g.fillRect(hx+8+k*5.2,ym-24,2.6,48)}
   for(const[k,py]of[[0,ym-22],[1,ym+22]]){const px=hx+hw+30;SK.pipe(g,[[hx+hw,py],[px-12,py]],6,k?'#d4e4f2':'#f0d8c8',T);g.fillStyle='#eef3f6';SK.circ(g,px,py,12);g.fill();g.strokeStyle='#6f7e8a';g.lineWidth=1;SK.circ(g,px,py,12);g.stroke();
    const a0=RM?0:T*(arc>0?8+arc*10:0);g.strokeStyle=rgba(FD.TE,arc>0?.9:.35);g.lineWidth=1.6;g.beginPath();g.arc(px,py,8,a0,a0+PI*1.3);g.stroke()}
-  SK.pipe(g,[[hx+hw+42,ym-22],[X.x1-14,ym-22],[X.x1-14,WH-12]],7,'#f0d8c8',T,{flow:fo,speed:sp});SK.pipe(g,[[hx+hw+42,ym+22],[X.x1-34,ym+22],[X.x1-34,WH-12]],7,'#d4e4f2',T,{flow:fc,speed:sp})}}
+  SK.pipe(g,[[hx+hw+42,ym-22],[X.x1-14,ym-22],[X.x1-14,min(WH,WHM)-12]],7,'#f0d8c8',T,{flow:fo,speed:sp});SK.pipe(g,[[hx+hw+42,ym+22],[X.x1-34,ym+22],[X.x1-34,min(WH,WHM)-12]],7,'#d4e4f2',T,{flow:fc,speed:sp})}}
  {const l=lv('co2'),X=B.co2;if(!l)siteBox(X.x0,y0-6,X.x1-X.x0,y1-y0+6);else{const ax=X.x0+34,sx=X.x0+92,by=y1-12,run=arc>0;
   SK2.cyl(g,ax,by,20,0,96,'#c9d3da','#f4f8fa',18);SK2.cap(g,ax,by-96*OK,20,'#e9eff3');SK2.cyl(g,sx,by,15,0,78,'#c3ccd3','#eef3f6',16);SK2.cap(g,sx,by-78*OK,15,'#e2e8ec');
   for(const[cx2,cy2,r2]of[[ax,by-96*OK,20],[sx,by-78*OK,15]]){g.strokeStyle=rgba(FD.TE,run?.85:.35);g.lineWidth=1.6;SK.ell(g,cx2,cy2,r2*.62,r2*.62*OK);g.stroke()}
@@ -6702,6 +6857,7 @@ function neDrawUnder(){if(!NE_ON||!bandOn())return;const g=ctx;
    g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=2;for(let i=0;i<14;i++){const x=QX+30+hsh(i*3.1)*(WW-QX-80),y=WHM+30+hsh(i*7.7)*(WHMAX-WHM-60);if(!inView(x,y,40))continue;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+12,y-4,x+24,y);g.stroke()}}}
  /* a light seam where the old floor meets the band, light strips along the walkway */
  if(inView(1400,WHM,2400)){g.fillStyle='rgba(255,255,255,.5)';g.fillRect(OUTX,WHM,QX-OUTX,2);neLight(OUTX+20,WHM+6,QX-20,WHM+6,.55,2)}
+ flowBand(g);/* (5h) the flow line in the band, under the plots' plates */
  /* plots: tinted floor, a lit border (dashed while it is only the next build), the name plate */
  for(const z of ZONES){if(!z.ne||!zoneShown(z)||!inView((z.x0+z.x1)/2,(z.y0+z.y1)/2,(z.x1-z.x0)/2+(z.y1-z.y0)/2))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
   /* the same white glazed wall with a glowing inner line as every plot of the works above (5e futZoneBake) */
@@ -7353,7 +7509,7 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
   return{t:ti,d:tx,n}}
  case'helper':{const r=h.h.r,hi=HIRE[r];if(AUTO()&&IX.op[r])return{t:hName(hi),d:ixs(IX.op[r]),n:t_('Operatører {0} av {1}',lv(hi.id),hi.costs.length)};return{t:hName(hi),d:ixs(IX.hire[r])+' '+ixs(IX.hire.all),n:t_('Hjelpere {0} av {1}',lv(hi.id),hi.costs.length)}}
  case'agv':{const r=h.h.r,[ti,tx]=ix4(IX.misc.agv);return{t:ti,d:tx,n:t_('{0} vogner ved {1}',nAGV(r),t_(PR[AGVK[r]].n))+' · '+t_('last {0} stk',hcap())}}
- case'mb':{const u=h.u,M=MBU[u],[,tx]=ix4(IX.misc.mb),[,tr]=ix4(IX.misc.mbre);return{t:mbName(u)+' · '+M.yr,d:tx+(M.re?' '+tr:''),n:t_('LAGT NED')+' · '+t_('vedlikehold {0}',kr(M.up,'/min'))}}
+ case'mb':{const u=h.u,M=MBU[u],[,tx]=ix4(IX.misc.mb),[,tr]=ix4(IX.misc.mbre);return{t:mbName(u)+' · '+M.yr,d:tx+(mbFuture(u)?' '+tr:''),n:t_('LAGT NED')+' · '+t_('vedlikehold {0}',kr(M.up,'/min'))}}
  case'furnace':{const E=E_();return{t:(era()===7?t_('LD-konverter')+' · '+t_(E.n):era()>=8?t_(ET()==='ind'?'Induksjonsovn':'Holdeovn')+' · '+t_(E.n):t_(E.n))+' · '+E.yr,d:ixs(IX.era[era()]),n:furnNums()}}
  case'p5':{const[ti,tx]=ix4(IX.p5[h.id]);return{t:ti,d:tx,n:p5Nums(h.id)}}
  case'ne':{const[ti,tx]=ix4(IX.ne[h.id]);return{t:ti,d:tx,n:neNums(h.id)}}
@@ -7374,6 +7530,7 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
   else if(h.id&&h.id.startsWith('ctl_')){const d=h.d||{};n=(d.crane?G.crane===d.crane:G.ctl===d.id)?t_('Du styrer'):t_('Automatikk');if(h.id==='ctl_furnace')n+=' · '+furnNums()}
   return{t:T2,d:tx,n}}
  case'zone':{const z=h.z,built=zoneBuilt(z),nb=nextBuild();
+  if(zoneClr(z))return{t:t_('Ryddet tomt')+(z.mbp?'':' · '+scase(t_(z.rj?'RÅJERNSVERK':z.n))),d:t_('Her sto et gammelt anlegg. Det er revet og tomta er ryddet – gress, trær og benker i stålverkets tid, et solcellefelt i framtida. Ingenting går her nå.'),n:t_('RYDDET TOMT')};
   if(!built&&!(z.rj&&rjClosed())){const[ti,tx]=ix4(IX.misc.plot);const b=nb&&(ZN[nb.z]===z||(nb.id==='vv'&&(z.id==='gjv'||z.id==='vv'))||(nb.id==='stel'&&z.id==='salg2'))?nb:null;
    return{t:ti+(b?' · '+t_(b.n):''),d:b?tx.replace('{0}',t_(b.n))+' '+t_(b.d):ixs(IX.zone[z.id]),n:b?kr(b.cost):''}}
   if(z.mbp){const u=MBK.find(k=>mbOn(k)&&S.mb[k].p===z.id);if(u)return infoFor({type:'mb',u})}
@@ -7695,7 +7852,7 @@ window.__smelt={devMax,devBuild,get S(){return S},FEED,feedTo,SWEEP,dustTick,sta
  build:id=>{const i=BUILDS.findIndex(b=>b.id===id);for(let k=S.ph;k<=i;k++){S.b[BUILDS[k].id]=1;S.ph=k+1;onBuild(BUILDS[k])}},
  hire:(st,n)=>{S.lv[HIRE[st].id]=n;syncHelpers()},setLv:(id,n)=>{const k0=lv('kokup');S.lv[id]=n;syncHelpers();syncLadles();if(id==='kokup')S.kok.ready=max(0,S.kok.ready+n-k0);/* as buying: one mould per level */if(id==='yard2'||id==='magkran'||id==='varm')bakeFloor()},
  collide,SOLIDS:()=>SOLIDS,blockedPt,field,rebuildNav,rebuildSolids,bakeFloor,POS,WW,QX,QY,START:POS.start,SUPN,PR,PRK,ROUTES,startTap,tapLadle,potMax,slotsMax,cam,setZoom:z=>{zoom=z},padLab,zonePlate,plateW,B_,lv,CY,cashAt,prodOn,ROLL,get zoom(){return zoom},ws,nextBuild,nodeRoom,yardT,PADPOS,inZone,SY,layoutPads,padShown,padMaks,padUrgent,upOpen,upAvail,routeWork,POSTS,inCab,postCrane,TAPDESK,UPROW,HIREPOS,padTitle,TUR,armPt,setUZ,CSB,CSG,CSN,TROB:()=>TROB,csSum,csLim,csCap,csX,csI,CSI1,csGasT,craneLift,beltRate,kwh,eraLayout,LAY5,TROBP,CS:()=>({chg:+S.chg.toFixed(1),cap:+chgCap().toFixed(1),v:+CSB.v.toFixed(1),vmax:+CSB.vmax.toFixed(1),feed:+CSB.feed.toFixed(2),pre:Math.round(CSB.pre),lim:csLim(),rob:TROB.n,crane:CRm.skrap.state}),pause:v=>{G.dbgPause=!!v},get RM(){return RM},setRM:v=>{RM=!!v}};
- Object.defineProperties(window.__smelt,{P:{get:()=>P,configurable:true},G:{get:()=>G,configurable:true},WH:{get:()=>WH,configurable:true},WXL:{get:()=>WXL,configurable:true}});Object.assign(window.__smelt,{goTo,planPath,nStrands:nStr,strandRate,billetT,tdCap,castMpm,nextSteelETA,CASTVMIN,CAR,carOn,castDest,casterCap,tapK,tapReact,tapA,onCar,atStand,carWhy,lfTime,oseSpd,gjvRate,vvRate,tcRate,stelRate,nettRate,kobRate,stOn,refineT,tapDur,yardRate,yardCap,AUTO,MBU,MBK,mbOn,mbGeo,mbSolids,mbSync,demolish,restartUnit,restartOK,mbUpkeep,ctlDesks,deskTap,setCtl,CRDESK,CRB,AGVK,nAGV,postOf,payable,eraCard,hideEraCard,opN,kranLoad,closeRJ:closeRJ,MBPLOTS,WHMAX,WH0,mbPadPos,zoneBuilt,zoneShown,
+ Object.defineProperties(window.__smelt,{P:{get:()=>P,configurable:true},G:{get:()=>G,configurable:true},WH:{get:()=>WH,configurable:true},WXL:{get:()=>WXL,configurable:true}});Object.assign(window.__smelt,{goTo,planPath,nStrands:nStr,strandRate,billetT,tdCap,castMpm,nextSteelETA,CASTVMIN,CAR,carOn,castDest,casterCap,tapK,tapReact,tapA,onCar,atStand,carWhy,lfTime,oseSpd,gjvRate,vvRate,tcRate,stelRate,nettRate,kobRate,stOn,refineT,tapDur,yardRate,yardCap,AUTO,MBU,MBK,mbOn,mbGeo,mbSolids,mbSync,demolish,restartUnit,restartOK,mbUpkeep,ctlDesks,deskTap,setCtl,CRDESK,CRB,AGVK,nAGV,postOf,payable,eraCard,hideEraCard,opN,kranLoad,closeRJ:closeRJ,MBPLOTS,WHMAX,WH0,mbPadPos,zoneBuilt,zoneShown,zoneClr,futClear,FLOW,flowPaths,flowKey,mbFuture,clrSync,MBPREF,
  /* Phase 5 */scrapUse,urgentIds,FE_ORE,PH2,P5,MOE,PLS,EW,TL,tlPt,tlSet,P5G,OUTX,WHM,P5_PH,OWNP,moeRate,nCell,cellK,anodeAv,o2Val,plsMW,plsCap,finesRate,finesCap,waterK,nTankE,ewRate,harvR,cathCap,p5Nom,p5Need,p5Status,p5OvnStatus,plsLim,ewLim,plsNeedH2,startPlasma,p5Flush,P5SOL,rebuildDRI,rebuildX,ownC,mbSt,
  /* Phase 4 */DRI,ESF,P4G,ESFG,CS,ldRun,eraOpen,startESF,rebuildLD,updDRI,updESF,driJoin,driLim,esfLim,elyMW,h2Rate,h2Cap,h2Draw,shaftCap,pelRate,pelCap,binCap,driBelt,driKwhK,esfMW,esfRate,esfKwh,esfDriPer,pelGrade,p4K,torpCap,nTorp,P4_PH,PRES_PH,WXL0,p4Hit,P4SOL,ESFSOL,rsGoal,phaseGoal,eraLayout,
  toEra:e=>{/* test helper: build up to an era (6 = hydrogen DRI, 7 = electric smelting with the LD restarted, 8 = MOE + holding furnace,
