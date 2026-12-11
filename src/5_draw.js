@@ -846,7 +846,8 @@ function draw(){
  ctx.globalCompositeOperation='source-over';
  neDrawOver();/* Phase 6: name plates of the plots on Earth and the plants in space */
  /* zoomed far out (only in the ending's camera now: play zoom stops at PLAY_ZMIN), labels, pads and chips would be 1-3 px noise (review D4) */
- if(zoom>=PLAY_ZMIN-.001){drawStatus();drawSwitches();drawUpPads();drawGauge();drawLabels()}else{LBL.length=0;LOBS.length=0}
+ /* the ending's camera flight is a cinematic: no pads, prices, chips or labels in it (at 874×402 it flew at zoom ≥ 0.5 and showed them all) */
+ if(zoom>=PLAY_ZMIN-.001&&!END.on){drawStatus();drawSwitches();drawUpPads();drawGauge();drawLabels()}else{LBL.length=0;LOBS.length=0}
  for(const f of flyers){let ex,ey;if(f.tg.stack){ex=f.tg.x;ey=f.tg.y-40-f.i*stackSp(f.tg.stack.length)}else{ex=f.tg.x;ey=f.tg.y}const t=ease(min(1,f.t)),x=lerp(f.x0,ex,t),y=lerp(f.y0,ey,t)-Math.sin(PI*t)*40;
   if(!inView(x,y,30))continue;if(f.it)drawItem(f.it,x,y,1);else{ctx.fillStyle=C.coin;circ(x,y,5);ctx.fill();ctx.fillStyle='#c98a00';circ(x,y,2.5);ctx.fill()}}
  for(const t of texts){ctx.globalAlpha=clamp(1.2-t.a,0,1);txt(t.t,t.x,t.y,15,t.c,800,'center',4);ctx.globalAlpha=1}

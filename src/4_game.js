@@ -460,13 +460,17 @@ const endDone=()=>S.ph>=BUILDS.length&&era()===ERA.length-1;
 function endKeys(){const cx=(WW+WXL)/2,wAll=(WW-WXL)*1.04;
  return[{t:0,x:cam.x,y:cam.y,w:cssW/zoom},{t:4,x:-1150,y:1760,w:1500},{t:9,x:-1020,y:820,w:1600},{t:14,x:1150,y:950,w:1650},
   {t:18,x:2650,y:560,w:1800},{t:22,x:3560,y:720,w:1600},
-  /* Phase 6: down over the strip line and the spaceport, out to the Moon base and the asteroid refinery */
-  {t:26,x:400,y:1980,w:1700},{t:29.5,x:2200,y:2050,w:1800},{t:33,x:-250,y:2900,w:2100},{t:36.5,x:2950,y:2930,w:2000},{t:END_DUR,x:cx,y:null,w:wAll}]}
+  /* Phase 6: each shot sits in the middle of its era's caption (era i is shown from i·END_ERA s; the shots used to run ~2.5 s
+     ahead: the Moon under 'Maglev freight'): the tank house (2050), the strip line (2060), the maglev terminal (2070),
+     the Moon base (2085) and the asteroid refinery (2100) */
+  {t:10.5*END_ERA,x:-1220,y:2170,w:1500},{t:11.5*END_ERA,x:150,y:2100,w:1700},{t:12.5*END_ERA,x:3000,y:2120,w:1700},{t:13.5*END_ERA,x:-250,y:2900,w:2100},{t:14.5*END_ERA,x:2950,y:2930,w:2000},{t:END_DUR,x:cx,y:null,w:wAll}]}
 function endCam(){const k=END.k;if(!k)return;let i=0;while(i<k.length-2&&END.t>=k[i+1].t)i++;const a=k[i],b=k[i+1];
  const u=clamp((END.t-a.t)/(b.t-a.t),0,1),e=u*u*(3-2*u),w=a.w*Math.pow(b.w/a.w,e);zoom=cssW/w;
  /* the last shot shows the whole works high in the picture, with the summary card under it */
  const vh=cssH/zoom,yEnd=WH/2+vh*.2,ay=a.y==null?yEnd:a.y,by=b.y==null?yEnd:b.y;
- cam.x=lerp(a.x,b.x,e);cam.y=lerp(ay,by,e)}
+ cam.x=lerp(a.x,b.x,e);cam.y=lerp(ay,by,e);
+ /* a tall (portrait) view never shows empty void under the world's bottom edge: the bottom stays just above the caption */
+ if(a.y!=null&&b.y!=null){cam.y=min(cam.y,WH-vh/2+150/zoom);/* nor a black strip left of the works (x < WXL) or right of WW */const vw=cssW/zoom;if(vw<WW-WXL)cam.x=clamp(cam.x,WXL+vw/2,WW-vw/2)}}
 const tons=v=>v>=1e6?dsep((v/1e6).toFixed(1))+' Mt':v>=1e4?Math.round(v/1e3)+' kt':Math.round(v)+' t';
 const dec2=v=>dsep(v.toFixed(2));
 function durTxt(s){const h=floor(s/3600),m=floor(s%3600/60);return h?t_('{0} t {1} min',h,m):t_('{0} min',m)}
@@ -476,7 +480,7 @@ function startEnding(){if(END.on)return;try{openMenu(false)}catch(e){}if(G.mapOn
  try{const d=$('enDots');d.innerHTML='';for(let i=0;i<ERA.length;i++)d.appendChild(document.createElement('i'));
   $('enY').textContent=ERA[0].yr+' – '+ERA[ERA.length-1].yr;$('enT').textContent=t_('Verket er komplett');
   $('enS').textContent=t_('220 år med stål – fra Bessemer til asteroidene');$('enSkip').textContent=t_('Hopp over');
-  $('enCard').classList.remove('on');$('ending').classList.add('on');$('stage').classList.add('cine')}catch(e){}
+  $('enCard').classList.remove('on');$('ending').classList.remove('card');$('ending').classList.add('on');$('stage').classList.add('cine')}catch(e){}
  save()}
 function endShowCard(){if(END.card)return;END.card=true;try{
  const rows=[[t_('Spilletid'),durTxt(S.st.play||0)],[t_('Charger'),String(S.st.heats||S.heats||0)]];
@@ -487,8 +491,8 @@ function endShowCard(){if(END.card)return;END.card=true;try{
  const g=presGain();$('enCp').innerHTML=t_('Alle ovnene du bygde står fortsatt – fra Bessemer-konverteren i 1880 til induksjonsovnen i 2050. Nå kommer jernet fra Månen og asteroidene.')+'<br>'+
   (g>0?t_('Start et nytt verk og få <b>+{0} ekspertise</b>: all inntekt blir ×{1}.',g,L1(1+.5*(S.pres.pts+g))):t_('Tjen {0} totalt for å starte et nytt verk.',kr(PRES_NEED)));
  $('enKeep').textContent=t_('Fortsett');$('enNew').textContent=t_('Nytt verk');$('enNew').disabled=g<1;
- $('enSkip').style.visibility='hidden';$('enCard').classList.add('on')}catch(e){}}
-function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
+ $('enSkip').style.visibility='hidden';$('enCard').classList.add('on');$('ending').classList.add('card')}catch(e){}}
+function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on','card');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
 function endTick(dt){try{$('mEndRow').hidden=!S.endSeen}catch(e){}
  if(!END.on){if(endDone()&&!S.endSeen&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
    if(!busy){G.endW=(G.endW||0)+dt;if(G.endW>40)startEnding()}}return}
