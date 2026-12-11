@@ -474,6 +474,7 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
   else if(h.id&&h.id.startsWith('ctl_')){const d=h.d||{};n=(d.crane?G.crane===d.crane:G.ctl===d.id)?t_('Du styrer'):t_('Automatikk');if(h.id==='ctl_furnace')n+=' · '+furnNums()}
   return{t:T2,d:tx,n}}
  case'zone':{const z=h.z,built=zoneBuilt(z),nb=nextBuild();
+  if(zoneClr(z))return{t:t_('Ryddet tomt')+(z.mbp?'':' · '+scase(t_(z.rj?'RÅJERNSVERK':z.n))),d:t_('Her sto et gammelt anlegg. Det er revet og tomta er ryddet – gress, trær og benker i stålverkets tid, et solcellefelt i framtida. Ingenting går her nå.'),n:t_('RYDDET TOMT')};
   if(!built&&!(z.rj&&rjClosed())){const[ti,tx]=ix4(IX.misc.plot);const b=nb&&(ZN[nb.z]===z||(nb.id==='vv'&&(z.id==='gjv'||z.id==='vv'))||(nb.id==='stel'&&z.id==='salg2'))?nb:null;
    return{t:ti+(b?' · '+t_(b.n):''),d:b?tx.replace('{0}',t_(b.n))+' '+t_(b.d):ixs(IX.zone[z.id]),n:b?kr(b.cost):''}}
   if(z.mbp){const u=MBK.find(k=>mbOn(k)&&S.mb[k].p===z.id);if(u)return infoFor({type:'mb',u})}

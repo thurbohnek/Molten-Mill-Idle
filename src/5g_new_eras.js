@@ -262,6 +262,7 @@ function neDrawUnder(){if(!NE_ON||!bandOn())return;const g=ctx;
    g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=2;for(let i=0;i<14;i++){const x=QX+30+hsh(i*3.1)*(WW-QX-80),y=WHM+30+hsh(i*7.7)*(WHMAX-WHM-60);if(!inView(x,y,40))continue;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+12,y-4,x+24,y);g.stroke()}}}
  /* a light seam where the old floor meets the band, light strips along the walkway */
  if(inView(1400,WHM,2400)){g.fillStyle='rgba(255,255,255,.5)';g.fillRect(OUTX,WHM,QX-OUTX,2);neLight(OUTX+20,WHM+6,QX-20,WHM+6,.55,2)}
+ flowBand(g);/* (5h) the flow line in the band, under the plots' plates */
  /* plots: tinted floor, a lit border (dashed while it is only the next build), the name plate */
  for(const z of ZONES){if(!z.ne||!zoneShown(z)||!inView((z.x0+z.x1)/2,(z.y0+z.y1)/2,(z.x1-z.x0)/2+(z.y1-z.y0)/2))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
   /* the same white glazed wall with a glowing inner line as every plot of the works above (5e futZoneBake) */
