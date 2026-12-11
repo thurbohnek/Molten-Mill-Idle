@@ -2,7 +2,8 @@
 const {chromium}=require('playwright');const fs=require('fs');
 const FILE=process.argv[2]||require('path').join(__dirname,'../index.html'),LANG=process.env.GLANG==='no'?'no':'en';console.log('lang',LANG);
 (async()=>{const b=await chromium.launch();const found=new Map();
-for(const [VW,VH] of [[390,800],[800,390]]){
+/* TCVP=390x844,874x402 picks the viewports; TCONLY=<regexp> scans only the matching states (the rest are still played) */
+for(const [VW,VH] of (process.env.TCVP?process.env.TCVP.split(',').map(v=>v.split('x').map(Number)):[[390,800],[800,390]])){
 const p=await b.newPage({viewport:{width:VW,height:VH}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(l=>{try{localStorage.setItem('molten.lang',l)}catch(e){}},LANG);
 await p.addInitScript(()=>{window.__TX=[];window.__PN=[];let seq=0;const P=CanvasRenderingContext2D.prototype;
@@ -22,18 +23,26 @@ await p.addInitScript(()=>{window.__TX=[];window.__PN=[];let seq=0;const P=Canva
   if(Math.abs(T.b)<1e-6&&this.globalAlpha>.3){let w=m.width,asc=m.actualBoundingBoxAscent||8,des=m.actualBoundingBoxDescent||2,x0=al==='center'?x-w/2:(al==='right'||al==='end')?x-w:x;window.__TX.push({t:String(t),x:T.a*x0+T.e,y:T.d*(y-asc)+T.f,w:w*T.a,h:(asc+des)*T.d,s:seq++})}}
   return ft.apply(this,arguments)}});
 fs.writeFileSync(require('path').join(require('os').tmpdir(),'tc_page.html'),'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0">'+fs.readFileSync(FILE,'utf8')+'</body></html>');await p.goto('file://'+require('path').join(require('os').tmpdir(),'tc_page.html'));await p.waitForTimeout(600);
-const scan=async(tag)=>{const r=await p.evaluate(tag=>{const W=window.__smelt,out=[];const dpr=devicePixelRatio;
-  /* (Phase 5: below 1560 only the plot column exists) */
-  const pts=[];for(let x=W.WXL+120;x<=4100;x+=Math.round(innerWidth*.7))for(let y=150;y<=(W.WH>2000?2300:W.WH>1200?1460:1000);y+=Math.round(innerHeight*.6))if(y<1560||x<-700)pts.push([x,y]);
+/* TCZ=0.5,0.8,1.3 scans every state at those on-screen zooms too (default: the start zoom only) */
+const ZOOMS=(process.env.TCZ||'').split(',').filter(Boolean).map(Number);
+const scan=async(tag)=>{if(process.env.TCONLY&&!new RegExp(process.env.TCONLY).test(tag))return;const r=await p.evaluate(([tag,ZOOMS])=>{const W=window.__smelt,out=[];const dpr=devicePixelRatio;
+  const zs=ZOOMS.length?ZOOMS:[0];W.setUZ(1);const bz=W.zoom;
+  for(const zz of zs){if(zz)W.setUZ(zz/bz);const zk=zz?W.zoom/bz:1,zt=zz?' z'+zz:'';
+  /* (Phase 5: below 1560 only the plot column exists; Phase 6: the band y 1560–2376 under the whole works is open) */
+  const pts=[];for(let x=W.WXL+120;x<=4100;x+=Math.round(innerWidth*.7/zk))for(let y=150;y<=(W.bandOn()?2330:W.WH>2000?2300:W.WH>1200?1460:1000);y+=Math.round(innerHeight*.6/zk))if(y<1560||x<-700||W.bandOn()&&x<3560)pts.push([x,y]);
   for(const [x,y] of pts){W.P.x=x;W.P.y=y;W.cam.x=x;W.cam.y=y;for(let k=0;k<3;k++)W.update(1/60);window.__TX=[];window.__PN=[];window.__TXon=1;W.draw();window.__TXon=0;
+   /* zone name plates are baked into the floor (no fillText to hook): check them against the pads and pad labels drawn this frame */
+   for(const z of W.ZONES){if(!W.zoneShown(z))continue;const pl=W.zonePlate(z),pw=W.plateW(pl);
+    for(const d of W.PADS){if(!(W.padMaks(d)||W.vis(d)))continue;const row=d.kind==='up'||d.kind==='hire',s=d.kind==='build'?34:row?24:30,L=W.padLab(d);
+     for(const q of[[d.x-s,d.y-s,2*s,2*s],[L.x,L.y,L.w,L.h]])if(pl.x<q[0]+q[2]-1&&q[0]<pl.x+pw-1&&pl.y<q[1]+q[3]-1&&q[1]<pl.y+pl.h-1){out.push(tag+zt+' @'+x+','+y+': SKILT "'+pl.t+'" under pad '+d.id);break}}}
    const A=window.__TX.filter(o=>o.w>2),PN=window.__PN;const ov=(a,c)=>[Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x),Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y)];
    const hud=[...document.querySelectorAll('#hud *, .hud *, header *')].length;
    for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],c=A[j];if(a.t===c.t&&Math.abs(a.x-c.x)<2&&Math.abs(a.y-c.y)<2)continue;const[ox,oy]=ov(a,c);
-    if(ox>2&&oy>2)out.push(tag+' @'+x+','+y+': TEKST "'+a.t+'" × "'+c.t+'"')}
+    if(ox>2&&oy>2)out.push(tag+zt+' @'+x+','+y+': TEKST "'+a.t+'" × "'+c.t+'"')}
    for(const t of A)for(const q of PN){const[ox,oy]=ov(t,q);if(ox<3||oy<3)continue;const inside=t.x>=q.x-2&&t.y>=q.y-2&&t.x+t.w<=q.x+q.w+2&&t.y+t.h<=q.y+q.h+2;
-    if(q.s>t.s&&!(inside&&false))out.push(tag+' @'+x+','+y+': SKJULT "'+t.t+'" under panel '+Math.round(q.w)+'x'+Math.round(q.h));
-    else if(q.s<t.s&&!inside)out.push(tag+' @'+x+','+y+': KANT "'+t.t+'" over panelkant '+Math.round(q.w)+'x'+Math.round(q.h))}}
-  out.push("DBG n="+window.__TX.length);return out},tag);for(const s of r){if(s.startsWith('DBG')){console.log(tag,s);continue}const k=s.replace(/^.*?: /,'').replace(/[\d\s,.]+/g,'#').replace(/panel.*$/,'');if(!found.has(k))found.set(k,s)}};
+    if(q.s>t.s&&!(inside&&false))out.push(tag+zt+' @'+x+','+y+': SKJULT "'+t.t+'" under panel '+Math.round(q.w)+'x'+Math.round(q.h));
+    else if(q.s<t.s&&!inside)out.push(tag+zt+' @'+x+','+y+': KANT "'+t.t+'" over panelkant '+Math.round(q.w)+'x'+Math.round(q.h))}}}
+  W.setUZ(1);out.push("DBG n="+window.__TX.length);return out},[tag,ZOOMS]);for(const s of r){if(s.startsWith('DBG')){console.log(tag,s);continue}const k=s.replace(/^.*?: /,'').replace(/[\d\s,.]+/g,'#').replace(/panel.*$/,'');if(!found.has(k))found.set(k,s)}};
 const st=(code,sec)=>p.evaluate(([code,sec])=>{const W=window.__smelt;(new Function('W',code))(W);for(let i=0;i<60*sec;i++){W.update(1/60);if(W.F.state==='ready'&&Math.random()<.02)W.startTap()}},[code,sec]);
 await p.evaluate(()=>{const W=window.__smelt;W.endIntro();W.S.moved=true});
 await scan('start '+VW);
@@ -55,5 +64,7 @@ await st("W.toEra(7);for(const u of W.UP)if(W.upOpen(u))W.S.lv[u.id]=Math.min(u.
 await st("W.toEra(8);W.build('pls');for(const u of W.UP)if(W.upOpen(u))W.S.lv[u.id]=Math.min(u.max,(W.S.lv[u.id]||0)+4);W.hire('moe',2);W.rebuildSolids();W.bakeFloor()",60);await scan('era8 '+VW);
 await st("W.toEra(9);for(const u of W.UP)if(W.upOpen(u))W.S.lv[u.id]=Math.min(u.max,(W.S.lv[u.id]||0)+4);W.hire('pls',2);W.rebuildSolids();W.bakeFloor()",60);await scan('era9 '+VW);
 await st("W.toEra(10);for(const u of W.UP)if(W.upOpen(u))W.S.lv[u.id]=Math.min(u.max,(W.S.lv[u.id]||0)+4);W.hire('ew',2);W.rebuildSolids();W.bakeFloor()",60);await scan('era10 '+VW);
+/* Phase 6: strip casting (era 11, the band under the works opens), maglev (12), Moon base (13), asteroid refinery (14, then the solar mirrors) */
+for(const e of [11,12,13,14])await st(`W.toEra(${e});for(const u of W.UP)if(W.upOpen(u))W.S.lv[u.id]=Math.min(u.max,(W.S.lv[u.id]||0)+4);W.rebuildSolids();W.bakeFloor()`,60),await scan('era'+e+' '+VW);
 console.log(VW,'errs',errs.slice(0,3));await p.close()}
 for(const v of found.values())console.log(v);console.log('unique',found.size);await b.close()})();

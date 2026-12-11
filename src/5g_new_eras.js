@@ -225,12 +225,14 @@ function neMoonC(){if(NE_MOONC)return NE_MOONC;const M=NEG.moon,W=Math.ceil((M.x
   q.strokeStyle='rgba(255,255,255,.75)';q.lineCap='round';for(let i=0;i<9;i++){q.lineWidth=3+r()*7;const y=E.y-E.r+r()*E.r*2,x=E.x-E.r+r()*E.r;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+40,y-14,x+60+r()*80,y+6);q.stroke()}
   const sh=q.createLinearGradient(E.x-E.r,0,E.x+E.r,0);sh.addColorStop(0,'rgba(2,6,16,0)');sh.addColorStop(.55,'rgba(2,6,16,.15)');sh.addColorStop(.8,'rgba(2,6,16,.78)');sh.addColorStop(1,'rgba(2,6,16,.92)');q.fillStyle=sh;q.fillRect(E.x-E.r,E.y-E.r,E.r*2,E.r*2);q.restore()}
  /* the surface below the curved horizon */
- q.beginPath();q.moveTo(M.x0,WHS);for(let x=M.x0;x<=M.x1;x+=20)q.lineTo(x,neHz(x)+Math.sin(x*.013)*4+Math.sin(x*.041)*2);q.lineTo(M.x1,WHS);q.closePath();
+ /* the right end curves down to the bottom like the Moon's limb (it ended in a straight vertical cut in open space at x 1560) */
+ const lmb=x=>x>M.x1-420?Math.pow((x-M.x1+420)/420,2.4)*(WHS-M.hy+120):0,hz=x=>neHz(x)+Math.sin(x*.013)*4+Math.sin(x*.041)*2+lmb(x);
+ q.beginPath();q.moveTo(M.x0,WHS);for(let x=M.x0;x<=M.x1;x+=20)q.lineTo(x,hz(x));q.lineTo(M.x1,WHS);q.closePath();
  const sg=q.createLinearGradient(0,M.hy,0,WHS);sg.addColorStop(0,'#c9ccd1');sg.addColorStop(.25,'#9ea3aa');sg.addColorStop(1,'#62676f');q.fillStyle=sg;q.fill();
  q.save();q.clip();for(let i=0;i<70;i++){const x=M.x0+r()*(M.x1-M.x0),y=M.hy+30+r()*(WHS-M.hy-30),k=(y-M.hy)/(WHS-M.hy),rx=8+r()*60*(.4+k),ry=rx*(.28+.25*k);
   q.fillStyle='rgba(40,44,52,.28)';q.beginPath();q.ellipse(x,y,rx,ry,0,0,TAU);q.fill();q.strokeStyle='rgba(235,238,242,.35)';q.lineWidth=1.5+rx*.05;q.beginPath();q.ellipse(x,y+ry*.15,rx,ry,0,PI*.05,PI*.95);q.stroke()}
  for(let i=0;i<900;i++){q.fillStyle=r()<.5?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';q.fillRect(M.x0+r()*(M.x1-M.x0),M.hy+r()*(WHS-M.hy),2,2)}q.restore();
- q.strokeStyle='rgba(255,255,255,.55)';q.lineWidth=2;q.beginPath();for(let x=M.x0;x<=M.x1;x+=20){const y=neHz(x)+Math.sin(x*.013)*4+Math.sin(x*.041)*2;x===M.x0?q.moveTo(x,y):q.lineTo(x,y)}q.stroke();
+ q.strokeStyle='rgba(255,255,255,.55)';q.lineWidth=2;q.beginPath();for(let x=M.x0;x<=M.x1;x+=20){const y=hz(x);x===M.x0?q.moveTo(x,y):q.lineTo(x,y)}q.stroke();
  return c}
 /* the iron-nickel asteroid, baked once: a lumpy body with metallic sheen, craters, and bright cut faces */
 const AS_K=.7;
@@ -261,7 +263,7 @@ function neDrawUnder(){if(!NE_ON||!bandOn())return;const g=ctx;
  for(const z of ZONES){if(!z.ne||!zoneShown(z)||!inView((z.x0+z.x1)/2,(z.y0+z.y1)/2,(z.x1-z.x0)/2+(z.y1-z.y0)/2))continue;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0;
   /* the same white glazed wall with a glowing inner line as every plot of the works above (5e futZoneBake) */
   if(!(typeof futZoneBake==='function'&&futZoneBake(g,z))){g.fillStyle=built?rgba(z.col,.07):'rgba(40,55,70,.05)';SK.rr(g,z.x0,z.y0,w,h,16);g.fill()}
-  const p=zonePlate(z),pw=plateW(p);SK.box(g,p.x,p.y,pw,p.h,p.col,null,10);g.font=`800 11px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#111';g.fillText(p.t,p.x+pw/2,p.y+p.h/2+.5)}
+  const p=zonePlate0(z),pw=plateW(p);SK.box(g,p.x,p.y,pw,p.h,p.col,null,10);g.font=`800 11px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#111';g.fillText(p.t,p.x+pw/2,p.y+p.h/2+.5)}
  /* Earth's edge: a glazed railing; below it the space area (or nothing until the spaceport stands) */
  if(inView(1400,NEG.edge,3200)){const ex0=max(VX0,WX0),ex1=min(VX1,WW);g.fillStyle='#d9e2e8';g.fillRect(ex0,WHMAX-24,ex1-ex0,24);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(ex0,WHMAX-24,ex1-ex0,2);
   g.fillStyle='#9fb0bb';g.fillRect(ex0,WHMAX-2,ex1-ex0,2);for(let x=ceil48(ex0);x<ex1;x+=96){g.fillStyle=NC_.teal;g.fillRect(x,WHMAX-21,6,2)}}

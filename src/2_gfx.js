@@ -397,7 +397,14 @@ const nextBuild=()=>{const b=BUILDS[S.ph]||null;return b&&b.after&&!b.after()?nu
 const zoneShown=z=>(z.rj&&!rjGone())||(z.mbu&&mbOn(z.mbu))||zoneBuilt(z)||(nextBuild()&&ZN[nextBuild().z]===z)||(z.id==='gjv'||z.id==='vv')&&nextBuild()&&nextBuild().id==='vv'||(z.id==='salg2'&&nextBuild()&&nextBuild().id==='stel');
 /* the goal banner floats over the top of the screen: a zone name under it slides down to just below it (PLB = banner in world units, set each frame) */
 let PLB=null;
-function zonePlate(z){const p=zonePlate0(z);if(PLB&&p.y<PLB.y&&PLB.y<z.y1-60&&p.x<PLB.x1&&p.x+plateW(p)>PLB.x0)p.y=PLB.y;return p}
+/* The plate (and its status chip) only slides where the strip below the banner is free: sliding onto a pad row covered the
+   'MELT SHOP · …' plate with pad labels and hid the labels of the pads under the chip. The floor bake always uses zonePlate0
+   (the banner position at bake time used to be baked into the floor); a slid plate is drawn live by drawStatus. */
+function zonePlate(z){const p=zonePlate0(z);if(PLB&&p.y<PLB.y&&p.y+p.h>PLB.y0&&PLB.y<z.y1-60&&p.x<PLB.x1&&p.x+plateW(p)>PLB.x0&&plateFree(p.x,PLB.y,plateW(p)+190,p.h))p.y=PLB.y;return p}
+function plateFree(x,y,w,h){const ov=(a,b,c,d)=>x<a+c&&a<x+w&&y-4<b+d&&b<y+h+4;
+ for(const d of PADS){if(!(padMaks(d)||vis(d)))continue;const row=d.kind==='up'||d.kind==='hire',s=d.kind==='build'?34:row?24:30;if(ov(d.x-(row?37:60),d.y-s-(row?64:36),row?74:120,s*2+(row?64:36)))return false}
+ for(const q of SW)if(q.on()&&ov(q.x-38,q.y-24,76,44))return false;
+ return!ov(GAUGE.x-60,GAUGE.y-22,120,48)}
 function zonePlate0(z){const nb=nextBuild(),built=zoneBuilt(z);let t=t_(z.n);if(z.id==='ovn')t=t_('STÅLVERK')+' · '+t_(E_().k);if(z.id==='rj')t=t_('RÅJERNSVERK')+' · '+t_(rjEra()?'EL-OVN':'MASOVN');
  if(z.rj&&rjClosed())return{t:t_(z.n)+' · '+t_('NEDLAGT'),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#6b7079'};
  if(z.mbu&&mbOn(z.mbu))return{t:t_('LAGT NED')+' · '+t_(z.n),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#8d96a3'};
@@ -488,7 +495,7 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
  if(WH>WHM&&!bandOn()){f.fillRect(OUTX,WHM-10,QX-OUTX,10);f.fillRect(OUTX-10,WHM-10,10,WH-WHM+10)}/* the L-shaped edge of the Phase 5 column (Phase 6: the band below is open) */
  if(FUT())futFloorTop(f);
  /* zone name plates */
- f.textBaseline='middle';for(const z of ZONES){if(!zoneShown(z))continue;const p=zonePlate(z),w=plateW(p,f);SK.box(f,p.x,p.y,w,p.h,p.col,null,10);f.font=`800 11px ${FONT}`;f.textAlign='center';f.fillStyle='#111';f.fillText(p.t,p.x+w/2,p.y+p.h/2+.5)}
+ f.textBaseline='middle';for(const z of ZONES){if(!zoneShown(z))continue;const p=zonePlate0(z),w=plateW(p,f);SK.box(f,p.x,p.y,w,p.h,p.col,null,10);f.font=`800 11px ${FONT}`;f.textAlign='center';f.fillStyle='#111';f.fillText(p.t,p.x+w/2,p.y+p.h/2+.5)}
 }
 
 /* Phase 5 floor: sleepers + rails of tracks A and B (vertical in the corridor, then east to the melt shop), buffer stops at the
