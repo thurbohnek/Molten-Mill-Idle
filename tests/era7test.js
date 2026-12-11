@@ -12,7 +12,7 @@ const stand=(W,d,s)=>{const P=W.P;W.G.padsArmed=true;d.lock=false;W.G.go=null;fo
 {const W=fresh();W.build('kai');W.build('h2');const r=W.PAD.rst_ld;ok(W.vis(r)&&!W.payable(r)&&!W.restartOK('ld'),'era 6 without the ESF: LD restart pad shown, locked');
  W.build('esf');ok(W.era()===6&&W.B_('esf'),'ESF built – still era 6 until the converter runs');
  ok(W.status('esf').t===W.t_('Venter på LD-konverteren'),'the ESF waits for the LD converter');
- ok(W.restartOK('ld')&&W.payable(r)&&W.cost(r)===W.MBU.ld.rc&&W.padName(r)===W.t_('Start igjen'),'Restart unlocked by the era that needs it (cost '+W.cost(r)+')');
+ ok(W.restartOK('ld')&&W.payable(r)&&W.cost(r)===W.dfl(W.MBU.ld.rc)&&W.padName(r)===W.t_('Start igjen'),'Restart unlocked by the era that needs it (cost '+W.cost(r)+')');
  const pg=W.phaseGoal();ok(pg&&/LD \(BOF\) converter/.test(pg.m),'the goal points to the restart: '+pg.m);
  maxAll(W);W.hire('dri',3);for(const st in W.HIRE)W.hire(st,W.HIRE[st].costs.length);{const W3=W;for(const u of['bess','sm','rj','eaf','uhp'])if(W3.mbOn(u))W3.demolish(u)}maxAll(W);ok(W.recommend().d===r,'with the plant built out (old plants torn down), the restart is the recommended buy');const plot=W.S.mb.ld.p;stand(W,r,12);
  ok(W.era()===7&&W.S.mb.ld.st==='run'&&W.ET()==='conv','standing on Restart starts era 7 – the LD converter runs again');
@@ -34,7 +34,7 @@ for(const[tag,lvs,want]of[['ESF power',{esfmw:0},/Bottleneck: furnace power/],['
 {const W=fresh();W.toEra(7);maxAll(W);W.setLv('elyz',0);run(W,180);const st=W.status('dri');ok(st&&st.lv===2&&st.t===W.t_('Flaskehals: elektrolyse')&&W.status('esf').t===W.t_('Venter på DRI'),'DRI short → the DRI plant shows electrolysis, the ESF waits for DRI')}
 /* demolished LD: Rebuild in the melt shop */
 {const W=fresh();W.build('kai');W.demolish('ld');ok(W.S.mb.ld.st==='gone','LD demolished');W.build('esf');const r=W.PAD.rst_ld;
- ok(W.vis(r)&&r.x===990&&r.y===1040&&W.padName(r)===W.t_('Bygg opp igjen')&&W.cost(r)===W.MBU.ld.rb,'Rebuild pad in the melt shop ('+W.cost(r)+')');stand(W,r,12);
+ ok(W.vis(r)&&r.x===990&&r.y===1040&&W.padName(r)===W.t_('Bygg opp igjen')&&W.cost(r)===W.dfl(W.MBU.ld.rb),'Rebuild pad in the melt shop ('+W.cost(r)+')');stand(W,r,12);
  ok(W.era()===7&&W.S.mb.ld.st==='run','Rebuild starts era 7');let ex=0;for(let i=0;i<30*60;i++){try{W.update(DT);if(i%30===0)W.draw()}catch(e){ex++}}ok(ex===0,'runs')}
 /* old save from era 5 migrates: nothing of Phase 4, and it can go on */
 {const W=fresh();W.build('kai');W.save();const raw=JSON.parse(H.store.get('molten.save6'));delete raw.dri;delete raw.drimix;delete raw.pgrade;H.store.set('molten.save6',JSON.stringify(raw));

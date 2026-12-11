@@ -14,7 +14,7 @@ const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;W.G.padsArmed=true;d.lock=false;W.
  const r=W.PAD.rst_dri;ok(W.vis(r)&&!W.payable(r),'the H₂ plant\'s Restart pad is shown, locked');
  stand(W,W.PAD.build,20);ok(W.B_('pls')&&W.era()===8,'plasma reactor built – still era 8, the hall runs on');
  ok(W.status('pls').t===W.t_('Klar – start elektrolysørene')&&['pmw','ptorch','fines','cond'].every(id=>W.vis(W.PAD['u_'+id])),'the reactor waits for hydrogen; its pads are open');
- ok(W.restartOK('dri')&&W.payable(r)&&W.cost(r)===W.MBU.dri.rc&&W.padName(r)===W.t_('Start igjen'),'the H₂ plant\'s Restart unlocks (cost '+W.cost(r)+')');
+ ok(W.restartOK('dri')&&W.payable(r)&&W.cost(r)===W.dfl(W.MBU.dri.rc)&&W.padName(r)===W.t_('Start igjen'),'the H₂ plant\'s Restart unlocks (cost '+W.cost(r)+')');
  const pg=W.phaseGoal();ok(pg&&/Hydrogen DRI plant/.test(pg.m),'the goal points to the restart: '+pg.m);ok(!W.nextBuild(),'the tank house waits for era 9');
  maxAll(W);for(const u of['bess','sm','rj','eaf','uhp','cs','ld','esf'])if(W.mbOn(u))W.demolish(u);maxAll(W);ok(W.recommend().d===r,'with the works built out, the restart is the recommended buy');
  const h0=W.S.heats;stand(W,r,12);
@@ -34,6 +34,6 @@ for(const[tag,lvs,zone,want]of[['ore fines',{fines:0},'pls','Flaskehals: malmst�
 {const W=fresh();W.toEra(9);maxAll(W);W.setLv('elyz',8);run(W,180);ok(W.status('pls').t===W.t_('Flaskehals: hydrogen'),'… and the reactor names hydrogen')}
 /* the H₂ plant torn down in era 8: rebuilt in place */
 {const W=fresh();W.toEra(8);W.demolish('dri');ok(W.S.mb.dri.st==='gone'&&!W.vis(W.PAD.rst_dri),'H₂ plant demolished');W.build('pls');const r=W.PAD.rst_dri;
- ok(W.vis(r)&&W.padName(r)===W.t_('Bygg opp igjen')&&W.cost(r)===W.MBU.dri.rb&&W.inZone(W.ZN.dri,r.x,r.y,26),'Rebuild pad in the H₂ plant\'s plot ('+W.cost(r)+')');stand(W,r,12);
+ ok(W.vis(r)&&W.padName(r)===W.t_('Bygg opp igjen')&&W.cost(r)===W.dfl(W.MBU.dri.rb)&&W.inZone(W.ZN.dri,r.x,r.y,26),'Rebuild pad in the H₂ plant\'s plot ('+W.cost(r)+')');stand(W,r,12);
  ok(W.era()===9&&W.S.mb.dri.st==='run','Rebuild starts era 9');let ex=0;for(let i=0;i<30*60;i++){try{W.update(DT);if(i%30===0)W.draw()}catch(e){ex++}}ok(ex===0&&W.rate('h2prod')>0,'runs, the electrolysers make H₂')}
 console.log(bad?'FAIL '+bad:'PASS');process.exitCode=bad?1:0;
