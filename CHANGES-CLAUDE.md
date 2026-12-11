@@ -7,6 +7,16 @@
 - **devBuild** (testkroken) setter byggeruta på plass før kjøpet (konfetti og tekst havnet på NaN).
 - Ingen balansetall er endret. Prober: alle eraer 0–14 med devMax i Playwright (874×402 og 390×844) uten sidefeil, lagre/laste i hver era og midt i sekvenser, nytt verk fra era 14, slutten (hopp over, fortsett, se igjen, nytt verk), vaskelaget, tilfeldig fuzzing med lagring/lasting.
 
+## 2026-12-11 – UI-gjennomgang av era 0–14 på mobil (gren `rev-down`, ikke pushet)
+
+- **Sonenavnskilt:** skiltene ble bakt inn i gulvet der målbanneret sto da gulvet ble bakt, så «MELT SHOP · …» havnet under oppgraderingsputene (også i era 7). Gulvet bakes nå alltid på riktig plass (`zonePlate0`); et skilt (og statusbrikken) glir bare ned under banneret når det er helt skjult og det er fri plass uten puter (`plateFree`), og tegnes da live i `drawStatus`. Ingen doble skilt og ingen skjulte putenavn under brikken lenger.
+- **Røde statusbrikker** blinker bare med ramme og prikk; fyllet er tett, så de ble ikke grå/utvaska på det lyse gulvet.
+- **Månen** slutter ikke lenger med en loddrett kant ute i rommet (x 1560): overflaten bøyer ned som en horisont (`neLmb`, også i trykk-forklaringen).
+- **Havet** under verket og i båndet har samme fargeforløp (synlig skjøt ved y 1560 er borte).
+- **Avslutningen (40 s):** kamerabildene for 2050–2100 ligger midt i sin eratekst (Månen ble vist under «Maglev freight»), ingen puter/priser/brikker i filmen, ikke svart tomrom under/til venstre for verket, og oppsummeringskortet får plass på 874×402 (knappene var kuttet, tittelen dekket).
+- **Lyssveipen 7 → 8** vises ikke igjen etter Nytt verk (`S.futRev` beholdes i `doPrestige`).
+- **Tester:** textcol6 dekker era 11–14, båndet, zoom (`TCZ=0.5,0.8,1.3`), viewporter (`TCVP=390x844,874x402`), `TCONLY` og sjekker sonenavnskilt mot puter; contractshot kjører også era 8/11/14 (`CTERAS`); solidshot6 har era 8–14 (`SOLONLY`, `OUT`). Skjermbilder: `/home/claude/fut_shots/rev_ui/`.
+
 ## 2026-12-11 – framtidslooken gjort ferdig for era 8–14 (gren `fut2-plant`, ikke pushet)
 
 - **Venstre tomter med nytt innhold** (5e): H₂-DRI (hvite pelletvogner, lukket rørtransportør, hvit elektrolysørhall, hvit sjaktovn og pipe), smelteelektrolyse (hvit likeretter og cellehall, hvit anodeportal), plasmareaktor (hvit silo, reaktor, kondensator) og kald elektrolyse (hvit tankhall med turkise bad, hvit høsteportal). Statiske haller ligger i hurtigbuffer (fSpr). De mørke glassrammene over hallene er fjernet.

@@ -1,4 +1,4 @@
-// Contracts in the browser (needs sh build.sh first): offer card, progress pill and reward card at 390x844 and 874x402, era 1 and 4.
+// Contracts in the browser (needs sh build.sh first): offer card, progress pill and reward card at 390x844 and 874x402, eras 1, 4, 8, 11 and 14.
 // Each must stay inside the screen, clear of the goal bar, the top chips, the status line and the order card, and not cover the
 // player or a pad near him (the camera shifts the player down under a centered card; on low wide screens the card goes beside
 // the goal bar). Accept / Decline / tap-to-close by real clicks; English texts; menu shows reputation. Screenshots in $OUT.
@@ -9,7 +9,9 @@ fs.writeFileSync(PG,'<!doctype html><html><head><meta charset="utf-8"><meta name
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)bad++};
 const inter=(a,b)=>a&&b&&a.x<b.x+b.w-1&&b.x<a.x+a.w-1&&a.y<b.y+b.h-1&&b.y<a.y+a.h-1;
 (async()=>{const b=await chromium.launch();
-for(const [w,h,era] of [[390,844,1],[874,402,1],[390,844,4],[874,402,4]]){
+/* eras 8–14 too (the light future floor and the band below the works); CTERAS=1,4 limits the run */
+const ERAS=(process.env.CTERAS||'1,4,8,11,14').split(',').map(Number);
+for(const [w,h,era] of ERAS.flatMap(e=>[[390,844,e],[874,402,e]])){
  const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+PG);await p.waitForTimeout(400);
  await p.evaluate(e=>{const W=window.__smelt;W.S.introSeen=1;W.endIntro();W.S.heats=99;W.S.money=1e14;W.S.st.slagT=999;W.toEra(e);
