@@ -1,5 +1,9 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-11 – støvkartet og zoomen holdes utenfor skylagringen
+- `src/6b_money.js`: `sk.cloud.skip` har nå `grime` og `uz` i tillegg til `own2x` og `bx`. Grunnen er at støv og slitasje (`molten.grime`, ca. 50 KB) ble sendt med skylagringen hver gang det ble lagret. Zoomen gjelder bare den ene telefonen.
+- Testet: `Studio.cloud.snapshot()` i nettleseren tar bare med `molten.save6` og kit-nøkkelen (1,4 KB i stedet for ca. 50 KB). savetest14, savestall, offlinetest og endingtest er grønne. Gitt videre fra Molten-chatten via Ørjan.
+
 ## 2026-12-10 – spill-chatten for Molten (v7.12.1, på `main` og `live`, «Games live» må kjøres)
 
 - **Kameraet etter et sveip:** å gå henter aldri kameraet tilbake. Bare et trykk på boblen med mannen i kanten gjør det. Dette fjerner `G.free&&G.pin`-regelen fra v7.11.3, slik Ørjan vil ha det («som i appen»). flingtest er oppdatert.
