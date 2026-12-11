@@ -44,7 +44,11 @@ function kitTick(dt){if(!KIT())return;KIT_T+=dt;if(KIT_T<2)return;KIT_T=0;
 const dsep=s=>NO_()?s.replace('.',','):s;
 const dec=v=>{let s=v>=100?floor(v)+'':v>=10?(floor(v*10)/10).toFixed(1):(floor(v*100)/100).toFixed(2);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return dsep(s)};
 const fmt=n=>{n=floor(+n||0);const a=Math.abs(n),sg=n<0?'−':'',no=NO_();
- if(a<1e4)return sg+(''+a).replace(/\B(?=(\d{3})+(?!\d))/g,no?' ':',');if(a<1e6)return sg+dec(a/1e3)+'k';if(a<1e9)return sg+dec(a/1e6)+(no?' mill':'M');if(a<1e12)return sg+dec(a/1e9)+(no?' mrd':'B');return sg+dec(a/1e12)+(no?' bill':'T')};
+ if(a<1e4)return sg+(''+a).replace(/\B(?=(\d{3})+(?!\d))/g,no?' ':',');if(a<1e6)return sg+dec(a/1e3)+'k';if(a<1e9)return sg+dec(a/1e6)+(no?' mill':'M');if(a<1e12)return sg+dec(a/1e9)+(no?' mrd':'B');
+ /* late eras and New Mill multipliers pass $1T: short-scale suffixes on (it used to stay on T: "$1000000T"), then e-notation */
+ if(!isFinite(a))return sg+'∞';const SU=no?[' bill',' brd',' trill',' trd',' kvadr',' kvd',' kvint',' kvintd']:['T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+ let i=max(0,floor(Math.log10(a)/3)-4),m=a/Math.pow(10,12+3*i);if(m>=1000){m/=1000;i++}else if(m<1&&i>0){m*=1000;i--}if(i<SU.length)return sg+dec(m)+SU[i];
+ const ex=floor(Math.log10(a));return sg+dsep((floor(a/Math.pow(10,ex)*100)/100).toFixed(2).replace(/0+$/,'').replace(/\.$/,''))+'e'+ex};
 /* money: "1 234 kr" (Norwegian) or "$1,234" (English); suf is a unit after it, e.g. '/min' or '/t' */
 const kr=(n,suf)=>{suf=suf||'';const s=fmt(n);if(NO_())return s+' kr'+suf;return s[0]==='−'?'−$'+s.slice(1)+suf:'$'+s+suf};
 const CUR=()=>NO_()?'kr':'$';

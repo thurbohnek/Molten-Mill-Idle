@@ -46,6 +46,8 @@ for(const[tag,lvs,zone,want,ids]of[['belt caster',{bspd:0},'strip','Flaskehals: 
 /* 6. the ending only after the last build */
 {const W=fresh();W.toEra(14);W.G.mode='play';maxAll(W);run(W,60);ok(!W.endDone()&&!W.END.on,'era 14 without the solar mirrors: no ending');W.build('smir');let w=0;while(!W.END.on&&w<90){run(W,1);w++}ok(W.END.on,'after the solar mirrors the ending starts ('+w+' s)');
  let ee=0;for(let i=0;i<42/DT;i++){try{W.update(DT);if(i%10===0)W.draw()}catch(e){ee++;if(ee<2)console.log(e.stack)}}ok(ee===0&&W.END.card,'the 40 s flight (works → strip line → spaceport → Moon → asteroid) and the card run without errors')}
+/* 7. late-game money past $1T gets its own suffixes (it used to read "$1000000T") */
+{const W=H.boot(),k=[[5.5e14,'$550T'],[1e15,'$1Qa'],[2.5e18,'$2.5Qi'],[1e21,'$1Sx'],[1.5e40,'$1.5e40'],[Infinity,'$∞']].filter(([v,s])=>W.kr(v)!==s);ok(!k.length,'money format past $1T: '+(k.length?k.map(([v,s])=>v+' → '+W.kr(v)+' (want '+s+')').join(', '):'T, Qa, Qi, Sx … then e-notation'))}
 ok(ex===0,'drawing every era without errors');
 ok(H.errorsRef()===0,'no console errors');
 console.log(bad?'FAIL '+bad:'PASS');process.exitCode=bad?1:0;
