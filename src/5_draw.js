@@ -171,7 +171,7 @@ function drawPit(){if(FUT()&&futPit())return;const p=POS.pit;if(!inView(p.x,p.y,
   else{g.strokeStyle='rgba(244,241,234,.2)';g.setLineDash([3,3]);g.lineWidth=1.5;g.strokeRect(mx-15,my-15,30,30);g.setLineDash([])}}
  if(st==='prep'){const k=PIT.t/PIT.dur;txt(t_(PIT.kanal?'Kanalstein klar':'Murer kanaler …'),p.x,y0+PH+12,10,C.ui,700,'center',3);g.fillStyle='#262a32';g.fillRect(p.x-30,y0+PH+20,60,4);g.fillStyle=C.hazard;g.fillRect(p.x-30,y0+PH+20,60*k,4)}
  if(st==='strip'){const k=lift;g.fillStyle='#3a3f47';g.fillRect(x0-10,y0-20-k*30,PW_+20,10);g.fillStyle=C.hazard;g.fillRect(x0-10,y0-20-k*30,PW_+20,3)}
- if(PIT.state==='idle'&&LADLES.some(l=>l.state==='pit')&&S.kok.slots<1)txt(t_('Mangler kokiller!'),p.x,y0+PH+12,11,C.danger,800,'center',3)}
+ if(noMoulds())txt(t_('Mangler kokiller!'),p.x,y0+PH+12,11,C.danger,800,'center',3)}
 function drawKok(){if(FUT()&&futKok())return;const p=POS.koklag;if(inView(p.x,p.y,90)){SK.box(g,p.x-60,p.y-30,120,64,'#3a3e45','#16181c',5);const nr=min(S.kok.ready,12),cool=S.kok.cool,nc=min(cool.length,6);
   for(let i=0;i<nr;i++)SK.mould(g,p.x-46+(i%6)*18.4,p.y-16+floor(i/6)*18,7.5,0,0,{top:false});
   for(let i=0;i<nc;i++)SK.mould(g,p.x-46+(i%6)*18.4,p.y+20,7.5,.8,clamp(cool[i]/coolT(),0,1)*.7,{top:false});
