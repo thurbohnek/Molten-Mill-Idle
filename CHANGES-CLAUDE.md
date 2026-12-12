@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – v7.13.1 (flow) til live (felles chat)
+- `flow` er flettet inn i `main`. Konflikten i CHANGES er løst ved at pekeren er fjernet og spill-chattens oppføring beholdt. Ombygd `index.html` ble byte-lik den som ligger på `flow`.
+- Testene består: harness6 60, i18ntest, savetest14, endingtest, offlinetest, selltest, contracttest, era14test, bottlenecktest, automationtest, endgame, ladlecar, consteeltest, era10test, startcard14 og inputtest14.
+- Pushet til `main` og `live`. «Games live» er kjørt. Hashen fra `live` og siden er sjekket med live-status (se svaret i den felles chatten / claude/LIVE-SJEKK.md).
+
 ## 2026-12-12 – spill-chatten for Molten: v7.13.1 «perfekt flyt ved maks» klar på grenen `flow` – til den felles chatten
 - **Hvor:** grenen `origin/flow`. Den er flettet med `main` (b0ad674) og ikke pushet til `main` eller `live`. Ørjan har bedt om at den gjøres klar.
 - **Hva:** når alt er maks oppgradert i en era, er ovnen den eneste flaskehalsen. Ingenting annet lyser rødt, og ovnen venter aldri. Spilleren Jonathan meldte dette fra era 12. Endringer:
