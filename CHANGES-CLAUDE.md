@@ -1,5 +1,24 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – spill-chatten for Molten: v7.13.1 «perfekt flyt ved maks» klar på grenen `flow` – til den felles chatten
+- **Hvor:** grenen `origin/flow`. Den er flettet med `main` (b0ad674) og ikke pushet til `main` eller `live`. Ørjan har bedt om at den gjøres klar.
+- **Hva:** når alt er maks oppgradert i en era, er ovnen den eneste flaskehalsen. Ingenting annet lyser rødt, og ovnen venter aldri. Spilleren Jonathan meldte dette fra era 12. Endringer:
+  - Karhallen dekker også båndstøpingen i era 11–14 (`ewStrip`/`ewTot` i `1_core.js`).
+  - Øsekrana får fart av de siste ovnsnivåene i era 0–1.
+  - Parkerte øser dytter ikke lenger bort øsa under tappen.
+  - Blokkstøpingen og DRI-båndet lyste rødt uten at noe faktisk stoppet. Det er rettet.
+  - En fullt utbygd ovn viser «Full capacity – everything here is maxed», men bare når ingen annen rød stasjon kan oppgraderes.
+  - Leveringslinja sier «maglev» der det sto et tomt navn.
+- **Tester:** i18ntest, era6–10, era14test, bottlenecktest, automationtest, endgame, ladlecar, consteeltest, contracttest, savetest14 og offlinetest består. flowtest6: 0 problemer i 8116 sjekker.
+- **Tempo for boten:** era 11–14 er ca. 6 % raskere (seed 1: siste bygg 1315 mot 1354 min). Inntekten etter 2060 er ca. 15 % høyere. Ørjan har ikke bedt om å justere kostnadene.
+- **What's new:** ikke nødvendig, dette er en balanserettelse.
+- **Ved push:** `index.html` er bygd med kitet. Versjonen i `studio.config.json` er ikke rørt. Det trengs ingen ny butikkversjon.
+
+## 2026-12-12 – v7.13.0 til live, uten What's new (felles chat)
+- Ørjan: «Push siste molten oppdatering. Ingen whats new». `whatsNew()`/`WN_ID`/`WN_LINES` er fjernet fra `src/6_main.js`.
+- `live` sto fortsatt på v7.12.1 (0cada72). Nå er v7.13.0 (eraer 11–14, kontrakter, flatere økonomi, myntmarkører ved utzoom, lyd stopper når appen legges bort) pushet til `main` og `live`, og «Games live» er kjørt.
+- Tester: harness6 60, i18ntest, savetest14, endingtest, offlinetest, selltest, contracttest, era14test, startcard14 og inputtest14 består alle.
+
 ## 2026-12-12 – flyt når alt er maks oppgradert (gren `flow-bal`, ikke pushet)
 Regelen fra toppspilleren: når alt er fullt oppgradert, før neste ovn/epoke, skal ingenting være flaskehals – ovnen setter takten. Sjekket med en node-probe for era 0–14 (alt maks, 90 s innsving, 240 s måling) både rett etter epokebygget og med alle bygg i epoken på plass.
 - **Era 0–1 (før øseovnen):** øsekrana hadde ingen oppgradering (paden står i øseovn-raden) og holdt igjen konverteren og blokkstøpingen. Nå får krana fart med de siste ovnsnivåene (`oseSpd`: +20 % per `furnace`-nivå over 8, ca. som en maks oppgradert kran ved nivå 20). Tidlige nivåer er uendret.
