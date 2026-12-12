@@ -91,6 +91,7 @@ function drawItem(it,x,y,sc){switch(it.k){
 
 
 /* ---------- drawing kit ported from the approved sketch (skisse_v5): every function takes the context first ---------- */
+let DIRT_ON=false;/* set by 5k once its dirt textures are ready */
 const SK=(()=>{const F=(w,s)=>`${w} ${s}px ${FONT}`;
 const HEAT=['#3f4248','#4a2e26','#7a2a12','#b8400e','#ff6a00','#ffb030','#ffe7a6'];
 /* heat colours from a 256-step table (built on first use) */
@@ -101,7 +102,7 @@ function rr(g,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveT
 function circ(g,x,y,r){g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU)}
 function ell(g,x,y,rx,ry,a){g.beginPath();g.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),a||0,0,TAU)}
 function shadow(g,x,y,rx,ry,a){g.fillStyle=`rgba(0,0,0,${a==null?.3:a})`;ell(g,x,y,rx,ry);g.fill()}
-function box(g,x,y,w,h,fill,edge,r){g.fillStyle=fill;rr(g,x,y,w,h,r==null?2:r);g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=1;rr(g,x+.5,y+.5,w-1,h-1,r==null?2:r);g.stroke()}}
+function box(g,x,y,w,h,fill,edge,r){g.fillStyle=fill;rr(g,x,y,w,h,r==null?2:r);g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=1;rr(g,x+.5,y+.5,w-1,h-1,r==null?2:r);g.stroke()}if(DIRT_ON&&g===ctx)dirtBox(g,x,y,w,h,r==null?2:r,fill)/* 5k: dirt on machines */}
 function txt(g,s,x,y,size,col,w,al){g.font=F(w||700,size);g.textAlign=al||'center';g.textBaseline='middle';g.fillStyle=col;g.fillText(s,x,y)}
 function line(g,x1,y1,x2,y2,col,w){g.strokeStyle=col;g.lineWidth=w||1;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
 function hazardBar(g,x,y,w,h){g.save();rr(g,x,y,w,h,2);g.clip();g.fillStyle='#15171c';g.fillRect(x,y,w,h);g.fillStyle='#f5c518';for(let s=-h;s<w+h;s+=10){g.beginPath();g.moveTo(x+s,y+h);g.lineTo(x+s+5,y+h);g.lineTo(x+s+5+h,y);g.lineTo(x+s+h,y);g.closePath();g.fill()}g.restore()}
