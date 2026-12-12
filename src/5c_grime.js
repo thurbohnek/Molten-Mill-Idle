@@ -75,7 +75,7 @@ function grimeBlit(cv2,s,alpha){if(GR.off||(GR.offTop&&cv2===GR.tp))return;const
 /* DIRT v2 (branch dirt): the blurred grain overlay is gone. The grid above stays as the invisible AMOUNT model (how much dust/wear
    is where, by kind); the look is drawn by 5j (floor decals & tracks), 5k (dirt on machines via SK.box) and 5l (process debris).
    Shared API for them: dirtAt(x,y), zoneDirtK(id), dirtSeed(), drand(key), CLEANCB. */
-function drawGrimeFloor(){grimeInit();dirtFloorDraw();drawPuddles();drawWet()}
+function drawGrimeFloor(){grimeInit();dirtFloorDraw();debrisDraw();/* 5l */drawPuddles();drawWet()}
 function drawGrimeTop(){dirtTopDraw()}
 function dirtAt(x,y){const c=gcell(x,y);if(c<0)return null;const d0=DU[0][c],d1=DU[1][c],d2=DU[2][c],d3=DU[3][c];return{d:[d0,d1,d2,d3],dt:min(1,d0+d1+d2+d3),w:WEAR[c],p:POL[c]}}
 function zoneDirtK(id){grimeInit();const L=GZ.find(L=>L.z.id===id);return L?zoneGrime(L):0}
