@@ -1,0 +1,82 @@
+12-12 09:41:45.880     0     0 I Command line: 8250.nr_uarts=1 clocksource=pit no_timer_check console=0 loop.max_part=7 ramoops.mem_address=0xff018000 ramoops.mem_size=0x10000 memmap=0x10000$0xff018000 printk.devkmsg=on bootconfig mac80211_hwsim.radios=0
+12-12 09:41:45.896     0     0 I         : Kernel command line: console=ttynull stack_depot_disable=on cgroup_disable=pressure bootconfig 8250.nr_uarts=1 clocksource=pit no_timer_check console=0 loop.max_part=7 ramoops.mem_address=0xff018000 ramoops.mem_size=0x10000 memmap=0x10000$0xff018000 printk.devkmsg=on bootconfig mac80211_hwsim.radios=0
+12-12 09:41:46.056     0     0 I printk  : console [ttyS0] enabled
+12-12 09:41:46.364     0     0 I printk  : console [ramoops-1] enabled
+12-12 09:41:46.985     0     0 I printk  : console [ttynull0] enabled
+12-12 09:41:48.147     0     0 I init    : Loading module /lib/modules/virtio_console.ko with args ''
+12-12 09:41:48.148     0     0 I init    : Loaded kernel module /lib/modules/virtio_console.ko
+12-12 09:41:51.538     0     0 I init    : starting service 'console'...
+12-12 09:41:51.560     0     0 I init    : ... started service 'console' has pid 141
+12-12 09:41:55.710     0     0 I init    : service 'console' requested start, but it is already running (flags: 2196)
+12-12 09:41:55.815   335   335 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-12 09:41:57.187   335   335 D nativeloader: InitDefaultPublicLibraries for_preload=0: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libclang_rt.hwasan-aarch64-android.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-12 09:42:21.735  1729  2459 W chromium: [1212/094221.735226:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-12 09:42:22.821   516   546 I ActivityManager: Start proc 2616:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-12 09:42:23.459  1725  2072 W earchbox:search: Verification of void org.chromium.net.impl.CronetUrlRequest.onSucceeded(long) took 106.289ms (131.72 bytecodes/s) (1608B approximate peak alloc)
+12-12 09:42:23.923  1725  2115 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-12 09:42:23.928   516   546 I ActivityManager: Start proc 2702:com.android.chrome/u0a149 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-12 09:42:26.885  3056  3056 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-12 09:42:29.060   516   546 I ActivityManager: Start proc 3357:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.grane.molten/org.chromium.content.app.SandboxedProcessService0:0}
+12-12 09:42:29.819  3357  3357 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-12 09:42:29.847  3137  3137 D Capacitor: Starting BridgeActivity
+12-12 09:42:29.854  3137  3137 D Capacitor: Registering plugin instance: CapacitorCookies
+12-12 09:42:29.855  3137  3137 D Capacitor: Registering plugin instance: WebView
+12-12 09:42:29.855  3137  3137 D Capacitor: Registering plugin instance: CapacitorHttp
+12-12 09:42:29.855  3137  3137 D Capacitor: Registering plugin instance: SystemBars
+12-12 09:42:29.856  3137  3137 D Capacitor: Registering plugin instance: AdMob
+12-12 09:42:29.857  3137  3137 D Capacitor: Registering plugin instance: App
+12-12 09:42:29.857  3137  3137 D Capacitor: Registering plugin instance: Filesystem
+12-12 09:42:29.863  3137  3137 D Capacitor: Registering plugin instance: AgeSignals
+12-12 09:42:29.864  3137  3137 D Capacitor: Registering plugin instance: AppReview
+12-12 09:42:29.864  3137  3137 D Capacitor: Registering plugin instance: Purchases
+12-12 09:42:29.874  3137  3137 W Capacitor: Unable to read file at path public/plugins
+12-12 09:42:29.884  3137  3137 D Capacitor: Loading app at https://localhost
+12-12 09:42:29.981  3137  3137 D Capacitor: App started
+12-12 09:42:29.985  3137  3137 D Capacitor/AppPlugin: Firing change: true
+12-12 09:42:29.985  3137  3137 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-12 09:42:29.985  3137  3137 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-12 09:42:29.985  3137  3137 D Capacitor: App resumed
+12-12 09:42:30.027  3137  3347 D Capacitor: Handling local request: https://localhost/
+12-12 09:42:30.076   516   546 I ActivityManager: Start proc 3474:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-12 09:42:30.610  3137  3137 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-12 09:42:30.612  3137  3137 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-12 09:42:30.613  3137  3137 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-12 09:42:30.614  3137  3137 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-12 09:42:30.616  3137  3137 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-12 09:42:30.617  3137  3137 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-12 09:42:30.618  3137  3137 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-12 09:42:30.618  3137  3137 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-12 09:42:30.855  3137  3137 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-12 09:42:30.856  3137  3137 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 133897347, pluginId: WebView, methodName: getServerBasePath
+12-12 09:42:30.856  3137  3137 V Capacitor: callback: 133897347, pluginId: WebView, methodName: getServerBasePath, methodData: {}
+12-12 09:42:30.955  3137  3137 I Capacitor/Console: File:  - Line 333 - Msg: {"path":"public"}
+12-12 09:42:30.963  3137  3137 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-12 09:42:30.964  3137  3137 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 133897348, pluginId: Filesystem, methodName: readdir
+12-12 09:42:30.964  3137  3137 V Capacitor: callback: 133897348, pluginId: Filesystem, methodName: readdir, methodData: {"path":"snapshots","directory":"DATA"}
+12-12 09:42:31.406  3137  3137 D Capacitor: Sending plugin error: {"save":false,"callbackId":"133897348","pluginId":"Filesystem","methodName":"readdir","success":false,"error":{"message":"'readdir' failed because file at '\/data\/user\/0\/app.grane.molten\/files\/snapshots\/' does not exist.","code":"OS-PLUG-FILE-0008"}}
+12-12 09:42:31.458  3474  3610 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-12 09:42:32.642  3137  3137 E Capacitor/Console: File:  - Line 330 - Msg: [object Object]
+12-12 09:42:32.668  3137  3137 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-12 09:42:32.668  3137  3137 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 133897349, pluginId: AgeSignals, methodName: isAvailable
+12-12 09:42:32.668  3137  3137 V Capacitor: callback: 133897349, pluginId: AgeSignals, methodName: isAvailable, methodData: {}
+12-12 09:42:33.745  3137  3137 I Capacitor/Console: File:  - Line 333 - Msg: {"available":true}
+12-12 09:42:33.746  3137  3137 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-12 09:42:33.746  3137  3137 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 133897350, pluginId: AgeSignals, methodName: getRegulatoryRequirements
+12-12 09:42:33.748  3137  3137 V Capacitor: callback: 133897350, pluginId: AgeSignals, methodName: getRegulatoryRequirements, methodData: {}
+12-12 09:42:33.765  3137  3137 E AgeSignals: io.capawesome.capacitorjs.plugins.agesignals.classes.CustomException: The Play Store app needs to be updated.
+12-12 09:42:33.765  3137  3137 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.classes.CustomExceptions.<clinit>(CustomExceptions.java:22)
+12-12 09:42:33.765  3137  3137 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals.mapException(AgeSignals.java:238)
+12-12 09:42:33.765  3137  3137 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals.lambda$getRegulatoryRequirements$3(AgeSignals.java:57)
+12-12 09:42:33.765  3137  3137 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals.$r8$lambda$etW3LBPLSGFDHlxpNAsAKbdN8O4(Unknown Source:0)
+12-12 09:42:33.765  3137  3137 E AgeSignals: 	at io.capawesome.capacitorjs.plugins.agesignals.AgeSignals$$ExternalSyntheticLambda5.onFailure(D8$$SyntheticClass:0)
+12-12 09:42:33.765  3137  3137 D Capacitor: Sending plugin error: {"save":false,"callbackId":"133897350","pluginId":"AgeSignals","methodName":"getRegulatoryRequirements","success":false,"error":{"message":"The Play Store app needs to be updated.","code":"PLAY_STORE_VERSION_OUTDATED"}}
+12-12 09:42:33.807  3137  3347 D Capacitor: Handling local request: https://localhost/favicon.ico
+12-12 09:42:33.812  3137  3137 E Capacitor/Console: File:  - Line 330 - Msg: [object Object]
+12-12 09:42:34.091  1403  3352 W .gms.persistent: Verification of void org.chromium.net.impl.CronetUploadDataStream.onReadSucceeded(boolean) took 119.742ms (1119.06 bytecodes/s) (4576B approximate peak alloc)
+12-12 09:42:34.317  3137  3346 D Capacitor: Handling local request: https://localhost/index.html
+12-12 09:42:41.746  3137  3137 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-12 09:42:41.747  3137  3137 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 133897351, pluginId: App, methodName: getInfo
+12-12 09:42:41.747  3137  3137 V Capacitor: callback: 133897351, pluginId: App, methodName: getInfo, methodData: {}
+12-12 09:42:41.803  3137  3137 I Capacitor/Console: File:  - Line 333 - Msg: {"name":"Molten Mill","id":"app.grane.molten","build":"12","version":"1.0.8"}
+12-12 09:42:58.586  3137  3137 E Capacitor/Console: File: https://localhost/ - Line 1621 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+12-12 09:43:00.618  4328  4813 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@3a713ea
