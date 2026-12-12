@@ -1,5 +1,9 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – ingen lyd når appen er lagt bort (main + live)
+- Samme feil som Ørjan fant i Crusher: lyden gikk videre når appen ble lagt bort. AudioContext settes nå på pause ved `visibilitychange` (skjult) og `pagehide`, og vekkes igjen når siden er synlig.
+- Testet i Playwright: running → suspended når skjult → running når synlig, ingen feil.
+
 ## 2026-12-12 – felles chat: `future` (v7.13.0) flettet inn i `main` (beta) + What's new-kort
 - `origin/future` er flettet inn i `main`, og konflikten i CHANGES er løst. Siden er bygget med kitet. **Den er ikke pushet til `live` ennå.** Den venter på test på telefonen (beta-kanalen).
 - **What's new** (`whatsNew()` i `src/6_main.js`): et kort med de tre linjene, som vises én gang per oppdatering (`S.wn = '7.13.0'`) for spillere som allerede har et verk. Nye spillere og Nytt verk/reset markerer det som sett uten å vise noe. Kortet venter hvis et annet kort eller reklame er oppe. Ved neste store oppdatering bytter dere `WN_ID` og `WN_LINES`.
