@@ -5788,14 +5788,14 @@ function* dfBakeG(cv,lod,ci,cj){const CW=DF.CW,CC=DF.CC,M=DF.M,s=lod,g=cv.getCon
  /* patchy: a seeded low-frequency field leaves clean stretches between dirty ones; the walls collect it anyway */
  const cells=[];for(let j=M-3;j<RW-M+3;j++)for(let i=M-3;i<RW-M+3;i++){const v=Q[j*RW+i];if((v&15)===0)continue;const I=i0+i,J=j0+j,x=cellX(I),y=cellY(J),qd=(v&15)/12,zo=dfZoneAt(x,y);
   let wall=null;if(zo){const z=zo.z,ds=[[x-z.x0,PI/2,-1,0],[z.x1-x,PI/2,1,0],[y-z.y0,0,0,-1],[z.y1-y,0,0,1]].sort((a,b)=>a[0]-b[0]);if(ds[0][0]<44)wall=ds}
-  const nz=dfNoise(x,y,150,7)*.75+dfNoise(x,y,47,8)*.25;let qe=qd*clamp(nz*1.6-.25,0,1.25);if(wall)qe=max(qe,qd*(1.15-wall[0][0]/90));if(qe>.02)cells.push([i,j,v,qe,wall,x,y,I,J])}
+  const nz=dfNoise(x,y,150,7)*.75+dfNoise(x,y,47,8)*.25;let qe=qd*clamp(nz*1.6-.25,0,1.25);if(wall)qe=max(qe,qd*(1.15-wall[0][0]/90)*(.35+.65*clamp(nz*1.3,0,1)));if(qe>.02)cells.push([i,j,v,qe,wall,x,y,I,J])}
  for(const[i,j,v,qe,wall,x,y,I,J]of cells){if(qe<.62)continue;const r=dfRng(I,J,83),col=dustCol(v);
   const k=dfPick(col[3],col[4],r());dfStamp(A.dust[k][floor(r()*10)],x+(r()-.5)*8,y+(r()-.5)*8,r()*TAU,.85+r()*.35,.85+r()*.35,min(.5,(qe-.55)*1.1))}
  for(const[i,j,v,qe,wall,x,y,I,J]of cells){if(++YC>8){YC=0;yield}const r=dfRng(I,J,89),col=dustCol(v);
   const cx=x+(r()-.5)*10,cy=y+(r()-.5)*10,n=1+floor(qe*3);
   for(let s=0;s<n;s++){const thr=.05+r()*.75,a=clamp((qe-thr)*2.4,0,1)*(.45+.35*r());const kk=dfPick(col[3],col[4],r()),vv=floor(r()*10),sz=(.2+r()*.36)*(.7+.5*qe);
    if(a<.02)continue;if(wall&&r()<.8){const W=wall[0],d=W[0];/* a drift along the wall, pushed into it, thicker in a corner */
-    const px=x+W[2]*d*.6+(W[2]?0:(r()-.5)*20),py=y+W[3]*d*.6+(W[3]?0:(r()-.5)*20),corner=wall[1][0]<44;dfStamp(A.dust[kk][vv],px,py,W[1]+(r()-.5)*.25,(1.5+r()*1.2)*sz*(corner?1.2:1),(.5+r()*.35)*sz*(corner?1.5:1),min(.9,a*1.2))}
+    const px=x+W[2]*d*.6+(W[2]?0:(r()-.5)*20),py=y+W[3]*d*.6+(W[3]?0:(r()-.5)*20),corner=wall[1][0]<44;dfStamp(A.dust[kk][vv],px,py,W[1]+(r()-.5)*.25,(1.5+r()*1.2)*sz*(corner?1.2:1),(.5+r()*.35)*sz*(corner?1.5:1),min(.72,a*1.05))}
    else dfStamp(A.dust[kk][vv],cx+(r()-.5)*20,cy+(r()-.5)*20,r()*TAU,sz,sz*(.7+r()*.3),a)}
   if(qe>.1){dfWorld();const m=floor(qe*9);for(let s=0;s<m;s++){const kk=dfPick(col[3],col[4],r()),c=DFC[kk],f=r()<.5?.6:1.3;g.fillStyle=`rgba(${clamp(c[0]*f,0,255)|0},${clamp(c[1]*f,0,255)|0},${clamp(c[2]*f,0,255)|0},${.35+r()*.4})`;const z=.7+r()*1.2;g.fillRect(x+(r()-.5)*26,y+(r()-.5)*26,z,z)}}}
  dfWorld();
