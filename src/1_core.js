@@ -641,10 +641,12 @@ const crop=h=>h?.04:.12;                    /* pipe crop on ingots; hot-top powd
 /* in the automated eras the mould handling is automated: faster, and the block operators speed it up a little more */
 const kcraneIv=()=>4.5/(1+.28*lv('kran2'))/(AUTO()?2.75+.2*opN('blokk'):1+.5*opN('blokk'));
 const coolT=()=>6;
+/* before the ladle furnace stands there is no crane upgrade (its pad is in that row): the old ladle crane is sized with the converter,
+   so a fully upgraded first furnace is not held back by it (only the last furnace levels speed it up, to about a fully upgraded crane) */
 /* (from the automated melt shop on the ladle furnace is a newer, stronger one) */
 const lfTime=()=>5/(1+(AUTO()?.25:.2)*lv('lft'));
 const qLF=()=>B_('lf')?1.08+.03*lv('lfq'):1;
-const oseSpd=()=>230*(1+.25*lv('osekran')),oseHt=()=>AUTO()?.35/(1+.1*lv('osekran')):.35;/* the automated shop's ladle crane also hoists faster per upgrade */
+const oseSpd=()=>230*(1+.25*lv('osekran'))*(B_('lf')?1:1+.2*max(0,lv('furnace')-8)),oseHt=()=>AUTO()?.35/(1+.1*lv('osekran')):.35;/* the automated shop's ladle crane also hoists faster per upgrade */
 const nStr=()=>1+lv('strands');
 /* the player at the caster desk pushes the casting speed: +15 % */
 const strandRate=()=>.6*Math.pow(1.11,lv('caster'))*(G.ctl==='caster'?1.15:1)*hssK();
@@ -719,6 +721,12 @@ const finesCap=()=>500+40*lv('fines');
 const waterK=l=>.7+.03*(l==null?lv('cond'):l);
 const nTankE=()=>8+lv('tanks');
 const ewRate=()=>nTankE()*1.625*(1+.05*lv('ewcur'))*opK5('ew')*(G.ctl==='ew'?1.1:1);
+/* era 11+: the strip line's plate robot takes plates off the cathodes before the harvest robots. The strip casting build adds its own
+   tank bay for that, built out with the tank house (tanks and current density, 1/3 → 1): fully upgraded, the tank house makes what
+   the strip line can cast on top of the induction furnace's full share, so the furnace is not starved by the strip line */
+const ewK=()=>nTankE()*(1+.05*lv('ewcur'))/((8+UPm.tanks.max)*(1+.05*UPm.ewcur.max));
+const ewStrip=()=>NE_ON&&B_('strip')?neRates.strip()*ewK():0;
+const ewTot=()=>ewRate()+ewStrip();
 const harvR=l=>8*(1+.4*(l==null?lv('harv'):l));
 const cathCap=()=>nTankE()*40;
 const plateFeed=()=>90;

@@ -607,7 +607,7 @@ function futPit(){const p=POS.pit;if(!inView(p.x,p.y,200))return true;const PW_=
   else{g.strokeStyle='rgba(110,125,140,.5)';g.setLineDash([3,3]);g.lineWidth=1.5;g.strokeRect(mx-15,my-15,30,30);g.setLineDash([])}}
  if(st==='prep'){const k=PIT.t/PIT.dur;txt(t_(PIT.kanal?'Kanalstein klar':'Murer kanaler …'),p.x,y0+PH+12,10,C.ui,700,'center',3);g.fillStyle='#262a32';g.fillRect(p.x-30,y0+PH+20,60,4);g.fillStyle=FPAL.c;g.fillRect(p.x-30,y0+PH+20,60*k,4)}
  if(st==='strip'){const k=lift;g.fillStyle='rgba(120,138,156,.7)';g.fillRect(x0-10,y0-21-k*30,PW_+20,12);g.fillStyle=FPAL.w;g.fillRect(x0-10,y0-20-k*30,PW_+20,10);FK.strip(g,x0-6,y0-15-k*30,x0+PW_+6,y0-15-k*30,FPAL.c,.9,1.4)}
- if(PIT.state==='idle'&&LADLES.some(l=>l.state==='pit')&&S.kok.slots<1)txt(t_('Mangler kokiller!'),p.x,y0+PH+12,11,C.danger,800,'center',3);return true}
+ if(noMoulds())txt(t_('Mangler kokiller!'),p.x,y0+PH+12,11,C.danger,800,'center',3);return true}
 /* the mould store and the hot-mould rack: white racks with a glass top strip */
 function futKok(){const p=POS.koklag;if(inView(p.x,p.y,90)){FK.mod(g,p.x-60,p.y-30,120,64,9,{seam:0,sha:.16});FK.glass(g,p.x-54,p.y-27,108,4,2);const nr=min(S.kok.ready,12),cool=S.kok.cool,nc=min(cool.length,6);
   for(let i=0;i<nr;i++)SK.mould(g,p.x-46+(i%6)*18.4,p.y-16+floor(i/6)*18,7.5,0,0,{top:false});

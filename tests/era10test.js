@@ -26,7 +26,7 @@ const stand=(W,d,s)=>{const P=W.P,x=d.x,y=d.y;W.G.padsArmed=true;d.lock=false;W.
 /* bottlenecks in era 10 */
 for(const[tag,lvs,zone,want]of[['tanks',{tanks:0,ewcur:0},'ew','Flaskehals: elektrolysekar'],['harvest robot',{harv:0},'ew','Flaskehals: høsterobot'],['plate wagons',{ltc:0,ltcn:0},'ovn','Flaskehals: platevogner']]){
  const W=fresh();W.toEra(10);maxAll(W);for(const k in lvs)W.setLv(k,lvs[k]);run(W,180);const st=W.status(zone);ok(st&&st.lv===2&&st.t===W.t_(want),tag+' held back → '+zone+' says "'+(st&&st.t)+'"')}
-{const W=fresh();W.toEra(10);maxAll(W);run(W,180);const st=W.status('ovn');ok(st.lv===2&&st.t===W.t_('Flaskehals: ovnen')&&W.urgentIds('ovn').indexOf('indmw')>=0,'fully upgraded: the induction furnace is the limit ("'+st.t+'")')}
+{const W=fresh();W.toEra(10);maxAll(W);run(W,180);const st=W.status0('ovn'),sc=W.status('ovn');ok(st.lv===2&&st.t===W.t_('Flaskehals: ovnen')&&W.urgentIds('ovn').indexOf('indmw')>=0&&sc.lv===0,'fully upgraded: the induction furnace is the limit ("'+st.t+'", shown calm: "'+sc.t+'")')}
 /* every Phase 5 plant can be torn down once it is laid down; the zones then free up */
 {const W=fresh();W.toEra(10);W.setLv('operator',1);for(const u of['esf','dri','moe','pls'])W.demolish(u);ok(['esf','dri','moe','pls'].every(u=>W.S.mb[u].st==='gone'),'ESF, H₂ plant, cell hall and reactor demolished');
  let ex=0;for(let i=0;i<30*150;i++){try{W.update(DT);if(i%30===0)W.draw()}catch(e){ex++;if(ex<2)console.log(e.stack)}}ok(ex===0&&W.S.heats>99,'the works run on ('+(W.S.heats-99)+' heats)')}

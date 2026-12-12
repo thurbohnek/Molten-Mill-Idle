@@ -1,14 +1,36 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
-## 2026-12-12 – TIL DEN FELLES CHATTEN: Molten v7.13.1 venter på grenen `flow`
-- Hent den med `git fetch origin flow`. Grenen er flettet med `main` (b0ad674). Den øverste oppføringen i `CHANGES-CLAUDE.md` **på `flow`** beskriver alt.
-- Innhold: perfekt flyt når alt er maks oppgradert. Ovnen er eneste grense i alle eraer, som Jonathan ba om fra era 12.
-- Rekkefølge: `flow` → `main` (beta) → test → `live` → «Games live». Det trengs ingen What's new.
+## 2026-12-12 – spill-chatten for Molten: v7.13.1 «perfekt flyt ved maks» klar på grenen `flow` – til den felles chatten
+- **Hvor:** grenen `origin/flow`. Den er flettet med `main` (b0ad674) og ikke pushet til `main` eller `live`. Ørjan har bedt om at den gjøres klar.
+- **Hva:** når alt er maks oppgradert i en era, er ovnen den eneste flaskehalsen. Ingenting annet lyser rødt, og ovnen venter aldri. Spilleren Jonathan meldte dette fra era 12. Endringer:
+  - Karhallen dekker også båndstøpingen i era 11–14 (`ewStrip`/`ewTot` i `1_core.js`).
+  - Øsekrana får fart av de siste ovnsnivåene i era 0–1.
+  - Parkerte øser dytter ikke lenger bort øsa under tappen.
+  - Blokkstøpingen og DRI-båndet lyste rødt uten at noe faktisk stoppet. Det er rettet.
+  - En fullt utbygd ovn viser «Full capacity – everything here is maxed», men bare når ingen annen rød stasjon kan oppgraderes.
+  - Leveringslinja sier «maglev» der det sto et tomt navn.
+- **Tester:** i18ntest, era6–10, era14test, bottlenecktest, automationtest, endgame, ladlecar, consteeltest, contracttest, savetest14 og offlinetest består. flowtest6: 0 problemer i 8116 sjekker.
+- **Tempo for boten:** era 11–14 er ca. 6 % raskere (seed 1: siste bygg 1315 mot 1354 min). Inntekten etter 2060 er ca. 15 % høyere. Ørjan har ikke bedt om å justere kostnadene.
+- **What's new:** ikke nødvendig, dette er en balanserettelse.
+- **Ved push:** `index.html` er bygd med kitet. Versjonen i `studio.config.json` er ikke rørt. Det trengs ingen ny butikkversjon.
 
 ## 2026-12-12 – v7.13.0 til live, uten What's new (felles chat)
 - Ørjan: «Push siste molten oppdatering. Ingen whats new». `whatsNew()`/`WN_ID`/`WN_LINES` er fjernet fra `src/6_main.js`.
 - `live` sto fortsatt på v7.12.1 (0cada72). Nå er v7.13.0 (eraer 11–14, kontrakter, flatere økonomi, myntmarkører ved utzoom, lyd stopper når appen legges bort) pushet til `main` og `live`, og «Games live» er kjørt.
 - Tester: harness6 60, i18ntest, savetest14, endingtest, offlinetest, selltest, contracttest, era14test, startcard14 og inputtest14 består alle.
+
+## 2026-12-12 – flyt når alt er maks oppgradert (gren `flow-bal`, ikke pushet)
+Regelen fra toppspilleren: når alt er fullt oppgradert, før neste ovn/epoke, skal ingenting være flaskehals – ovnen setter takten. Sjekket med en node-probe for era 0–14 (alt maks, 90 s innsving, 240 s måling) både rett etter epokebygget og med alle bygg i epoken på plass.
+- **Era 0–1 (før øseovnen):** øsekrana hadde ingen oppgradering (paden står i øseovn-raden) og holdt igjen konverteren og blokkstøpingen. Nå får krana fart med de siste ovnsnivåene (`oseSpd`: +20 % per `furnace`-nivå over 8, ca. som en maks oppgradert kran ved nivå 20). Tidlige nivåer er uendret.
+- **Parkerte øser:** en nyparkert øse dyttet bort øsa som allerede sto under tappen, så ovnen ventet et øyeblikk. Nå beholder øsa under tappen plassen (`updParked`).
+- **Blokkstøping:** «Flaskehals: blokkstøping» (og hastepadene) gjelder nå bare når en full øse venter mens gropa er opptatt, ikke mens krana er på vei med den (`pitBusy`). «Mangler kokiller!» vises bare når det heller ikke står klare kokiller på lager (`noMoulds`).
+- **Ovnen:** når øsa eller øsevogna kommer under 0,6 s etter at chargen er klar, står det «Tapping soon» i stedet for rødt.
+- **Era 6:** «DRI-bånd» er nå flaskehals bare når båndet faktisk går for fullt (`DRI.beltLim`), og «elektrolyse» slipper når DRI-binga er full. Før kom de feilaktig i ca. ett minutt etter start, fordi den målte DRI-andelen henger etter.
+- **Era 11–14:** båndstøpingens platerobot tar plater før induksjonsovnen. Nå får karhallen et eget kartrinn for båndstøpingen (`ewStrip`/`ewTot`). Det er like stort som båndlinjas kapasitet × utbyggingen av karhallen (1/3 → 1). Fullt oppgradert sulter derfor ikke ovnen lenger. Med få kar venter ovnen og karhallen flagges (før ventet båndlinja).
+- **Rolig status (7ab75d3):** «Full kapasitet» vises nå bare når ingen annen stasjon som fortsatt kan oppgraderes er rød, og ikke når støpebryteren står på Streng/Blokk. Ellers skjulte den ekte årsaker som for få overføringsvogner eller manglende kondensator. Det rettet era8test og era9test, som feilet på 7ab75d3.
+- **Probe etter endringen:** alle eraer er rene i likevekt. Bare ovnen selv er rød/rolig, og eraene 8–9 viser «fylles av anlegget». Unntaket er **era 2 rett etter LD-bygget**, før strengstøping og el-råjernsovn: der holder koksmasovnen og blokkstøpingen igjen. Det løses av byggene i samme epoke, og alt maks før de byggene er ikke oppnåelig økonomisk. Rett etter en hopp-start (testhjelperen `toEra`) viser era 6 og 7 et oppstartsforløp i 20–40 s mens H₂-lageret og råjernsbufferen fylles.
+- **Tempo (harness6 1400 min, bot):** botløpene uten SEED varierer ±40 min mellom like kjøringer, så tallene er fra SEED=1. Før: era 10 ved 982,6 min og siste bygg ved 1353,6. Etter: 965,4 og 1314,8. Uten SEED: 975,5/1347,5 → 975,1/1323,6. Fram til era 10 er forskjellen innenfor støyen. Eraene 11–14 tar 349 i stedet for 371 min (ca. −6 %), fordi ovnen ikke lenger sulter, og det gir ca. 15 % mer inntekt etter 2060. Forslag hvis tempoet skal tilbake: bygg etter `strip` (eroll, mag, lpad, moon, ast, smir) ×1,1 i kostnad. Ingenting er endret i kostnader, priser, DEF eller MKT.
+- **Tester:** i18ntest, era6/7/8/9/10/14test, bottlenecktest, automationtest, endgame, ladlecar, consteeltest og harness6 60 består. flowtest6 ga 792 tilstander, 8116 sjekker og 0 problemer (ca. 40 min). era10test og era14test er oppdatert: rå status er «Flaskehals: ovnen» og vises rolig, og med få kar venter ovnen, ikke båndlinja.
 
 ## 2026-12-12 – Android vc12: live-oppdateringer virker også i Molten
 - Android 1.0.8 (vc11) har kit 1.4.4 bygget inn. Der byttes en nedlastet side bare inn når `isPlaying` er false, og i Molten er det nesten aldri. Derfor fikk Android-telefonene aldri v7.13. iPhone fikk den (Jonathan).

@@ -34,7 +34,12 @@ for(const[tag,lvs,zone,want,ids]of[['belt caster',{bspd:0},'strip','Flaskehals: 
  ['lasers',{alas:0},'ast','Flaskehals: skjærelasere',['alas']],['tugs',{atug:0,lcad:0},'ast','Flaskehals: returslepere',['atug']]]){
  const W=fresh();W.toEra(14);maxAll(W);for(const k in lvs)W.setLv(k,lvs[k]);run(W,150);const st=W.status(zone);
  ok(st&&st.lv===2&&st.t===W.t_(want)&&ids.every(i=>W.urgentIds(zone).indexOf(i)>=0),tag+' held back → '+zone+' says "'+(st&&st.t)+'", urgent '+W.urgentIds(zone).join(','))}
-{const W=fresh();W.toEra(11);maxAll(W);W.setLv('tanks',0);W.setLv('ewcur',0);run(W,150);const st=W.status('strip');ok(st.lv===1&&st.t===W.t_('Venter på plater fra karhallen'),'few electrolysis tanks: the strip line waits for plates ("'+st.t+'")')}
+/* few tanks: the strip line's plate robot comes first, so the induction furnace waits for plates and the tank house is flagged */
+{const W=fresh();W.toEra(11);maxAll(W);W.setLv('tanks',0);W.setLv('ewcur',0);run(W,150);const st=W.status('strip'),e=W.status('ew'),o=W.status('ovn');
+ ok(st.lv===0&&e.lv===2&&e.t===W.t_('Flaskehals: elektrolysekar')&&o.lv===1&&W.urgentIds('ew').indexOf('tanks')>=0,'few electrolysis tanks: the strip line runs, the furnace waits ("'+o.t+'"), the tank house is flagged ("'+e.t+'")')}
+/* fully upgraded: the tank house also makes the strip line's share – the induction furnace is not starved (it is the limit) */
+{const W=fresh();W.toEra(11);maxAll(W);run(W,150);const o=W.status0('ovn'),e=W.status0('ew');
+ ok(o.t===W.t_('Flaskehals: ovnen')&&e.lv<2&&Math.abs(W.ewTot()-W.ewRate()-W.neRates.strip())<1e-6,'fully upgraded: the tank house covers the strip line, the furnace is the limit ("'+o.t+'", tanks "'+e.t+'")')}
 /* 4. upgrades: every new one has a pad on its control plot, and a subtitle */
 {const W=fresh();W.toEra(14);W.layoutPads();for(const id of['bspd','tund','coiler','gauge','magp','vac','lcad','mpow','mexc','mcell','mland','alas','amag','aind','atug']){const u=W.UPm[id],d=W.PAD['u_'+id];
   ok(W.upAvail(u)&&W.vis(d)&&W.inZone(W.ZN[u.st],d.x,d.y,26)&&reach(W,d.x,d.y)&&!W.blockedPt(d.x,d.y,4)&&W.upSub(u)&&!/undefined|NaN/.test(W.upSub(u)),'pad '+id+' on '+u.st+': '+W.padName(d)+' · '+W.upSub(u))}}
