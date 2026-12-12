@@ -1,5 +1,15 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+
+## 2026-12-12 – Dirt and wear v2 (branch `dirt`, not pushed)
+- Removed the blurred dust overlay. Dirt is now drawn as real marks in three layers, seeded per save (`S.dirtSeed`/`drand`):
+  - 5j floor: joints, cracks, patches, steel plates, traffic lanes, dust drifts, oil stains, wet floor and swirl marks after the sweeper.
+  - 5k machines: top dust, rust streaks, oil, chipped edges, soot and slag on furnaces, converters and the blast furnace; pipes, silos, belts.
+  - 5l debris: scrap, slag spatter/beads, lime/coal/ore spill, mill scale, cutting-torch marks, water rings; fed by real events.
+- Shared API in 5c: dirtAt, zoneDirtK, CLEANCB. Hook in SK.box (DIRT_ON/DIRT_W). Future eras (8+) stay nearly clean.
+- Tests: i18n, era10, era14, harness6 60, savetest14 and offlinetest pass; textcol6 has the same findings as the base.
+- Open: check single-frame spikes on a real phone.
+
 ## 2026-12-12 – spill-chatten for Molten: v7.13.1 «perfekt flyt ved maks» klar på grenen `flow` – til den felles chatten
 - **Hvor:** grenen `origin/flow`. Den er flettet med `main` (b0ad674) og ikke pushet til `main` eller `live`. Ørjan har bedt om at den gjøres klar.
 - **Hva:** når alt er maks oppgradert i en era, er ovnen den eneste flaskehalsen. Ingenting annet lyser rødt, og ovnen venter aldri. Spilleren Jonathan meldte dette fra era 12. Endringer:
