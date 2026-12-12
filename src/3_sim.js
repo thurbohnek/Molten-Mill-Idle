@@ -1035,7 +1035,12 @@ const swTxt=id=>id==='drimix'?t_('DRI-andel')+': '+Math.round(S.drimix*100)+' %'
 
 /* ---------- station status: every built station says what it is doing or waiting for ---------- */
 const NODEZ={gjv:'gjv',vv:'vv',tc:'tc',stel:'stel',nett:'nett',kob:'kob',rob:'rob'};
-function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>t_(SUPN[x]);if(z.ne)return neStatus(id);/* Phase 6: 5g_new_eras.js */
+/* a bottleneck in a station where every open upgrade and hire is already maxed is how the works is meant to run (the furnace
+   sets the pace) – show it as running at full capacity instead of a red warning, so a fully upgraded works reads as a calm flow */
+function zoneMaxed(id){for(const u of UP){if(u.st!==id||!upOpen(u))continue;const m=u.max||(u.costs?u.costs.length:0);if(lv(u.id)<m)return false}
+ const h=HIRE[id];if(h&&(!h.req||h.req())&&lv(h.id)<h.costs.length)return false;return true}
+function status(id){const s=status0(id);if(s&&s.lv===2&&zoneMaxed(id))return{lv:0,t:t_('Full kapasitet – alt her er maks oppgradert')};return s}
+function status0(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>t_(SUPN[x]);if(z.ne)return neStatus(id);/* Phase 6: 5g_new_eras.js */
  switch(id){
  case'skrap':{if(era()>=8)return{lv:0,t:t_('Hviler – stålet lages av malm')};const l=csLim();if(l==='band')return{lv:2,t:t_('Flaskehals: chargeringsbåndet')};if(l==='kran')return{lv:2,t:t_('Flaskehals: chargeringskranen')};if(l==='yard')return{lv:2,t:t_('Flaskehals: skraptilførsel')};
   if(F.starve>1.5)return{lv:2,t:t_('Flaskehals: skrap til ovnen')};if(S.chg>=chgCap()-1)return{lv:1,t:era()===0?t_('Skrapkassa er full (litt kjøleskrap)'):t_('Chargering full')};return{lv:0,t:tf(flow('skrap','ovn'))+' t/min'}}
