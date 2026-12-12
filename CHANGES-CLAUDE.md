@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – v7.13.0 til live, uten What's new (felles chat)
+- Ørjan: «Push siste molten oppdatering. Ingen whats new». `whatsNew()`/`WN_ID`/`WN_LINES` er fjernet fra `src/6_main.js`.
+- `live` sto fortsatt på v7.12.1 (0cada72). Nå er v7.13.0 (eraer 11–14, kontrakter, flatere økonomi, myntmarkører ved utzoom, lyd stopper når appen legges bort) pushet til `main` og `live`, og «Games live» er kjørt.
+- Tester: harness6 60, i18ntest, savetest14, endingtest, offlinetest, selltest, contracttest, era14test, startcard14 og inputtest14 består alle.
+
 ## 2026-12-12 – Android vc12: live-oppdateringer virker også i Molten
 - Android 1.0.8 (vc11) har kit 1.4.4 bygget inn. Der byttes en nedlastet side bare inn når `isPlaying` er false, og i Molten er det nesten aldri. Derfor fikk Android-telefonene aldri v7.13. iPhone fikk den (Jonathan).
 - **vc12 (1.0.8)**, run 48958600263, er bygget fra 117398f med kit 1.4.9 og purchases+ads. Den ble lastet opp til Lukket testing – Alpha 12.12 og sendt til gjennomgang. **Neste versionCode er 13.**
