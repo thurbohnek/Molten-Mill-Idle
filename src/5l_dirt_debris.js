@@ -10,8 +10,8 @@
    Each cluster owns a seeded list of decals (drand per save: every playthrough differs) ordered so piles grow outward; the level
    only says how many of them show. Decals are baked into 128 px world tiles (append-only while they grow, rebaked when swept),
    so a frame is a handful of drawImage calls. Saved as two base-36 chars per cluster (S.dbr). */
-const DB={TS:64,sites:[],cl:[],tiles:new Map(),sig:'',S:null,lastT:null,uT:0,svT:0,hot:[],prev:{},K:2,CAP:10*1048576,perf:{n:0,ms:0,max:0,bakes:0,bakeMs:0},off:false};
-const dbRng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const DBX={TS:64,sites:[],cl:[],tiles:new Map(),sig:'',S:null,lastT:null,uT:0,svT:0,hot:[],prev:{},K:2,CAP:10*1048576,perf:{n:0,ms:0,max:0,bakes:0,bakeMs:0},off:false};
+const dxRng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* ---------- decal recipes: [type, weight, size min, size max] ---------- */
 const DBR={
  scrap:{cf:.5,sp:1.3,L:[['bit',6,1.6,4.6],['turn',1.1,2,4],['rod',1.1,4,9],['plate',1,2.5,5],['wire',.7,5,11],['speck',1.2,4,9]],S:[['rust',3,5,14],['oil',1,4,9]],n:46,m:4},
@@ -33,10 +33,10 @@ function dbBlob(g,x,y,rx,ry,a,R,n,j){const c=Math.cos(a),s=Math.sin(a),P=[];for(
 function dbPoly(g,x,y,r,a,R,n,j){g.beginPath();for(let i=0;i<n;i++){const t=a+i/n*TAU+(R()-.5)*.6,k=r*(1-j+j*R());const X=x+Math.cos(t)*k,Y=y+Math.sin(t)*k;if(!i)g.moveTo(X,Y);else g.lineTo(X,Y)}g.closePath()}
 const dbPick=(a,R)=>a[floor(R()*a.length)%a.length];
 /* one decal: {t type, x,y, s size, a angle, v seed, p palette} */
-function dbDraw(g,d){const R=dbRng(d.v),x=d.x,y=d.y,s=d.s,a=d.a;
+function dbDraw(g,d){const R=dxRng(d.v),x=d.x,y=d.y,s=d.s,a=d.a;
  switch(d.t){
  case'bit':{/* a shredded scrap fragment: torn polygon, shadow, lit upper edge */const col=dbPick(DBP.scrap,R),n=4+floor(R()*3);
-  g.fillStyle='rgba(0,0,0,.38)';dbPoly(g,x+.7,y+.9,s,a,dbRng(d.v),n,.55);g.fill();g.fillStyle=col;dbPoly(g,x,y,s,a,dbRng(d.v),n,.55);g.fill();
+  g.fillStyle='rgba(0,0,0,.38)';dbPoly(g,x+.7,y+.9,s,a,dxRng(d.v),n,.55);g.fill();g.fillStyle=col;dbPoly(g,x,y,s,a,dxRng(d.v),n,.55);g.fill();
   g.strokeStyle='rgba(255,236,210,.22)';g.lineWidth=.45;g.beginPath();g.moveTo(x-s*.7,y-s*.2);g.lineTo(x+s*.2,y-s*.6);g.stroke();
   if(R()<.45){g.fillStyle='rgba(140,70,30,.45)';dbBlob(g,x+(R()-.5)*s,y+(R()-.5)*s,s*.35,s*.25,R()*PI,R,5,.4);g.fill()}break}
  case'turn':{/* machining turnings / swarf: a springy curl of bright steel */const col=dbPick(DBP.steel,R),n=3+floor(R()*3),r0=s*.35;
@@ -54,10 +54,10 @@ function dbDraw(g,d){const R=dbRng(d.v),x=d.x,y=d.y,s=d.s,a=d.a;
   g.fillStyle='rgba(0,0,0,.4)';g.fillRect(-w/2+.8,-h/2+1,w,h);g.fillStyle=R()<.5?'#5a5d63':'#6a4a38';g.fillRect(-w/2,-h/2,w,h);
   g.fillStyle='rgba(30,20,15,.6)';g.fillRect(w/2-.7,-h/2,.7,h);g.fillStyle='rgba(255,240,220,.16)';g.fillRect(-w/2,-h/2,w,.45);g.restore();break}
  case'grain':{/* a grain of coal / ore / lime: tiny facetted lump */const pal=DBP[d.p]||DBP.coal,col=dbPick(pal,R);
-  if(d.p!=='lime'){g.fillStyle='rgba(0,0,0,.35)';dbPoly(g,x+.4,y+.5,s,a,dbRng(d.v+1),4+floor(R()*2),.5);g.fill()}
-  g.fillStyle=col;dbPoly(g,x,y,s,a,dbRng(d.v+1),4+floor(R()*2),.5);g.fill();
+  if(d.p!=='lime'){g.fillStyle='rgba(0,0,0,.35)';dbPoly(g,x+.4,y+.5,s,a,dxRng(d.v+1),4+floor(R()*2),.5);g.fill()}
+  g.fillStyle=col;dbPoly(g,x,y,s,a,dxRng(d.v+1),4+floor(R()*2),.5);g.fill();
   if(s>1){g.fillStyle=d.p==='coal'?'rgba(170,180,200,.35)':d.p==='lime'?'rgba(255,255,255,.5)':'rgba(255,200,170,.18)';g.fillRect(x-s*.4,y-s*.45,s*.4,s*.25)}break}
- case'coke':{/* coke: grey porous lump */g.fillStyle='rgba(0,0,0,.35)';dbPoly(g,x+.5,y+.6,s,a,dbRng(d.v),6,.4);g.fill();g.fillStyle=R()<.5?'#4b4a4a':'#5c5a57';dbPoly(g,x,y,s,a,dbRng(d.v),6,.4);g.fill();
+ case'coke':{/* coke: grey porous lump */g.fillStyle='rgba(0,0,0,.35)';dbPoly(g,x+.5,y+.6,s,a,dxRng(d.v),6,.4);g.fill();g.fillStyle=R()<.5?'#4b4a4a':'#5c5a57';dbPoly(g,x,y,s,a,dxRng(d.v),6,.4);g.fill();
   g.fillStyle='#262524';for(let k=0;k<3;k++){g.beginPath();g.arc(x+(R()-.5)*s,y+(R()-.5)*s,.25+R()*.3,0,TAU);g.fill()}break}
  case'pellet':{/* an iron-ore pellet: a round ball, lit from the top left */const red=d.p!=='dri',col=red?(R()<.5?'#8a4a3a':'#7a4232'):(R()<.5?'#5d5f63':'#4e5054');
   g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x+.6,y+.8,s,s*.85,0,0,TAU);g.fill();g.fillStyle=col;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
@@ -73,11 +73,11 @@ function dbDraw(g,d){const R=dbRng(d.v),x=d.x,y=d.y,s=d.s,a=d.a;
   g.fillStyle=col;for(let k=0;k<n;k++){const t=a+(R()-.5)*2.4,l=s*(1.2+R()*1.8),w=s*(.18+R()*.2),c=Math.cos(t),sn=Math.sin(t);
    g.beginPath();g.moveTo(x-sn*w,y+c*w);g.lineTo(x+c*l,y+sn*l);g.lineTo(x+sn*w,y-c*w);g.closePath();g.fill();g.beginPath();g.arc(x+c*(l+s*.3),y+sn*(l+s*.3),s*(.1+R()*.15),0,TAU);g.fill()}
   dbBlob(g,x,y,s*.75,s*.6,a,R,7,.35);g.fill();g.strokeStyle='rgba(190,200,215,.28)';g.lineWidth=.35;g.beginPath();g.arc(x,y,s*.5,PI*1.1,PI*1.6);g.stroke();break}
- case'lump':{/* a slag lump: grey, vesicular (gas pores) */g.fillStyle='rgba(0,0,0,.4)';dbPoly(g,x+.8,y+1,s,a,dbRng(d.v),6,.45);g.fill();g.fillStyle=dbPick(DBP.slag,R);dbPoly(g,x,y,s,a,dbRng(d.v),6,.45);g.fill();
+ case'lump':{/* a slag lump: grey, vesicular (gas pores) */g.fillStyle='rgba(0,0,0,.4)';dbPoly(g,x+.8,y+1,s,a,dxRng(d.v),6,.45);g.fill();g.fillStyle=dbPick(DBP.slag,R);dbPoly(g,x,y,s,a,dxRng(d.v),6,.45);g.fill();
   g.fillStyle='rgba(30,28,26,.7)';for(let k=0;k<2+s;k++){g.beginPath();g.arc(x+(R()-.5)*s*1.1,y+(R()-.5)*s*1.1,.2+R()*.35,0,TAU);g.fill()}
   g.fillStyle='rgba(255,250,240,.14)';g.fillRect(x-s*.5,y-s*.55,s*.6,s*.25);break}
- case'skull':{/* a flat skull of frozen steel/slag (skimmed or spilled): irregular sheet with a rough rim */g.fillStyle='rgba(0,0,0,.35)';dbBlob(g,x+.8,y+1,s,s*.7,a,dbRng(d.v),9,.3);g.fill();
-  g.fillStyle='#3a3836';dbBlob(g,x,y,s,s*.7,a,dbRng(d.v),9,.3);g.fill();g.strokeStyle='rgba(120,115,110,.5)';g.lineWidth=.5;dbBlob(g,x,y,s*.8,s*.55,a,dbRng(d.v),9,.3);g.stroke();
+ case'skull':{/* a flat skull of frozen steel/slag (skimmed or spilled): irregular sheet with a rough rim */g.fillStyle='rgba(0,0,0,.35)';dbBlob(g,x+.8,y+1,s,s*.7,a,dxRng(d.v),9,.3);g.fill();
+  g.fillStyle='#3a3836';dbBlob(g,x,y,s,s*.7,a,dxRng(d.v),9,.3);g.fill();g.strokeStyle='rgba(120,115,110,.5)';g.lineWidth=.5;dbBlob(g,x,y,s*.8,s*.55,a,dxRng(d.v),9,.3);g.stroke();
   g.fillStyle='rgba(120,60,30,.35)';dbBlob(g,x+s*.2,y,s*.4,s*.25,a,R,6,.4);g.fill();break}
  case'flake':{/* mill scale: a thin angular blue-black flake with a bluish sheen on one edge */const c=Math.cos(a),sn=Math.sin(a),w=s*(.4+R()*.5),q=[[-s,-w*.5],[s*.3,-w],[s,w*.3],[-s*.2,w]].map(([u,v])=>[x+u*c-v*sn,y+u*sn+v*c]);
   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0]+.4,p[1]+.5):g.moveTo(p[0]+.4,p[1]+.5));g.fill();
@@ -96,8 +96,8 @@ function dbDraw(g,d){const R=dbRng(d.v),x=d.x,y=d.y,s=d.s,a=d.a;
  case'scorch':{/* a torch / spark scorch streak: elongated, darkest at the start */g.save();g.translate(x,y);g.rotate(a);const gr=g.createLinearGradient(-s,0,s,0);gr.addColorStop(0,'rgba(10,8,6,.45)');gr.addColorStop(.6,'rgba(50,30,18,.2)');gr.addColorStop(1,'rgba(80,50,25,0)');
   g.fillStyle=gr;dbBlob(g,0,0,s,s*.32,0,R,9,.25);g.fill();g.restore();break}
  case'crust':{/* a thin grey slag/lime crust worked into the floor */g.fillStyle=`rgba(150,146,138,${.1+R()*.08})`;dbBlob(g,x,y,s,s*(.5+R()*.4),a,R,10,.3);g.fill();g.strokeStyle='rgba(180,175,165,.14)';g.lineWidth=.5;dbBlob(g,x,y,s*.95,s*.55,a,R,10,.3);g.stroke();break}
- case'wring':{/* a dried water tide mark: pale mineral ring, darker damp inside */const ry=s*(.45+R()*.3);g.fillStyle='rgba(30,40,48,.12)';dbBlob(g,x,y,s*.9,ry*.9,a,dbRng(d.v),10,.15);g.fill();
-  g.strokeStyle=`rgba(215,220,212,${.22+R()*.14})`;g.lineWidth=.6+R()*.6;g.setLineDash([s*(.3+R()*.8),s*(.05+R()*.25),s*(.2+R()*.5),s*(.04+R()*.15)]);dbBlob(g,x,y,s,ry,a,dbRng(d.v),10,.15);g.stroke();g.setLineDash([]);g.strokeStyle='rgba(200,206,198,.1)';g.lineWidth=1.6;dbBlob(g,x+.4,y+.3,s*1.02,ry*1.02,a,dbRng(d.v),10,.15);g.stroke();if(R()<.6){g.lineWidth=.4;g.strokeStyle='rgba(215,220,212,.12)';dbBlob(g,x,y,s*.7,ry*.7,a,R,9,.2);g.stroke()}break}
+ case'wring':{/* a dried water tide mark: pale mineral ring, darker damp inside */const ry=s*(.45+R()*.3);g.fillStyle='rgba(30,40,48,.12)';dbBlob(g,x,y,s*.9,ry*.9,a,dxRng(d.v),10,.15);g.fill();
+  g.strokeStyle=`rgba(215,220,212,${.22+R()*.14})`;g.lineWidth=.6+R()*.6;g.setLineDash([s*(.3+R()*.8),s*(.05+R()*.25),s*(.2+R()*.5),s*(.04+R()*.15)]);dbBlob(g,x,y,s,ry,a,dxRng(d.v),10,.15);g.stroke();g.setLineDash([]);g.strokeStyle='rgba(200,206,198,.1)';g.lineWidth=1.6;dbBlob(g,x+.4,y+.3,s*1.02,ry*1.02,a,dxRng(d.v),10,.15);g.stroke();if(R()<.6){g.lineWidth=.4;g.strokeStyle='rgba(215,220,212,.12)';dbBlob(g,x,y,s*.7,ry*.7,a,R,9,.2);g.stroke()}break}
  case'rring':{/* rust ring left by a wet billet end / pipe / drum */g.strokeStyle=`rgba(${140+floor(R()*30)},${66+floor(R()*16)},30,${.28+R()*.14})`;g.lineWidth=.8+R();g.beginPath();const st=R()*TAU;g.ellipse(x,y,s*.6,s*.6*(.6+R()*.3),a,st,st+PI*(1.2+R()*.8));g.stroke();
   g.fillStyle='rgba(140,70,30,.08)';g.beginPath();g.ellipse(x,y,s*.55,s*.35,a,0,TAU);g.fill();break}
  case'wet':{g.fillStyle=`rgba(20,28,36,${.2+R()*.12})`;dbBlob(g,x,y,s,s*(.4+R()*.3),a,R,9,.3);g.fill();g.strokeStyle='rgba(140,170,190,.1)';g.lineWidth=.5;dbBlob(g,x,y,s*.95,s*.4,a,R,9,.3);g.stroke();break}
@@ -153,19 +153,19 @@ function dbSites(){const L=[],e=era(),fut=FUT(),Ec=E_();
 /* the lime belt's path (SM era: via the box rack; later straight up to the roof's 5th hole) */
 function e1Belt(){if(era()===1)return[[960,150],[548,150],[548,516]];const h=e5();return[[984,128],[h.x+4,h.y-4]]}
 /* the flow arrows (5h) are guidance: keep the loose debris off them */
-function dbOnFlow(x,y){const L=DB.flow;if(!L)return false;for(let i=0;i<L.length;i+=4){const ax=L[i],ay=L[i+1],bx=L[i+2],by=L[i+3],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,k=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);
+function dbOnFlow(x,y){const L=DBX.flow;if(!L)return false;for(let i=0;i<L.length;i+=4){const ax=L[i],ay=L[i+1],bx=L[i+2],by=L[i+3],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,k=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);
  if(hyp(ax+dx*k-x,ay+dy*k-y)<17)return true}return false}
 /* ---------- build clusters + their decals (seeded per save) ---------- */
-function dbBuild(){const keep=new Map();for(const c of DB.cl)keep.set(c.key,[c.L,c.P]);const same=DB.S0===S;DB.S0=S;DB.sites=dbSites();DB.cl=[];DB.tiles.clear();DB.flow=[];try{for(const f of FLOW.paths)for(let i=1;i<f.p.length;i++)DB.flow.push(f.p[i-1][0],f.p[i-1][1],f.p[i][0],f.p[i][1])}catch(_){}
- for(const s of DB.sites){const rc=DBR[s.kind];s.cls.forEach((c,i)=>{c.site=s;c.layer=0;c.key=s.id+'#'+i;c.L=0;c.P=0;c.nl=0;c.ns=0;
+function dbBuild(){const keep=new Map();for(const c of DBX.cl)keep.set(c.key,[c.L,c.P]);const same=DBX.S0===S;DBX.S0=S;DBX.sites=dbSites();DBX.cl=[];DBX.tiles.clear();DBX.flow=[];try{for(const f of FLOW.paths)for(let i=1;i<f.p.length;i++)DBX.flow.push(f.p[i-1][0],f.p[i-1][1],f.p[i][0],f.p[i][1])}catch(_){}
+ for(const s of DBX.sites){const rc=DBR[s.kind];s.cls.forEach((c,i)=>{c.site=s;c.layer=0;c.key=s.id+'#'+i;c.L=0;c.P=0;c.nl=0;c.ns=0;
   const area=c.rx*c.ry/(22*16),N=max(8,Math.round(rc.n*min(2.2,max(.5,area)))),M=max(1,Math.round(rc.m*min(2,max(.6,area))));c.N=N;c.M=M;c.dec=null;
   c.vw=.35+.65*drand(c.key+'w');/* this cluster's own degree: some spots stay tidy, some get filthy */
   const pad=12;c.bx0=c.x-c.rx*2-pad;c.bx1=c.x+c.rx*2+pad;c.by0=c.y-c.ry*2-pad;c.by1=c.y+c.ry*2+pad;
-  DB.cl.push(c);const T0=DB.TS;for(let ty=floor(c.by0/T0);ty<=floor(c.by1/T0);ty++)for(let tx=floor(c.bx0/T0);tx<=floor(c.bx1/T0);tx++){const k=c.layer+','+tx+','+ty;let t=DB.tiles.get(k);
-   if(!t){t={k,layer:c.layer,x0:tx*T0,y0:ty*T0,cv:null,K:0,cls:[],full:true,pend:new Set(),drawn:new Map(),seen:0};DB.tiles.set(k,t)}t.cls.push(c)}})}
- if(same)for(const c of DB.cl){const k=keep.get(c.key);if(k){c.L=k[0];c.P=k[1]}}/* a rebuild (new plant, new layout) keeps what lies on the floor */
+  DBX.cl.push(c);const T0=DBX.TS;for(let ty=floor(c.by0/T0);ty<=floor(c.by1/T0);ty++)for(let tx=floor(c.bx0/T0);tx<=floor(c.bx1/T0);tx++){const k=c.layer+','+tx+','+ty;let t=DBX.tiles.get(k);
+   if(!t){t={k,layer:c.layer,x0:tx*T0,y0:ty*T0,cv:null,K:0,cls:[],full:true,pend:new Set(),drawn:new Map(),seen:0};DBX.tiles.set(k,t)}t.cls.push(c)}})}
+ if(same)for(const c of DBX.cl){const k=keep.get(c.key);if(k){c.L=k[0];c.P=k[1]}}/* a rebuild (new plant, new layout) keeps what lies on the floor */
  else dbLoad()}
-function dbDecals(c){if(c.dec)return c.dec;const rc=DBR[c.site.kind],R=dbRng(floor(drand(c.key)*4294967296)),pal=rc.pal||(c.site.kind==='pellet'?(era()>=6?'ore':'ore'):'scrap');
+function dbDecals(c){if(c.dec)return c.dec;const rc=DBR[c.site.kind],R=dxRng(floor(drand(c.key)*4294967296)),pal=rc.pal||(c.site.kind==='pellet'?(era()>=6?'ore':'ore'):'scrap');
  const pick=list=>{let s=0;for(const q of list)s+=q[1];let u=R()*s;for(const q of list){u-=q[1];if(u<=0)return q}return list[0]};
  const cf=rc.cf==null?.6:rc.cf,sp=rc.sp||1.15,ang=c.ang||0,ca=Math.cos(ang),sa=Math.sin(ang);
  /* 2–4 sub-centres: where a lump fell and burst, where the belt drips most */
@@ -183,13 +183,13 @@ const dbEraK=()=>FUT()?.04:.4+.6*dirt();
 function dbDep(s,amt,x,y,R){if(!s||amt<=0)return;const k=amt*dbEraK()*(1-.18*lv('renh'));
  for(const c of s.cls){let w=c.w*c.vw;if(x!=null){const d=hyp(c.x-x,c.y-y);w*=Math.exp(-d/(R||60))}c.L=min(1,c.L+k*w*(.6+.8*Math.random()));c.P=min(1,c.P+k*w*(DBR[s.kind].ps||.22)*Math.random())}}
 function dbCounts(){const fut=FUT(),cap=fut?.08:1;
- for(const c of DB.cl){let on=false;try{on=c.site.on()}catch(_){}let nl=0,ns=0;
+ for(const c of DBX.cl){let on=false;try{on=c.site.on()}catch(_){}let nl=0,ns=0;
   if(on){const da=dirtAt(c.x,c.y),amb=da?da.dt*.45*c.vw:0,a=clamp(c.L+amb,0,1)*cap;nl=floor(c.N*Math.pow(a,.85));ns=floor(c.M*clamp(c.P+amb*.5,0,1)*cap+.15*(a>.3))}
   if(nl!==c.nl||ns!==c.ns){const grow=nl>=c.nl&&ns===c.ns;for(const t of dbTilesOf(c)){if(grow)t.pend.add(c);else t.full=true}c.nl=nl;c.ns=ns}}}
-function dbTilesOf(c){if(c.tl)return c.tl;const o=[],T0=DB.TS;for(let ty=floor(c.by0/T0);ty<=floor(c.by1/T0);ty++)for(let tx=floor(c.bx0/T0);tx<=floor(c.bx1/T0);tx++){const t=DB.tiles.get(c.layer+','+tx+','+ty);if(t)o.push(t)}return c.tl=o}
+function dbTilesOf(c){if(c.tl)return c.tl;const o=[],T0=DBX.TS;for(let ty=floor(c.by0/T0);ty<=floor(c.by1/T0);ty++)for(let tx=floor(c.bx0/T0);tx<=floor(c.bx1/T0);tx++){const t=DBX.tiles.get(c.layer+','+tx+','+ty);if(t)o.push(t)}return c.tl=o}
 /* ---------- events: watch the plant's state and drop debris where something happened ---------- */
-function dbTick(dt){const pv=DB.prev,by=id=>DB.sites.find(s=>s.id===id);
- for(const s of DB.sites){if(!s.r)continue;let a=0;try{a=s.on()?s.act():0}catch(_){}if(a>0)dbDep(s,s.r*a*dt)}
+function dbTick(dt){const pv=DBX.prev,by=id=>DBX.sites.find(s=>s.id===id);
+ for(const s of DBX.sites){if(!s.r)continue;let a=0;try{a=s.on()?s.act():0}catch(_){}if(a>0)dbDep(s,s.r*a*dt)}
  /* tap: spatter while the stream runs (most round the ladle), a burst when the tap hole opens; a few fresh beads glow */
  if(F.state==='tapping'&&F.L){const s=by('tap');dbDep(s,.05*dt,F.L.x,F.L.y,70);if(Math.random()<dt*14)dbHot(F.L.x,F.L.y,60);
   if(pv.fs!=='tapping')dbDep(s,.06,F.L.x,F.L.y,90)}
@@ -198,7 +198,7 @@ function dbTick(dt){const pv=DB.prev,by=id=>DB.sites.find(s=>s.id===id);
  if(F.ch&&pv.ch!==F.ch){dbDep(by('drop'),.05);dbDep(by('furn'),.02)}pv.ch=F.ch;
  if(pv.chg!=null&&S.chg>pv.chg+.01)dbDep(by('drop'),.006*min(20,S.chg-pv.chg));pv.chg=S.chg;
  /* scrap yards: each lift and drop from the magnet sheds bits */
- for(const s of DB.sites)if(s.yard){let t=0;try{t=yardT(s.yard)}catch(_){}const k='y'+s.id;if(pv[k]!=null&&Math.abs(t-pv[k])>.05)dbDep(s,.004*min(30,Math.abs(t-pv[k])));pv[k]=t}
+ for(const s of DBX.sites)if(s.yard){let t=0;try{t=yardT(s.yard)}catch(_){}const k='y'+s.id;if(pv[k]!=null&&Math.abs(t-pv[k])>.05)dbDep(s,.004*min(30,Math.abs(t-pv[k])));pv[k]=t}
  /* slag: pouring slag into the pot splashes, the truck tipping spills */
  if(pv.pot!=null){if(S.pot>pv.pot){dbDep(by('slagdoor'),.035*(S.pot-pv.pot));if(Math.random()<.5)dbHot(SLAGP.x,SLAGP.y,50)}else if(S.pot<pv.pot)dbDep(by('slagyard'),.05)}pv.pot=S.pot;
  /* teeming: beads round the moulds while pouring; stripping knocks off scale */
@@ -210,55 +210,55 @@ function dbTick(dt){const pv=DB.prev,by=id=>DB.sites.find(s=>s.id===id);
  /* blast furnace cast: iron and slag spatter along the runners */
  if(typeof RJ!=='undefined'&&RJ.tapping)dbDep(by('rjtap'),.02*dt)}
 /* fresh hot beads: glow orange, then cool (the baked decal shows the cold bead) */
-function dbHot(x,y,R){if(RM||DB.hot.length>60)return;const a=Math.random()*TAU,r=R*Math.sqrt(Math.random());DB.hot.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r*.8,t:T,s:.6+Math.random()*1.2})}
+function dbHot(x,y,R){if(RM||DBX.hot.length>60)return;const a=Math.random()*TAU,r=R*Math.sqrt(Math.random());DBX.hot.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r*.8,t:T,s:.6+Math.random()*1.2})}
 /* ---------- tiles ---------- */
 const dbExt=d=>d.t==='splash'?d.s*3.6:d.t==='rod'||d.t==='wire'?d.s*.6:d.t==='turn'?d.s*1.3:d.t==='speck'||d.t==='powder'?d.s*1.3:d.s*1.2+1;
 function dbBB(t,d){const r=dbExt(d)+1,b=t.bb;b[0]=min(b[0],d.x-r);b[1]=min(b[1],d.y-r);b[2]=max(b[2],d.x+r);b[3]=max(b[3],d.y+r)}
-function dbBake(t,full){const K=DB.K,W=Math.ceil(DB.TS*K);if(!t.cv||t.cv.width!==W){t.cv=t.cv||document.createElement('canvas');t.cv.width=t.cv.height=W;full=true}
+function dxBake(t,full){const K=DBX.K,W=Math.ceil(DBX.TS*K);if(!t.cv||t.cv.width!==W){t.cv=t.cv||document.createElement('canvas');t.cv.width=t.cv.height=W;full=true}
  const g=t.cv.getContext&&t.cv.getContext('2d');if(!g){t.full=false;t.pend.clear();return}t.K=K;g.setTransform(K,0,0,K,-t.x0*K,-t.y0*K);
- if(full){g.clearRect(t.x0,t.y0,DB.TS,DB.TS);t.drawn.clear();t.bb=[1e9,1e9,-1e9,-1e9];for(const c of t.cls){if(!c.nl&&!c.ns)continue;const D=dbDecals(c);for(let i=0;i<min(c.ns,D.s.length);i++){dbDraw(g,D.s[i]);dbBB(t,D.s[i])}}
+ if(full){g.clearRect(t.x0,t.y0,DBX.TS,DBX.TS);t.drawn.clear();t.bb=[1e9,1e9,-1e9,-1e9];for(const c of t.cls){if(!c.nl&&!c.ns)continue;const D=dbDecals(c);for(let i=0;i<min(c.ns,D.s.length);i++){dbDraw(g,D.s[i]);dbBB(t,D.s[i])}}
   for(const c of t.cls){if(!c.nl)continue;const D=dbDecals(c);for(let i=0;i<min(c.nl,D.l.length);i++){dbDraw(g,D.l[i]);dbBB(t,D.l[i])}t.drawn.set(c,c.nl)}t.full=false}
  else for(const c of t.pend){const D=dbDecals(c),n0=t.drawn.get(c)||0;for(let i=n0;i<min(c.nl,D.l.length);i++){dbDraw(g,D.l[i]);dbBB(t,D.l[i])}t.drawn.set(c,c.nl)}
  t.pend.clear();t.any=t.cls.some(c=>c.nl||c.ns);
  /* hand the tile to the GPU once as an ImageBitmap (a plain canvas would be uploaded again on every blit) */
  t.ver=(t.ver||0)+1;if(t.any&&typeof createImageBitmap==='function'){const v=t.ver;try{createImageBitmap(t.cv).then(bm=>{if(t.ver!==v||!t.cv){bm.close&&bm.close();return}if(t.bm&&t.bm.close)t.bm.close();t.bm=bm;t.bmv=v}).catch(()=>{})}catch(_){}}}
-function debrisDraw(){if(DB.off)return;const t0=performance.now();
- if(DB.S!==S||DB.sig!==dbSig()){DB.S=S;DB.sig=dbSig();DB.prev={};DB.hot.length=0;dbBuild();DB.perf.builds=(DB.perf.builds||0)+1}
- const dt=DB.lastT==null?0:clamp(T-DB.lastT,0,.5);DB.lastT=T;if(dt>0&&G.mode==='play')dbTick(dt);
- DB.uT-=dt;if(DB.uT<=0||DB.force){DB.uT=.3;DB.force=0;dbCounts()}
- DB.svT+=dt;if(DB.svT>3){DB.svT=0;dbSave()}
+function debrisDraw(){if(DBX.off)return;const t0=performance.now();
+ if(DBX.S!==S||DBX.sig!==dbSig()){DBX.S=S;DBX.sig=dbSig();DBX.prev={};DBX.hot.length=0;dbBuild();DBX.perf.builds=(DBX.perf.builds||0)+1}
+ const dt=DBX.lastT==null?0:clamp(T-DBX.lastT,0,.5);DBX.lastT=T;if(dt>0&&G.mode==='play')dbTick(dt);
+ DBX.uT-=dt;if(DBX.uT<=0||DBX.force){DBX.uT=.3;DBX.force=0;dbCounts()}
+ DBX.svT+=dt;if(DBX.svT>3){DBX.svT=0;dbSave()}
  /* bake resolution follows the zoom: sharp close up, light when the whole works is in view */
- const zd=zoom*dpr,want=[1,1.25,1.5,1.75,2,2.5,3].find(L=>L>=zd*.92)||3;if(want!==DB.K){DB.K=want;for(const t of DB.tiles.values())t.full=true}
+ const zd=zoom*dpr,want=[1,1.25,1.5,1.75,2,2.5,3].find(L=>L>=zd*.92)||3;if(want!==DBX.K){DBX.K=want;for(const t of DBX.tiles.values())t.full=true}
  /* baked at about the screen's own scale: blit without filtering (crisper, and much cheaper on a software renderer) */
- DB.sm=Math.abs(DB.K/max(.01,zd)-1)>.2;
+ DBX.sm=Math.abs(DBX.K/max(.01,zd)-1)>.2;
  /* zoomed far out the bits are below a pixel: leave the look to the floor layer (and save the many tile blits) */
- DB.bud=performance.now()+1.2;if(zd>=.62)dbLayer(0);
- /* memory: at most DB.CAP tile canvases; the ones seen longest ago give theirs back (rebaked from the seeds when needed) */
- if((DB.gcT=(DB.gcT||0)+dt)>2){DB.gcT=0;const L=[...DB.tiles.values()].filter(t=>t.cv);for(const t of L)if(T-t.seen>30)dbFree(t);
-  const M=L.filter(t=>t.cv).sort((a,b)=>a.seen-b.seen);let by=0;for(const t of M)by+=t.cv.width*t.cv.height*4;for(const t of M){if(by<=DB.CAP)break;if(t.seen>=T)continue;by-=t.cv.width*t.cv.height*4;dbFree(t)}}
+ DBX.bud=performance.now()+1.2;if(zd>=.62)dbLayer(0);
+ /* memory: at most DBX.CAP tile canvases; the ones seen longest ago give theirs back (rebaked from the seeds when needed) */
+ if((DBX.gcT=(DBX.gcT||0)+dt)>2){DBX.gcT=0;const L=[...DBX.tiles.values()].filter(t=>t.cv);for(const t of L)if(T-t.seen>30)dbFree(t);
+  const M=L.filter(t=>t.cv).sort((a,b)=>a.seen-b.seen);let by=0;for(const t of M)by+=t.cv.width*t.cv.height*4;for(const t of M){if(by<=DBX.CAP)break;if(t.seen>=T)continue;by-=t.cv.width*t.cv.height*4;dbFree(t)}}
  /* hot beads */
- if(DB.hot.length){for(let i=DB.hot.length-1;i>=0;i--){const h=DB.hot[i],a=(T-h.t)/7;if(a>=1||a<0){DB.hot.splice(i,1);continue}if(!inView(h.x,h.y,10))continue;
+ if(DBX.hot.length){for(let i=DBX.hot.length-1;i>=0;i--){const h=DBX.hot[i],a=(T-h.t)/7;if(a>=1||a<0){DBX.hot.splice(i,1);continue}if(!inView(h.x,h.y,10))continue;
   ctx.fillStyle=SK.heat(.95-a*.8);ctx.globalAlpha=1-a*a;ctx.beginPath();ctx.arc(h.x,h.y,h.s,0,TAU);ctx.fill();if(a<.4){ctx.globalAlpha=.25*(1-a/.4);ctx.beginPath();ctx.arc(h.x,h.y,h.s*3,0,TAU);ctx.fill()}}ctx.globalAlpha=1}
- const ms=performance.now()-t0;DB.perf.n++;DB.perf.ms+=ms;DB.perf.max=max(DB.perf.max,ms)}
+ const ms=performance.now()-t0;DBX.perf.n++;DBX.perf.ms+=ms;DBX.perf.max=max(DBX.perf.max,ms)}
 function dbFree(t){if(t.bm&&t.bm.close)t.bm.close();t.bm=null;t.cv=null;t.full=true;t.drawn.clear()}
-function dbLayer(ly){const TS=DB.TS,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=!!DB.sm;try{dbLayer2(ly,TS)}finally{ctx.imageSmoothingEnabled=sm}}
+function dbLayer(ly){const TS=DBX.TS,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=!!DBX.sm;try{dbLayer2(ly,TS)}finally{ctx.imageSmoothingEnabled=sm}}
 function dbLayer2(ly,TS){
- for(const t of DB.tiles.values()){if(t.layer!==ly||t.x0+TS<VX0||t.x0>VX1||t.y0+TS<VY0||t.y0>VY1)continue;
+ for(const t of DBX.tiles.values()){if(t.layer!==ly||t.x0+TS<VX0||t.x0>VX1||t.y0+TS<VY0||t.y0>VY1)continue;
   if(t.full||t.pend.size){if(!t.cv&&!t.cls.some(c=>c.nl||c.ns)){t.full=false;t.pend.clear();t.any=false;continue}
-   if(performance.now()<DB.bud||!t.cv){const b0=performance.now();dbBake(t,t.full);DB.perf.bakes++;DB.perf.bakeMs+=performance.now()-b0}}
+   if(performance.now()<DBX.bud||!t.cv){const b0=performance.now();dxBake(t,t.full);DBX.perf.bakes++;DBX.perf.bakeMs+=performance.now()-b0}}
   if(t.cv&&t.any){t.seen=T;const src=t.bm&&t.bmv===t.ver?t.bm:t.cv,b=t.bb,x0=max(t.x0,floor(b[0])),y0=max(t.y0,floor(b[1])),x1=min(t.x0+TS,Math.ceil(b[2])),y1=min(t.y0+TS,Math.ceil(b[3])),k=src.width/TS;
    /* only the part of the tile that has something on it */if(x1>x0&&y1>y0)try{ctx.drawImage(src,(x0-t.x0)*k,(y0-t.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)}catch(_){}}}}
 const dbSig=()=>{let s=era()+'|'+FLOW.key+'|'+E_().ch+'|'+(B_('strang')?nStr()+':'+CUTX():'')+'|'+(lv('kalk')>0)+(lv('kull')>0)+'|'+['vv','tc','stel','h2','esf'].map(k=>B_(k)?1:0).join('');try{s+='|'+SRC.filter(q=>q.yard).map(q=>q.id+q.x+','+q.y).join(';')}catch(_){}return s};
 /* ---------- the sweeper picks the loose debris up; burns and rings fade only partly ---------- */
-CLEANCB.push((x,y,R)=>{for(const c of DB.cl){if(hyp(c.x-x,c.y-y)>R+max(c.rx,c.ry))continue;c.L*=.06;c.P*=.8}DB.force=1});
+CLEANCB.push((x,y,R)=>{for(const c of DBX.cl){if(hyp(c.x-x,c.y-y)>R+max(c.rx,c.ry))continue;c.L*=.06;c.P*=.8}DBX.force=1});
 /* ---------- save: two base-36 digits per cluster (loose, stains) in S.dbr, rebuilt from the seed on load ---------- */
-function dbSave(){if(!S||!DB.cl.length)return;const o={};for(const c of DB.cl){const id=c.site.id;o[id]=(o[id]||'')+Math.round(c.L*35).toString(36)+Math.round(c.P*35).toString(36)}
+function dbSave(){if(!S||!DBX.cl.length)return;const o={};for(const c of DBX.cl){const id=c.site.id;o[id]=(o[id]||'')+Math.round(c.L*35).toString(36)+Math.round(c.P*35).toString(36)}
  S.dbr=Object.keys(o).map(k=>k+'='+o[k]).join(',')}
 function dbLoad(){const v=S&&S.dbr;if(typeof v!=='string')return;const m={};for(const p of v.split(',')){const i=p.indexOf('=');if(i>0)m[p.slice(0,i)]=p.slice(i+1)}
- for(const st of DB.sites){const q=m[st.id];if(!q)continue;st.cls.forEach((c,k)=>{if(q.length>=k*2+2){c.L=parseInt(q[k*2],36)/35||0;c.P=parseInt(q[k*2+1],36)/35||0}})}}
+ for(const st of DBX.sites){const q=m[st.id];if(!q)continue;st.cls.forEach((c,k)=>{if(q.length>=k*2+2){c.L=parseInt(q[k*2],36)/35||0;c.P=parseInt(q[k*2+1],36)/35||0}})}}
 /* test / debug helpers */
-window.__debris={DB,dbDep,dbCounts,draw:()=>debrisDraw(),tick:dt=>dbTick(dt),sig:()=>dbSig(),perf:()=>{const p=DB.perf,o={frames:p.n,avgMs:+(p.ms/max(1,p.n)).toFixed(3),maxMs:+p.max.toFixed(2),bakes:p.bakes,bakeMs:+p.bakeMs.toFixed(1),tiles:DB.tiles.size,canvases:[...DB.tiles.values()].filter(t=>t.cv).length,
-  mb:+([...DB.tiles.values()].reduce((a,t)=>a+(t.cv?t.cv.width*t.cv.height*4:0),0)/1048576).toFixed(2),clusters:DB.cl.length,builds:p.builds|0};p.builds=0;p.n=0;p.ms=0;p.max=0;p.bakes=0;p.bakeMs=0;return o},
+window.__debris={DBX,dbDep,dbCounts,draw:()=>debrisDraw(),tick:dt=>dbTick(dt),sig:()=>dbSig(),perf:()=>{const p=DBX.perf,o={frames:p.n,avgMs:+(p.ms/max(1,p.n)).toFixed(3),maxMs:+p.max.toFixed(2),bakes:p.bakes,bakeMs:+p.bakeMs.toFixed(1),tiles:DBX.tiles.size,canvases:[...DBX.tiles.values()].filter(t=>t.cv).length,
+  mb:+([...DBX.tiles.values()].reduce((a,t)=>a+(t.cv?t.cv.width*t.cv.height*4:0),0)/1048576).toFixed(2),clusters:DBX.cl.length,builds:p.builds|0};p.builds=0;p.n=0;p.ms=0;p.max=0;p.bakes=0;p.bakeMs=0;return o},
  /* run every site as if busy for sec seconds (events as an average rate) */
- sim:sec=>{for(let t=0;t<sec;t++)for(const s of DB.sites){let on=false;try{on=s.on()}catch(_){}if(!on)continue;dbDep(s,s.r||(s.tap?.004:s.pit?.003:s.cut?.004:s.rjtap?.003:s.pot?.002:s.yardSlag?.0015:.0025))}DB.force=1},
- sites:()=>DB.sites.map(s=>({id:s.id,kind:s.kind,n:s.cls.length,on:(()=>{try{return s.on()}catch(_){return'err'}})(),L:+(s.cls.reduce((a,c)=>a+c.L,0)/s.cls.length).toFixed(3),vis:s.cls.reduce((a,c)=>a+c.nl,0)}))};
+ sim:sec=>{for(let t=0;t<sec;t++)for(const s of DBX.sites){let on=false;try{on=s.on()}catch(_){}if(!on)continue;dbDep(s,s.r||(s.tap?.004:s.pit?.003:s.cut?.004:s.rjtap?.003:s.pot?.002:s.yardSlag?.0015:.0025))}DBX.force=1},
+ sites:()=>DBX.sites.map(s=>({id:s.id,kind:s.kind,n:s.cls.length,on:(()=>{try{return s.on()}catch(_){return'err'}})(),L:+(s.cls.reduce((a,c)=>a+c.L,0)/s.cls.length).toFixed(3),vis:s.cls.reduce((a,c)=>a+c.nl,0)}))};
