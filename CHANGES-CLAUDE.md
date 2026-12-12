@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-13 – v7.14.0 (dirt) til live (felles chat)
+- `dirt` er flettet inn i `main`. Konflikten i CHANGES er løst ved at pekeren er fjernet og spill-chattens oppføring beholdt. Ombygd `index.html` ble byte-lik den på `dirt`. Ingen What's new.
+- Testene består (30): harness6 60, i18n, savetest14, ending, offline, sell, contract, era6/7/8/9/10/14, bottleneck, automation, endgame, ladlecar, consteel, torp, eratest6, helpertest6, bottest6, mothball, future3, savestall, optest6, startcard14, inputtest14, info og padlock.
+- Ikke sjekket: hakking (enkeltbilder på 5 ms) på ekte telefon.
+
 
 ## 2026-12-12 – v7.14.0: Dirt and wear v2 (branch `dirt`, waiting for main/live)
 - Removed the blurred dust overlay. Dirt is now drawn as real marks in three layers, seeded per save (`S.dirtSeed`/`drand`):
