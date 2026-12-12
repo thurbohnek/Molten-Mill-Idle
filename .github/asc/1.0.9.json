@@ -1,0 +1,13 @@
+{
+  "build": "2612121325",
+  "whatsNew": {
+    "en-US": "• Big update – the works has more to discover\n• Contracts: play actively and earn extra\n• A more realistic economy\n• Game updates now reach you faster: tap Restart when an update is ready\n• Sound stops when you leave the app",
+    "no": "• Stor oppdatering – verket har mer å oppdage\n• Kontrakter: spill aktivt og tjen ekstra\n• En mer realistisk økonomi\n• Spilloppdateringer kommer raskere: trykk Restart når en oppdatering er klar\n• Lyden stopper når du forlater appen",
+    "de-DE": "• Großes Update – im Werk gibt es mehr zu entdecken\n• Aufträge: aktiv spielen und extra verdienen\n• Eine realistischere Wirtschaft\n• Spiel-Updates kommen schneller: tippe auf Restart, wenn ein Update bereit ist\n• Der Ton stoppt, wenn du die App verlässt",
+    "fr-FR": "• Grosse mise à jour – l'usine a plus à découvrir\n• Contrats : joue activement et gagne plus\n• Une économie plus réaliste\n• Les mises à jour arrivent plus vite : touche Restart quand une mise à jour est prête\n• Le son s'arrête quand tu quittes l'app",
+    "es-ES": "• Gran actualización: la planta tiene más por descubrir\n• Contratos: juega activamente y gana extra\n• Una economía más realista\n• Las actualizaciones llegan antes: toca Restart cuando haya una lista\n• El sonido se detiene al salir de la app",
+    "es-MX": "• Gran actualización: la planta tiene más por descubrir\n• Contratos: juega activamente y gana extra\n• Una economía más realista\n• Las actualizaciones llegan más rápido: toca Restart cuando haya una lista\n• El sonido se detiene al salir de la app",
+    "pt-BR": "• Grande atualização: a usina tem mais para descobrir\n• Contratos: jogue ativamente e ganhe extra\n• Uma economia mais realista\n• As atualizações chegam mais rápido: toque em Restart quando uma estiver pronta\n• O som para quando você sai do app"
+  },
+  "whatToTest": "Live updates are used right after start and an 'Update ready · Restart' bar appears. v7.13.0 (eras 11-14, contracts)."
+}
