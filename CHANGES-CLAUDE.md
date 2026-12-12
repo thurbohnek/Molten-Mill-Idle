@@ -1,5 +1,20 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – v7.13.2: alt flyter når alt er maks oppgradert (felles chat, Ørjans ønske)
+Ørjan: «når alt er oppgradert i en era så skal alt være likestilt. Ingenting skal vente på hverandre. Alt skal flyte på.»
+- **Takt i valselinjene** (`taktDur` i `3_sim.js`): en fullt oppgradert linje (gjv, vv, tc, stel, nett, kob, rob) arbeider nå i takt med det som kommer inn (`n.inR`, glidende t/s). Den går jevnt i stedet for å ta seg fram i rykk og så vente. Linja strekker aldri mer enn ×6 og bare mens køen er under halv kapasitet, så den holder aldri igjen linja oppstrøms. Før lå tc/stel/nett/kob 70–76 % av tiden på «Waiting for …», og gjv/vv lå på 30–50 %.
+- **Rytmen fra chargene er rolig status:** når stasjonen er maks oppgradert, vises venting som bare skyldes chargerytmen grønt (`CALM`/`status()`):
+  - «Venter på stål» blir «Ready for the next heat».
+  - «Venter på øsekranen» blir «The ladle crane is on its way».
+  - «Chargering full» og «Skrapkassa er full» blir «Ready – a full charge waits for the furnace».
+  - «Venter på torpedovogn» blir «The torpedo car is on its way».
+  - «Auto: tar overskuddet», «Overskudd støpes til masseljern» og «Valsebytte – sløyfa tar strengen» beholder teksten, men grønt.
+  - Ikke når støpebryteren holder ovnen til én linje.
+- **Prøvd og forkastet:** å strekke øseovnsbehandlingen til chargetakten. Det ga 20–25 % lavere inntekt fordi stålet kom for sent til strengstøpingen.
+- **Probe** (`toEra` + alt maks + alle bygg i eraen, 90 s innsving + 240 s): ingen gule eller røde statuser i era 0–14. Unntaket er stasjoner bygget for neste era, som esf i era 6, moe i 7, pls i 8 og ew i 9, og endl før UHP-ovnen.
+- **Inntekt per min ved maks** (300 s, før → etter): lik innenfor støyen, for eksempel era 5 7,13e6 → 7,33e6, era 10 1,86e7 → 1,89e7 og era 14 2,01e8 → 2,02e8. Era 2 veksler mellom 5,36e5 og 5,74e5 både før og etter (tilfeldighet).
+- **Tester (31):** alle består, blant annet harness6 60, i18ntest, savetest14, endingtest, offlinetest, selltest, contracttest, era6/7/8/9/10/14test, bottlenecktest, automationtest, endgame, ladlecar, consteeltest, torptest, eratest6, helpertest6, bottest6, mothballtest, future3test, savestall, longwalk, optest6, startcard14, inputtest14, infotest og padlock.
+
 ## 2026-12-12 – v7.13.1 (flow) til live (felles chat)
 - `flow` er flettet inn i `main`. Konflikten i CHANGES er løst ved at pekeren er fjernet og spill-chattens oppføring beholdt. Ombygd `index.html` ble byte-lik den som ligger på `flow`.
 - Testene består: harness6 60, i18ntest, savetest14, endingtest, offlinetest, selltest, contracttest, era14test, bottlenecktest, automationtest, endgame, ladlecar, consteeltest, era10test, startcard14 og inputtest14.
