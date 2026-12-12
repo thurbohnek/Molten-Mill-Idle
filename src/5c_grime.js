@@ -72,8 +72,17 @@ function ringSpots(){const o=[];for(const k of['tapPad','skip','rjsale','bil1','
  o.push([CLEANP.x,CLEANP.y]);try{for(const s of SRC)o.push([s.x,s.y])}catch(e){}return o}
 function grimeBlit(cv2,s,alpha){if(GR.off||(GR.offTop&&cv2===GR.tp))return;const sm=ctx.imageSmoothingEnabled;if(GR.nosm)ctx.imageSmoothingEnabled=false;const x0=max(VX0,WX0),x1=min(VX1,WW),y0=max(VY0,0),y1=min(VY1,WHMAX);if(x1<=x0||y1<=y0)return;
  const ga=ctx.globalAlpha;ctx.globalAlpha=alpha;try{ctx.drawImage(cv2,(x0-GX0)/s,y0/s,(x1-x0)/s,(y1-y0)/s,x0,y0,x1-x0,y1-y0)}catch(e){}ctx.globalAlpha=ga;ctx.imageSmoothingEnabled=sm}
-function drawGrimeFloor(){grimeInit();if(!GR.bg||GR.dirty&&T-GR.t>(SWEEP.on?1:2.5)){GR.t=T;grimePaint()}grimeBlit(GR.bg,GR.S,1);drawPuddles();drawWet()}
-function drawGrimeTop(){if(GR.tp)grimeBlit(GR.tp,GR.ST,1)}
+/* DIRT v2 (branch dirt): the blurred grain overlay is gone. The grid above stays as the invisible AMOUNT model (how much dust/wear
+   is where, by kind); the look is drawn by 5j (floor decals & tracks), 5k (dirt on machines via SK.box) and 5l (process debris).
+   Shared API for them: dirtAt(x,y), zoneDirtK(id), dirtSeed(), drand(key), CLEANCB. */
+function drawGrimeFloor(){grimeInit();dirtFloorDraw();debrisDraw();/* 5l */drawPuddles();drawWet()}
+function drawGrimeTop(){dirtTopDraw()}
+function dirtAt(x,y){const c=gcell(x,y);if(c<0)return null;const d0=DU[0][c],d1=DU[1][c],d2=DU[2][c],d3=DU[3][c];return{d:[d0,d1,d2,d3],dt:min(1,d0+d1+d2+d3),w:WEAR[c],p:POL[c]}}
+function zoneDirtK(id){grimeInit();const L=GZ.find(L=>L.z.id===id);return L?zoneGrime(L):0}
+function dirtSeed(){if(!S.dirtSeed)S.dirtSeed=1+floor(Math.random()*2147483646);return S.dirtSeed}
+/* deterministic per-save random in [0,1) for any key (string or number): stable across frames and reloads, different per save */
+function drand(k){let h=dirtSeed()^0x9e3779b9;const s=String(k);for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),0x01000193)}h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return (h>>>0)/4294967296}
+const CLEANCB=[];/* fn(x,y,R) called for every cleaned spot (sweeper) */
 /* ---------- puddles of cooling water: they spread while the water runs and dry up when the plant stops ---------- */
 const PUD=[[2990,700,70,()=>B_('tc')&&!!NODE.tc&&!!NODE.tc.cur],[3070,520,46,()=>B_('tc')],[1560,980,60,()=>B_('strang')&&CAST.flow>0],[1650,1040,40,()=>B_('strang')],
  [760,1060,54,()=>era()>=3&&era()<8],[2700,700,44,()=>B_('vv')&&!!NODE.vv.cur],[-1180,2300,60,()=>B_('ew')],[2560,1180,46,()=>AUTO()&&B_('vv')]].map(([x,y,r,on])=>({x,y,r,on,p:0}));
@@ -95,7 +104,7 @@ function startSweep(zs,paid){if(!zs.length)return false;SWEEP.q.push(...zs.filte
  S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(t_('Vaskelaget rydder: {0}',zs.map(z=>t_(z.n).toLowerCase()).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}
 function nextSweep(){const z=SWEEP.q.shift();if(!z){SWEEP.on=false;SWEEP.z=null;return}const p=sweepPath(z);let len=0;for(let i=1;i<p.length;i++)len+=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
  Object.assign(SWEEP,{on:true,z,path:p,i:1,x:p[0][0],y:p[0][1],a:0,fade:0,v:clamp(len/13,160,420)})}
-function cleanAt(x,y){const R=58;for(let yy=y-R;yy<=y+R;yy+=GC)for(let xx=x-R;xx<=x+R;xx+=GC){if(hyp(xx-x,yy-y)>R)continue;const c=gcell(xx,yy);if(c<0)continue;
+function cleanAt(x,y){const R=58;for(const f of CLEANCB)f(x,y,R);for(let yy=y-R;yy<=y+R;yy+=GC)for(let xx=x-R;xx<=x+R;xx+=GC){if(hyp(xx-x,yy-y)>R)continue;const c=gcell(xx,yy);if(c<0)continue;
  for(const D of DU)D[c]*=.04;WEAR[c]*=.45;POL[c]*=.7}GR.dirty=true}
 function sweepTick(dt){if(!SWEEP.on)return;const p=SWEEP.path;if(SWEEP.i>=p.length){SWEEP.fade-=dt*2;if(SWEEP.fade<=0)nextSweep();return}
  SWEEP.fade=min(1,SWEEP.fade+dt*2);const[tx,ty]=p[SWEEP.i],dx=tx-SWEEP.x,dy=ty-SWEEP.y,d=hyp(dx,dy),st=SWEEP.v*dt;
