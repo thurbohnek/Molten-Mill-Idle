@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – TIL DEN FELLES CHATTEN: Molten v7.13.1 venter på grenen `flow`
+- Hent den med `git fetch origin flow`. Grenen er flettet med `main` (b0ad674). Den øverste oppføringen i `CHANGES-CLAUDE.md` **på `flow`** beskriver alt.
+- Innhold: perfekt flyt når alt er maks oppgradert. Ovnen er eneste grense i alle eraer, som Jonathan ba om fra era 12.
+- Rekkefølge: `flow` → `main` (beta) → test → `live` → «Games live». Det trengs ingen What's new.
+
 ## 2026-12-12 – v7.13.0 til live, uten What's new (felles chat)
 - Ørjan: «Push siste molten oppdatering. Ingen whats new». `whatsNew()`/`WN_ID`/`WN_LINES` er fjernet fra `src/6_main.js`.
 - `live` sto fortsatt på v7.12.1 (0cada72). Nå er v7.13.0 (eraer 11–14, kontrakter, flatere økonomi, myntmarkører ved utzoom, lyd stopper når appen legges bort) pushet til `main` og `live`, og «Games live» er kjørt.
