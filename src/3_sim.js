@@ -802,11 +802,14 @@ function route(from,it){const nx=nextOf(from,it);
  return false}
 function send(from,to,it){const p=ROLL[from+'>'+to];NODE[to].inc++;rec('f:'+from+'>'+to,it.t);movers.push({it,p,to,d:0})}
 function moverPos(m){const p=m.p;let d=m.d;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=hyp(b[0]-a[0],b[1]-a[1]);if(d<=l||i===p.length-1){const t=l?clamp(d/l,0,1):1;return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)]}d-=l}return p[p.length-1]}
-function updFlow(dt){for(let i=movers.length-1;i>=0;i--){const m=movers[i];m.d+=dt*260;if(m.d>=m.p.len){movers.splice(i,1);const N=NODE[m.to];N.inc--;N.in.push(m.it)}}
+/* takt: a fully upgraded line works in step with what comes in – it runs steadily instead of rushing and then waiting.
+   Only while its queue is short, so it never holds the line upstream back; never slower than 6× its own speed. */
+function taktDur(id,n,base){if(!n.inR||!zoneMaxed(NODEZ[id]||id)||n.in.length+n.inc>=n.cap*.5)return base;return min(base*6,max(base,n.cur.t/(n.inR*1.06)))}
+function updFlow(dt){for(let i=movers.length-1;i>=0;i--){const m=movers[i];m.d+=dt*260;if(m.d>=m.p.len){movers.splice(i,1);const N=NODE[m.to];N.inc--;N.in.push(m.it);N.arr=(N.arr||0)+m.it.t}}
  for(const id in NODE){const n=NODE[id];if(!n.on())continue;
-  if(!n.cur&&n.in.length){n.cur=n.in.shift();n.p=0;n.fxd=0;n.dur=max(.05,n.cur.t/n.rate()*(id==='gjv'&&n.cur.hot?.8:1))}
+  if(!n.cur&&n.in.length){n.cur=n.in.shift();n.p=0;n.fxd=0;n.dur=taktDur(id,n,max(.05,n.cur.t/n.rate()*(id==='gjv'&&n.cur.hot?.8:1)))}
   if(n.cur){n.busy+=dt;if(n.p<1)n.p=min(1,n.p+dt/n.dur);if(n.p>=1){if(!n.fxd){n.fx(n.cur);n.fxd=1;rec('o:'+id,n.cur.t)}if(route(id,n.cur)){n.cur=null;n.fxd=0}else n.busy-=dt*.5}}}
- G.utT=(G.utT||0)+dt;if(G.utT>=2){for(const id in NODE){const n=NODE[id];n.util=n.util*.8+(n.busy/G.utT)*.2;n.busy=0}G.utT=0}}
+ G.utT=(G.utT||0)+dt;if(G.utT>=2){for(const id in NODE){const n=NODE[id];n.util=n.util*.8+(n.busy/G.utT)*.2;n.busy=0;n.inR=(n.inR==null?(n.arr||0)/G.utT:n.inR*.9+((n.arr||0)/G.utT)*.1);n.arr=0}G.utT=0}}
 
 
 /* ---------- Phase 3: the future downstream (arc-furnace eras on) ----------
@@ -1051,7 +1054,13 @@ function zoneMaxed(id){for(const u of UP){if(u.st!==id||!upOpen(u))continue;cons
 let redT=-1,redO=[];
 function redOpen(){if(redT===T)return redO;redT=T;redO=[];for(const z of ZONES){const s=status0(z.id);if(s&&s.lv===2&&!zoneMaxed(z.id))redO.push(z.id)}return redO}
 const castSwitched=id=>(id==='ovn'||id==='strang'||id==='blokk')&&B_('strang')&&S.cast!=='auto';
-function status(id){const s=status0(id);if(s&&s.lv===2&&zoneMaxed(id)&&!castSwitched(id)&&!redOpen().some(z=>z!==id))return{lv:0,t:t_('Full kapasitet – alt her er maks oppgradert')};return s}
+/* fully upgraded, the works flows: a station that is only waiting for the rhythm of the heats (a full scrap box ready, the
+   ladle furnace between heats, the pit taking the surplus) is in step, not held up – shown calm with what it is doing */
+const CALM={'Venter på stål':'Klar for neste charge','Venter på øsekranen':'Øsekrana kommer','Auto: tar overskuddet':0,'Chargering full':'Klar – full charge til ovnen',
+ 'Skrapkassa er full (litt kjøleskrap)':'Klar – full charge til ovnen','Venter på torpedovogn':'Torpedovogna kommer','Overskudd støpes til masseljern':0,'Valsebytte – sløyfa tar strengen':0};
+const calmKey=s=>{for(const k in CALM)if(s.t===t_(k))return k;return null};
+function status(id){const s=status0(id);if(s&&s.lv===2&&zoneMaxed(id)&&!castSwitched(id)&&!redOpen().some(z=>z!==id))return{lv:0,t:t_('Full kapasitet – alt her er maks oppgradert')};
+ if(s&&s.lv===1&&zoneMaxed(id)&&!castSwitched(id)){const k=calmKey(s);if(k!=null)return{lv:0,t:CALM[k]?t_(CALM[k]):s.t}}return s}
 function status0(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>t_(SUPN[x]);if(z.ne)return neStatus(id);/* Phase 6: 5g_new_eras.js */
  switch(id){
  case'skrap':{if(era()>=8)return{lv:0,t:t_('Hviler – stålet lages av malm')};const l=csLim();if(l==='band')return{lv:2,t:t_('Flaskehals: chargeringsbåndet')};if(l==='kran')return{lv:2,t:t_('Flaskehals: chargeringskranen')};if(l==='yard')return{lv:2,t:t_('Flaskehals: skraptilførsel')};
@@ -1097,7 +1106,7 @@ function status0(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=
   if(F.waitHM>1.5||ESF.hmShort>.5){if(l==='full'||RJ.stopT>1.5)return{lv:2,t:t_('Flaskehals: torpedovogner')};if(l==='dri')return{lv:1,t:t_('Venter på DRI')};return{lv:2,t:t_('Flaskehals: ovnseffekt (MW)')}}
   if(l==='full'&&RJ.stopT>2)return{lv:1,t:t_('Venter på torpedovogn')};return{lv:0,t:t_('{0} t/min råjern',tf(ESF.rate*60))}}
  default:{const n=NODE[NODEZ[id]];if(!n)return{lv:0,t:''};const q=n.in.length+(n.cur?1:0);
-  if(n.cur&&n.util>.9&&n.in.length>=n.cap*.5)return{lv:2,t:t_('Flaskehals')};if(q)return{lv:0,t:tf(rate('o:'+id))+' t/min'};
+  if(n.cur&&n.util>.9&&n.in.length>=n.cap*.5)return{lv:2,t:t_('Flaskehals')};if(q||n.inR>.05&&zoneMaxed(id))return{lv:0,t:tf(rate('o:'+id))+' t/min'};
   const need={gjv:'emner',vv:'emner',tc:'stenger',stel:'stenger',nett:'valstråd',kob:'armering',rob:'armering'}[id];
   const hand=!AUTO()&&((id==='gjv'&&!lv('varm')&&!lv('magkran'))||(id==='nett'&&!lv('ktrans'))||(id==='kob'&&!lv('rullkob')));
   if(id==='stel'&&S.mix==='arm')return{lv:1,t:t_('Valseprogram: Armering')};if(id==='tc'&&B_('stel')&&S.mix==='vals')return{lv:1,t:t_('Valseprogram: Valstråd')};if(id==='gjv'&&!S.tg.strang)return{lv:1,t:t_('Emner går til salg (meny)')};
