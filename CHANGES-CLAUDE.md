@@ -1,7 +1,7 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
 
-## 2026-12-12 – Dirt and wear v2 (branch `dirt`, waiting for main/live)
+## 2026-12-12 – v7.14.0: Dirt and wear v2 (branch `dirt`, waiting for main/live)
 - Removed the blurred dust overlay. Dirt is now drawn as real marks in three layers, seeded per save (`S.dirtSeed`/`drand`):
   - 5j floor: joints, cracks, patches, steel plates, traffic lanes, dust drifts, oil stains, wet floor and swirl marks after the sweeper.
   - 5k machines: top dust, rust streaks, oil, chipped edges, soot and slag on furnaces, converters and the blast furnace; pipes, silos, belts.
