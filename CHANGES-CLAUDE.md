@@ -36,7 +36,7 @@
 
 ## 2026-12-12 – v7.13.0 til live, uten What's new (felles chat)
 - Ørjan: «Push siste molten oppdatering. Ingen whats new». `whatsNew()`/`WN_ID`/`WN_LINES` er fjernet fra `src/6_main.js`.
-- `live` sto fortsatt på v7.12.1 (0cada72). Nå er v7.13.0 (eraer 11–14, kontrakter, flatere økonomi, myntmarkører ved utzoom, lyd stopper når appen legges bort) pushet til `main` og `live`, og «Games live» er kjørt.
+- RETTELSE 12.12 kl. 20.40: påstanden «`live` sto fortsatt på v7.12.1 (0cada72)» var feil. Den bygde på en lokal `origin/live` som ikke ble oppdatert. Ifølge Stable-historikken (c4987db, 11.12 23:55 UTC) var v7.13.0 med What's new live fra natt til 12.12, og Jonathan fikk den kl. 09:15 UTC. Pushen kl. 15.20 fjernet bare What's new-kortet.
 - Tester: harness6 60, i18ntest, savetest14, endingtest, offlinetest, selltest, contracttest, era14test, startcard14 og inputtest14 består alle.
 
 ## 2026-12-12 – flyt når alt er maks oppgradert (gren `flow-bal`, ikke pushet)
