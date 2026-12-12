@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-12 – Android vc12: live-oppdateringer virker også i Molten
+- Android 1.0.8 (vc11) har kit 1.4.4 bygget inn. Der byttes en nedlastet side bare inn når `isPlaying` er false, og i Molten er det nesten aldri. Derfor fikk Android-telefonene aldri v7.13. iPhone fikk den (Jonathan).
+- **vc12 (1.0.8)**, run 48958600263, er bygget fra 117398f med kit 1.4.9 og purchases+ads. Den ble lastet opp til Lukket testing – Alpha 12.12 og sendt til gjennomgang. **Neste versionCode er 13.**
+- Midlertidig løsning på gamle bygg: åpne menyen eller kartet og legg appen bort, så tas oppdateringen i bruk.
+
 ## 2026-12-12 – ingen lyd når appen er lagt bort (main + live)
 - Samme feil som Ørjan fant i Crusher: lyden gikk videre når appen ble lagt bort. AudioContext settes nå på pause ved `visibilitychange` (skjult) og `pagehide`, og vekkes igjen når siden er synlig.
 - Testet i Playwright: running → suspended når skjult → running når synlig, ingen feil.
