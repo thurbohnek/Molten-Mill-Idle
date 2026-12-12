@@ -1,5 +1,14 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+
+## 2026-12-12 – Pointer: Molten v7.14.0 (realistic dirt and wear) waits on branch `dirt`
+- Branch `dirt` @ c0cbd7b is based on main 4620748 (v7.13.2) and is ready to merge into main and then live. Ørjan has seen and approved it in the preview.
+- New: src/5j_dirt_floor.js, 5k_dirt_machine.js and 5l_dirt_debris.js (added in build.sh). Small hooks in 5c_grime.js, 2_gfx.js (box) and 5_draw.js (DIRT_W).
+- Tests pass: i18n, era10, era14, harness6 60, savetest14 and offlinetest. textcol6 gives the same findings as on main.
+- package.json is 7.14.0. studio.config.json is not touched.
+- Before release: check on a real phone that there are no stutters (single frames can be 5 ms when new floor parts are drawn).
+- What's new suggestion (short): "The works now gets dirty and worn – keep the sweeper busy."
+
 ## 2026-12-12 – v7.13.2: alt flyter når alt er maks oppgradert (felles chat, Ørjans ønske)
 Ørjan: «når alt er oppgradert i en era så skal alt være likestilt. Ingenting skal vente på hverandre. Alt skal flyte på.»
 - **Takt i valselinjene** (`taktDur` i `3_sim.js`): en fullt oppgradert linje (gjv, vv, tc, stel, nett, kob, rob) arbeider nå i takt med det som kommer inn (`n.inR`, glidende t/s). Den går jevnt i stedet for å ta seg fram i rykk og så vente. Linja strekker aldri mer enn ×6 og bare mens køen er under halv kapasitet, så den holder aldri igjen linja oppstrøms. Før lå tc/stel/nett/kob 70–76 % av tiden på «Waiting for …», og gjv/vv lå på 30–50 %.
