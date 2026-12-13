@@ -1,0 +1,43 @@
+# App Store ratings and written reviews for ALL Studio.grane apps (read only).
+# Average rating + count per app comes from the public iTunes lookup per country; written reviews from the App Store Connect API.
+name: App Store reviews
+
+on:
+  workflow_dispatch:
+
+jobs:
+  reviews:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask App Store Connect
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 - <<'PY'
+          import os,time,jwt,requests
+          tok=jwt.encode({'iss':os.environ['ISSUER_ID'],'iat':int(time.time()),'exp':int(time.time())+1100,'aud':'appstoreconnect-v1'},
+                         os.environ['KEY_P8'],algorithm='ES256',headers={'kid':os.environ['KEY_ID'],'typ':'JWT'})
+          H={'Authorization':'Bearer '+tok}
+          apps=requests.get('https://api.appstoreconnect.apple.com/v1/apps?limit=50&fields[apps]=name,bundleId',headers=H,timeout=60).json()['data']
+          CC=['us','de','fr','ca','cz','it','pl','at','dk','no','tr','nl','in','se','gb','au','es','be','ch','jp','tw','ro','ph','il']
+          for a in apps:
+            name=a['attributes']['name']; aid=a['id']
+            tot=0; s=0.0; per=[]
+            for c in CC:
+              try:
+                j=requests.get('https://itunes.apple.com/lookup',params={'id':aid,'country':c},timeout=20).json()
+                r=(j.get('results') or [{}])[0]; n=r.get('userRatingCountForCurrentVersion') or r.get('userRatingCount') or 0
+                if n: tot+=n; s+=n*(r.get('averageUserRating') or 0); per.append('%s %d×%.1f'%(c.upper(),n,r.get('averageUserRating') or 0))
+              except Exception as e: pass
+            rv=requests.get('https://api.appstoreconnect.apple.com/v1/apps/%s/customerReviews'%aid,headers=H,timeout=60,
+                            params={'limit':50,'sort':'-createdDate'})
+            if rv.status_code!=200: print('::warning::%s reviews HTTP %s %s'%(name,rv.status_code,rv.text[:150])); data=[]
+            else: data=rv.json().get('data',[])
+            print('::notice::%s – ratings: %s; written reviews: %d'%(name,('%d, avg %.2f (%s)'%(tot,s/tot,', '.join(per))) if tot else '0',len(data)))
+            for d in data:
+              t=d['attributes']
+              print('::notice::  %s %s★ %s [%s] %s: %s'%(name[:12],t.get('rating'),t.get('createdDate','')[:10],t.get('territory'),(t.get('title') or '')[:60],(t.get('body') or '').replace('\n',' ')[:400]))
+          PY
