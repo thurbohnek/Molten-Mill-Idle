@@ -8,8 +8,10 @@ function drawWorker(a,vest,helmet,cap){if(FUT()&&futWorker(a,vest,helmet,cap))re
  ctx.fillStyle='#262a33';rr(x-8,y-6+sw*.6,6,11,3);ctx.fill();rr(x+2,y-6-sw*.6,6,11,3);ctx.fill();
  ctx.fillStyle=mix(vest,'#000000',.25);rr(x-11,y-21-bob,22,19,8);ctx.fill();
  ctx.fillStyle=vest;rr(x-11,y-23-bob,22,18,8);ctx.fill();
- ctx.fillStyle='#dfe4ea';ctx.fillRect(x-11,y-15-bob,22,3);ctx.fillRect(x-4,y-23-bob,3,8);
+ if(a.boss){/* a boss: shirt collar and tie, no reflective band */ctx.fillStyle='#e9ecef';ctx.beginPath();ctx.moveTo(x-5,y-23-bob);ctx.lineTo(x,y-17-bob);ctx.lineTo(x+5,y-23-bob);ctx.fill();ctx.fillStyle='#b3362c';ctx.fillRect(x-1.2,y-20-bob,2.4,9)}
+ else{ctx.fillStyle='#dfe4ea';ctx.fillRect(x-11,y-15-bob,22,3);ctx.fillRect(x-4,y-23-bob,3,8)}
  ctx.fillStyle=vest;circ(x-12,y-14-bob+sw*.3,4);ctx.fill();circ(x+12,y-14-bob-sw*.3,4);ctx.fill();
+ if(a.boss){/* clipboard */const cy=y-15-bob-sw*.3;ctx.fillStyle='#7a5a36';rr(x+11,cy-6,9,12,1.5);ctx.fill();ctx.fillStyle='#f1efe8';ctx.fillRect(x+12.5,cy-4,6,8.5);ctx.fillStyle='#9aa1a8';ctx.fillRect(x+13.5,cy-2.5,4,1);ctx.fillRect(x+13.5,cy,4,1);ctx.fillRect(x+13.5,cy+2.5,3,1)}
  ctx.fillStyle=C.skin;circ(x,y-28-bob,7);ctx.fill();
  ctx.fillStyle=helmet;ctx.beginPath();ctx.arc(x,y-30-bob,8.5,PI,0);ctx.fill();ctx.fillRect(x-10,y-31-bob,20,2.5);
  ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(x-3,y-37-bob,6,2);
@@ -830,7 +832,7 @@ function draw(){
  drawGrimeTop();
  drawDesks();
  const ents=[[P,C.vest,C.helmet,capCarry()]];for(const h of helpers)if(inView(h.x,h.y,60)&&!inCab(h))ents.push([h,ROUTES[h.r].col,'#f8f6ee',0,h.agv?1:seated(h)?2:0]);/* the MAX marker is for the player only */
- if(lv('operator'))ents.push([TAPPER,'#e84d3a','#f8f6ee',0]);for(const w of WALK)if(inView(w.x,w.y,40))ents.push([w,w.col,'#e8b923',0]);
+ if(lv('operator'))ents.push([TAPPER,'#e84d3a','#f8f6ee',0]);for(const w of WALK)if(inView(w.x,w.y,40))ents.push([w,w.col,'#f4f2ea',0]);
  drawGoPath();
  ents.sort((a,b)=>a[0].y-b[0].y);for(const e of ents){if(e[4]===1)drawAGV(e[0]);else if(e[4]===2)drawSeated(e[0],e[1]);else drawWorker(e[0],e[1],e[2],e[3])}
  for(const L of LADLES)if(L.state==='carried')drawLadle(L);

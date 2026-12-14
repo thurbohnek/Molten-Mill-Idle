@@ -101,7 +101,7 @@ function dirtiest(n){grimeInit();const seen=new Set();return GZ.filter(L=>zoneBu
  .map(L=>({L,g:zoneGrime(L)})).filter(o=>o.g>.08).sort((a,b)=>b.g-a.g).slice(0,n).map(o=>o.L.z)}
 function sweepPath(z){const pts=[],m=40,step=86;let k=0;for(let y=z.y0+m;y<=z.y1-m+1;y+=step,k++){const a=k%2?z.x1-m:z.x0+m,b=k%2?z.x0+m:z.x1-m;pts.push([a,y],[b,y])}return pts}
 function startSweep(zs,paid){if(!zs.length)return false;SWEEP.q.push(...zs.filter(z=>!SWEEP.q.includes(z)&&SWEEP.z!==z));if(!SWEEP.on)nextSweep();
- S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(t_('Vaskelaget rydder: {0}',zs.map(z=>t_(z.n).toLowerCase()).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}
+ S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(zs.length>3?t_('Vaskelaget vasker {0} haller',zs.length):t_('Vaskelaget rydder: {0}',zs.map(z=>t_(z.n).toLowerCase()).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}
 function nextSweep(){const z=SWEEP.q.shift();if(!z){SWEEP.on=false;SWEEP.z=null;return}const p=sweepPath(z);let len=0;for(let i=1;i<p.length;i++)len+=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
  Object.assign(SWEEP,{on:true,z,path:p,i:1,x:p[0][0],y:p[0][1],a:0,fade:0,v:clamp(len/13,160,420)})}
 function cleanAt(x,y){const R=58;for(const f of CLEANCB)f(x,y,R);for(let yy=y-R;yy<=y+R;yy+=GC)for(let xx=x-R;xx<=x+R;xx+=GC){if(hyp(xx-x,yy-y)>R)continue;const c=gcell(xx,yy);if(c<0)continue;
@@ -118,8 +118,10 @@ function drawSweeper(){if(!SWEEP.on||SWEEP.fade<=0||!inView(SWEEP.x,SWEEP.y,80))
  g.fillStyle='#3a3d42';g.fillRect(18,-24,10,48);/* brushes */for(const s of[-1,1]){g.save();g.translate(30,s*18);g.rotate((RM?0:T*14)*s);g.strokeStyle='#5a4b34';g.lineWidth=2;for(let k=0;k<6;k++){const a=k*PI/3;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*12,Math.sin(a)*12);g.stroke()}g.fillStyle='#3a2f22';circ(0,0,4);g.fill();g.restore()}
  /* water spray */if(!RM){g.fillStyle='rgba(200,225,245,.35)';for(let k=0;k<6;k++){const ph=(T*3+k/6)%1;circ(42+ph*16,(hsh(k+floor(T*3))-.5)*40,2+ph*3);g.fill()}}
  ctx.restore()}
-const cleanCost=()=>{const c=max(200,(S.rate||0)*30);const p=Math.pow(10,floor(Math.log10(c))-1);return Math.ceil(c/p)*p};
-function cleanTick(dt){const on=near(P,CLEANP.x,CLEANP.y,CLEANP.r+4);if(G.clnOn===undefined)G.clnOn=on;/* (14.12) loaded standing on the ring: not a purchase, step off and on again */if(on&&!G.clnOn&&G.mode==='play'&&!G.crane){const zs=dirtiest(3),c=cleanCost();
+/* (14.12, Ørjan: "heller dyrere om de er nøye") the crew washes every hall with visible dirt, priced per hall: half the old 3-hall price each, never under that price */
+let CLNP={t:-9,zs:[]};const cleanPlan=()=>{if(T-CLNP.t>1){CLNP={t:T,zs:dirtiest(99)}}return CLNP.zs};
+const cleanCost=()=>{const b=max(200,(S.rate||0)*30),c=max(b,b*.5*cleanPlan().length);const p=Math.pow(10,floor(Math.log10(c))-1);return Math.ceil(c/p)*p};
+function cleanTick(dt){const on=near(P,CLEANP.x,CLEANP.y,CLEANP.r+4);if(G.clnOn===undefined)G.clnOn=on;/* (14.12) loaded standing on the ring: not a purchase, step off and on again */if(on&&!G.clnOn&&G.mode==='play'&&!G.crane){CLNP.t=-9;const zs=cleanPlan(),c=cleanCost();
   if(!zs.length){ftext(t_('Verket er rent'),CLEANP.x,CLEANP.y-50,C.uidim)}else if(S.money<c){ftext(t_('For lite penger ({0})',kr(c)),CLEANP.x,CLEANP.y-50,C.uidim)}
   else{S.money-=c;try{sfx('coin')}catch(e){}ftext('−'+kr(c),CLEANP.x,CLEANP.y-50,C.ui);startSweep(zs,true)}}G.clnOn=on;
  /* the cleaning contract sends the crew to the dirtiest hall by itself */
@@ -132,10 +134,10 @@ function drawCleanRing(){if(!inView(CLEANP.x,CLEANP.y,60))return;padRing(CLEANP.
 /* ---------- life: walkers on the gangways in the manned eras, inspection drones in the automated ones, beacons, heat shimmer ---------- */
 const GWX=[548,1052,1308,1788,2008,2298,2908,3148,3528],GWY=[308,1124];
 const WALK=[];
-function walkTick(dt){const n=era()>=7?0:4;while(WALK.length<n)WALK.push({x:GWX[floor(Math.random()*4)],y:GWY[0],tx:0,ty:0,leg:[],stack:[],moving:true,col:['#5b6f8a','#6b7a54','#8a6a4a','#5a5f66'][WALK.length%4]});WALK.length=n;
+function walkTick(dt){const n=era()>=7?0:4;while(WALK.length<n)WALK.push({x:GWX[floor(Math.random()*4)],y:GWY[0],tx:0,ty:0,leg:[],stack:[],moving:true,boss:1,col:['#2c3442','#3b3f48','#3a332c','#28313a'][WALK.length%4]});/* (14.12, Ørjan) the walkers are the bosses doing their round */WALK.length=n;
  for(const w of WALK){if(!w.leg.length){const xs=GWX.filter(x=>x>(rjClosed()?20:-760)),tx=xs[floor(Math.random()*xs.length)],ty=GWY[Math.random()<.5?0:1],vx=w.x;
    /* along the cross gangway, then down the side gangway */const yA=GWY.includes(w.y)?w.y:(Math.abs(w.y-GWY[0])<Math.abs(w.y-GWY[1])?GWY[0]:GWY[1]);w.leg=[[vx,yA],[tx,yA],[tx,ty]];if(Math.random()<.4)w.leg.push([tx,ty===GWY[0]?GWY[1]:GWY[0]])}
-  const[tx,ty]=w.leg[0],dx=tx-w.x,dy=ty-w.y,d=hyp(dx,dy),st=62*dt;if(d<=st){w.x=tx;w.y=ty;w.leg.shift();w.pause=Math.random()<.15?2+Math.random()*3:0}else if((w.pause||0)>0){w.pause-=dt;w.moving=false;continue}else{w.x+=dx/d*st;w.y+=dy/d*st;w.vx=dx/d;w.vy=dy/d}w.moving=true;w.walk=(w.walk||0)+dt*9;wearAt(w.x,w.y,.012*dt)}}
+  const[tx,ty]=w.leg[0],dx=tx-w.x,dy=ty-w.y,d=hyp(dx,dy),st=62*dt;if(d<=st){w.x=tx;w.y=ty;w.leg.shift();w.pause=Math.random()<.35?2+Math.random()*4:0}else if((w.pause||0)>0){w.pause-=dt;w.moving=false;continue}else{w.x+=dx/d*st;w.y+=dy/d*st;w.vx=dx/d;w.vy=dy/d}w.moving=true;w.walk=(w.walk||0)+dt*9;wearAt(w.x,w.y,.012*dt)}}
 const DRONE=[];
 function droneTick(dt){const n=era()>=7?3:0;while(DRONE.length<n)DRONE.push({x:1200+DRONE.length*500,y:600,tx:0,ty:0,w:0});DRONE.length=n;
  for(const d of DRONE){if(d.w>0){d.w-=dt;continue}const dx=d.tx-d.x,dy=d.ty-d.y,l=hyp(dx,dy);if(l<6||!d.tx){const zs=ZONES.filter(z=>zoneBuilt(z)&&!z.mbp);const z=zs[floor(Math.random()*zs.length)];if(z){d.tx=lerp(z.x0+40,z.x1-40,Math.random());d.ty=lerp(z.y0+40,z.y1-40,Math.random())}d.w=1+Math.random()*3;continue}

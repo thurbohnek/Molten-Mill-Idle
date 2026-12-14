@@ -13,9 +13,8 @@
 - **Tests:** padlabel, i18n, era10, savetest14, inputtest14, offline, sell and padlock pass.
   - harness6 60 FAILs on "ph8 overlap: pad:u_shiftl × solid". It fails the same way on live e4b2323, so this change did not cause it.
   - textcol6 gives KANT findings like before.
-- **Not changed, questions to Ørjan:**
-  - The 4 walkers with yellow helmets (`WALK` in 5c, eras < 7) are ambient workers who wear lanes in the floor.
-  - Paid cleaning washes the 3 dirtiest halls (`dirtiest(3)`) by design.
+- **Bosses (Ørjan: "they can be bosses"):** the 4 walkers (`WALK` in 5c, eras < 7) are now bosses doing their round. They have white helmets, dark jackets, a shirt with a tie and a clipboard, and stop more often to look around. Long-press gives "Boss – they walk their round with a clipboard …".
+- **Cleaning is thorough and more expensive (Ørjan: "rather more expensive if they are thorough"):** CLEAN now washes every hall with visible dirt (`dirtiest(99)`, cached for 1 s in `cleanPlan`). The price is half the old 3-hall price per hall, and never less than the old price. Example: 7 halls cost $700 where it used to be $200. With more than 3 halls the toast says "The cleaning crew washes {0} halls". The cleaning contract (renh) still does one hall each time.
 
 ## 2026-12-14 (2) – kjøpet tilbys på et godt øyeblikk (studio-kit 1.4.12, felles chat)
 - Ørjan: kjøpet («dobbel for alltid») lå bare i innstillingene. Nå tilbys det rolig i `Studio.goodMoment` via `hooks.offer`: et kort nederst med tittel, tekst, pris og «No thanks».
