@@ -1,5 +1,19 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+
+## 2026-12-14 – Pointer: Molten v7.14.1 (fixes from Ørjan's play) waits on branch `fix-lbl`
+- Branch `fix-lbl` @ 06db3ed is based on main e4b2323 and is ready to merge into main and then live. Ørjan asked for it to be made ready.
+- Contents are in its CHANGES entry:
+  - no input lock while the kit looks for an ad (the player was frozen about 5 s after a new furnace)
+  - no cleaning bought on load
+  - pad plates no longer hidden (the cash pile and Renholdsavtale were moved)
+  - new test `tests/padlabel.js`
+  - the walkers became bosses
+  - CLEAN washes every dirty hall at a per-hall price
+- Tests: padlabel, i18n, info, era10, savetest14, inputtest14, offline, sell and padlock pass. harness6 60 FAILs on "ph8 overlap: pad:u_shiftl × solid", the same as on live e4b2323, so it was there before this branch.
+- package.json is 7.14.1. studio.config.json is not touched.
+- What's new: none needed (fixes).
+
 ## 2026-12-14 (2) – kjøpet tilbys på et godt øyeblikk (studio-kit 1.4.12, felles chat)
 - Ørjan: kjøpet («dobbel for alltid») lå bare i innstillingene. Nå tilbys det rolig i `Studio.goodMoment` via `hooks.offer`: et kort nederst med tittel, tekst, pris og «No thanks».
 - Kitets regler:
