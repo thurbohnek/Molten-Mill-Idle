@@ -13,6 +13,20 @@
 - Tests: padlabel, i18n, info, era10, savetest14, inputtest14, offline, sell and padlock pass. harness6 60 FAILs on "ph8 overlap: pad:u_shiftl × solid", the same as on live e4b2323, so it was there before this branch.
 - package.json is 7.14.1. studio.config.json is not touched.
 - What's new: none needed (fixes).
+## 2026-12-14 – v7.14.1: fixes from Ørjan's play (branch `fix-lbl`, waiting for main/live)
+- **Frozen player after a new furnace:** `adMoment` set `G.modal=true` for as long as `Studio.goodMoment` was working. That includes looking for and loading an ad that never shows. Taps were ignored for seconds while the rest kept moving. It now uses `G.adWait`, so input is not locked. Native ads and the kit dialogs lie on top and catch taps themselves.
+- **Cleaning bought by itself:** loading a save while standing on the CLEAN ring counted as stepping onto it, so the crew started and $200 was taken. `cleanTick` now starts from `G.clnOn = on`: you have to step off and on again.
+- **Pad plates hidden:**
+  - The truck ring's cash pile sat on the Night shift pad, so its plate was dropped. `cashAt(bil1)` is now below the CLEAN ring, left of the bay.
+  - The plate for the cleaning contract always hit the Shift supervisor pad and was never drawn, so the pad was moved from 1960,533 to 1962,582.
+- **New test `tests/padlabel.js`:** sweeps every era (portrait and landscape, zoom 0.9 and 1.5) and fails if a row-pad plate is hidden by something fixed in the scene. HUD, status chips and hall signs that slide with the view do not count.
+  - `G.lblMiss` (5_draw) records misses. Obstacles that slide are marked `chip:1`.
+  - textcol6 only finds text drawn on top of things; it cannot see a plate that is never drawn.
+- **Tests:** padlabel, i18n, era10, savetest14, inputtest14, offline, sell and padlock pass.
+  - harness6 60 FAILs on "ph8 overlap: pad:u_shiftl × solid". It fails the same way on live e4b2323, so this change did not cause it.
+  - textcol6 gives KANT findings like before.
+- **Bosses (Ørjan: "they can be bosses"):** the 4 walkers (`WALK` in 5c, eras < 7) are now bosses doing their round. They have white helmets, dark jackets, a shirt with a tie and a clipboard, and stop more often to look around. Long-press gives "Boss – they walk their round with a clipboard …".
+- **Cleaning is thorough and more expensive (Ørjan: "rather more expensive if they are thorough"):** CLEAN now washes every hall with visible dirt (`dirtiest(99)`, cached for 1 s in `cleanPlan`). The price is half the old 3-hall price per hall, and never less than the old price. Example: 7 halls cost $700 where it used to be $200. With more than 3 halls the toast says "The cleaning crew washes {0} halls". The cleaning contract (renh) still does one hall each time.
 
 ## 2026-12-14 (2) – kjøpet tilbys på et godt øyeblikk (studio-kit 1.4.12, felles chat)
 - Ørjan: kjøpet («dobbel for alltid») lå bare i innstillingene. Nå tilbys det rolig i `Studio.goodMoment` via `hooks.offer`: et kort nederst med tittel, tekst, pris og «No thanks».

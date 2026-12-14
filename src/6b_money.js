@@ -47,8 +47,8 @@ sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1'
  let n=0;const iv=setInterval(()=>{offerOffline();if(MON.offerDone||++n>30)clearInterval(iv)},1000);
  if(sk.on)sk.on('adsReady',()=>offerOffline());}}
 /* (kit 1.3, Ørjan 5.12) full-screen ads only on good moments once the player is hooked; the game pauses behind it */
-function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.mode!=='play'||G.adBusy||(s.ads&&s.ads.busy))return;/* never right on top of a video */
- const was=G.modal;G.modal=true;s.goodMoment(kind).finally(()=>{G.modal=was})},delay||0)}
+function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.adWait||G.mode!=='play'||G.adBusy||(s.ads&&s.ads.busy))return;/* never right on top of a video */
+ G.adWait=true;s.goodMoment(kind).finally(()=>{G.adWait=false})},delay||0)}/* (14.12) was G.modal=true: input was locked for seconds while the kit only looked for an ad; the kit's own dialogs and native ads lie on top and catch taps themselves */
 $('mAd').addEventListener('click',()=>{openMenu(false);watchBoost()});
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
