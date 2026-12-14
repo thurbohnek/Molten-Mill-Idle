@@ -119,7 +119,7 @@ function drawSweeper(){if(!SWEEP.on||SWEEP.fade<=0||!inView(SWEEP.x,SWEEP.y,80))
  /* water spray */if(!RM){g.fillStyle='rgba(200,225,245,.35)';for(let k=0;k<6;k++){const ph=(T*3+k/6)%1;circ(42+ph*16,(hsh(k+floor(T*3))-.5)*40,2+ph*3);g.fill()}}
  ctx.restore()}
 const cleanCost=()=>{const c=max(200,(S.rate||0)*30);const p=Math.pow(10,floor(Math.log10(c))-1);return Math.ceil(c/p)*p};
-function cleanTick(dt){const on=near(P,CLEANP.x,CLEANP.y,CLEANP.r+4);if(on&&!G.clnOn&&G.mode==='play'&&!G.crane){const zs=dirtiest(3),c=cleanCost();
+function cleanTick(dt){const on=near(P,CLEANP.x,CLEANP.y,CLEANP.r+4);if(G.clnOn===undefined)G.clnOn=on;/* (14.12) loaded standing on the ring: not a purchase, step off and on again */if(on&&!G.clnOn&&G.mode==='play'&&!G.crane){const zs=dirtiest(3),c=cleanCost();
   if(!zs.length){ftext(t_('Verket er rent'),CLEANP.x,CLEANP.y-50,C.uidim)}else if(S.money<c){ftext(t_('For lite penger ({0})',kr(c)),CLEANP.x,CLEANP.y-50,C.uidim)}
   else{S.money-=c;try{sfx('coin')}catch(e){}ftext('−'+kr(c),CLEANP.x,CLEANP.y-50,C.ui);startSweep(zs,true)}}G.clnOn=on;
  /* the cleaning contract sends the crew to the dirtiest hall by itself */
