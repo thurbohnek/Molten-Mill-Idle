@@ -1,6 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
 
+## 2026-12-14 (3) – v7.14.1 (`fix-lbl`) flettet og lagt ut (felles chat)
+- `fix-lbl` er flettet inn i `main`. `index.html` er bygget på nytt med kit 1.4.12, så tilbudet (`hooks.offer`) er med.
+- Tester grønne: padlabel (590 s), i18n, savetest14, inputtest14, offline, sell, era10, padlock og contract.
+
 ## 2026-12-14 – Pointer: Molten v7.14.1 (fixes from Ørjan's play) waits on branch `fix-lbl`
 - Branch `fix-lbl` @ 06db3ed is based on main e4b2323 and is ready to merge into main and then live. Ørjan asked for it to be made ready.
 - Contents are in its CHANGES entry:
