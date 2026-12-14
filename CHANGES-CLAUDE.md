@@ -1,5 +1,17 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-14 – studio-kit 1.4.11 (felles chat)
+Rettinger fra Crusher-chattens QA-liste:
+- **Tilbakeknappen:** `Studio.kitBack()` lukker kitets egne vinduer (feedback, «your stats», gjenopprettingskode og oppdateringsstriper). Statistikkspørsmålet blir stående til spilleren har svart.
+- **Skylagring:** `kit.noads` står i `KIT_KEYS`, så en gjenopprettingskode kopierer aldri «ingen reklame» videre.
+- **Uten nett ved oppstart:** reklame og butikk starter også fra bryteren som er lagret på telefonen.
+- **Belønningsvideo:** lastingen gir opp etter 15 s, med melding, og visningen etter 120 s.
+- **Gjenopprett kjøp:** `iap.restore()` gir `{ok, found}` og sier «No purchases to restore» når det ikke er noe å hente.
+- **Kjøpssperren** på 10 s gjelder bare etter et ekte kjøp, ikke etter et avbrutt kjøp.
+- **Kitets egen toast** ligger øverst, ikke over spillknappene.
+- Merk: Molten har ingen egen håndtering av tilbakeknappen, og kitets app-modul er ikke med i `modules`. `kitBack` brukes derfor ikke av tilbakeknappen ennå.
+- Bygget på nytt og røyktestet: kit 1.4.11, ingen feil i konsollen, og feedback-vinduet lukkes med `kitBack`.
+
 ## 2026-12-13 – v7.14.0 (dirt) til live (felles chat)
 - `dirt` er flettet inn i `main`. Konflikten i CHANGES er løst ved at pekeren er fjernet og spill-chattens oppføring beholdt. Ombygd `index.html` ble byte-lik den på `dirt`. Ingen What's new.
 - Testene består (30): harness6 60, i18n, savetest14, ending, offline, sell, contract, era6/7/8/9/10/14, bottleneck, automation, endgame, ladlecar, consteel, torp, eratest6, helpertest6, bottest6, mothball, future3, savestall, optest6, startcard14, inputtest14, info og padlock.
