@@ -1,5 +1,14 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-18 – People, part 2: seated operators, crane drivers, the future suits (branch `up-ppl`)
+- **Seated operators (`drawSeated`, 5_draw.js):** they now face the desk (and so the camera), in a chair with a high back, eyes down on the screens, forearms to the keys, gloves, own skin tone and the same era clothes and headgear as the walkers. Kept inside the 22 px seat width so a full desk does not overlap.
+- **Shared pieces:** `personTorso` (era clothes), `personHead` (face/back of head + headgear) and `personFace` (facing) are split out of `drawPerson`, so walkers, seated operators and crane drivers stay alike. Seen from behind, a person now shows hair and ears under the cap/helmet, braces or overall straps on the back.
+- **Crane drivers (`drawCabDriver`):** a small seated figure in profile facing the cab window, one hand on a lever, in his own colour and era headgear (was two circles).
+- **Future eras (`futWorker`/`futSeated`/`futHead`, 5e_fut_plant.js):** clean suits face where they walk (front, back, side), swing their arms, have dark gloves, a visor that wraps round in profile, a power pack with a status light on the back, their own skin tone, and small differences (tablet or free hands, an antenna on every fourth helmet). Seated: front view in a white pod chair, visor down, headset mic. The per-frame gradient on the suit is gone (flat shading only). The route colour band is kept, with a thin dark line under it so pale colours still read on white.
+- **Off-screen pointer bubble:** the player in it is dressed for the era (flat cap and apron, helmet, or white helmet with visor).
+- Sizes, stacks, labels and hit areas unchanged.
+- Tests: i18n, era10, inputtest14, mapviews pass. harness6 60 FAILs only on the known "ph8 overlap: pad:u_shiftl × solid".
+
 
 
 ## 2026-12-18 – v7.15.0: livelier people + What's new (branch `mapviews`)

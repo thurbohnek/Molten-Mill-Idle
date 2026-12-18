@@ -5,40 +5,65 @@ const stackSp=n=>n>18?max(3.2,126/n):7;
 const g=ctx;
 const SKINS=['#e9b48f','#d9a07a','#c68a62','#a8714d','#f1c6a2','#8a5a3c'];
 function personLook(a){if(a.look)return a.look;const k=a===P?0:(a.gi!=null?a.gi*7+3:a.r?a.r.length*5:0)+(a.col?a.col.charCodeAt(2):0)+floor(Math.random()*6);return a.look={skin:a===P?C.skin:SKINS[k%SKINS.length],k}}
+/* era clothing, shared by walkers and seated operators: o = era()<=1 (shirt, braces, leather apron), m = eras 2–3 (overalls),
+   else hi-vis; bosses wear a suit. The person's own colour (vest) is the shirt / overall / vest, so helpers stay easy to tell apart. */
+function personTorso(a,x,top,bw,h,side,back,vest,o,m){const g=ctx,bx=x-bw/2;
+ g.fillStyle=mix(vest,'#000000',.3);rr(bx,top+2,bw,h+1,8);g.fill();
+ g.fillStyle=o?mix(vest,'#efe6d6',.35):vest;rr(bx,top,bw,h,8);g.fill();
+ g.fillStyle='rgba(255,255,255,.12)';rr(bx+2,top+1.5,bw*.4,h-5,6);g.fill();
+ if(o){/* shirt, braces and a leather apron */g.fillStyle='#6b4a2e';if(!back)rr(x-(side?6:min(8,bw/2-2)),top+5,side?12:min(16,bw-4),h-3,4),g.fill();g.fillStyle='#3a2a1c';if(!side){if(back){g.fillRect(x-5.5,top,1.6,h*.6);g.fillRect(x+3.9,top,1.6,h*.6);g.fillRect(x-5,top+h*.45,10,1.4)}else{g.fillRect(x-6,top,1.6,7);g.fillRect(x+4.4,top,1.6,7)}}}
+ else if(a.boss){if(!back){g.fillStyle='#e9ecef';g.beginPath();g.moveTo(x-5,top);g.lineTo(x,top+6);g.lineTo(x+5,top);g.fill();g.fillStyle='#b3362c';g.fillRect(x-1.2,top+3,2.4,9)}}
+ else if(m){/* overalls: bib with a pocket in front, straps crossing on the back, a belt line */g.fillStyle=mix(vest,'#ffffff',.18);if(!back&&!side)rr(x-5,top+3,10,7,2),g.fill();g.fillStyle=mix(vest,'#000000',.22);if(back){g.fillRect(x-5,top,2,h*.55);g.fillRect(x+3,top,2,h*.55)}else if(!side){g.fillRect(x-6.5,top,1.6,4);g.fillRect(x+4.9,top,1.6,4)}g.fillStyle='rgba(0,0,0,.25)';g.fillRect(bx,top+h*.67,bw,1.5)}
+ else{/* hi-vis: two reflective bands, braces of tape over the shoulders in front, a cross on the back */const b1=top+h*.44,b2=top+h*.72;g.fillStyle='#dfe4ea';g.fillRect(bx,b1,bw,2.6);g.fillRect(bx,b2,bw,2.2);if(!side){if(back){g.save();g.beginPath();rr(bx,top,bw,h,8);g.clip();g.lineWidth=2.4;g.strokeStyle='#dfe4ea';g.beginPath();g.moveTo(x-8,top);g.lineTo(x+8,top+h-2);g.moveTo(x+8,top);g.lineTo(x-8,top+h-2);g.stroke();g.restore()}else{g.fillRect(x-6,top,2.2,b1-top);g.fillRect(x+3.8,top,2.2,b1-top)}}}}
+/* the head and its era headgear (walkers, seated operators and crane drivers). down: eyes on a desk in front of him */
+function personHead(a,L,x,hy,f,helmet,o,m,down){const g=ctx,side=f==='l'||f==='r',dirx=f==='l'?-1:1,back=f==='u',ey=down?1.1:0;
+ g.fillStyle=L.skin;circ(x,hy,7);g.fill();g.fillStyle='rgba(0,0,0,.12)';circ(x+(side?-dirx*2:0),hy+2,6);g.fill();g.fillStyle=L.skin;circ(x+(side?dirx*.8:0),hy-.6,6.4);g.fill();
+ if(back){/* the back of the head: hair and ears under the cap or helmet */g.fillStyle=L.k%2?'#3a2a20':'#5a4632';circ(x,hy,7.1);g.fill();g.fillStyle='rgba(255,255,255,.1)';rr(x-3.5,hy-1,3,4,1.5);g.fill();g.fillStyle=L.skin;circ(x-6.6,hy+.4,1.7);g.fill();circ(x+6.6,hy+.4,1.7);g.fill()}
+ else{/* eyes (and a nose seen from the side) */g.fillStyle='#24201c';if(side){circ(x+dirx*3.6,hy-.5+ey,1.05);g.fill();g.fillStyle=mix(L.skin,'#000000',.15);circ(x+dirx*6.4,hy+1,1.3);g.fill()}else{circ(x-2.4,hy-.2+ey,1.05);g.fill();circ(x+2.4,hy-.2+ey,1.05);g.fill();if(o&&L.k%3===0){g.fillStyle='#4a3424';rr(x-3,hy+2.6,6,1.6,.8);g.fill()}}}
+ if(o){/* a flat cap, or a felt hat for every third man */if(L.k%3===1){g.fillStyle='#2f2a26';g.beginPath();g.ellipse(x,hy-4.8,10,3,0,0,TAU);g.fill();rr(x-6,hy-11,12,7,3);g.fill();g.fillStyle='#4a3f36';g.fillRect(x-6,hy-6,12,1.4)}
+  else{g.fillStyle='#5a5148';g.beginPath();g.arc(x,hy-3,7.6,PI,0);g.fill();g.fillStyle='#4a423a';const pk=side?dirx*7:0;g.beginPath();g.ellipse(x+pk,hy-3+(side?0:back?-1:1.5),side?5:7,2.2,0,0,TAU);g.fill()}}
+ else{const hc=helmet;g.fillStyle=hc;g.beginPath();g.arc(x,hy-2,8.5,PI,0);g.fill();g.fillStyle=mix(hc,'#000000',.18);if(side){rr(x+(dirx>0?2:-12),hy-3.2,10,2.6,1.3);g.fill()}else{rr(x-10,hy-3.2,20,2.6,1.3);g.fill()}
+  g.fillStyle=mix(hc,'#000000',.1);g.fillRect(x-.8,hy-10.3,1.6,7.5);g.fillStyle='rgba(255,255,255,.55)';rr(x-5,hy-9,4,2,1);g.fill()}}
+/* which way a person faces: from the walk direction, kept when standing */
+function personFace(a){const vx=a.vx||0,vy=a.vy||0;if(a.moving&&Math.abs(vx)+Math.abs(vy)>.05)a.face=Math.abs(vy)>Math.abs(vx)*1.1?(vy<0?'u':'d'):(vx<0?'l':'r');return a.face||'d'}
 function drawPerson(a,x,y,bob,sw,vest,helmet){const g=ctx,L=personLook(a),e=era(),old=e<=1,mid=e===2||e===3,carry=a.stack&&a.stack.length>0;
- /* facing: from the walk direction, kept when standing */
- const vx=a.vx||0,vy=a.vy||0;if(a.moving&&Math.abs(vx)+Math.abs(vy)>.05)a.face=Math.abs(vy)>Math.abs(vx)*1.1?(vy<0?'u':'d'):(vx<0?'l':'r');const f=a.face||'d',side=f==='l'||f==='r',dirx=f==='l'?-1:1,back=f==='u';
+ const f=personFace(a),side=f==='l'||f==='r',dirx=f==='l'?-1:1,back=f==='u';
  const boot=old?'#3b2a1e':'#22252b',trou=a.boss?'#2a2f38':old?'#4a4036':mid?mix(vest,'#1c2a44',.55):'#2c3340',glove=old?'#7a5634':mid?'#b98b4e':'#e0b400';
  shadow(x,y+3,14,7,.35);
  /* legs and boots */
  const lg=(ox,o)=>{g.fillStyle=trou;rr(x+ox,y-8+o,6,10,2.5);g.fill();g.fillStyle=boot;rr(x+ox-.5,y+o,7,4,2);g.fill();if(!old&&!mid&&!a.boss){g.fillStyle='rgba(235,240,245,.75)';g.fillRect(x+ox,y-4+o,6,1.3)}};
  if(side){lg(-3+sw*.5*dirx,0);lg(-3-sw*.5*dirx,0)}else{lg(-8,sw*.6);lg(2,-sw*.6)}
  /* arms behind the body when walking sideways or away */
- const armY=y-14-bob,arm=(ax,ay,front)=>{g.fillStyle=a.boss?vest:old?mix(vest,'#efe6d6',.45):mix(vest,'#000000',.08);circ(ax,ay,3.8);g.fill();g.fillStyle=a.boss?L.skin:glove;circ(ax+(carry?0:0),ay+3.2,2.6);g.fill()};
+ const armY=y-14-bob,arm=(ax,ay,front)=>{g.fillStyle=a.boss?vest:old?mix(vest,'#efe6d6',.45):mix(vest,'#000000',.08);circ(ax,ay,3.8);g.fill();g.fillStyle=a.boss?L.skin:glove;circ(ax,ay+3.2,2.6);g.fill()};
  const sa=carry?-4:sw*.6;
  if(side)arm(x-dirx*2+sw*.5*dirx,armY,0);
- /* body: darker side for volume, then the main colour */
- const top=y-23-bob,bw=side?16:22,bx=x-bw/2;
- g.fillStyle=mix(vest,'#000000',.3);rr(bx,top+2,bw,19,8);g.fill();
- g.fillStyle=old?mix(vest,'#efe6d6',.35):vest;rr(bx,top,bw,18,8);g.fill();
- g.fillStyle='rgba(255,255,255,.12)';rr(bx+2,top+1.5,bw*.4,13,6);g.fill();
- if(old){/* shirt, braces and a leather apron */g.fillStyle='#6b4a2e';if(!back)rr(x-(side?6:8),top+5,side?12:16,15,4),g.fill();g.fillStyle='#3a2a1c';if(!side){g.fillRect(x-6,top,1.6,7);g.fillRect(x+4.4,top,1.6,7)}}
- else if(a.boss){if(!back){g.fillStyle='#e9ecef';g.beginPath();g.moveTo(x-5,top);g.lineTo(x,top+6);g.lineTo(x+5,top);g.fill();g.fillStyle='#b3362c';g.fillRect(x-1.2,top+3,2.4,9)}}
- else if(mid){/* overalls: bib and pocket, a short leather apron near the furnace */g.fillStyle=mix(vest,'#ffffff',.18);if(!back&&!side)rr(x-5,top+3,10,7,2),g.fill();g.fillStyle='rgba(0,0,0,.25)';g.fillRect(bx,top+12,bw,1.5)}
- else{/* hi-vis: two reflective bands, braces of tape over the shoulders */g.fillStyle='#dfe4ea';g.fillRect(bx,top+8,bw,2.6);g.fillRect(bx,top+13,bw,2.2);if(!side){if(back){g.save();g.beginPath();rr(bx,top,bw,18,8);g.clip();g.lineWidth=2.4;g.strokeStyle='#dfe4ea';g.beginPath();g.moveTo(x-8,top);g.lineTo(x+8,top+16);g.moveTo(x+8,top);g.lineTo(x-8,top+16);g.stroke();g.restore()}else{g.fillRect(x-6,top,2.2,8);g.fillRect(x+3.8,top,2.2,8)}}}
+ /* body: darker side for volume, then the main colour and the era's clothes */
+ personTorso(a,x,y-23-bob,side?16:22,18,side,back,vest,old,mid);
  /* front arms */
  if(side)arm(x+dirx*2-sw*.5*dirx,armY+(carry?-3:0),1);
  else if(carry){arm(x-9,armY-4,1);arm(x+9,armY-4,1)}else{arm(x-12,armY+sa*.5,1);arm(x+12,armY-sa*.5,1)}
  if(a.boss&&!back&&!carry){const cy=armY-1;g.fillStyle='#7a5a36';rr(x+(side?dirx*6:11),cy-6,9,12,1.5);g.fill();g.fillStyle='#f1efe8';g.fillRect(x+(side?dirx*6:11)+1.5,cy-4,6,8.5);g.fillStyle='#9aa1a8';for(let i=0;i<3;i++)g.fillRect(x+(side?dirx*6:11)+2.5,cy-2.5+i*2.5,4-(i>1?1:0),1)}
- /* head */
- const hy=y-28-bob;g.fillStyle=L.skin;circ(x,hy,7);g.fill();g.fillStyle='rgba(0,0,0,.12)';circ(x+(side?-dirx*2:0),hy+2,6);g.fill();g.fillStyle=L.skin;circ(x+(side?dirx*.8:0),hy-.6,6.4);g.fill();
- if(!back){/* eyes (and a nose seen from the side) */g.fillStyle='#24201c';if(side){circ(x+dirx*3.6,hy-.5,1.05);g.fill();g.fillStyle=mix(L.skin,'#000000',.15);circ(x+dirx*6.4,hy+1,1.3);g.fill()}else{circ(x-2.4,hy-.2,1.05);g.fill();circ(x+2.4,hy-.2,1.05);g.fill();if(old&&L.k%3===0){g.fillStyle='#4a3424';rr(x-3,hy+2.6,6,1.6,.8);g.fill()}}}
- /* headgear */
- if(old){/* a flat cap, or a felt hat for every third man */if(L.k%3===1){g.fillStyle='#2f2a26';g.beginPath();g.ellipse(x,hy-4.8,10,3,0,0,TAU);g.fill();rr(x-6,hy-11,12,7,3);g.fill();g.fillStyle='#4a3f36';g.fillRect(x-6,hy-6,12,1.4)}
-  else{g.fillStyle='#5a5148';g.beginPath();g.arc(x,hy-3,7.6,PI,0);g.fill();g.fillStyle='#4a423a';const pk=side?dirx*7:0;g.beginPath();g.ellipse(x+pk,hy-3+(side?0:back?-1:1.5),side?5:7,2.2,0,0,TAU);g.fill()}}
- else if(a.boss||mid||!old){const hc=helmet;g.fillStyle=hc;g.beginPath();g.arc(x,hy-2,8.5,PI,0);g.fill();g.fillStyle=mix(hc,'#000000',.18);if(side){rr(x+(dirx>0?2:-12),hy-3.2,10,2.6,1.3);g.fill()}else{rr(x-10,hy-3.2,20,2.6,1.3);g.fill()}
-  g.fillStyle=mix(hc,'#000000',.1);g.fillRect(x-.8,hy-10.3,1.6,7.5);g.fillStyle='rgba(255,255,255,.55)';rr(x-5,hy-9,4,2,1);g.fill()}
-}
+ personHead(a,L,x,y-28-bob,f,helmet,old,mid,0)}
+/* an operator in his chair behind the desk, facing it (and so facing us): the chair back behind him, his arms reaching to the
+   keys on the desk, eyes down on the screens; era clothes and headgear as the walkers, the shirt/overall/vest in his own colour */
+function drawSeated(h,col){if(FUT()&&futSeated(h,col))return;const x=h.x,y=h.y,g=ctx,L=personLook(h),e=era(),old=e<=1,mid=e===2||e===3;
+ const trou=old?'#4a4036':mid?mix(col,'#1c2a44',.55):'#2c3340',glove=old?'#7a5634':mid?'#b98b4e':'#e0b400',sleeve=old?mix(col,'#efe6d6',.45):mix(col,'#000000',.08),fore=old?mix(col,'#8a8070',.45):mix(col,'#000000',.2);
+ shadow(x,y+5,10,5,.3);
+ /* the chair: a high back behind him, the seat under him */g.fillStyle='#2a2e35';rr(x-8,y-22,16,22,6);g.fill();g.fillStyle='#454b55';rr(x-7,y-21,14,3,1.5);g.fill();g.fillStyle='#2a2e35';rr(x-9,y-1,18,7,3);g.fill();
+ /* thighs toward the desk */g.fillStyle=trou;rr(x-7,y-1,6,7,2.5);g.fill();rr(x+1,y-1,6,7,2.5);g.fill();
+ personTorso(h,x,y-12,16,13,0,0,col,old,mid);
+ /* forearms down to the desk, hands typing (kept within his seat: the chairs stand SEAT = 22 apart) */const tw=RM?0:Math.sin(T*6+(h.gi||0)*1.7);
+ for(const s of[-1,1]){const hy=y+3-s*tw*.7;g.fillStyle=fore;rr(x+s*7.6-2.3,y-9,4.6,hy-(y-9),2.3);g.fill();g.fillStyle=sleeve;circ(x+s*8,y-8.5,3.1);g.fill();g.fillStyle=glove;circ(x+s*7,hy,2.4);g.fill()}
+ personHead(h,L,x,y-17,'d','#f8f6ee',old,mid,1)}
+/* the crane driver in his cab, seen from the side: he faces the window at the front of the cab, one hand on the lever */
+function drawCabDriver(h,c){const g=ctx,col=ROUTES[h.r].col,L=personLook(h),e=era(),old=e<=1,mid=e===2||e===3;
+ g.fillStyle='rgba(159,208,255,.55)';g.fillRect(c.x-10,c.y-7,8,5);
+ g.save();g.translate(c.x+4,c.y+1);g.scale(.5,.5);
+ g.fillStyle='#1d2026';rr(4,-20,6,20,2.5);g.fill();/* seat back */
+ personTorso(h,0,-14,14,13,1,0,col,old,mid);
+ const lv=RM?0:Math.sin(T*2.3+(h.gi||0))*1.5;g.fillStyle=old?mix(col,'#efe6d6',.45):col;rr(-9,-9+lv*.3,9,4.5,2.2);g.fill();g.fillStyle=old?'#7a5634':mid?'#b98b4e':'#e0b400';circ(-10,-7+lv*.3,2.6);g.fill();
+ g.strokeStyle='#15161a';g.lineWidth=1.6;g.beginPath();g.moveTo(-10,-7+lv*.3);g.lineTo(-12+lv,2);g.stroke();
+ personHead(h,L,0,-19,'l','#f8f6ee',old,mid,1);g.restore()}
 function drawWorker(a,vest,helmet,cap){if(FUT()&&futWorker(a,vest,helmet,cap))return;const x=a.x,y=a.y,bob=a.moving?Math.abs(Math.sin(a.walk))*2:0,sw=a.moving?Math.sin(a.walk)*4:0;
  /* (18.12) people with more life: they face where they walk (front, back, side), have eyes, swinging arms with gloves,
     boots, shading on the clothes, and dress for their time – flat caps and leather aprons in the early works, blue overalls
@@ -595,12 +620,6 @@ function desk(x,y,lab,on,arm,n){if(FUT()&&futDesk(x,y,lab,on,arm,n))return;if(!i
  ctx.fillStyle=rgba('#ffcf33',on&&!RM&&Math.sin(T*7+x)>0?.95:.35);circ(x+hw-5,y+3,2);ctx.fill();
  if(arm!=null){ctx.strokeStyle='#c9ced6';ctx.lineWidth=2.5;ctx.lineCap='round';const a=-PI/2+arm*.9,ax=x+hw-5;ctx.beginPath();ctx.moveTo(ax,y-4);ctx.lineTo(ax+Math.cos(a)*12,y-4+Math.sin(a)*12);ctx.stroke();ctx.fillStyle='#e84d3a';circ(ax+Math.cos(a)*12,y-4+Math.sin(a)*12,2.6);ctx.fill();ctx.lineCap='butt'}
  txt(lab,x,y+17,7.5,C.uidim,800,'center',2);LOBS.push({x:x-hw-3,y:y-12,w:2*hw+6,h:34})}
-/* an operator in his chair, seen from behind, facing the screens on the desk */
-function drawSeated(h,col){if(FUT()&&futSeated(h,col))return;const x=h.x,y=h.y;shadow(x,y+5,10,5,.3);
- ctx.fillStyle='#1d2026';rr(x-9,y-4,18,12,4);ctx.fill();/* chair */ctx.fillStyle='#3a3f46';rr(x-8,y-3,16,4,2);ctx.fill();
- ctx.fillStyle=mix(col,'#000000',.2);rr(x-8,y-10,16,13,6);ctx.fill();/* back */ctx.fillStyle='#e9eef2';ctx.fillRect(x-6,y-6,12,2);
- const tw=RM?0:Math.sin(T*6+h.gi*1.7);ctx.fillStyle=col;rr(x-10,y-3+tw*.6,5,6,2);ctx.fill();rr(x+5,y-3-tw*.6,5,6,2);ctx.fill();/* hands on the desk */
- ctx.fillStyle='#f8f6ee';circ(x,y-11,5.2);ctx.fill();ctx.fillStyle='rgba(0,0,0,.15)';circ(x,y-10,3.4);ctx.fill()}
 function drawDesks(){const au=AUTO();
  if(au&&CRm.mag.built()){const p=POSTS.strang;desk(p.x,p.y,t_('KRANPULT'),G.crane==='mag'||CRm.mag.state!=='idle',G.crane==='mag'?1:null)}
  for(const r in POSTS){const p=postOf(r);if(!(lv(HIRE[r].id)||au&&r!=='rj')||!stOn(r==='rj'?'rj':r)||!inView(p.x,p.y,80))continue;const at=helpers.filter(h=>h.r===r&&!h.agv&&h.state==='post'&&!inCab(h));
@@ -866,7 +885,7 @@ function draw(){
  ents.sort((a,b)=>a[0].y-b[0].y);for(const e of ents){if(e[4]===1)drawAGV(e[0]);else if(e[4]===2)drawSeated(e[0],e[1]);else drawWorker(e[0],e[1],e[2],e[3])}
  for(const L of LADLES)if(L.state==='carried')drawLadle(L);
  for(const c of CRANES)drawCraneBridge(c);
- for(const h of helpers)if(!FUT()&&inCab(h)){/* (no cab on the future gantry robots) */const c=postCrane(h.r);if(!inView(c.x,c.y,40))continue;/* the crane driver in the cab */ctx.fillStyle=ROUTES[h.r].col;circ(c.x+5,c.y-3,4.2);ctx.fill();ctx.fillStyle='#f8f6ee';circ(c.x+5,c.y-5,3.2);ctx.fill();ctx.fillStyle='rgba(159,208,255,.55)';ctx.fillRect(c.x-10,c.y-7,8,5)}
+ for(const h of helpers)if(!FUT()&&inCab(h)){/* (no cab on the future gantry robots) */const c=postCrane(h.r);if(inView(c.x,c.y,40))drawCabDriver(h,c)}
  ctx.restore();
  /* glow pass */
  PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
@@ -915,11 +934,16 @@ function drawPin(){G.pin=null;if(G.mode!=='play')return;const[sx,sy]=ws(P.x,P.y-
  /* bubble with the worker: helmet, face, vest */
  ctx.fillStyle='rgba(0,0,0,.35)';circ(1.5,3,R);ctx.fill();ctx.fillStyle='#1b2029';circ(0,0,R);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#f5c518';circ(0,0,R);ctx.stroke();
  ctx.save();circ(0,0,R-2);ctx.clip();
- ctx.fillStyle=C.vest;ctx.beginPath();ctx.ellipse(0,R*.78,R*.78,R*.55,0,0,PI*2);ctx.fill();
- ctx.fillStyle='#e9eef2';ctx.fillRect(-R*.42,R*.4,R*.84,3.2);ctx.fillRect(-1.6,R*.28,3.2,R*.5);
- ctx.fillStyle='#e8b48a';circ(0,-1,R*.36);ctx.fill();
- ctx.fillStyle=C.helmet;ctx.beginPath();ctx.arc(0,-3,R*.42,PI,0);ctx.closePath();ctx.fill();ctx.fillRect(-R*.5,-4,R*1,3.2);
- ctx.fillStyle='#2a2a2a';circ(-3.6,0.5,1.4);ctx.fill();circ(3.6,0.5,1.4);ctx.fill();
+ /* dressed for the era like the player on the floor: flat cap and shirt with an apron, helmet and overalls/hi-vis, or the clean suit */
+ const pe=era(),po=pe<=1,pf=pe>=8;
+ ctx.fillStyle=pf?FPAL.w:po?mix(C.vest,'#efe6d6',.35):C.vest;ctx.beginPath();ctx.ellipse(0,R*.78,R*.78,R*.55,0,0,PI*2);ctx.fill();
+ if(po){ctx.fillStyle='#6b4a2e';ctx.fillRect(-R*.36,R*.42,R*.72,R*.6);ctx.fillStyle='#3a2a1c';ctx.fillRect(-R*.3,R*.26,2,R*.3);ctx.fillRect(R*.3-2,R*.26,2,R*.3)}
+ else{ctx.fillStyle=pf?FPAL.t:'#e9eef2';ctx.fillRect(-R*.42,R*.4,R*.84,3.2);ctx.fillStyle=pf?FPAL.c:'#e9eef2';ctx.fillRect(-1.6,R*.28,3.2,R*.5)}
+ ctx.fillStyle=C.skin;circ(0,-1,R*.36);ctx.fill();
+ if(po){ctx.fillStyle='#5a5148';ctx.beginPath();ctx.arc(0,-3,R*.38,PI,0);ctx.closePath();ctx.fill();ctx.fillStyle='#4a423a';ell(0,-2.4,R*.38,2.4);ctx.fill()}
+ else{ctx.fillStyle=pf?FPAL.w:C.helmet;ctx.beginPath();ctx.arc(0,-3,R*.42,PI,0);ctx.closePath();ctx.fill();ctx.fillRect(-R*.5,-4,R*1,3.2)}
+ if(pf){ctx.fillStyle='#1d2a36';rr(-R*.34,-2.2,R*.68,4.6,2);ctx.fill();ctx.fillStyle=FPAL.c;ctx.fillRect(-R*.24,-1.4,R*.2,1.2)}
+ else{ctx.fillStyle='#2a2a2a';circ(-3.6,0.5,1.4);ctx.fill();circ(3.6,0.5,1.4);ctx.fill()}
  ctx.restore();ctx.restore()}
 const PADT={};function arrow(tx,ty){const[sx,sy]=ws(tx,ty),m=34,top=max(124,HUDM.top+10),bot=cssH-max(56,HUDM.bot+6);ctx.fillStyle=C.hazard;ctx.strokeStyle='#111';ctx.lineWidth=2.5;ctx.lineJoin='round';
  const isPad=PADS.some(d=>vis(d)&&d.x===tx&&d.y===ty);

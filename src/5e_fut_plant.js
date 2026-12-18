@@ -292,19 +292,29 @@ function futCrane(c){const d=c.d,x=c.x,y=c.y;if(!inView(x,(d.y0+d.y1)/2,(d.y1-d.
 
 /* ================= people and vehicles ================= */
 /* clean-suit operator: white overall with a band in the route colour, a white helmet with a dark visor; the player has a hovering
-   assistant drone, helpers carry a tablet */
+   assistant drone, some helpers carry a tablet. (18.12) Like the older eras he faces where he walks (front, back, side), swings
+   his arms, has his own skin tone and small differences (helmet antenna, tablet or free hands, a power pack on the back); flat
+   shading only (no gradient per frame). */
 function futWorker(a,vest,helmet,cap){const x=a.x,y=a.y,bob=a.moving?Math.abs(Math.sin(a.walk))*2:0,sw=a.moving?Math.sin(a.walk)*4:0,me=a===P;
+ const L=personLook(a),f=personFace(a),side=f==='l'||f==='r',dirx=f==='l'?-1:1,back=f==='u',carry=a.stack.length>0,band=me?FPAL.t:vest,bandL=me?FPAL.c:mix(vest,'#ffffff',.3);
  shadow(x,y+3,14,7,.22);
- g.fillStyle='#c9d2db';rr(x-8,y-6+sw*.6,6,11,3);g.fill();rr(x+2,y-6-sw*.6,6,11,3);g.fill();g.fillStyle=FPAL.d2;g.fillRect(x-8,y+3+sw*.6,6,2);g.fillRect(x+2,y+3-sw*.6,6,2);
- g.fillStyle='#b7c2cc';rr(x-11,y-21-bob,22,19,8);g.fill();
- const gr=g.createLinearGradient(x-11,0,x+11,0);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#dde4ea');g.fillStyle=gr;rr(x-11,y-23-bob,22,18,8);g.fill();
- g.fillStyle=me?FPAL.t:vest;g.fillRect(x-11,y-15-bob,22,2.6);g.fillStyle=me?FPAL.c:mix(vest,'#ffffff',.3);g.fillRect(x-1.2,y-22-bob,2.4,7);
- g.fillStyle='#e9eef2';circ(x-12,y-14-bob+sw*.3,4);g.fill();circ(x+12,y-14-bob-sw*.3,4);g.fill();
- if(!me&&!a.stack.length){/* a tablet in the right hand */g.save();g.translate(x+14,y-12-bob-sw*.3);g.rotate(-.35);g.fillStyle=FPAL.d;rr(-4,-5,8,10,1.5);g.fill();g.fillStyle=rgba(FPAL.c,RM?.8:.6+.3*Math.sin(T*3+x));g.fillRect(-3,-4,6,8);g.restore()}
- g.fillStyle=C.skin;circ(x,y-28-bob,6.5);g.fill();
- g.fillStyle=FPAL.w;g.beginPath();g.arc(x,y-30-bob,8.5,PI,0);g.fill();g.strokeStyle='rgba(120,138,156,.6)';g.lineWidth=.8;g.stroke();
- g.fillStyle='#1d2a36';rr(x-7,y-31-bob,14,4.5,2);g.fill();g.fillStyle=rgba(FPAL.c,.85);g.fillRect(x-5,y-30.2-bob,4,1.2);
- g.fillStyle=me?FPAL.c:vest;g.fillRect(x-2,y-38-bob,4,1.8);
+ /* legs: white suit, dark soles, a thin band at the knee */
+ const lg=(ox,o)=>{g.fillStyle='#c9d2db';rr(x+ox,y-7+o,6,11,3);g.fill();g.fillStyle='#e4eaef';rr(x+ox+.6,y-7+o,3.4,8,1.7);g.fill();g.fillStyle=FPAL.d2;g.fillRect(x+ox,y+2.5+o,6,2);g.fillStyle=band;g.fillRect(x+ox,y-3+o,6,1)};
+ if(side){lg(-3+sw*.5*dirx,0);lg(-3-sw*.5*dirx,0)}else{lg(-8,sw*.6);lg(2,-sw*.6)}
+ const armY=y-14-bob,arm=ax=>(ay=>{g.fillStyle='#d3dbe2';circ(ax,ay,4);g.fill();g.fillStyle='#f2f5f8';circ(ax-.8,ay-.8,2.6);g.fill();g.fillStyle=band;g.fillRect(ax-3,ay+1.6,6,1.1);g.fillStyle=FPAL.d2;circ(ax,ay+3.4,2.4);g.fill()});
+ const sa=carry?-4:sw*.6;
+ if(side)arm(x-dirx*2+sw*.5*dirx)(armY);
+ /* body: shadow side, white suit, a lit side */
+ const bw=side?16:22,bx=x-bw/2,top=y-23-bob;
+ g.fillStyle='#b7c2cc';rr(bx,top+2,bw,19,8);g.fill();g.fillStyle='#dfe6ec';rr(bx,top,bw,18,8);g.fill();g.fillStyle='#ffffff';rr(bx+(side&&dirx<0?bw*.35:1.5),top+1,bw*.6,15,7);g.fill();
+ g.fillStyle=band;g.fillRect(bx,top+8,bw,2.6);g.fillStyle='rgba(40,55,70,.28)';g.fillRect(bx,top+10.6,bw,.8);
+ if(back){/* a slim power pack with a status light */g.fillStyle=FPAL.pd;rr(x-6,top+2,12,12,3);g.fill();g.fillStyle=FPAL.e;g.fillRect(x-6,top+11,12,1.2);g.fillStyle=rgba(L.k%2?FPAL.g:FPAL.c,RM?.9:.6+.35*Math.sin(T*2.5+L.k));g.fillRect(x-3,top+4.5,6,1.6)}
+ else if(side){g.fillStyle=bandL;g.fillRect(x+dirx*4-1,top+1,2,7)}
+ else{g.fillStyle=bandL;g.fillRect(x-1.2,top+1,2.4,7);g.fillStyle=FPAL.pd;g.fillRect(x+3,top+12,4,3)}
+ /* front arms */
+ if(side)arm(x+dirx*2-sw*.5*dirx)(armY+(carry?-3:0));else if(carry){arm(x-9)(armY-4);arm(x+9)(armY-4)}else{arm(x-12)(armY+sa*.5);arm(x+12)(armY-sa*.5)}
+ if(!me&&!carry&&!back&&L.k%3!==1){/* a tablet in the hand */const tx=side?x+dirx*7:x+14,ty=y-12-bob+(side?0:-sa*.5);g.save();g.translate(tx,ty);g.rotate(side?dirx*.2:-.35);g.fillStyle=FPAL.d;rr(-4,-5,8,10,1.5);g.fill();g.fillStyle=rgba(FPAL.c,RM?.8:.6+.3*Math.sin(T*3+x));g.fillRect(-3,-4,6,8);g.restore()}
+ futHead(a,L,x,y-28-bob,f,band,me,0);
  const sway=-a.vx*.012,n=a.stack.length,sp=stackSp(n);
  for(let i=0;i<n;i++){const it=a.stack[i];if(it.age<0)continue;const s=1+max(0,.18-it.age)*3,ix=x+sway*i*(sp/7),iy=y-40-bob-i*sp;g.save();g.translate(ix,iy);g.scale(s,s);drawItem(it,0,0,1);g.restore()}
  if(me){/* the assistant drone: orbits slowly at the shoulder, a cyan eye, its shadow on the floor */
@@ -315,6 +325,16 @@ function futWorker(a,vest,helmet,cap){const x=a.x,y=a.y,bob=a.moving?Math.abs(Ma
   FK.dome(g,ddx,ddy,4.4,null);g.fillStyle=FPAL.c;circ(ddx+1.6,ddy+.6,1.4);g.fill();
   if(!RM&&a.moving){g.strokeStyle='rgba(79,216,255,.25)';g.lineWidth=1;g.beginPath();g.moveTo(ddx,ddy+2);g.lineTo(x,y-20-bob);g.stroke()}}
  if(cap&&n>=cap)txt(t_('MAKS'),x,y-48-n*sp-bob,10,C.hazard,800,'center',3);return true}
+/* the clean-suit head: his own skin tone under a white helmet; a dark visor in front (wrapping round the side in profile, a cyan
+   glint), the band colour on the crown, a status light on the back; every fourth one has a small antenna */
+function futHead(a,L,x,hy,f,band,me,down){const side=f==='l'||f==='r',dirx=f==='l'?-1:1,back=f==='u';
+ /* the face, or seen from behind the suit's white hood */g.fillStyle=back?'#e4eaef':L.skin;circ(x+(side?dirx*.8:0),hy,6.5);g.fill();g.fillStyle='rgba(0,0,0,.14)';circ(x+(side?-dirx*2:0),hy+2.2,5);g.fill();
+ g.fillStyle='#c9d2db';g.beginPath();g.arc(x,hy-1.4,8.6,PI,0);g.fill();g.fillStyle=FPAL.w;g.beginPath();g.arc(x,hy-2,8.5,PI,0);g.fill();g.fillStyle='#ffffff';rr(x-5.5,hy-9.5,5,2.2,1.1);g.fill();
+ g.strokeStyle='rgba(120,138,156,.6)';g.lineWidth=.8;g.beginPath();g.arc(x,hy-2,8.5,PI,0);g.stroke();
+ if(back){g.fillStyle=rgba(FPAL.c,RM?.8:.55+.3*Math.sin(T*2+L.k));rr(x-4,hy-4.5,8,1.6,.8);g.fill()}
+ else{const vy=hy-3+(down?.8:0);g.fillStyle='#1d2a36';if(side){rr(dirx>0?x-1:x-8.2,vy,9.2,4.5,2);g.fill();g.fillStyle=rgba(FPAL.c,.85);g.fillRect(x+dirx*4-1.5,vy+.8,3,1.2)}else{rr(x-7,vy,14,4.5,2);g.fill();g.fillStyle=rgba(FPAL.c,.85);g.fillRect(x-5,vy+.8,4,1.2);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+2,vy+2.4,3,.8)}}
+ g.fillStyle=band;if(side)g.fillRect(x-dirx*3-2,hy-10.3,4,1.8);else g.fillRect(x-2,hy-10.3,4,1.8);
+ if(!me&&L.k%4===2){g.strokeStyle=FPAL.e;g.lineWidth=1;g.beginPath();g.moveTo(x+(side?-dirx*5:5),hy-8);g.lineTo(x+(side?-dirx*7:7),hy-14);g.stroke();g.fillStyle=band;circ(x+(side?-dirx*7:7),hy-14,1.3);g.fill()}}
 /* driverless transport: a sleek white pod with a light bar front and back */
 function futAGV(h){const x=h.x,y=h.y,a=hyp(h.vx,h.vy)>8?Math.atan2(h.vy,h.vx):(h.ang||0),mv=hyp(h.vx,h.vy)>8;h.ang=a;
  shadow(x+2,y+5,22,8,.2);g.save();g.translate(x,y-4);g.rotate(a);
@@ -322,11 +342,17 @@ function futAGV(h){const x=h.x,y=h.y,a=hyp(h.vx,h.vy)>8?Math.atan2(h.vy,h.vx):(h
  g.lineCap='round';g.strokeStyle=rgba(FPAL.c,mv?.95:.55);g.lineWidth=2.4;g.beginPath();g.moveTo(19,-6);g.lineTo(19,6);g.stroke();g.strokeStyle=rgba(FPAL.r,mv?.85:.4);g.beginPath();g.moveTo(-19,-6);g.lineTo(-19,6);g.stroke();g.lineCap='butt';
  g.restore();
  const n=min(h.stack.length,6);for(let i=0;i<n;i++)drawItem(h.stack[i],x,y-8-i*4,.75);return true}
-/* an operator at a desk, from behind: white suit, a band in his colour, a headset */
-function futSeated(h,col){const x=h.x,y=h.y;shadow(x,y+5,10,5,.2);
- g.fillStyle='#c9d2db';rr(x-9,y-4,18,12,5);g.fill();g.fillStyle=FPAL.w;rr(x-8,y-10,16,13,6);g.fill();g.fillStyle=col;g.fillRect(x-8,y-5,16,2);
- const tw=RM?0:Math.sin(T*6+h.gi*1.7);g.fillStyle='#e9eef2';rr(x-10,y-3+tw*.6,5,6,2);g.fill();rr(x+5,y-3-tw*.6,5,6,2);g.fill();
- g.fillStyle='#4a3a30';circ(x,y-11,5);g.fill();g.strokeStyle=FPAL.d2;g.lineWidth=1.3;g.beginPath();g.arc(x,y-11,5.6,PI*1.1,PI*1.9);g.stroke();g.fillStyle=FPAL.c;circ(x-5,y-10,1.4);g.fill();return true}
+/* an operator at a desk, facing it (and us): a white pod chair behind him, white suit with a band in his colour, hands on the
+   desk, the visor down on the screens and a headset mic */
+function futSeated(h,col){const x=h.x,y=h.y,L=personLook(h);shadow(x,y+5,10,5,.2);
+ g.fillStyle=FPAL.pd;rr(x-8,y-22,16,22,7);g.fill();g.fillStyle=FPAL.w;rr(x-7,y-21,14,4,2);g.fill();g.fillStyle='#c9d2db';rr(x-9,y-1,18,7,3);g.fill();
+ g.fillStyle='#d3dbe2';rr(x-7,y-1,6,7,2.5);g.fill();rr(x+1,y-1,6,7,2.5);g.fill();
+ g.fillStyle='#b7c2cc';rr(x-8,y-10,16,13,6);g.fill();g.fillStyle='#e4eaef';rr(x-8,y-12,16,13,6);g.fill();g.fillStyle='#ffffff';rr(x-6.5,y-11,9,10,5);g.fill();
+ g.fillStyle=col;g.fillRect(x-8,y-6,16,2.2);g.fillStyle='rgba(40,55,70,.28)';g.fillRect(x-8,y-3.8,16,.8);g.fillStyle=mix(col,'#ffffff',.3);g.fillRect(x-1,y-11,2,5);
+ const tw=RM?0:Math.sin(T*6+(h.gi||0)*1.7);
+ for(const s of[-1,1]){const hy=y+3-s*tw*.7;g.fillStyle='#c9d2db';rr(x+s*7.6-2.3,y-9,4.6,hy-(y-9),2.3);g.fill();g.fillStyle='#eef2f5';circ(x+s*8,y-8.5,3.1);g.fill();g.fillStyle=col;g.fillRect(x+s*7-2,hy-3.4,4,1);g.fillStyle=FPAL.d2;circ(x+s*7,hy,2.3);g.fill()}
+ futHead(h,L,x,y-17,'d',col,0,1);
+ g.strokeStyle=FPAL.d2;g.lineWidth=1.1;g.beginPath();g.moveTo(x-7.5,y-17);g.quadraticCurveTo(x-7,y-12,x-3,y-12.5);g.stroke();g.fillStyle=FPAL.c;circ(x-3,y-12.5,1.2);g.fill();return true}
 /* a desk with holographic screens floating over it (same size, label and seats as the old desk) */
 function futDesk(x,y,lab,on,arm,n){if(!inView(x,y,80))return true;const hw=max(19,((n||1)*SEAT+12)/2);shadow(x+2,y+9,hw+3,6,.18);
  FK.mod(g,x-hw,y-8,2*hw,18,5,{seam:0,noSh:1});g.fillStyle=on?FPAL.c:FPAL.t;g.fillRect(x-hw+4,y+7,2*hw-8,1.4);
