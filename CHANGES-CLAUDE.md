@@ -1,5 +1,14 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-18 – Real overhead cranes (branch `up-crn`, not pushed)
+- **New `src/5m_cranes.js`** (added to `build.sh`): every crane (scrap/charging magnet crane, ore grab crane, ladle crane, billet magnet crane) is drawn as an overhead travelling crane seen from above: two girders, walkway with toe board and handrail, trolley power on the other side (bare wires on insulators → festoon → drag chain), end carriages on the runway rails with wheels between the side plates, buffers, long-travel drives, collector to the runway conductor, operator cab hanging under one girder at the bottom end.
+- Trolley (crab): hoist drum(s), gearbox, motor + brake, travel drive, beacon; rope falls to a hook block with a lifting magnet (chains + power cable), a clamshell grab (opens to bite/dump), a billet magnet beam, or the ladle crane's lifting beam with two hanger plates/laminated hooks on the ladle trunnions.
+- Eras: 1880 riveted lattice + rope drive (square line shaft, open platform, hook + scrap box), 1910 riveted plate, 1960 riveted grey-green box, 1975–1995 welded yellow with hazard paint and cab, 2030+ no cab (radio receiver + antenna; the operator stands on the walkway with a remote), era 8+ white enclosed robot gantry (`futCrane` now calls `crnDraw`).
+- Motion cues (graphics only, from position changes): wheel marks turn, drum turns and the wound rope grows/shrinks, the hook swings after acceleration, end-carriage beacons flash while travelling, festoon loops follow the trolley.
+- Runways (floor bake, `crnRunway` in 2_gfx and 5e): runway beam, rail with clips, hall columns, conductor along the top runway, drive rope in 1880. The scrap-bucket flight (eras 3–4) has a bail and hook block.
+- Static parts baked per crane × style × dirt level × resolution (seeded wear via `drand`: dust, grease at wheels/drum, soot over the furnace, rust on riveted cranes). Crane drawing ≈0.1–0.2 ms/frame (874×402, dpr 2, headless), +≈0.05–0.15 ms vs before; bakes ≈10–40 ms on era change.
+- Crane logic, positions and hit areas unchanged. Tests: i18ntest, harness6 60, era10test, inputtest14, padlabel (PLERAS=0,4,9) PASS. Screenshots: `/home/claude/fut_shots/up/crn/` (before_*/after_*).
+
 
 
 ## 2026-12-18 – v7.15.0: livelier people + What's new (branch `mapviews`)
