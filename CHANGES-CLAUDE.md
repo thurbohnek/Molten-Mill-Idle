@@ -11,6 +11,20 @@
 
 
 
+## 2026-12-18 – Ambience part 2: Phase 6 lines + real vehicle positions (branch `up-snd`, rebased on `mapviews` f8e6857; not live – not checked on GitHub)
+- `ambNE` in `src/2s_sound.js`, same fixed voice set (no new nodes): strip casting (induction-tundish hum, belt-caster rumble, laminar-cooling hiss), endless rolling (stand hum + a soft clean beat every 0.42 s), coils on the rail car (rumble) / in the feeder tube (whoosh), maglev hall hum + pods whooshing along the export tube, spaceport launch/landing roar + rumble (launch ≈0.03 roar / 0.04 rumble at the pad, rises and falls over ~4 s), landers/tugs along their drawn arcs, Moon base reactors/excavators + hologram table, asteroid lasers (sine whine) + induction hum + hologram table, solar mirror shimmer.
+- Vehicle sounds now sit where 5_draw draws them: truck 1 cab (truck1 + off + 85), truck 2 cab (truck2 + off + 120), train (rumble mid-train 3755 + off, puffs at the locomotive 3955 + off), ship hull centre (QX+370+off, QY+180), and the feeder truck (FEEDP, with its in/out drive).
+- soundtest also covers eras 11–14; gains log for a launch in `/home/claude/fut_shots/up/snd/gains_launch.txt`. soundtest (4 of 5 runs PASS; one early run had a FAIL whose line was not captured), i18ntest PASS, harness6 60 PASS.
+
+## 2026-12-18 – Machine ambience + footsteps (branch `up-snd`, not live – not checked on GitHub)
+- New file `src/2s_sound.js` (build.sh, after 2_gfx.js). A fixed set of shared WebAudio voices built once per AudioContext from `initAudio` (6 loops: roar, crackle, hum, rumble, hiss, crane whine; 4 event voices: thump/puff/clank, crane bell/beep, player steps, helper steps; StereoPanner each where available). No nodes per frame: measured 10 nodes made in 60 s of play, all from the existing one-shot sfx.
+- `ambTick` (~11–14×/s) gathers running machines near the **camera centre**: furnace by type (arc = crackle + hum + low roar, converter = blowing roar, open hearth = swelling burner whoosh, induction = clean hum), blast furnace, ESF, DRI shaft, MOE/plasma/electrowinning, roller tables and belts (louder with a bar on them), Consteel belt + off-gas fan, caster spray hiss, quench hiss, mill motor hum + a thump per stand as a bar passes, wire-rod cooling fans, the sweeper, cranes (motor whine by speed; bell in eras 0–1, travel beep eras 2–7), trucks/train/ship engines (steam puffs on the 1880s train), random clanks in the steam age. Gain = energy sum of sources × (1−d/R)², pan ±0.55 by screen x. Eras 8+: hum/whine become sines, noise voices ×0.6, no bells.
+- Footsteps: two per walk cycle (`floor(walk/π)`), random pitch/level, brighter ringing on the chequer-plate rail crossing and the tap platform, lower/firmer with a big stack, quieter on future floors; helpers very faint (max one step per 70 ms, nearest).
+- The old global `AU.hum`/`AU.cr` arc loops are gone (now positional); `AU.roar` (tapping / ingot pour near the player) is unchanged.
+- Bus `AMB.bus` → master `AU.m`: off with Sound off (S.mute), ducked to 0.4 under modals, the map, the menu and the ending; the context is still suspended when the app is hidden (6_main). Levels: loops ≤ ~0.055 before the master 0.7 in the test walk, steps ≈0.05 peak.
+- Menu: new row **Machines & footsteps** (`Maskinlyd og skritt`, `S.ambOff`, kept through New mill/reset).
+- New test `tests/soundtest.js` (Chromium: graph built once, gains rise/fall past furnace and mill, switch/duck, eras 0/5/8/10); gains log in `/home/claude/fut_shots/up/snd/gains.txt`. i18ntest, harness6 60 (only the known ph8 overlap FAIL), inputtest14, offlinetest pass.
+
 ## 2026-12-18 – v7.15.0: livelier people + What's new (branch `mapviews`)
 - **People (`drawPerson` in 5_draw.js):**
   - Workers, helpers, bosses and the player face where they walk: front, back or side. They have eyes, a nose in profile, arms that swing (held up when carrying), gloves, boots and shaded clothes, and each has his own skin tone.

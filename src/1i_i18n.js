@@ -270,7 +270,7 @@ const EN={
  'raffinerer':'refining','tapper snart':'tapping soon','tapper':'tapping','råjern {0} t':'hot metal {0} t','Slipp {0}':'Release {0}','Styr {0}':'Drive {0}',
  'skrapkran':'scrap crane','malmkran':'ore crane','øsekran':'ladle crane','magnetkran':'magnet crane','dobbel last':'double load','raskere':'faster',
  /* menu */
- 'Lyd':'Sound','Vibrasjon':'Vibration','På':'On','Av':'Off','Automatiske transporter: videre eller salg':'Automatic transport: onward or sale','Hjelpere leverer til':'Helpers deliver to',
+ 'Lyd':'Sound','Maskinlyd og skritt':'Machines & footsteps','Vibrasjon':'Vibration','På':'On','Av':'Off','Automatiske transporter: videre eller salg':'Automatic transport: onward or sale','Hjelpere leverer til':'Helpers deliver to',
  'Beste pris':'Best price','Lastebil':'Truck','Tog':'Train','Priser per tonn (lastebil)':'Prices per tonne (truck)','Statistikk':'Statistics','Nullstill spillet':'Reset the game',
  'Nullstill':'Reset','Slette alt?':'Delete everything?','Ja, slett':'Yes, delete','Avbryt':'Cancel','Meny':'Menu','Zoom ut':'Zoom out','Zoom inn':'Zoom in',
  'Råjern → stålverket':'Hot metal → melt shop','Emner → gjennomvarming':'Billets → reheating','Armering → klipp og bøy':'Rebar → cut & bend','Bråkjøling → klipp og bøy':'Quench → cut & bend',

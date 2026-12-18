@@ -1,16 +1,13 @@
 
 /* ---------- audio ---------- */
-const AU={ac:null,m:null,hum:null,cr:null,roar:null,lastCoin:0,nb:null};
+const AU={ac:null,m:null,roar:null,lastCoin:0,nb:null};
 function initAudio(){
  if(AU.ac){if(AU.ac.state==='suspended')AU.ac.resume().catch(()=>{});return}
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();AU.ac=ac;
   AU.m=ac.createGain();AU.m.gain.value=S.mute?0:.7;AU.m.connect(ac.destination);
   const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.nb=nb;
-  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;AU.hum=ac.createGain();AU.hum.gain.value=0;
-  const o1=ac.createOscillator();o1.type='sawtooth';o1.frequency.value=50;const o2=ac.createOscillator();o2.type='square';o2.frequency.value=100;
-  const g2=ac.createGain();g2.gain.value=.35;o1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(AU.hum);AU.hum.connect(AU.m);o1.start();o2.start();
-  const n1=ac.createBufferSource();n1.buffer=nb;n1.loop=true;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2200;AU.cr=ac.createGain();AU.cr.gain.value=0;n1.connect(hp);hp.connect(AU.cr);AU.cr.connect(AU.m);n1.start();
   const n2=ac.createBufferSource();n2.buffer=nb;n2.loop=true;n2.playbackRate.value=.7;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.6;AU.roar=ac.createGain();AU.roar.gain.value=0;n2.connect(bp);bp.connect(AU.roar);AU.roar.connect(AU.m);n2.start();
+  /* the furnace's arc hum and crackle are part of the positional machine layer now (2s_sound.js) */ambInit(ac);
  }catch(e){AU.ac=null}}
 function blip(f0,f1,d,type,v,delay){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(max(20,f1),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noise(d,f,v,q){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=AU.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q||1;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(g);g.connect(AU.m);s.start(t,Math.random());s.stop(t+d+.02)}catch(e){}}
@@ -25,10 +22,11 @@ function sfx(n,k){k=k||0;switch(n){
  case'ready':blip(660,880,.22,'square',.06);blip(660,880,.22,'square',.06,.28);break;
  case'level':[392,523,659,784].forEach((f,i)=>blip(f,f*1.01,.2,'sine',.12,i*.09));break;
  case'mile':[523,659,784,1047,1319].forEach((f,i)=>blip(f,f,.22,'triangle',.13,i*.08));break}}
-function setLoops(){if(!AU.ac)return;const t=AU.ac.currentTime;let arc=0,roar=0;
- {const d=hyp(P.x-F.x,P.y-F.y),k=clamp(1.2-d/700,0,1);arc=F.arc*k;if(F.state==='tapping'&&F.tapT>.6&&F.tapT<3.4)roar=.32*k;if(PIT.state==='pour'){const d2=hyp(P.x-POS.pit.x,P.y-POS.pit.y);roar=max(roar,.26*clamp(1.2-d2/600,0,1))}}
- if(S.mute){arc=0;roar=0}
- AU.hum.gain.setTargetAtTime(.05*arc,t,.08);AU.cr.gain.setTargetAtTime(arc>0?(Math.random()<.35?.09*arc:.012*arc):0,t,.02);AU.roar.gain.setTargetAtTime(roar,t,.15)}
+/* the tapping / ingot-pouring roar near the player (an event, not ambience); then the machine ambience and footsteps (2s_sound.js) */
+function setLoops(){if(!AU.ac)return;const t=AU.ac.currentTime;let roar=0;
+ {const d=hyp(P.x-F.x,P.y-F.y),k=clamp(1.2-d/700,0,1);if(F.state==='tapping'&&F.tapT>.6&&F.tapT<3.4)roar=.32*k;if(PIT.state==='pour'){const d2=hyp(P.x-POS.pit.x,P.y-POS.pit.y);roar=max(roar,.26*clamp(1.2-d2/600,0,1))}}
+ if(S.mute)roar=0;
+ AU.roar.gain.setTargetAtTime(roar,t,.15);ambFrame()}
 const buzz=ms=>{if(!S.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 
