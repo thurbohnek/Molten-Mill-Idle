@@ -343,11 +343,11 @@ function fdChargeBay(x0,y0,w,h,vert){g.fillStyle='#d3dce3';SK.rr(g,x0,y0,w,h,6);
 function futTruckV(cx,cy,v){fdChargeBay(cx-50,cy-116,100,268,true);const o=v.off;g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
  fdBlit(fdCache('podV',0,0,124,fdPodV),0,0);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/2),c=i%2;SK.billetBar(g,-30+c*32,-96+r*24,28,8,.06)}
- fdPodLights(true,o>1);g.restore();return true}
+ fdPodLights(true,o>1);vFutPodLive(true,v);g.restore();return true}
 function futTruckH(cx,cy,v){fdChargeBay(cx-146,cy-48,306,96,false);const o=v.off;g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
  fdBlit(fdCache('podH',0,0,160,fdPodH),0,0);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/4),c=i%4;SK.bundle(g,-140+c*56,-28+r*20,50,3,[.2,.5,.8],C.rebar)}
- fdPodLights(false,o>1);g.restore();return true}
+ fdPodLights(false,o>1);vFutPodLive(false,v);g.restore();return true}
 function futFeeder(){if(FEED.t<0)return true;const p=FEEDP[FEED.to];if(!p||!inView(p.x,p.y,500))return true;/* maglev: 5g draws the pods */const t=FEED.t,tOut=feedEnd()-FEED_OUT;
  const dx=t<FEED_IN?(1-ease(t/FEED_IN))*360:t>tOut?ease((t-tOut)/FEED_OUT)*360:0,left=FEED.cap-FEED.n,out=t>tOut;
  g.save();g.beginPath();g.rect(QX,0,WW-QX,WH);g.clip();g.translate(p.x+dx+(out?60:0),p.y);if(!out)g.scale(-1,1);
@@ -384,7 +384,7 @@ function futTrain(){const y=POS.railY;
   fdStrip(wx+10,y-23,wx+110,y-23,true,w*.33);fdStrip(wx+10,y+23,wx+110,y+23,true,w*.33+.5);
   if(w<2){g.fillStyle=rgba(FD.TE,.7);g.fillRect(wx-12,y-3,12,6)}/* magnetic coupler between the wagons */
   g.fillStyle='rgba(255,90,90,.8)';g.fillRect(wx,y-14,2,8);g.fillRect(wx,y+6,2,8);
-  if(lead){fdStrip(lx-132+137,y-14,lx-132+137,y+14,true,0);const a=RM?0:T*(mv?9:3);g.strokeStyle=rgba(FD.TE,.9);g.lineWidth=1.6;g.beginPath();g.arc(wx+126,y,4,a,a+PI*.7);g.stroke()}}
+  if(lead){for(const sd of[-1,1])vLamp(wx+137,y+sd*10,1.4,'#f4fbff',true,mv?1.2:.5);/* (5m) head lamps */fdStrip(lx-132+137,y-14,lx-132+137,y+14,true,0);const a=RM?0:T*(mv?9:3);g.strokeStyle=rgba(FD.TE,.9);g.lineWidth=1.6;g.beginPath();g.arc(wx+126,y,4,a,a+PI*.7);g.stroke()}}
  g.restore();return true}
 
 /* ================= wind-assisted autonomous ship and a clean quay ================= */
@@ -417,5 +417,6 @@ function futShip(){if(inView((QX+WW)/2,QY-12,(WW-QX)/2+20))fdBlit(fdCache('quay'
  /* deck-edge light strip and the bow sensor */
  fdStrip(40,5,500,5,true,0);fdStrip(40,115,500,115,true,.5);{const a=RM?0:T*4;g.strokeStyle=rgba(FD.TE,.9);g.lineWidth=1.6;g.beginPath();g.arc(588,58,5.5,a,a+PI*.8);g.stroke()}
  /* rigid wing sails, trimmed to the wind */
+ vLamp(48,5,1.6,'#ff3b30',true,.9);vLamp(48,115,1.6,'#3ad17a',true,.9);/* (5m) navigation lights */
  const wa=-1.15+(RM?0:Math.sin(T*.35)*.06);for(const sx of[150,342,544])fdSail(sx,60,wa,92);
  g.restore();return true}
