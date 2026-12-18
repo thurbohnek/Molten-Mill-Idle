@@ -2,6 +2,11 @@
 
 
 
+
+## 2026-12-18 – Pinch zoom at the fingers; the menu fits on iPhone (part of v7.15.0)
+- **Pinch and wheel zoom:** they changed only the zoom, so from fully zoomed out the picture zoomed towards the middle or the worker, not where the fingers were. Now the world point under the pinch midpoint (or the mouse) stays under it, and two fingers moving together pan. The camera then stays free (`G.free`), as after a swipe. New test `tests/pinchzoom.js`, using CDP touch: the drift is 6 world units now, against 291 before.
+- **Menu on iPhone (Ørjan):** the last rows could not be seen and bounced back up. `#menu` had `max-height: 100% - 90px` with its top under the safe area + 62 px, so the bottom ended below the screen on phones with a notch and home bar. The height now subtracts both safe areas.
+
 ## 2026-12-18 – Only act where you were sent; CLEAN needs a stop (part of v7.15.0)
 - Ørjan: "Cleaning is bought automatically when you walk across it – it must be like the other things, you stand on it to buy. And when you have tapped a place for the man to walk to, he must not pick things up on the way, only where you tapped."
 - `goAway(x,y,r)` (3_sim.js) is true while the worker walks to a tapped spot (`G.go`, not the crane) that is somewhere else. While it is true, `act()` neither picks up from sources nor delivers to rings, and `updPads()` does not pay into pads. When he arrives (`G.go` cleared), everything works as before.
