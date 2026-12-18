@@ -116,9 +116,13 @@ function drawWet(){if(!WET.length)return;while(WET.length&&T-WET[0].t>9)WET.shif
 /* (14.12, Ørjan: "heller dyrere om de er nøye") the crew washes every hall with visible dirt, priced per hall: half the old 3-hall price each, never under that price */
 let CLNP={t:-9,zs:[]};const cleanPlan=()=>{if(T-CLNP.t>1){CLNP={t:T,zs:dirtiest(99)}}return CLNP.zs};
 const cleanCost=()=>{const b=max(200,(S.rate||0)*30),c=max(b,b*.5*cleanPlan().length);const p=Math.pow(10,floor(Math.log10(c))-1);return Math.ceil(c/p)*p};
-function cleanTick(dt){const on=near(P,CLEANP.x,CLEANP.y,CLEANP.r+4);if(G.clnOn===undefined)G.clnOn=on;/* (14.12) loaded standing on the ring: not a purchase, step off and on again */if(on&&!G.clnOn&&G.mode==='play'&&!G.crane){CLNP.t=-9;const zs=cleanPlan(),c=cleanCost();
+/* (18.12, Ørjan) like the pads: walking across the ring never buys – stop on it (about half a second) to pay.
+   One wash per visit: step off and on again for the next. (14.12) loaded standing on the ring is not a purchase either. */
+function cleanTick(dt){const here=near(P,CLEANP.x,CLEANP.y,CLEANP.r+4);if(G.clnOn===undefined)G.clnOn=here;if(!here)G.clnOn=false;
+ G.clnDw=here&&!G.clnOn&&hyp(P.vx,P.vy)<=70&&!goAway(CLEANP.x,CLEANP.y,CLEANP.r)&&G.mode==='play'&&!G.crane?(G.clnDw||0)+dt:0;
+ if(G.clnDw>.5){G.clnOn=true;G.clnDw=0;CLNP.t=-9;const zs=cleanPlan(),c=cleanCost();
   if(!zs.length){ftext(t_('Verket er rent'),CLEANP.x,CLEANP.y-50,C.uidim)}else if(S.money<c){ftext(t_('For lite penger ({0})',kr(c)),CLEANP.x,CLEANP.y-50,C.uidim)}
-  else{S.money-=c;try{sfx('coin')}catch(e){}ftext('−'+kr(c),CLEANP.x,CLEANP.y-50,C.ui);startSweep(zs,true)}}G.clnOn=on;
+  else{S.money-=c;try{sfx('coin')}catch(e){}ftext('−'+kr(c),CLEANP.x,CLEANP.y-50,C.ui);startSweep(zs,true)}}
  /* the cleaning contract sends the crew to the dirtiest hall by itself */
  if(lv('renh')){S.renhT=(S.renhT||0)+dt;const every=[0,360,180,90][min(3,lv('renh'))];if(S.renhT>=every&&!SWEEP.on){S.renhT=0;startSweep(dirtiest(1),false)}}
  if(S.tidyT>0)S.tidyT=max(0,S.tidyT-dt)}

@@ -193,12 +193,14 @@ function unloadOne(a,z){for(let i=a.stack.length-1;i>=0;i--){const it=a.stack[i]
   if(z.sell)sell(a,it,z);else{z.give(it);if(a===P)sfx('drop')}
   return true}return false}
 function pickOne(a,s){if(count(s)<=0)return false;const[it,fx,fy]=take(s);const n=a.stack.length;a.stack.push(it);fly(it,fx,fy,a,n);if(a===P){sfx('pop',min(n,12));buzz(6)}return true}
-function act(a,dt){a.cd-=dt;if(a.cd>0)return;
- if(a.stack.length){for(const z of TG){if(z.open()&&near(a,z.x,z.y,z.r)&&unloadOne(a,z)){a.cd=.07;return}}}
+/* (18.12, Ørjan) walking to a tapped spot: the worker only picks up or delivers where he was sent, not at whatever he passes on the way */
+function goAway(x,y,r){const g=G.go;return!!(g&&!g.crane&&hyp(g.tx-x,g.ty-y)>r+14)}
+function act(a,dt){a.cd-=dt;if(a.cd>0)return;const me=a===P;
+ if(a.stack.length){for(const z of TG){if(z.open()&&near(a,z.x,z.y,z.r)&&!(me&&goAway(z.x,z.y,z.r))&&unloadOne(a,z)){a.cd=.07;return}}}
  if(a.stack.length>=capCarry())return;
  /* automated eras: cranes, conveyors and transport cars move everything – the player only delivers what he still holds */
  if(a===P&&AUTO())return;
- for(const s of SRC){if(!s.open()||count(s)<=0||!near(a,s.x,s.y,s.r))continue;
+ for(const s of SRC){if(!s.open()||count(s)<=0||!near(a,s.x,s.y,s.r)||me&&goAway(s.x,s.y,s.r))continue;
   if(a.stack.filter(i=>i.k===s.kind).length>=demand(s.kind)){if(T-G.fullHint>2.5&&a.stack.length){G.fullHint=T;ftext(t_(s.kind==='scrap'?'Chargeringen er full':'Ingen plass å levere'),a.x,a.y-90,C.uidim)}continue}
   pickOne(a,s);a.cd=.08;return}}
 /* how many of a kind the open drop zones can take right now (buyers take everything) */
@@ -1028,7 +1030,7 @@ function updPads(dt){let onPres=false;layoutPads();
  for(const d of PADS){if(!vis(d))continue;
   if(d.kind==='prestige'){if(near(P,d.x,d.y,34)){onPres=true;G.presT+=dt;if(G.presT>.7&&!G.modal&&!G.presShown){G.presShown=true;openPresModal()}}continue}
   if(!near(P,d.x,d.y,40)){d.lock=false}/* one purchase per visit: step off and back on, or tap the pad, for the next */
-  if(G.crane||!near(P,d.x,d.y,34)||hyp(P.vx,P.vy)>70||d.lock){d.dw=0;continue}d.dw=(d.dw||0)+dt;
+  if(G.crane||!near(P,d.x,d.y,34)||hyp(P.vx,P.vy)>70||d.lock||goAway(d.x,d.y,34)){d.dw=0;continue}d.dw=(d.dw||0)+dt;
   if(d.kind==='restart'&&!restartOK(d.u)){if(d.dw>.3&&T-(G.rstHint||-9)>3){G.rstHint=T;ftext(t_('Låst – en senere ovn trenger den'),d.x,d.y-70,C.uidim)}continue}/* walking across a pad never pays; stop on it to buy */
   const key=paidKey(d),c0=cost(d);if(c0-(S.paid[key]||0)<=.5){buy(d);d.lock=true;continue}
   if(d.dw>.3&&S.money>.001){const c=cost(d),paid=S.paid[key]||0,need=c-paid;let amt=min(need,S.money,max(40,c*.85)*dt);if(need-amt<.5&&S.money>=need)amt=need;S.paid[key]=paid+amt;S.money-=amt;

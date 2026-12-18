@@ -1,6 +1,13 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
 
+
+## 2026-12-18 – Only act where you were sent; CLEAN needs a stop (part of v7.15.0)
+- Ørjan: "Cleaning is bought automatically when you walk across it – it must be like the other things, you stand on it to buy. And when you have tapped a place for the man to walk to, he must not pick things up on the way, only where you tapped."
+- `goAway(x,y,r)` (3_sim.js) is true while the worker walks to a tapped spot (`G.go`, not the crane) that is somewhere else. While it is true, `act()` neither picks up from sources nor delivers to rings, and `updPads()` does not pay into pads. When he arrives (`G.go` cleared), everything works as before.
+- CLEAN (`cleanTick`): pays only after about 0.5 s standing still on the ring (speed ≤ 70, as for pads) and not while walking elsewhere; one wash per visit.
+- New test `tests/enroute.js` passes. harness6 60 (the bot walks by taps) PASS.
+
 ## 2026-12-18 – Sound stops during a phone call (part of v7.15.0)
 - Ørjan: the game's sound went on during a phone call. Only `visibilitychange`/`pagehide` used to suspend the AudioContext. A call does not always hide the page: on Android the call screen only pauses the app (Capacitor sends `pause`/`resume` on document), and on iPhone the audio session goes `interrupted`.
 - 6_main.js now also listens to `pause`/`resume`, `freeze`, window `blur`/`focus`, `pageshow` and the context's `statechange`. Any of them sets the master gain to 0 and suspends at once (`AU.hold`). The sound comes back only when nothing holds it.
