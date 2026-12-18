@@ -16,7 +16,7 @@ function drawTitle(t){ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH);const cx=cs
  ctx.shadowColor='rgba(255,122,26,.7)';ctx.shadowBlur=RM?0:18;ctx.fillStyle=lg;ctx.fillText('MOLTEN',cx,cy-fs*.55);ctx.fillStyle=C.ui;ctx.shadowBlur=0;ctx.fillText('MILL',cx,cy+fs*.45);
  ctx.fillStyle=C.hazard;ctx.fillRect(cx-fs*1.3,cy+fs*1.05,fs*2.6,4);
  txt('IDLE · STEEL TYCOON',cx,cy+fs*1.05+22,13,C.uidim,800);txt('© 2026 Studio.grane',cx,cssH-30,11,C.uidim,500);ctx.globalAlpha=1}
-function endIntro(){if(G.mode!=='intro')return;G.mode='play';stage.classList.remove('intro');try{cv.focus({preventScroll:true})}catch(e){}
+function endIntro(){if(G.mode!=='intro')return;G.mode='play';stage.classList.remove('intro');/* What's new: once per update, only for players who already had a works (new players just mark it as seen) */whatsNew();try{cv.focus({preventScroll:true})}catch(e){}
  if(G.offline>0)toast(t_('Mens du var borte: +{0}',kr(G.offline)));else if(S.bonusGiven&&!S.heats){toast(t_('Nytt verk! Nå starter du helt fra malmen: masovn, torpedovogner og Bessemer-konverter.'));toast(t_('Startbonus fra forrige verk: +{0}',kr(S.bonusGiven)),true);S.bonusGiven=false;save()}else if(!S.heats&&!S.ph)toast(ERA[0].yr+' · '+t_('Fase 1: Masovn og Bessemer-konverter'),true);
  /* every new game (first start, reset or a new mill) opens with the How to play card */
  if(!S.introSeen&&!S.heats)showStart();
@@ -131,9 +131,16 @@ window.__smelt={devMax,devBuild,get S(){return S},DEF,DEFT,dfl,FEED,feedTo,SWEEP
   if(e>=11)bl('strip');if(e>=12)bl('mag');if(e>=13)bl('moon');if(e>=14)bl('ast')},
  /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard,ct:CTAPI});
+/* ---------- What's new (v7.15.0, 18.12 – short and without spoilers, as Ørjan wants) ---------- */
+const WN_ID='7.15.0',WN_LINES=['New map views: see the flow of the works the way you like.','Livelier workers in every era.'];
+function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
+ let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
+  S.wn=WN_ID;save();showModal("What's new",'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+l+'</li>').join('')+'</ul>','OK',()=>{},true);$('modal').classList.remove('start')};
+ setTimeout(go,2500)}
 /* the test hook stays out of the published game and the apps: only file:, localhost (not the apps' own localhost) or Studio.dev(true) */
 try{const l=window.location,nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
  if(nat||(l&&l.protocol&&l.protocol!=='file:'&&l.protocol!=='about:'&&l.hostname&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(l.hostname)&&localStorage.getItem('molten.kit.dev')!=='1'))delete window.__smelt}catch(e){}
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
+

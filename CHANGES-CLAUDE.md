@@ -2,7 +2,19 @@
 
 
 
-## 2026-12-18 – Map views (branch `mapviews`, local, not pushed – Ørjan is testing in the preview)
+## 2026-12-18 – v7.15.0: livelier people + What's new (branch `mapviews`)
+- **People (`drawPerson` in 5_draw.js):**
+  - Workers, helpers, bosses and the player face where they walk: front, back or side. They have eyes, a nose in profile, arms that swing (held up when carrying), gloves, boots and shaded clothes, and each has his own skin tone.
+  - Clothes follow the era:
+    - eras 0–1: flat caps or felt hats, a shirt in the person's colour, braces and a leather apron
+    - eras 2–3: blue-toned overalls and a helmet
+    - eras 4–7: hi-vis with reflective bands and a cross on the back
+    - eras 8+: unchanged (`futWorker`)
+  - Same size as before, so labels and stacks are unaffected.
+- **What's new is back for this update:** the code from 7.13.0 (`whatsNew`, `WN_ID='7.15.0'`) now runs from `endIntro`, once, for players who already have a works. It says "New map views: see the flow of the works the way you like." and "Livelier workers in every era."
+- package.json is 7.15.0.
+
+## 2026-12-18 – Map views (part of v7.15.0)
 - New file `src/4m_mapviews.js` (added to build.sh after 4_game.js). Six views at the top of the map, remembered in `S.mapView`:
   - **Simple:** a card about what holds the works back and the upgrade that fixes it (`urgentIds`), with a "Go there" button, then the stations as a list with coloured dots.
   - **Tiles:** one tile per station in flow order, showing load, t/min, a bottleneck/waiting flag and what to buy.
