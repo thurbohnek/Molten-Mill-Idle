@@ -347,6 +347,8 @@ const scase=s=>s?s.charAt(0)+s.slice(1).toLowerCase():s;
    ladles / torpedo cars / cranes, the two furnaces, plant equipment, and finally the station zone itself ---- */
 const inR=(wx,wy,x,y,w,h)=>wx>=x&&wx<=x+w&&wy>=y&&wy<=y+h;
 function hitInfo(wx,wy){
+ /* (18.12, Ørjan) hold on the worker or on what he carries: what is in the stack, with an explanation of each kind */
+ if(P.stack.length&&G.mode==='play'){const n=P.stack.length,top=P.y-40-n*stackSp(n)-10;if(Math.abs(wx-P.x)<22&&wy<P.y-4&&wy>top)return{type:'carry',key:'carry',x:P.x,y:P.y-30}}
  for(const d of PADS){if(!(vis(d)||padMaks(d)))continue;const row=d.kind==='up'||d.kind==='hire',s=(d.kind==='build'?34:row?24:30)+4;
   let hit=Math.abs(wx-d.x)<=s&&Math.abs(wy-d.y)<=s;if(!hit&&row){const L=padLab(d);hit=inR(wx,wy,L.x,L.y,L.w,L.h)}
   if(hit)return{type:'pad',key:'pad:'+d.id,d,x:d.x,y:d.y}}
@@ -452,6 +454,9 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
    filter:()=>'',car:()=>fd,door:()=>t_('Slagg {0}/{1}',S.pot,potMax()),pit:()=>S.pot+'/'+potMax()+(lv('slaggbil')?' · '+t_('Slaggbil'):''),
    robot:()=>(TROB.n?t_('Siste måling: {0} °C',TROB.val)+' · '+t_('{0} målinger',TROB.n):t_('Venter på første måling'))}[h.id]();
   return{t:ti,d:tx,n}}
+ case'carry':{const o=[],c={};let tt=0;for(const it of P.stack){if(c[it.k]==null){c[it.k]=0;o.push(it.k)}c[it.k]++;tt+=it.t||0}
+  const nm=k=>{const s=KNAME[k]?t_(KNAME[k]):k;return s.charAt(0).toUpperCase()+s.slice(1)};
+  return{t:t_('Du bærer {0} av {1}',P.stack.length,capCarry()),d:o.map(k=>c[k]+' × '+nm(k)+(IX.kind[k]?': '+ixs(IX.kind[k]):'')).join('\n\n'),n:tt>0?t_('{0} t til sammen',tf(tt)):''}}
  case'boss':return{t:t_('Sjef'),d:t_('Sjefene går runden i verket med skriveplata. De gjør ingen jobb selv, men følger med på at alt går som det skal.')};
  case'helper':{const r=h.h.r,hi=HIRE[r];if(AUTO()&&IX.op[r])return{t:hName(hi),d:ixs(IX.op[r]),n:t_('Operatører {0} av {1}',lv(hi.id),hi.costs.length)};return{t:hName(hi),d:ixs(IX.hire[r])+' '+ixs(IX.hire.all),n:t_('Hjelpere {0} av {1}',lv(hi.id),hi.costs.length)}}
  case'agv':{const r=h.h.r,[ti,tx]=ix4(IX.misc.agv);return{t:ti,d:tx,n:t_('{0} vogner ved {1}',nAGV(r),t_(PR[AGVK[r]].n))+' · '+t_('last {0} stk',hcap())}}
