@@ -3,6 +3,21 @@
 
 
 
+
+## 2026-12-18 – v7.15.0 released without the new cranes
+- Ørjan: "Push everything except the crane job – we push that later." The crane merge (951c01a) is reverted on `release-715` (b7e7d40), so the cranes are drawn as before. The new cranes (`up-crn`, `src/5m_cranes.js`) cost about 20 ms per frame in rasterising and are being optimised; they go in a later update.
+- v7.15.0 contains:
+  - map views
+  - livelier people, incl. seated operators, cab drivers and the future eras
+  - new vehicles
+  - machine sounds and footsteps, with a menu switch
+  - sound stops during phone calls
+  - picking up and buying only where you were sent; CLEAN needs a stop
+  - pinch zoom at the fingers
+  - the menu fits on iPhone
+  - harness ph8 fix
+  - What's new card: "New map views…", "Livelier workers and vehicles, and the works now sounds alive.", "Many small fixes."
+
 ## 2026-12-18 – Pinch zoom at the fingers; the menu fits on iPhone (part of v7.15.0)
 - **Pinch and wheel zoom:** they changed only the zoom, so from fully zoomed out the picture zoomed towards the middle or the worker, not where the fingers were. Now the world point under the pinch midpoint (or the mouse) stays under it, and two fingers moving together pan. The camera then stays free (`G.free`), as after a swipe. New test `tests/pinchzoom.js`, using CDP touch: the drift is 6 world units now, against 291 before.
 - **Menu on iPhone (Ørjan):** the last rows could not be seen and bounced back up. `#menu` had `max-height: 100% - 90px` with its top under the safe area + 62 px, so the bottom ended below the screen on phones with a notch and home bar. The height now subtracts both safe areas.
