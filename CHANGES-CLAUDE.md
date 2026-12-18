@@ -1,5 +1,12 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+
+## 2026-12-18 – Sound stops during a phone call (part of v7.15.0)
+- Ørjan: the game's sound went on during a phone call. Only `visibilitychange`/`pagehide` used to suspend the AudioContext. A call does not always hide the page: on Android the call screen only pauses the app (Capacitor sends `pause`/`resume` on document), and on iPhone the audio session goes `interrupted`.
+- 6_main.js now also listens to `pause`/`resume`, `freeze`, window `blur`/`focus`, `pageshow` and the context's `statechange`. Any of them sets the master gain to 0 and suspends at once (`AU.hold`). The sound comes back only when nothing holds it.
+- `initAudio` does not wake the sound while `AU.hold` is set. A tap in the visible game clears it (`AU.wake`), because some WebViews never send focus/resume back.
+- Checked by dispatching pause/resume/blur/focus in headless: suspended / running as expected.
+
 ## 2026-12-18 – People, part 2: seated operators, crane drivers, the future suits (branch `up-ppl`)
 - **Seated operators (`drawSeated`, 5_draw.js):** they now face the desk (and so the camera), in a chair with a high back, eyes down on the screens, forearms to the keys, gloves, own skin tone and the same era clothes and headgear as the walkers. Kept inside the 22 px seat width so a full desk does not overlap.
 - **Shared pieces:** `personTorso` (era clothes), `personHead` (face/back of head + headgear) and `personFace` (facing) are split out of `drawPerson`, so walkers, seated operators and crane drivers stay alike. Seen from behind, a person now shows hair and ears under the cap/helmet, braces or overall straps on the back.

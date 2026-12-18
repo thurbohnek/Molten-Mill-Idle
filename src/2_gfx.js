@@ -2,8 +2,10 @@
 /* ---------- audio ---------- */
 const AU={ac:null,m:null,roar:null,lastCoin:0,nb:null};
 function initAudio(){
- if(AU.ac){if(AU.ac.state==='suspended')AU.ac.resume().catch(()=>{});return}
- try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();AU.ac=ac;
+ if(AU.hold&&AU.wake)AU.wake();
+ if(AU.ac){if(AU.hold)return;if(AU.ac.state!=='running')AU.ac.resume().then(()=>{if(AU.m&&!AU.hold)AU.m.gain.setTargetAtTime(S.mute?0:.7,AU.ac.currentTime,.08)}).catch(()=>{});return}
+ if(AU.hold)return;
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();AU.ac=ac;if(AU.onCtx)AU.onCtx(ac);
   AU.m=ac.createGain();AU.m.gain.value=S.mute?0:.7;AU.m.connect(ac.destination);
   const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.nb=nb;
   const n2=ac.createBufferSource();n2.buffer=nb;n2.loop=true;n2.playbackRate.value=.7;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.6;AU.roar=ac.createGain();AU.roar.gain.value=0;n2.connect(bp);bp.connect(AU.roar);AU.roar.connect(AU.m);n2.start();
