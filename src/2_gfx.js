@@ -481,10 +481,9 @@ function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS)
  /* Phase 5: the transfer line (up the corridor, then along the old torpedo tracks) and the plots' foundations */
  if(era()>=8)p5Floor(f);
  /* crane rails */
- f.fillStyle='#22252b';{const c=CRN.skrap;f.fillRect(c.x0-6,c.y0-8,c.x1-c.x0+12,6);f.fillRect(c.x0-6,c.y1+2,c.x1-c.x0+12,6)}
- {const c=CRN.ose;f.fillRect(c.x0-6,c.y0-10,c.x1-c.x0+12,5);f.fillRect(c.x0-6,c.y1+4,c.x1-c.x0+12,5)}
- if(lv('malmkran')&&!rjClosed()){const c=CRN.malm;f.fillStyle='#22252b';f.fillRect(c.x0-6,c.y0-8,c.x1-c.x0+12,6);f.fillRect(c.x0-6,c.y1+2,c.x1-c.x0+12,6)}
- if(B_('vv')&&(lv('magkran')||AUTO())){const c=CRN.mag;f.fillRect(c.x0-6,c.y0-6,c.x1-c.x0+12,5);f.fillRect(c.x0-6,c.y1+2,c.x1-c.x0+12,5)}
+ crnRunway(f,'skrap');crnRunway(f,'ose');/* (5m_cranes.js: runway beams, rails, clips, columns, conductor) */
+ if(lv('malmkran')&&!rjClosed())crnRunway(f,'malm');
+ if(B_('vv')&&(lv('magkran')||AUTO()))crnRunway(f,'mag');
  /* furnace platform + slag yard */
  f.fillStyle='rgba(0,0,0,.18)';if(ET()!=='sm')f.beginPath(),f.arc(POS.F.x,POS.F.y,150,0,TAU),f.fill();else SK.rr(f,676,404,250,394,14),f.fill();
  if(slagOn()){const p=POS.slagp;f.fillStyle='#2b2826';f.beginPath();f.ellipse(p.x,p.y,84,56,0,0,TAU);f.fill();for(let i=0;i<120;i++){const a=r()*TAU,d=Math.sqrt(r());f.fillStyle=r()<.5?'rgba(90,86,80,.5)':'rgba(0,0,0,.35)';f.fillRect(p.x+Math.cos(a)*d*80,p.y+Math.sin(a)*d*52,3,3)}}

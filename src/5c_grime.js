@@ -151,7 +151,7 @@ function lifeTick(dt){walkTick(dt);droneTick(dt);puddleTick(dt);sweepTick(dt);cl
  /* wear from feet and wheels, polish on the crane rails */
  if(P.moving)wearAt(P.x,P.y,.03*dt);for(const h of helpers)if(h.moving||hyp(h.vx||0,h.vy||0)>8)wearAt(h.x,h.y,(h.agv?.045:.03)*dt);
  for(const c of CRANES){if(!c.built())continue;const lx=CRL[c.id];CRL[c.id]=c.x;if(lx!=null&&Math.abs(c.x-lx)>.5){polAt(c.x,c.d.y0,.05*dt);polAt(c.x,c.d.y1,.05*dt)}}}
-function drawLifeGlow(){for(const c of CRANES){if(!c.built()||CRL[c.id]==null)continue;if(c.state&&c.state!=='idle')beacon(c.x+5,c.y-6,FUT()?'#4fd8ff':'#ffb020',1)}
+function drawLifeGlow(){for(const c of CRANES){if(!c.built()||CRL[c.id]==null)continue;if(c.state&&c.state!=='idle'){const b=crnBeaconPt(c);beacon(b.x,b.y,FUT()?'#4fd8ff':'#ffb020',1)}}
  if(SWEEP.on&&SWEEP.fade>.5)beacon(SWEEP.x-10,SWEEP.y,'#ffb020',1);if(FEED.t>=0&&FEEDP[FEED.to]){const p=FEEDP[FEED.to];beacon(p.x,p.y-30,'#ffb020',.8)}/* (no feeder truck at the maglev terminal: 5g draws the pods) */
  for(const h of helpers)if(h.agv)beacon(h.x,h.y-8,'#4aa8ff',.6);
  /* heat shimmer over hot metal */if(!RM){if(F.state!=='idle'&&era()<8)shimmer(F.x,F.y-60,120,160,F.state==='melt'||F.state==='refine'?1:.5);for(const L of LADLES)if(L.steel>0&&L.state!=='carried')shimmer(L.x,L.y-20,40,80,.6);if(PIT.state==='pour'||PIT.state==='solid')shimmer(POS.pit.x,POS.pit.y-20,90,110,.7);if(B_('strang')&&CAST.flow)shimmer(1500,800,80,90,.4)}}
