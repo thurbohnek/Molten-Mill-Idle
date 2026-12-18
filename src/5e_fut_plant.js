@@ -317,8 +317,9 @@ function futHead(a,L,x,hy,f,band,me,down){const side=f==='l'||f==='r',dirx=f==='
 /* driverless transport: a sleek white pod with a light bar front and back */
 function futAGV(h){const x=h.x,y=h.y,a=hyp(h.vx,h.vy)>8?Math.atan2(h.vy,h.vx):(h.ang||0),mv=hyp(h.vx,h.vy)>8;h.ang=a;
  shadow(x+2,y+5,22,8,.2);g.save();g.translate(x,y-4);g.rotate(a);
+ for(const xx of[-13,13])for(const sd of[-1,1]){g.fillStyle='#5d6a76';SK.rr(g,xx-4,sd*11.4-1.6,8,3.2,1.2);g.fill();if(mv&&!RM){g.fillStyle='rgba(20,30,40,.5)';g.fillRect(xx+((T*40)%8+8)%8-4.4,sd*11.4-1.6,.8,3.2)}}/* (5m) wheels */
  FK.mod(g,-21,-11,42,22,9,{seam:0,noSh:1});g.fillStyle='#26303a';rr(-10,-6,20,12,4);g.fill();g.fillStyle='rgba(120,200,235,.35)';g.fillRect(-8,-4,7,8);
- g.lineCap='round';g.strokeStyle=rgba(FPAL.c,mv?.95:.55);g.lineWidth=2.4;g.beginPath();g.moveTo(19,-6);g.lineTo(19,6);g.stroke();g.strokeStyle=rgba(FPAL.r,mv?.85:.4);g.beginPath();g.moveTo(-19,-6);g.lineTo(-19,6);g.stroke();g.lineCap='butt';
+ g.lineCap='round';g.strokeStyle=rgba(FPAL.c,mv?.95:.55);g.lineWidth=2.4;g.beginPath();g.moveTo(19,-6);g.lineTo(19,6);g.stroke();g.strokeStyle=rgba(FPAL.r,mv?.85:.4);g.beginPath();g.moveTo(-19,-6);g.lineTo(-19,6);g.stroke();g.lineCap='butt';{const a2=RM?0:T*(mv?10:4);g.strokeStyle=rgba(FPAL.c,.9);g.lineWidth=1.2;g.beginPath();g.arc(12,0,3,a2,a2+PI*.8);g.stroke()}/* (5m) spinning lidar */
  g.restore();
  const n=min(h.stack.length,6);for(let i=0;i<n;i++)drawItem(h.stack[i],x,y-8-i*4,.75);return true}
 /* an operator at a desk, facing it (and us): a white pod chair behind him, white suit with a band in his colour, hands on the
@@ -412,7 +413,7 @@ function futDrones(){for(const d of DRONE){if(!inView(d.x,d.y,60))continue;const
 /* the cleaning robot: a low white pod with soft rollers and a mist bar */
 function futSweeper(){const x=SWEEP.x,y=SWEEP.y;g.save();g.globalAlpha=SWEEP.fade;g.translate(x,y);g.rotate(SWEEP.a);
  g.fillStyle='rgba(40,55,70,.16)';SK.rr(g,-34,-16,66,40,14);g.fill();FK.mod(g,-34,-20,62,40,14,{seam:0,noSh:1});FK.dome(g,-14,0,7,FPAL.c);
- FK.strip(g,26,-16,26,16,FPAL.c,.9,2);for(const s of[-1,1]){g.fillStyle='#c9d2db';SK.rr(g,22,s*18-4,14,8,4);g.fill()}
+ FK.strip(g,26,-16,26,16,FPAL.c,.9,2);for(const s of[-1,1]){g.fillStyle='#c9d2db';SK.rr(g,22,s*18-4,14,8,4);g.fill();g.save();g.translate(32,s*18);g.rotate((RM?0:T*12)*s);g.fillStyle='rgba(120,140,160,.25)';SK.circ(g,0,0,10);g.fill();g.strokeStyle='rgba(90,110,130,.7)';g.lineWidth=1;g.beginPath();for(let k=0;k<8;k++){const a=k*PI/4;g.moveTo(Math.cos(a)*3,Math.sin(a)*3);g.lineTo(Math.cos(a+.3)*10,Math.sin(a+.3)*10)}g.stroke();g.restore()}/* (5m) turning brushes */
  if(!RM){g.fillStyle='rgba(200,235,255,.4)';for(let k=0;k<6;k++){const ph=(T*3+k/6)%1;circ(40+ph*16,(hsh(k+floor(T*3))-.5)*36,2+ph*3);g.fill()}}
  g.restore();return true}
 /* the future plants stay clean: the dust that is left fades away in a few minutes, and nothing new settles */

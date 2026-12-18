@@ -113,11 +113,6 @@ function sweepTick(dt){if(!SWEEP.on)return;const p=SWEEP.path;if(SWEEP.i>=p.leng
  cleanAt(SWEEP.x,SWEEP.y);if(!WET.length||hyp(WET[WET.length-1].x-SWEEP.x,WET[WET.length-1].y-SWEEP.y)>14){WET.push({x:SWEEP.x,y:SWEEP.y,a:SWEEP.a,t:T});if(WET.length>260)WET.shift()}}
 function drawWet(){if(!WET.length)return;while(WET.length&&T-WET[0].t>9)WET.shift();for(const w of WET){if(!inView(w.x,w.y,40))continue;const k=1-(T-w.t)/9;
  ctx.fillStyle=`rgba(60,80,96,${.22*k})`;ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.a);ctx.fillRect(-9,-40,18,80);ctx.restore()}}
-function drawSweeper(){if(!SWEEP.on||SWEEP.fade<=0||!inView(SWEEP.x,SWEEP.y,80))return;if(FUT()&&futSweeper())return;const x=SWEEP.x,y=SWEEP.y;ctx.save();ctx.globalAlpha=SWEEP.fade;ctx.translate(x,y);ctx.rotate(SWEEP.a);
- SK.shadow(g,0,6,40,18,.3);SK.box(g,-34,-20,62,40,'#f2b21b',mix('#f2b21b','#000000',.45),7);SK.box(g,-30,-14,22,28,'#2a2f36','#15181c',4);g.fillStyle='#9fd0ff';g.fillRect(-28,-11,6,22);
- g.fillStyle='#3a3d42';g.fillRect(18,-24,10,48);/* brushes */for(const s of[-1,1]){g.save();g.translate(30,s*18);g.rotate((RM?0:T*14)*s);g.strokeStyle='#5a4b34';g.lineWidth=2;for(let k=0;k<6;k++){const a=k*PI/3;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*12,Math.sin(a)*12);g.stroke()}g.fillStyle='#3a2f22';circ(0,0,4);g.fill();g.restore()}
- /* water spray */if(!RM){g.fillStyle='rgba(200,225,245,.35)';for(let k=0;k<6;k++){const ph=(T*3+k/6)%1;circ(42+ph*16,(hsh(k+floor(T*3))-.5)*40,2+ph*3);g.fill()}}
- ctx.restore()}
 /* (14.12, Ørjan: "heller dyrere om de er nøye") the crew washes every hall with visible dirt, priced per hall: half the old 3-hall price each, never under that price */
 let CLNP={t:-9,zs:[]};const cleanPlan=()=>{if(T-CLNP.t>1){CLNP={t:T,zs:dirtiest(99)}}return CLNP.zs};
 const cleanCost=()=>{const b=max(200,(S.rate||0)*30),c=max(b,b*.5*cleanPlan().length);const p=Math.pow(10,floor(Math.log10(c))-1);return Math.ceil(c/p)*p};

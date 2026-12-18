@@ -379,12 +379,34 @@ function cowper(g,x,y,t,blast,on){cyl(g,x,y,24,0,150,on?'#6b625c':'#4a4744',on?'
  else{const f=RM?1:.7+.3*Math.sin(t*19+x);const gr=g.createRadialGradient(x-14,y-14*OK,0,x-14,y-14*OK,10);gr.addColorStop(0,`rgba(255,230,160,${.9*f})`);gr.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=gr;circ(g,x-14,y-14*OK,10);g.fill()}}
 /* ---- torpedo car: cigar-shaped ladle on two bogies; tilt rolls the mouth toward the viewer to pour ---- */
 function torpedo(g,x,y,L,load,t,o){o=o||{};const r=17,z=16,yy=y-z*OK;
- shadow(g,x+4,y+6,L*.55,12,.3);for(const s of[-1,1]){box(g,x+s*L*.32-18,y-6,36,12,'#22252a','#0d0e10',3);g.fillStyle='#3a3f46';circ(g,x+s*L*.32-10,y+4,4);g.fill();circ(g,x+s*L*.32+10,y+4,4);g.fill()}
- const gr=g.createLinearGradient(0,yy-r,0,yy+r);gr.addColorStop(0,'#9aa2ac');gr.addColorStop(.45,'#5d636c');gr.addColorStop(1,'#2a2d33');g.fillStyle=gr;g.beginPath();g.ellipse(x,yy,L/2,r,0,0,TAU);g.fill();
- g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1;for(const k of[-.25,.25]){g.beginPath();g.moveTo(x+k*L,yy-r+2);g.lineTo(x+k*L,yy+r-2);g.stroke()}
- g.fillStyle='#3a3f46';g.fillRect(x-L/2-6,yy-3,8,6);g.fillRect(x+L/2-2,yy-3,8,6);
+ /* static body (bogies, frame, cradles, the riveted shell with girth bands and trunnion ends): baked once per length (5m cache) */
+ const spr=typeof vCache==='function'?vCache('torp|'+L,-L/2-14,-z*OK-r-6,L+30,z*OK+r+28,q=>torpBody(q,L,r,z)):null;
+ if(spr){try{g.drawImage(spr,x+spr.x0,y+spr.y0,spr.w,spr.h)}catch(e){}}else torpBody(g,L,r,z,x,y);
+ /* wheels turn with the car's position */const ph=x/5;g.strokeStyle='rgba(170,176,184,.7)';g.lineWidth=1;g.beginPath();for(const s of[-1,1])for(const a of[-10,10]){const wx=x+s*L*.32+a+3.2*Math.cos(ph);g.moveTo(wx,y+2.4);g.lineTo(wx,y+5.6)}g.stroke();
  const ro=o.tilt||0,mx=x,my=yy-r*.55*Math.cos(ro)+r*.7*Math.sin(ro);g.fillStyle='#2a2d31';g.beginPath();g.ellipse(mx,my,13,6+3*Math.sin(ro),0,0,TAU);g.fill();
- g.fillStyle=load>0?heat(clamp(.55+.4*load,0,1)):'#140d0a';g.beginPath();g.ellipse(mx,my,10,4+3*Math.sin(ro),0,0,TAU);g.fill()}
+ g.strokeStyle='#6d5a4c';g.lineWidth=1.2;g.beginPath();g.ellipse(mx,my,13,6+3*Math.sin(ro),0,0,TAU);g.stroke();
+ g.fillStyle=load>0?heat(clamp(.55+.4*load,0,1)):'#140d0a';g.beginPath();g.ellipse(mx,my,10,4+3*Math.sin(ro),0,0,TAU);g.fill();
+ if(load>0){g.fillStyle=rgba('#ffe7a6',.35*load);g.beginPath();g.ellipse(mx-2,my-1,5,1.6,0,0,TAU);g.fill()}}
+function torpBody(g,L,r,z,ox,oy){ox=ox||0;oy=oy||0;const x=ox,y=oy,yy=y-z*OK;
+ shadow(g,x+4,y+6,L*.55,12,.3);
+ /* frame girder between the bogies */g.fillStyle='#1b1d21';g.fillRect(x-L*.42,y-3,L*.84,6);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x-L*.42,y-3,L*.84,1);
+ for(const s of[-1,1]){const bx=x+s*L*.32;g.fillStyle='#22252a';rr(g,bx-19,y-6,38,12,3);g.fill();g.strokeStyle='#0d0e10';g.lineWidth=1;rr(g,bx-18.5,y-5.5,37,11,3);g.stroke();
+  for(const a of[-10,10]){g.fillStyle='#121316';rr(g,bx+a-5,y+1.6,10,4.6,1.5);g.fill();g.fillStyle='#3a3f46';circ(g,bx+a,y+4,2.2);g.fill()}
+  g.fillStyle='#d8a91f';g.fillRect(bx-19,y-6,2,12);g.fillRect(bx+17,y-6,2,12);
+  /* cradle up to the vessel */g.fillStyle='#2c3036';g.beginPath();g.moveTo(bx-9,y-4);g.lineTo(bx-6,yy+4);g.lineTo(bx+6,yy+4);g.lineTo(bx+9,y-4);g.closePath();g.fill()}
+ const gr=g.createLinearGradient(0,yy-r,0,yy+r);gr.addColorStop(0,'#a3abb5');gr.addColorStop(.3,'#737a84');gr.addColorStop(.6,'#4d535b');gr.addColorStop(1,'#25282d');g.fillStyle=gr;g.beginPath();g.ellipse(x,yy,L/2,r,0,0,TAU);g.fill();
+ /* the conical ends a little darker, heat tint over the middle */g.save();g.beginPath();g.ellipse(x,yy,L/2,r,0,0,TAU);g.clip();
+ for(const s of[-1,1]){const eg=g.createLinearGradient(x+s*L*.28,0,x+s*L*.5,0);eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=eg;g.fillRect(x-L/2,yy-r,L,2*r)}
+ const hg=g.createRadialGradient(x,yy-r*.5,2,x,yy-r*.3,L*.3);hg.addColorStop(0,'rgba(96,64,100,.3)');hg.addColorStop(.5,'rgba(130,86,50,.18)');hg.addColorStop(1,'rgba(130,86,50,0)');g.fillStyle=hg;g.fillRect(x-L/2,yy-r,L,2*r);
+ g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x-L/2,yy-r*.62,L,1.4);
+ /* rivet rows and girth bands */g.fillStyle='rgba(0,0,0,.35)';for(const k of[-.38,-.25,-.12,.12,.25,.38])for(let j=-3;j<=3;j++){g.fillRect(x+k*L-.5,yy+j*r*.27-.5,1,1)}
+ g.restore();
+ for(const k of[-.25,.25]){g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2.2;g.beginPath();g.moveTo(x+k*L,yy-r*.97);g.lineTo(x+k*L,yy+r*.97);g.stroke();g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=.8;g.beginPath();g.moveTo(x+k*L-1,yy-r*.9);g.lineTo(x+k*L-1,yy+r*.4);g.stroke()}
+ g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;g.beginPath();g.ellipse(x,yy,L/2,r,0,0,TAU);g.stroke();
+ /* trunnion ends; the tilting drive's gear ring at the east end */g.fillStyle='#3a3f46';rr(g,x-L/2-7,yy-4,9,8,2);g.fill();rr(g,x+L/2-2,yy-4,9,8,2);g.fill();
+ g.fillStyle='#2a2d33';circ(g,x+L/2+8,yy,6.5);g.fill();g.strokeStyle='#6a7078';g.lineWidth=1;g.setLineDash([1.2,1]);circ(g,x+L/2+8,yy,6);g.stroke();g.setLineDash([]);g.fillStyle='#7a8088';circ(g,x+L/2+8,yy,2);g.fill();
+ /* refractory and slag crust round the mouth */g.fillStyle='rgba(120,112,104,.5)';g.beginPath();g.ellipse(x,yy-r*.55,17,8.5,0,0,TAU);g.fill();
+ for(let i=0;i<14;i++){const a=hsh(i*3.1)*TAU,d=15+hsh(i*7.7)*6;g.fillStyle=i%3?'rgba(70,60,55,.6)':'rgba(170,160,150,.5)';circ(g,x+Math.cos(a)*d,yy-r*.55+Math.sin(a)*d*.45,.8+hsh(i)*1.3);g.fill()}}
 return{slice,cyl,cap,converter,convPt,blastFurnace,elFurnace,cowper,torpedo,bfTap}})();
 
 /* ---------- floor bake: static floor, zones, rails and roller tables go to one offscreen canvas ---------- */

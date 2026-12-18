@@ -16,6 +16,21 @@
 - Runways (floor bake, `crnRunway` in 2_gfx and 5e): runway beam, rail with clips, hall columns, conductor along the top runway, drive rope in 1880. The scrap-bucket flight (eras 3–4) has a bail and hook block.
 - Static parts baked per crane × style × dirt level × resolution (seeded wear via `drand`: dust, grease at wheels/drum, soot over the furnace, rust on riveted cranes). Crane drawing ≈0.1–0.2 ms/frame (874×402, dpr 2, headless), +≈0.05–0.15 ms vs before; bakes ≈10–40 ms on era change.
 - Crane logic, positions and hit areas unchanged. Tests: i18ntest, harness6 60, era10test, inputtest14, padlabel (PLERAS=0,4,9) PASS. Screenshots: `/home/claude/fut_shots/up/crn/` (before_*/after_*).
+## 2026-12-18 – Vehicle graphics (branch `up-veh`)
+- New file `src/5m_vehicles.js` (in build.sh after 5k). It now holds the vehicles that were in 5_draw.js / 5c: `drawTruckV`, `drawTruckH`, `drawFeeder` (+`FEEDP`), `drawTrain`, `drawShip`, `drawOreTrain`, `drawLadleCar`, `drawAGV`, `drawSweeper`. Same positions, sizes, cargo slots and sim.
+- Each vehicle is a baked sprite (cache `VCC`, 3 px per unit): proportions, cab with glass and roof detail, wheels/bogies, shading and light from the NW, and seeded wear like the machines (`drand`/`dirtSeed`): dust on roofs, rust streaks on old wagons, soot round chimneys, chipped edges. The amount is era `dirt()` × the vehicle's own age, in 5 steps, so a sprite is rebaked rarely.
+- Era styles:
+  - 0–1: steam wagon, green steam loco with tender and brass bands, wooden wagons, a coal-fired steamer with a wooden deck and derricks, a saddle-tank shunter.
+  - 2–3: bonneted truck, hood diesel, steel stake wagons, a cargo liner, a yellow diesel shunter.
+  - 4–5: cab-over truck with a flatbed trailer, full-width loco, bulk carrier with deck cranes.
+  - 6–7: battery truck and pantograph loco.
+- Live parts each frame: turning wheels and steam-loco rods, brake/reverse/indicator lights and the loading beacon from the truck state, headlights, navigation lights, a wake and bow wave, chimney/funnel smoke and steam, the sweeper's brushes and light bar, the AGV status bar, the ladle car's cable reel.
+- Torpedo car (`SK2.torpedo` in 2_gfx.js): bogies with turning wheels, frame and cradles, riveted shell with girth bands, gear ring and crust round the mouth. The body is baked once.
+- Future eras: small additions only (5e/5f): tread and brake bar on the pods, wheels and a spinning lidar on the AGVs, turning brushes on the sweeper, head lamps on the guideway train, navigation lights on the ship.
+- Cost: all vehicle draws together, headless 874×402 dpr 2, measured with them on and off in turn: about +0.3 ms a frame on average over eras 0–7 (base 0.76 → 1.06 ms). Sprites are 2 px per unit, which halved the cost of the first try at 3.
+- Tests: i18n, era10, sell and padlabel (eras 0, 4, 9) pass. harness6 60 FAILs only on the known "ph8 overlap: pad:u_shiftl × solid".
+- Screenshots before/after: `/home/claude/fut_shots/up/veh/` (eras 0, 2, 4, 6, 7, 9, 12, user zoom 0.8 and 1.6).
+
 
 
 
