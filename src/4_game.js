@@ -361,7 +361,7 @@ function mPath(a,b){const A=MN[a],B=MN[b],NW=104,NH=54;
  if(a==='vv'&&b==='kob'){return`M${A.x+20},${A.y+NH/2} C${A.x+20},${A.y+150} ${B.x-120},${B.y} ${B.x-NW/2},${B.y}`}
  if(a==='ovn'&&(b==='blokk'||b==='strang')){const ax=A.x+NW/2,bx=B.x-NW/2;return`M${ax},${A.y+(b==='blokk'?14:-14)} C${ax+80},${A.y+(b==='blokk'?60:-60)} ${bx-60},${B.y} ${bx},${B.y}`}
  const ax=A.x+NW/2,bx=B.x-NW/2,ay=A.y,by=B.y,dx=(bx-ax)/2;return`M${ax},${ay} C${ax+dx},${ay} ${bx-dx},${by} ${bx},${by}`}
-function renderMap(){if(!G.mapOn)return;const money=MMODE==='money',FN='font-family="Rubik, system-ui, sans-serif"';let h='';p5MapPos();
+function renderMap(){if(!G.mapOn)return;if(mvRender())return;const money=MMODE==='money',FN='font-family="Rubik, system-ui, sans-serif"';let h='';p5MapPos();
  const income=rate('v:salg');
  for(const s of['koks','cowper']){if(!mBuilt(s)||mHidden(s))continue;const A=MN[s],B=MN.rj,off=s==='koks'?-14:14,d=`M${A.x},${A.y+16} C${A.x},${A.y+120} ${B.x+off},${B.y-140} ${B.x+off},${B.y-27}`,on=rate('s:'+s)>.01;
   h+=`<path d="${d}" fill="none" stroke="${RJ.lim===s?'#ff6b5a':'#7d8590'}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".85"/>`;if(on)h+=`<path class="flow" d="${d}" fill="none" stroke="#c9ced6" stroke-width="1.5" stroke-dasharray="2 14" stroke-linecap="round"/>`}
@@ -427,14 +427,14 @@ function renderPanel(){const id=MSEL,o=MN[id],on=o?t_(o.n):'';if(!o){$('mapPanel
  const zid=MZ[id]||id,hi=HIRE[zid];if(hi)h+=row(t_('Hjelpere'),t_('{0} av {1}',lv(hi.id),hi.costs.length));
  const ups=UP.filter(u=>u.st===zid);if(ups.length)h+='<div class="prow"><div class="k">'+t_('Oppgr.')+'</div><div class="lv">'+ups.map(u=>{const l=lv(u.id),on=upOpen(u),mx=l>=u.max,ok=on||l>0,urg=on&&!mx&&urgentIds(u.st).indexOf(u.id)>=0;return'<span'+(ok?'':' class="lk"')+'>'+upName(u)+(urg?' <i class="urg">'+t_('flaskehals')+'</i>':'')+'</span><b class="'+(mx?'mx':ok?'':'lk')+'">'+(mx?t_('MAKS'):!on?t_('låst'):(u.max>1?t_('Nivå {0}/{1}',l,u.max):t_('kan kjøpes'))+' · '+kr(upCost(u)))+'</b>'}).join('')+'</div></div>';
  h+='<p class="pnote">'+t_('Hver oppgradering har sin egen rute i stasjonen – velg selv rekkefølgen. Låst = kommer med en senere ovn eller et nytt bygg.')+'</p>';$('mapPanel').innerHTML=h}
-function openMap(on){if(on)hideInfo();G.mapOn=on;$('mapov').classList.toggle('on',on);$('mapBtn').setAttribute('aria-expanded',on?'true':'false');if(on){J.on=false;menu.classList.remove('on');G.mapT=0;renderMap();try{mapZoom(MZ_,null,true);const sc=$('mapScroll'),zx=MN[MSEL]?MN[MSEL].x:500;sc.scrollLeft=max(0,zx*mapK()-sc.clientWidth/2)}catch(e){};try{$('mapClose').focus()}catch(e){}}else{try{cv.focus({preventScroll:true})}catch(e){}}}
+function openMap(on){if(on)hideInfo();G.mapOn=on;$('mapov').classList.toggle('on',on);$('mapBtn').setAttribute('aria-expanded',on?'true':'false');if(on){J.on=false;menu.classList.remove('on');G.mapT=0;G.mvFit=1;renderMap();if(mvView()==='line')try{mapZoom(MZ_,null,true);const sc=$('mapScroll'),zx=MN[MSEL]?MN[MSEL].x:500;sc.scrollLeft=max(0,zx*mapK()-sc.clientWidth/2)}catch(e){};try{$('mapClose').focus()}catch(e){}}else{try{cv.focus({preventScroll:true})}catch(e){}}}
 /* map zoom: buttons, pinch, wheel, mouse drag */
 let MZ_=1;const MZMAX=4;
-function mapBase(){const sc=$('mapScroll');return max(200,sc.clientHeight-2)}
+function mapBase(){const sc=$('mapScroll');/* the works and the river views start fitted to the width (they are much wider than tall) */const v=typeof mvView==='function'?mvView():'line';if(v==='layout'||v==='width'){try{const vb=$('mapSvg').viewBox.baseVal;if(vb&&vb.width)return max(120,min(sc.clientHeight-2,(sc.clientWidth-2)*vb.height/vb.width))}catch(e){}}return max(200,sc.clientHeight-2)}
 function mapK(){const sv=$('mapSvg');return(parseFloat(sv.style.height)||mapBase())/500}
-function mapZoom(z,f,force){const sc=$('mapScroll'),sv=$('mapSvg');z=clamp(z,1,MZMAX);const oldH=parseFloat(sv.style.height)||mapBase(),nh=mapBase()*z;if(!force&&Math.abs(nh-oldH)<.5){MZ_=z;return}
+function mapZoom(z,f,force){const sc=$('mapScroll'),sv=$('mapSvg');const zmax=typeof mvView==='function'&&mvView()==='layout'?12:MZMAX;z=clamp(z,1,zmax);const oldH=parseFloat(sv.style.height)||mapBase(),nh=mapBase()*z;if(!force&&Math.abs(nh-oldH)<.5){MZ_=z;return}
  const fx=f?f[0]:sc.clientWidth/2,fy=f?f[1]:sc.clientHeight/2,cx=sc.scrollLeft+fx,cy=sc.scrollTop+fy,r=nh/oldH;MZ_=z;sv.style.height=nh+'px';sv.style.minHeight='0';sc.scrollLeft=cx*r-fx;sc.scrollTop=cy*r-fy;
- $('mzIn').disabled=z>=MZMAX-.01;$('mzOut').disabled=z<=1.01}
+ $('mzIn').disabled=z>=zmax-.01;$('mzOut').disabled=z<=1.01}
 {const sc=$('mapScroll'),rel=(x,y)=>{const b=sc.getBoundingClientRect();return[x-b.left,y-b.top]};
  $('mzIn').addEventListener('click',()=>mapZoom(MZ_*1.5));$('mzOut').addEventListener('click',()=>mapZoom(MZ_/1.5));$('mzFit').addEventListener('click',()=>mapZoom(1));
  sc.addEventListener('wheel',e=>{e.preventDefault();const k=Math.exp(-(e.deltaMode===1?e.deltaY*16:e.deltaY)*(e.ctrlKey?.01:.0018));mapZoom(MZ_*k,rel(e.clientX,e.clientY))},{passive:false});

@@ -1,6 +1,23 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
 
+
+## 2026-12-18 – Map views (branch `mapviews`, local, not pushed – Ørjan is testing in the preview)
+- New file `src/4m_mapviews.js` (added to build.sh after 4_game.js). Six views at the top of the map, remembered in `S.mapView`:
+  - **Simple:** a card about what holds the works back and the upgrade that fixes it (`urgentIds`), with a "Go there" button, then the stations as a list with coloured dots.
+  - **Tiles:** one tile per station in flow order, showing load, t/min, a bottleneck/waiting flag and what to buy.
+  - **Works:** the halls (ZONES) drawn where they stand, coloured by state, with flow arrows between them and a "YOU" dot.
+  - **Line:** the old schematic, unchanged (product/money).
+  - **Flow width:** the main line as a river; the band width is t/min.
+  - **Load:** stations by load, fullest first, with the cause text.
+- The new views share the same data as the line drawing (`mUtil`, `mStat`, `edgeV`), and a tap selects the station for the detail panel.
+- One headline in every view: "The works runs at X % of what the furnace can do · Held back by …".
+- A first-time hint per view (`S.mapHint`), dismissed with "Got it".
+- In portrait the detail panel stays hidden until you tap a station, so the map gets the room.
+- `mapBase`/`mapZoom` in 4_game.js: the works and river views start fitted to the width, and the works view can zoom to 12×.
+- Test `tests/mapviews.js`: all views in all eras, the choice is remembered, "Go there" walks.
+- Tests: mapviews, i18n, info, era10, savetest14, inputtest14, offline and padlabel pass. harness6 60 FAILs on "ph8 overlap: pad:u_shiftl × solid", the same as on live, so it was there before this branch.
+
 ## 2026-12-14 (3) – v7.14.1 (`fix-lbl`) flettet og lagt ut (felles chat)
 - `fix-lbl` er flettet inn i `main`. `index.html` er bygget på nytt med kit 1.4.12, så tilbudet (`hooks.offer`) er med.
 - Tester grønne: padlabel (590 s), i18n, savetest14, inputtest14, offline, sell, era10, padlock og contract.
