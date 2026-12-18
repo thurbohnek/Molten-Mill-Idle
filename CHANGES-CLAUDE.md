@@ -11,6 +11,8 @@
 - Live parts each frame: turning wheels and steam-loco rods, brake/reverse/indicator lights and the loading beacon from the truck state, headlights, navigation lights, a wake and bow wave, chimney/funnel smoke and steam, the sweeper's brushes and light bar, the AGV status bar, the ladle car's cable reel.
 - Torpedo car (`SK2.torpedo` in 2_gfx.js): bogies with turning wheels, frame and cradles, riveted shell with girth bands, gear ring and crust round the mouth. The body is baked once.
 - Future eras: small additions only (5e/5f): tread and brake bar on the pods, wheels and a spinning lidar on the AGVs, turning brushes on the sweeper, head lamps on the guideway train, navigation lights on the ship.
+- Cost: all vehicle draws together, headless 874×402 dpr 2, measured with them on and off in turn: about +0.3 ms a frame on average over eras 0–7 (base 0.76 → 1.06 ms). Sprites are 2 px per unit, which halved the cost of the first try at 3.
+- Tests: i18n, era10, sell and padlabel (eras 0, 4, 9) pass. harness6 60 FAILs only on the known "ph8 overlap: pad:u_shiftl × solid".
 - Screenshots before/after: `/home/claude/fut_shots/up/veh/` (eras 0, 2, 4, 6, 7, 9, 12, user zoom 0.8 and 1.6).
 
 
