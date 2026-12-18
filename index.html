@@ -7223,7 +7223,7 @@ const CK={
  gear(q,x,y,w,h,col){q.fillStyle=mix(col,'#000000',.25);SK.rr(q,x,y,w,h,1);q.fill();q.fillStyle=mix(col,'#ffffff',.12);q.fillRect(x+.6,y+.6,w-1.2,h*.35);
   q.strokeStyle='rgba(0,0,0,.4)';q.lineWidth=.5;q.beginPath();q.moveTo(x,y+h*.5);q.lineTo(x+w,y+h*.5);q.stroke();q.fillStyle='rgba(0,0,0,.45)';for(const[a,b]of[[.8,.8],[w-1.6,.8],[.8,h-1.6],[w-1.6,h-1.6]])q.fillRect(x+a,y+b,.8,.8)},
  /* a riveted line */
- rivets(q,x0,y0,x1,y1,step,col,r){q.fillStyle=col;const L=hyp(x1-x0,y1-y0),n=Math.max(1,Math.floor(L/step));for(let i=0;i<=n;i++){const t=i/n;q.fillRect(x0+(x1-x0)*t-r/2,y0+(y1-y0)*t-r/2,r,r)}},
+ rivets(q,x0,y0,x1,y1,step,col,r){q.fillStyle=col;const L=hyp(x1-x0,y1-y0),n=Math.max(1,Math.floor(L/step+1e-6));for(let i=0;i<=n;i++){const t=L>0?i*step/L:0;q.fillRect(x0+(x1-x0)*t-r/2,y0+(y1-y0)*t-r/2,r,r)}},
  /* a hazard band (yellow / black diagonal stripes) */
  haz(q,x,y,w,h,s){q.save();q.beginPath();q.rect(x,y,w,h);q.clip();q.fillStyle='#16181c';q.fillRect(x,y,w,h);q.fillStyle='#f5c518';s=s||3;for(let k=-h-w;k<w+h;k+=s*2){q.beginPath();q.moveTo(x+k,y+h);q.lineTo(x+k+s,y+h);q.lineTo(x+k+s+h,y);q.lineTo(x+k+h,y);q.closePath();q.fill()}q.restore()},
  /* a soft blotch (dirt): radial gradient spot */
@@ -7233,7 +7233,7 @@ const CK={
 
 /* ---------- the bridge bake: girders, walkways, trolley power, end carriages, cab ---------- */
 function crnBakeBridge(c,st,lvl,s){const d=c.d,G=crnGeo(c),P=CRP[st],fut=st==='fut',old=st==='e0'||st==='e1';
- const XL=-34,XR=36,Y0=G.rt-16,Y1=G.rb+16,cv=crnCv((XR-XL)*s,(Y1-Y0)*s),q=cv.getContext('2d');if(!q)return null;
+ const XL=-(G.EW+4),XR=G.EW+9,Y0=G.rt-16,Y1=G.rb+16,cv=crnCv((XR-XL)*s,(Y1-Y0)*s),q=cv.getContext('2d');if(!q)return null;
  q.scale(s,s);q.translate(-XL,-Y0);const{g0,g1,wk,EW,rt,rb}=G,L=rb-rt;
  const R=crnRng('crnB'+c.id+st);
  /* shadows on the floor (the light comes from the upper left) */
@@ -7271,20 +7271,21 @@ function crnBakeBridge(c,st,lvl,s){const d=c.d,G=crnGeo(c),P=CRP[st],fut=st==='f
    /* gusset plates at the panel points */for(let yy=rt+20;yy<rb-10;yy+=40){q.fillStyle=P.g;q.fillRect(a,yy-2,w,4);CK.rivets(q,a+1.2,yy,a+w-1.2,yy,1.6,P.rv,.5)}}
   else if(fut){/* an enclosed white box girder with a seam pattern and a light strip on the inner face */
    const gr=q.createLinearGradient(a,0,a+w,0);gr.addColorStop(0,'#ffffff');gr.addColorStop(.7,P.g);gr.addColorStop(1,'#c9d3dc');q.fillStyle=gr;SK.rr(q,a,rt,w,L,2);q.fill();
-   q.strokeStyle='rgba(96,114,132,.8)';q.lineWidth=.7;SK.rr(q,a+.3,rt+.3,w-.6,L-.6,2);q.stroke();q.strokeStyle='rgba(120,140,160,.22)';q.beginPath();for(let yy=rt+30;yy<rb-10;yy+=48){q.moveTo(a,yy);q.lineTo(a+w,yy)}q.stroke();
-   q.fillStyle='rgba(32,178,166,.55)';q.fillRect(sg<0?a+w-1.2:a+.2,rt+6,1,L-12)}
+   q.strokeStyle='rgba(96,114,132,.8)';q.lineWidth=.7;SK.rr(q,a+.3,rt+.3,w-.6,L-.6,2);q.stroke();q.strokeStyle='rgba(120,140,160,.22)';q.beginPath();for(let yy=rt+30;yy<rb-10;yy+=40){q.moveTo(a,yy);q.lineTo(a+w,yy)}q.stroke();
+   q.fillStyle='rgba(32,178,166,.55)';q.fillRect(sg<0?a+w-1.2:a+.2,rt+6,1,L-12);
+   q.fillStyle='rgba(79,216,255,.16)';q.fillRect(sg<0?a+w-2.8:a-1.2,rt+8,4,L-16);q.fillStyle='rgba(79,216,255,.55)';q.fillRect(sg<0?a+w-1.6:a,rt+8,1.2,L-16)}
   else{/* plate / box girder: top flange with light and dark edges; rivet rows (1910–1960) or weld seams (1975 on) */
    q.fillStyle=P.gd;q.fillRect(a,rt,w,L);q.fillStyle=P.g;q.fillRect(a+.5,rt,w-1.3,L);q.fillStyle=P.gl;q.fillRect(a+.5,rt,.9,L);
-   if(st==='e1'||st==='mid'){CK.rivets(q,a+1.4,rt+3,a+1.4,rb-3,2.2,P.rv,.45);CK.rivets(q,a+w-1.9,rt+3,a+w-1.9,rb-3,2.2,P.rv,.45);
+   if(st==='e1'||st==='mid'){CK.rivets(q,a+1.4,rt+3,a+1.4,rb-3,2.4,P.rv,.45);CK.rivets(q,a+w-1.9,rt+3,a+w-1.9,rb-3,2.4,P.rv,.45);
     /* splice plates with rivet fields and the vertical stiffeners showing as lines */
     for(let yy=rt+60;yy<rb-30;yy+=120){q.fillStyle=mix(P.g,'#ffffff',.08);q.fillRect(a+.5,yy-4,w-1.3,8);for(let k=-3;k<=3;k+=2)CK.rivets(q,a+1.6,yy+k,a+w-2,yy+k,1.6,P.rv,.45)}
     q.fillStyle='rgba(0,0,0,.14)';for(let yy=rt+15;yy<rb-5;yy+=15)q.fillRect(a+.5,yy,w-1.3,.5)}
-   else{q.fillStyle='rgba(0,0,0,.16)';for(let yy=rt+80;yy<rb-20;yy+=160)q.fillRect(a+.5,yy,w-1.3,.6);/* butt welds of the girder sections */
-    q.fillStyle='rgba(255,255,255,.07)';for(let yy=rt+80;yy<rb-20;yy+=160)q.fillRect(a+.5,yy+.6,w-1.3,.4)}
+   else{q.fillStyle='rgba(0,0,0,.16)';for(let yy=rt+80;yy<rb-20;yy+=120)q.fillRect(a+.5,yy,w-1.3,.6);/* butt welds of the girder sections */
+    q.fillStyle='rgba(255,255,255,.07)';for(let yy=rt+80;yy<rb-20;yy+=120)q.fillRect(a+.5,yy+.6,w-1.3,.4)}
    /* yellow / black hazard paint at the girder ends (1975 on) */
    if(st==='mod'||st==='auto'){CK.haz(q,a+.5,rt+4,w-1.3,7,2);CK.haz(q,a+.5,rb-11,w-1.3,7,2)}}
   /* the trolley rail on top of the girder: rail head, clips, a polished running line */
-  if(!fut){const rx=cx;q.fillStyle='#22252a';q.fillRect(rx-1,rt+6,2,L-12);q.fillStyle=P.tr;q.fillRect(rx-.45,rt+6,.9,L-12);q.fillStyle='rgba(0,0,0,.5)';for(let yy=rt+10;yy<rb-8;yy+=9){q.fillRect(rx-1.7,yy,.7,1.2);q.fillRect(rx+1,yy,.7,1.2)}}
+  if(!fut){const rx=cx;q.fillStyle='#22252a';q.fillRect(rx-1,rt+6,2,L-12);q.fillStyle=P.tr;q.fillRect(rx-.45,rt+6,.9,L-12);q.fillStyle='rgba(0,0,0,.5)';for(let yy=rt+10;yy<rb-8;yy+=10){q.fillRect(rx-1.7,yy,.7,1.2);q.fillRect(rx+1,yy,.7,1.2)}}
   else{q.fillStyle='#b4c0cb';q.fillRect(cx-.8,rt+6,1.6,L-12);q.fillStyle='rgba(60,205,240,.6)';q.fillRect(cx-.3,rt+6,.6,L-12)}}
  /* the walkway along the +x girder: planks / chequer plate / grating, toe board and handrail with posts */
  {const a=g1,b=g1+wk;
@@ -7292,16 +7293,16 @@ function crnBakeBridge(c,st,lvl,s){const d=c.d,G=crnGeo(c),P=CRP[st],fut=st==='f
    q.strokeStyle='#cfd8e0';q.lineWidth=.9;q.beginPath();q.moveTo(b-.4,rt+3);q.lineTo(b-.4,rb-3);q.stroke()}
   else{q.fillStyle=P.wk;q.fillRect(a,rt+3,wk,L-6);
    if(old){q.strokeStyle=P.wl;q.lineWidth=.45;q.beginPath();for(let yy=rt+4;yy<rb-3;yy+=2.4){q.moveTo(a,yy);q.lineTo(b,yy)}q.stroke();
-    for(let yy=rt+6;yy<rb-6;yy+=11+R()*9){q.fillStyle='rgba(0,0,0,.18)';q.fillRect(a,yy,wk,.5)}}
+    for(let yy=rt+6;yy<rb-6;yy+=10){if(hsh((yy-rt)%120*.37)<.55)continue;q.fillStyle='rgba(0,0,0,.18)';q.fillRect(a,yy,wk,.5)}/* plank joints (periodic, so the bridge can be cut into repeating pieces) */}
    else if(st==='auto'){/* open grating */q.fillStyle=P.wl;for(let yy=rt+4;yy<rb-4;yy+=1.6)q.fillRect(a,yy,wk,.6)}
-   else{/* chequer plate */q.fillStyle='rgba(255,255,255,.1)';for(let yy=rt+4,k=0;yy<rb-4;yy+=1.8,k++)for(let xx=a+.5+(k&1)*.9;xx<b-.4;xx+=1.8)q.fillRect(xx,yy,.9,.4)}
+   else{/* chequer plate */q.fillStyle='rgba(255,255,255,.1)';for(let yy=rt+4,k=0;yy<rb-4;yy+=2,k++)for(let xx=a+.5+(k&1)*.9;xx<b-.4;xx+=1.8)q.fillRect(xx,yy,.9,.4)}
    /* toe board + handrail with posts */
    q.fillStyle=old?'#231d18':'rgba(0,0,0,.35)';q.fillRect(b-.8,rt+3,.8,L-6);
    q.strokeStyle=P.hr;q.lineWidth=.8;q.beginPath();q.moveTo(b+.6,rt+3);q.lineTo(b+.6,rb-3);q.stroke();q.fillStyle=P.hr;for(let yy=rt+5;yy<rb-3;yy+=12)q.fillRect(b-.2,yy-.6,1.6,1.2)}}
  /* the -x side: trolley power (bare wires on insulators until 1960, a festoon track from 1975, a drag chain trough in the future) and,
     on the 1880 crane, the square line shaft of the long-travel drive, driven from the rope pulley on the top end carriage */
  {const x=-g1;
-  if(st==='e0'||st==='e1'||st==='mid'){for(let yy=rt+14;yy<rb-10;yy+=26){q.fillStyle='#2a2420';q.fillRect(x-3.2,yy-.4,3.2,.8);for(let k=0;k<3;k++){q.fillStyle='#d9d2c4';SK.circ(q,x-1+k*-1.1,yy,.45);q.fill()}}
+  if(st==='e0'||st==='e1'||st==='mid'){for(let yy=rt+14;yy<rb-10;yy+=24){q.fillStyle='#2a2420';q.fillRect(x-3.2,yy-.4,3.2,.8);for(let k=0;k<3;k++){q.fillStyle='#d9d2c4';SK.circ(q,x-1+k*-1.1,yy,.45);q.fill()}}
    q.strokeStyle=st==='mid'?'rgba(160,110,70,.9)':'rgba(170,110,60,.85)';q.lineWidth=.35;q.beginPath();for(let k=0;k<3;k++){q.moveTo(x-1-k*1.1,rt+8);q.lineTo(x-1-k*1.1,rb-8)}q.stroke()}
   else if(!fut){q.fillStyle='#2c3036';q.fillRect(x-2.2,rt+6,1.4,L-12);q.fillStyle='rgba(255,255,255,.18)';q.fillRect(x-2.2,rt+6,.4,L-12)}
   else{q.fillStyle='#dde4ea';q.fillRect(x-3,rt+6,2.6,L-12);q.strokeStyle='rgba(120,138,156,.45)';q.lineWidth=.4;q.strokeRect(x-3,rt+6,2.6,L-12)}
@@ -7335,24 +7336,33 @@ function crnBakeBridge(c,st,lvl,s){const d=c.d,G=crnGeo(c),P=CRP[st],fut=st==='f
    for(const sg of[-1,1]){q.fillStyle=FPAL.d2;SK.rr(q,sg<0?-EW-2.2:EW-.2,ry-2,2.4,4,1);q.fill();q.fillStyle='#4fd8ff';SK.circ(q,sg<0?-EW-1:EW+1,ry,.7);q.fill()}
    if(top){/* the comms mast of the gantry robot */q.fillStyle='#cfd8e0';SK.circ(q,-EW+5,ry+8,2.4);q.fill();q.fillStyle=FPAL.d2;SK.circ(q,-EW+5,ry+8,1);q.fill()}
    CK.beaconBase(q,EW-2.5,top?ry-4:ry+4,st)}}
- /* ---- wear (seeded per save: every playthrough differs) ---- */
- if(lvl>0&&!fut){const A=lvl/3,Rw=crnRng('crnW'+c.id+st);
-  /* dust settles on the girder tops and the walkway: specks thinning out in patches */
-  for(let i=0,n=Math.round(L*.9*A);i<n;i++){const sg=Rw()<.5?-1:1,a=sg<0?-g1:g0,yy=rt+6+Rw()*(L-12),x=Rw()<.18?g1+Rw()*wk:a+Rw()*(g1-g0);
-   if(hsh(Math.floor(yy/37)+c.id.length*7)<.3)continue;q.fillStyle=rgba(Rw()<.5?'#9c958a':'#7d7368',.25+.35*Rw());q.fillRect(x,yy,.6+Rw()*.7,.6+Rw()*.7)}
-  /* grease at the end-carriage wheels and drives */
-  for(const ry of[rt,rb])for(const x of(G.ose?[-EW+5,-EW+12,EW-12,EW-5]:[-EW+5,EW-5])){if(Rw()<.25*(1-A))continue;CK.spot(q,x+(Rw()-.5)*3,ry+(Rw()-.5)*4,3+Rw()*2.5,'#1a140e',.35*A+.1)}
-  /* grease and wear along the trolley rails */
-  for(const sg of[-1,1]){const cx=sg*(g0+g1)/2;for(let i=0;i<14*A;i++){const yy=rt+10+Rw()*(L-20);CK.spot(q,cx+(Rw()-.5)*1.5,yy,1.5+Rw()*2,'#17120c',.25*A)}}
-  /* soot: the ladle crane works over the tap and the ladles, the scrap crane by the furnace */
-  const so=c.id==='ose'?1:c.id==='skrap'?.5:c.id==='malm'?.4:.25;for(let i=0;i<L/28*so*A;i++){const yy=rt+6+Rw()*(L-12),x=(Rw()-.5)*2*(g1+1);CK.spot(q,x,yy,4+Rw()*9,'#15120f',(.08+.12*Rw())*A)}
-  /* rust on the riveted cranes: blooms at rivet lines, girder ends and splices, short tapered runs */
-  if(old||st==='mid'){const rk=st==='mid'?.5:1;for(let i=0;i<L/16*rk*A;i++){const sg=Rw()<.5?-1:1,a=sg<0?-g1:g0,x=a+(Rw()<.5?.8:g1-g0-1.2),yy=rt+4+Rw()*(L-8);
-    CK.spot(q,x,yy,1.2+Rw()*2.2,Rw()<.5?'#8a4a24':'#6b3a1e',.35+.3*Rw());if(Rw()<.4){q.fillStyle=rgba('#7a3f1e',.35);q.fillRect(x-.3,yy,.6,2+Rw()*4)}}
-   for(const ry of[rt,rb])for(let i=0;i<6*A;i++)CK.spot(q,(Rw()-.5)*2*EW,ry+(Rw()-.5)*10,1.5+Rw()*2.5,'#8a4a24',.35)}
-  /* paint wear on the yellow cranes: chipped edges show dark steel */
-  if(st==='mod'||st==='auto'){for(let i=0;i<L/22*A;i++){const sg=Rw()<.5?-1:1,a=sg<0?-g1:g0,x=a+(Rw()<.5?.6:g1-g0-1.4),yy=rt+4+Rw()*(L-8);q.fillStyle=rgba('#4a3a20',.35+.3*Rw());q.fillRect(x,yy,.8,.6+Rw()*1.6)}}}
- return{cv,XL,Y0,s}}
+ /* cut into pieces: the top end (end carriage), the bottom end (end carriage + cab) and up to three girder pieces of one pattern
+    period (120) that repeat along the span; wear is added per piece. Each piece is drawn as a pattern fill of its rectangle
+    (drawImage of baked canvases made every frame wait for a full flush of the canvas in Chrome: measured +10–25 ms a frame
+    headless; pattern fills of the same pieces cost about nothing). */
+ const A=rt+24,Bm=rb-52,PP=120,nV=clamp(Math.floor((Bm-A)/PP),1,3),W=XR-XL,piece=(ya,yb,k)=>{const t=crnCv(W*s,(yb-ya)*s),tq=t.getContext('2d');if(!tq)return null;
+   tq.drawImage(cv,0,-(ya-Y0)*s);if(lvl>0&&!fut){tq.save();tq.scale(s,s);tq.translate(-XL,-ya);crnWear(tq,c,st,G,lvl,ya,yb,k);tq.restore()}
+   let pat=null;try{pat=g.createPattern(t,'no-repeat')}catch(e){}return{pat:pat&&pat.setTransform?pat:null,c:t,y:ya,h:yb-ya}};
+ const top=piece(Y0,A,'t'),bot=piece(Bm,Y1,'b'),mids=[];for(let k=0;k<nV;k++){const m=piece(A+k*PP,A+(k+1)*PP,'m'+k);if(m)mids.push(m)}
+ cv.width=cv.height=1;return{top,bot,mids,A,Bm,PP,XL,Y0,s,W}}
+/* wear on one piece of the bridge (world coordinates; nothing crosses the piece's top or bottom edge, so the pieces join cleanly) */
+function crnWear(q,c,st,G,lvl,ya,yb,key){const old=st==='e0'||st==='e1',{g0,g1,wk,EW,rt,rb}=G,L=yb-ya;
+ const A=lvl/3,Rw=crnRng('crnW'+c.id+st+key),inY=r=>ya+r+Rw()*max(0,L-2*r);
+ /* dust settles on the girder tops and the walkway: specks thinning out in patches */
+ for(let i=0,n=Math.round(L*.9*A);i<n;i++){const sg=Rw()<.5?-1:1,a=sg<0?-g1:g0,yy=inY(1),x=Rw()<.18?g1+Rw()*wk:a+Rw()*(g1-g0);
+  if(hsh(Math.floor(yy/37)+c.id.length*7)<.3)continue;q.fillStyle=rgba(Rw()<.5?'#9c958a':'#7d7368',.25+.35*Rw());q.fillRect(x,yy,.6+Rw()*.7,.6+Rw()*.7)}
+ /* grease at the end-carriage wheels and drives, rust on the old carriages */
+ for(const ry of[rt,rb]){if(ry-7<ya||ry+7>yb)continue;for(const x of(G.ose?[-EW+5,-EW+12,EW-12,EW-5]:[-EW+5,EW-5])){if(Rw()<.25*(1-A))continue;CK.spot(q,x+(Rw()-.5)*3,ry+(Rw()-.5)*4,3+Rw()*2.5,'#1a140e',.35*A+.1)}
+  if(!(st==='mid'||old))continue;for(let i=0;i<6*A;i++)CK.spot(q,(Rw()-.5)*2*EW,ry+(Rw()-.5)*6,1.5+Rw()*2,'#8a4a24',.35)}
+ /* grease and wear along the trolley rails */
+ for(const sg of[-1,1]){const cx=sg*(g0+g1)/2;for(let i=0;i<14*A*L/600;i++)CK.spot(q,cx+(Rw()-.5)*1.5,inY(4),1.5+Rw()*2,'#17120c',.25*A)}
+ /* soot: the ladle crane works over the tap and the ladles, the scrap crane by the furnace */
+ const so=c.id==='ose'?1:c.id==='skrap'?.5:c.id==='malm'?.4:.25;for(let i=0;i<L/28*so*A;i++){const r=4+Rw()*9;CK.spot(q,(Rw()-.5)*2*(g1+1),inY(r),r,'#15120f',(.08+.12*Rw())*A)}
+ /* rust on the riveted cranes: blooms at the rivet lines with short runs */
+ if(old||st==='mid'){const rk=st==='mid'?.5:1;for(let i=0;i<L/16*rk*A;i++){const sg=Rw()<.5?-1:1,a=sg<0?-g1:g0,x=a+(Rw()<.5?.8:g1-g0-1.2),r=1.2+Rw()*2.2,yy=inY(r+6);
+   CK.spot(q,x,yy,r,Rw()<.5?'#8a4a24':'#6b3a1e',.35+.3*Rw());if(Rw()<.4){q.fillStyle=rgba('#7a3f1e',.35);q.fillRect(x-.3,yy,.6,2+Rw()*4)}}}
+ /* paint wear on the yellow cranes: chipped edges show dark steel */
+ if(st==='mod'||st==='auto'){for(let i=0;i<L/22*A;i++){const sg=Rw()<.5?-1:1,a=sg<0?-g1:g0,x=a+(Rw()<.5?.6:g1-g0-1.4),yy=inY(2);q.fillStyle=rgba('#4a3a20',.35+.3*Rw());q.fillRect(x,yy,.8,.6+Rw()*1.6)}}}
 
 /* ---------- the trolley bake (crab): frame, wheels, hoist drum(s), gearbox, motor and brake, travel drive, beacon ---------- */
 function crnBakeTrolley(c,st,lvl,s){const G=crnGeo(c),P=CRP[st],fut=st==='fut',old=st==='e0'||st==='e1',TW=G.TW,TT=G.TT,TB=G.TB,rx=(G.g0+G.g1)/2;
@@ -7401,12 +7411,15 @@ function crnBakeTrolley(c,st,lvl,s){const G=crnGeo(c),P=CRP[st],fut=st==='fut',o
 
 /* ---------- caches ---------- */
 function crnCache(c){const st=crnStyle(),V=CRV[c.id]||(CRV[c.id]={});
- /* resolution: about one cache pixel per screen pixel, between 2 and 4 (hysteresis so pinching does not rebake every frame) */
- const need=clamp(Math.round(dpr*zoom*1.15),2,4);if(!V.s||need>V.s||need<V.s-1)V.s=need;
+ /* resolution: one cache pixel per screen pixel (rounded to ½), never more: drawing a cache that is scaled down costs far more
+    than its size suggests (measured: s=2 at zoom 0.8 added ~10 ms a frame, s=3 ~20 ms) */
+ const need=clamp(Math.round(dpr*zoom*2)/2,1,4);if(V.s!==need)V.s=need;
  if(T-(V.dT==null?-99:V.dT)>3||V.dT>T){V.dT=T;V.lvl=crnDirtLvl(c)}
  const key=st+'|'+V.lvl+'|'+V.s+'|'+dirtSeed()+'|'+c.d.y0+','+c.d.y1;
  if(V.key!==key){const t0=performance.now();V.key=key;V.B=crnBakeBridge(c,st,V.lvl,V.s);V.Tr=crnBakeTrolley(c,st,V.lvl,V.s);CRNC.n++;CRNC.ms+=performance.now()-t0}
  return V}
+/* one reusable matrix for the pattern transforms (null where DOMMatrix is missing: then the caches are drawn as images) */
+function crnM(){if(CRNC.M===undefined)try{CRNC.M=typeof DOMMatrix==='function'?new DOMMatrix():null}catch(e){CRNC.M=null}return CRNC.M}
 function crnCacheClear(){for(const k in CRV){CRV[k].key=null}}
 
 /* ---------- motion state: velocities from the positions (graphics only), wheel / drum phases, the swing of the hook ---------- */
@@ -7423,9 +7436,13 @@ function crnMotion(c,V){const now=performance.now()/1000,dt=V.t==null?0:clamp(no
 function crnDraw(c){const d=c.d,x=c.x,y=c.y;if(!inView(x,(d.y0+d.y1)/2,(d.y1-d.y0)/2+40))return;const st=crnStyle(),fut=st==='fut',P=CRP[st],man=G.crane===c.id,busy=c.state&&c.state!=='idle';
  const V=crnCache(c);crnMotion(c,V);const Gm=crnGeo(c),{g0,g1,EW,rt,rb,TW,TT,TB}=Gm,id=c.id,ose=Gm.ose,big=id==='skrap'&&CS(),hl=1-c.h,lod=dpr*zoom>=1.25;
  /* the bridge: one cropped image of the baked bridge */
- const B=V.B;if(B){const s=B.s,sy0=max(B.Y0,VY0),sy1=min(B.Y0+B.cv.height/s,VY1);if(sy1>sy0){try{g.drawImage(B.cv,0,(sy0-B.Y0)*s,B.cv.width,(sy1-sy0)*s,x+B.XL,sy0,B.cv.width/s,sy1-sy0)}catch(e){}}}
- /* the gantry robot's light strips along both girders; a light runs along them while it works */
- if(fut){const a=max(rt+8,VY0),b=min(rb-8,VY1);if(b>a){for(const sg of[-1,1])FK.strip(g,x+sg*(g0+.6),a,x+sg*(g0+.6),b,man?C.hazard:FPAL.c,busy||man?.85:.45,1.1);
+ const B=V.B;if(B){const M=crnM(),dp=(t,y,h)=>{if(!t)return;const a=max(y,VY0),b=min(y+h,VY1);if(b<=a)return;
+   try{if(M&&t.pat){M.a=M.d=1/B.s;M.e=x+B.XL;M.f=y;t.pat.setTransform(M);g.fillStyle=t.pat;g.fillRect(x+B.XL,a,B.W,b-a)}
+    else g.drawImage(t.c,0,(a-y)*B.s,t.c.width,(b-a)*B.s,x+B.XL,a,B.W,b-a)/* (no pattern transforms: plain image) */}catch(e){}};
+  dp(B.top,B.Y0,B.top&&B.top.h);dp(B.bot,B.Bm,B.bot&&B.bot.h);const nm=B.mids.length;if(nm)for(let i=0,y=B.A;y<B.Bm;i++,y+=B.PP){if(y+B.PP<VY0)continue;if(y>VY1)break;dp(B.mids[(i*2+(i>>2))%nm],y,min(B.PP,B.Bm-y))}}
+ /* the gantry robot's light strips along both girders (the soft halo is baked; per frame only a thin bright line while it works,
+    and a light that runs along them) */
+ if(fut&&(busy||man)){const a=max(rt+8,VY0),b=min(rb-8,VY1);if(b>a){g.fillStyle=man?C.hazard:'#bff4ff';g.fillRect(x-g0-1.1,a,1,b-a);g.fillRect(x+g0+.1,a,1,b-a);
    if(busy&&!RM){const Ln=rb-rt-16,ph=(T*180)%Ln;if(rt+8+ph>a-16&&rt+8+ph<b){g.fillStyle='rgba(255,255,255,.95)';g.fillRect(x-g0-1.2,rt+8+ph,1.4,14);g.fillRect(x+g0,rt+8+ph,1.4,14)}}}}
  /* end-carriage wheels: a mark that runs round as the bridge travels */
  if(lod&&!fut){const wl=8.4,ph=((V.wx%wl)+wl)%wl;g.fillStyle='rgba(200,205,210,.55)';for(const ry of[rt,rb]){if(ry<VY0||ry>VY1)continue;for(const wx of(ose?[-EW+5,-EW+12,EW-12,EW-5]:[-EW+5,EW-5])){const a=x+wx-wl/2+ph;g.fillRect(a,ry-2.2,.8,4.4);g.fillRect(a-wl/2<x+wx-wl/2?a+wl/2:a-wl/2,ry-2.2,.8,4.4)}}}
@@ -7449,7 +7466,8 @@ function crnDraw(c){const d=c.d,x=c.x,y=c.y;if(!inView(x,(d.y0+d.y1)/2,(d.y1-d.y
   else{SK.line(g,x-2.5,y+TB-8,hx-2.5,my-mr*.35,rc,rw);SK.line(g,x+2.5,y+TB-8,hx+2.5,my-mr*.35,rc,rw)}
   if(id==='malm')crnGrab(c,st,hx,my,mr);else if(id==='mag')crnBeamMag(c,st,hx,my);else if(st==='e0')crnHookTub(c,hx,my,mr);else crnMagnet(c,st,x,y,hx,my,mr,big,TB)}
  /* the trolley */
- const Tr=V.Tr;if(Tr){try{g.drawImage(Tr.cv,x+Tr.XL,y+Tr.YT,Tr.cv.width/Tr.s,Tr.cv.height/Tr.s)}catch(e){}}
+ const Tr=V.Tr;if(Tr){/* (a pattern fill too, see the bridge) */if(Tr.pat===undefined)try{Tr.pat=g.createPattern(Tr.cv,'no-repeat')}catch(e){Tr.pat=null}const w=Tr.cv.width/Tr.s,h=Tr.cv.height/Tr.s,M=crnM();
+  if(M&&Tr.pat&&Tr.pat.setTransform){M.a=M.d=1/Tr.s;M.e=x+Tr.XL;M.f=y+Tr.YT;try{Tr.pat.setTransform(M);g.fillStyle=Tr.pat;g.fillRect(x+Tr.XL,y+Tr.YT,w,h)}catch(e){}}else try{g.drawImage(Tr.cv,x+Tr.XL,y+Tr.YT,w,h)}catch(e){}}
  if(lod&&!fut){/* trolley wheels turn; the drum turns and carries more rope the higher the hook is */
   const rx=(g0+g1)/2,wl=5.2,ph=((V.wy%wl)+wl)%wl;g.fillStyle='rgba(200,205,210,.6)';for(const sg of[-1,1])for(const wy of[TT+2.5,TB-3.5])g.fillRect(x+sg*rx-1.4,y+wy-wl/2+ph,2.8,.6);
   const drums=ose?[[TT+4,5.2],[TB-9.4,5.2]]:id==='malm'?[[TT+3.6,4],[TT+8.6,4]]:[[TT+3.6,5.6]];const dx0=x-TW+(ose?3.5:3),dw=TW*(ose?1.15:1.1),wound=.2+.8*c.h,ww=dw*wound;

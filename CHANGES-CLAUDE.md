@@ -1,5 +1,11 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-18 – Crane perf fix (branch `up-crn`, on top of `mapviews`, not pushed)
+- The new cranes (5m_cranes.js) cost +20–25 ms a frame measured round all of draw() (headless, 874×402 dpr 2, UZ 0.8): `drawImage` of the tall baked bridge canvases made Chrome flush the whole frame inside draw() every frame (CPU profile: 80 % in that drawImage).
+- Fix: the bridge is baked as short pieces (top end, bottom end with the cab, up to 3 girder pieces of one 120-px pattern period that repeat along the span, wear per piece, patterns made periodic) and every piece and the trolley are drawn as **pattern fills** (`createPattern` + `setTransform`), not drawImage; falls back to drawImage where DOMMatrix / pattern transforms are missing. Cache resolution = screen resolution (rounded to ½, 1–4), canvas width trimmed; future light strips baked (thin line per frame).
+- Measured (draw() wrapper, mean over 3 s, eras 0/4/7/9/12): UZ 0.8 camera on the player: before 2.5/25.9/26.7/2.0/2.2 ms, after 2.6/3.5/4.8/2.3/2.4, no cranes 2.3/3.0/3.8/2.0/2.1. UZ 1.8 camera on the ladle crane: after 2.0/2.9/2.9/2.4/2.4, no cranes 1.6/2.3/2.9/2.0/2.3. Crane JS ≈0.22 ms/frame. Headless timings are noisy (±1 ms between runs).
+- Tests: i18ntest, harness6 60, inputtest14 PASS.
+
 ## 2026-12-18 – People, part 2: seated operators, crane drivers, the future suits (branch `up-ppl`)
 - **Seated operators (`drawSeated`, 5_draw.js):** they now face the desk (and so the camera), in a chair with a high back, eyes down on the screens, forearms to the keys, gloves, own skin tone and the same era clothes and headgear as the walkers. Kept inside the 22 px seat width so a full desk does not overlap.
 - **Shared pieces:** `personTorso` (era clothes), `personHead` (face/back of head + headgear) and `personFace` (facing) are split out of `drawPerson`, so walkers, seated operators and crane drivers stay alike. Seen from behind, a person now shows hair and ears under the cap/helmet, braces or overall straps on the back.
