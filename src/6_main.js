@@ -104,11 +104,15 @@ let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,1.9)}catch(
 const PLAY_ZMIN=.5;
 function uzMin(){const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return max(min(.45,fit/BZ),.05/BZ)}/* the whole works may be seen at once; below PLAY_ZMIN the pads show as coin markers (drawPadDots) */
 function setUZ(v){UZ=clamp(v,uzMin(),1.9);zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=1.89}
-{let pin=null;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
- cv.addEventListener('touchstart',e=>{if(e.touches.length===2&&!G.mapOn){pin={d:D(e.touches),z:UZ};J.on=false;G.fling=null;e.preventDefault()}},{passive:false});
- cv.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();setUZ(pin.z*D(e.touches)/max(1,pin.d))}},{passive:false});
+/* (18.12, Ørjan) pinch and wheel zoom around the fingers / the mouse: the spot of the works under them stays under them (and two
+   fingers moving together pan). The camera then stays where the player put it, as after a swipe; the worker's edge bubble brings it back. */
+{let pin=null;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),M=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
+ const at=(cx,cy)=>{const r=cv.getBoundingClientRect();return[(cx-r.left-cssW/2)/zoom+cam.x,(cy-r.top-cssH/2)/zoom+cam.y]};
+ const keep=(w,cx,cy)=>{const r=cv.getBoundingClientRect();cam.x=w[0]-(cx-r.left-cssW/2)/zoom;cam.y=w[1]-(cy-r.top-cssH/2)/zoom;G.free=true;G.fling=null};
+ cv.addEventListener('touchstart',e=>{if(e.touches.length===2&&!G.mapOn&&!END.on){const m=M(e.touches);pin={d:D(e.touches),z:UZ,w:at(m[0],m[1])};J.on=false;G.fling=null;e.preventDefault()}},{passive:false});
+ cv.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();setUZ(pin.z*D(e.touches)/max(1,pin.d));const m=M(e.touches);keep(pin.w,m[0],m[1])}},{passive:false});
  const end=e=>{if(e.touches.length<2)pin=null};cv.addEventListener('touchend',end);cv.addEventListener('touchcancel',end);
- cv.addEventListener('wheel',e=>{if(G.mapOn)return;e.preventDefault();setUZ(UZ*Math.exp(-(e.deltaMode===1?e.deltaY*16:e.deltaY)*(e.ctrlKey?.01:.0015)))},{passive:false})}
+ cv.addEventListener('wheel',e=>{if(G.mapOn||END.on)return;e.preventDefault();const w=at(e.clientX,e.clientY);setUZ(UZ*Math.exp(-(e.deltaMode===1?e.deltaY*16:e.deltaY)*(e.ctrlKey?.01:.0015)));keep(w,e.clientX,e.clientY)},{passive:false})}
 applyLangDom();resize();setUZ(UZ);addEventListener('resize',resize);try{new ResizeObserver(resize).observe(stage)}catch(e){}
 syncMenu();
 let last=performance.now(),lastIn=performance.now();
