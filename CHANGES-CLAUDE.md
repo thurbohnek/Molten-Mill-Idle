@@ -6,6 +6,16 @@
 
 
 
+
+## 2026-12-18 – v7.15.1 live: cranes, carry info, goal arrow, double-it offer
+- Pushed to `main` and `live` on Ørjan's "Push". This release adds:
+  - the realistic cranes (5m_cranes.js, optimised; draw time is the same as 7.15.0 within noise)
+  - hold on the worker to see what he carries
+  - the goal arrow on the pad's top edge
+  - the double-it offer surviving a quiet update
+- No new What's new card (`WN_ID` stays 7.15.0).
+- Tests: harness6 60, mapviews, soundtest, pinchzoom, era14, padlabel, carryinfo, enroute, offline, savetest14, i18n and inputtest14 pass.
+
 ## 2026-12-18 – Goal arrow lower on pads; the double-it offer survives updates (branch `cranes`)
 - **Goal arrow:** on a pad, the tip now sits on the pad's top edge, with a smaller bounce. It used to hang 86 units up, so in a row it seemed to point at the pad above.
 - **Double-it offer:** coming back from the background with a game update ready, the kit swaps the page at once (freshUntil), so the "watch a video to double" offer vanished after the money was paid.
