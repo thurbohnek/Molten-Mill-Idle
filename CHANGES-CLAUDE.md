@@ -7,6 +7,15 @@
 
 
 
+
+## 2026-12-18 – v7.15.2: floor dust shows at once when swiping (branch `dustfast`)
+- Ørjan (screen recording): when swiping, the floor dust loaded in too slowly; whole chunks stayed clean, then popped in.
+- 5j: a chunk with nothing to show is first baked coarse (lod .25), then sharp. The budget is 3 ms while anything on screen is bare (6 ms over 30 %), 1.5 ms while only sharpening and 1 ms otherwise.
+- Idle time pre-bakes coarse chunks over the whole works, nearest first (`dfPre`); about 14 KB each, ~4 MB for the whole works. Eviction drops the coarse layer last.
+- Measured headless (390×844 dpr 3, zoom fully out, era 2, 4 h of dust), jumping to a new spot with no warm-up: the old code still had chunks bare after 240 frames, the new one fills the screen in 14 frames; after warm-up 0 frames.
+- Steady draw time is unchanged (e0/e4/e9: 1.9/2.4/1.7 against 2.0/2.4/1.7 ms).
+- Tests: harness6 60, i18n, era10, inputtest14 and savetest14 pass.
+
 ## 2026-12-18 – v7.15.1 live: cranes, carry info, goal arrow, double-it offer
 - Pushed to `main` and `live` on Ørjan's "Push". This release adds:
   - the realistic cranes (5m_cranes.js, optimised; draw time is the same as 7.15.0 within noise)
