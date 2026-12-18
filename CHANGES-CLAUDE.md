@@ -15,6 +15,7 @@
 - Measured headless (390×844 dpr 3, zoom fully out, era 2, 4 h of dust), jumping to a new spot with no warm-up: the old code still had chunks bare after 240 frames, the new one fills the screen in 14 frames; after warm-up 0 frames.
 - Steady draw time is unchanged (e0/e4/e9: 1.9/2.4/1.7 against 2.0/2.4/1.7 ms).
 - Tests: harness6 60, i18n, era10, inputtest14 and savetest14 pass.
+- What's new (Ørjan): one card "Bug fixes." (`WN_ID` 7.15.2).
 
 ## 2026-12-18 – v7.15.1 live: cranes, carry info, goal arrow, double-it offer
 - Pushed to `main` and `live` on Ørjan's "Push". This release adds:
