@@ -84,7 +84,8 @@ function futFloorTop(f){if(!FUTOK)return;
  /* scrap bays: white sorting floor with a teal edge */
  for(const p of[POS.y0,POS.y1]){FK.tiles(f,p.x-101,p.y-127,p.x+101,p.y+127);f.fillStyle=rgba(ZN.skrap.col,.07);f.fillRect(p.x-101,p.y-127,202,254);FK.plinth(f,p.x-92,p.y-118,184,236,12)}
  /* crane rails: light steel with a cyan running line */
- crnRunway(f,'skrap','fut');crnRunway(f,'ose','fut');if(B_('vv')&&(lv('magkran')||AUTO()))crnRunway(f,'mag','fut');
+ const crl=(c,a,b)=>{for(const y of[c.y0-a,c.y1+b]){f.fillStyle='#b4c0cb';f.fillRect(c.x0-6,y,c.x1-c.x0+12,6);f.fillStyle='rgba(60,205,240,.7)';f.fillRect(c.x0-6,y+2.4,c.x1-c.x0+12,1.2)}};
+ crl(CRN.skrap,8,2);crl(CRN.ose,10,4);if(B_('vv')&&(lv('magkran')||AUTO()))crl(CRN.mag,6,2);
  /* furnace platform: a pale disc with two thin rings */
  {const x=POS.F.x,y=POS.F.y;f.fillStyle='rgba(255,255,255,.5)';SK.circ(f,x,y,150);f.fill();f.strokeStyle='rgba(32,178,166,.5)';f.lineWidth=1.5;SK.circ(f,x,y,148);f.stroke();f.strokeStyle='rgba(60,205,240,.35)';f.lineWidth=1;SK.circ(f,x,y,138);f.stroke()}
  /* the ladle car track: a pale trench with glowing edges instead of hazard paint */
@@ -267,7 +268,27 @@ function futYard(s){if(LIB.fr===G.drawN)return true;LIB.fr=G.drawN;const p=POS.y
 
 /* ================= cranes → autonomous gantry robots ================= */
 /* a slim white bridge with a cyan light strip, no cab: a sensor-domed trolley, a white gripper / magnet; same motion */
-function futCrane(c){crnDraw(c);return true}/* drawn by 5m_cranes.js in its future style: white enclosed girders, robot trolley, no cab */
+function futCrane(c){const d=c.d,x=c.x,y=c.y;if(!inView(x,(d.y0+d.y1)/2,(d.y1-d.y0)/2+40))return true;const man=G.crane===c.id,busy=c.state&&c.state!=='idle';
+ g.fillStyle='rgba(40,55,70,.08)';g.fillRect(x-6,d.y0,16,d.y1-d.y0);
+ const big=c.id==='skrap'&&CS(),hl=1-c.h,my=y+6+10*hl,mr=c.id==='ose'?10:big?13+3*c.h:9+2.5*c.h;
+ if(c.id!=='ose'){g.fillStyle='rgba(40,55,70,.16)';SK.circ(g,x+3+5*c.h,my+4+6*c.h,mr*1.05);g.fill();SK.line(g,x-3,y,x-3,my,'#7d8a97',1.1);SK.line(g,x+3,y,x+3,my,'#7d8a97',1.1);
+  if(c.load>0||(c.pay&&c.pay.length)){for(let i=0;i<10;i++){const a=i/10*TAU,rr2=mr*(.8+.35*hsh(i));if(c.id==='mag')SK.billetBar(g,x-14,my-6+i%3*6,28,4,.1);else if(c.id==='malm'){g.fillStyle=i%2?'#6b3d33':'#4a3a36';SK.circ(g,x+Math.cos(a)*rr2,my+Math.sin(a)*rr2,3);g.fill()}else SK.chunk(g,x+Math.cos(a)*rr2,my+Math.sin(a)*rr2,2.5+hsh(i*2)*2.5,hsh(i),SK.SCRAPC[i%4])}}
+  const gr=g.createRadialGradient(x-mr*.4,my-mr*.4,1,x,my,mr);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#cbd4dc');g.fillStyle=gr;SK.circ(g,x,my,mr);g.fill();
+  g.strokeStyle=c.load>0?FPAL.c:FPAL.t;g.lineWidth=1.8;SK.circ(g,x,my,mr-1);g.stroke();g.fillStyle=FPAL.d2;SK.circ(g,x,my,mr*.36);g.fill();
+  if(c.load>0&&!RM){g.strokeStyle=`rgba(79,216,255,${.35+.25*Math.sin(T*9)})`;g.lineWidth=2;SK.circ(g,x,my,mr+3);g.stroke()}}
+ /* end carriages on the rails */
+ for(const ey of[d.y0-12,d.y1+1]){FK.mod(g,x-15,ey,30,11,4,{seam:0,sha:.12});g.fillStyle=busy?FPAL.c:FPAL.t;g.fillRect(x-9,ey+4.5,18,2)}
+ /* the bridge: one slim white girder pair with a light strip that runs while it travels */
+ g.fillStyle='rgba(120,138,156,.6)';g.fillRect(x-8,d.y0-2,16,d.y1-d.y0+4);g.fillStyle=man?'#fff6d0':FPAL.w;g.fillRect(x-7,d.y0-2,14,d.y1-d.y0+4);
+ g.fillStyle='rgba(120,138,156,.25)';for(let yy=d.y0+8;yy<d.y1;yy+=40)g.fillRect(x-7,yy,14,1);
+ FK.strip(g,x,d.y0+2,x,d.y1-2,man?C.hazard:FPAL.c,busy||man?.85:.4,1.2);
+ if(busy&&!RM){const L=d.y1-d.y0,ph=(T*180)%L;g.fillStyle='rgba(255,255,255,.95)';g.fillRect(x-1,d.y0+ph,2,16)}
+ /* the trolley: a rounded white body, a sensor dome, LED corners; a lidar ring on the floor while it moves */
+ FK.mod(g,x-13,y-11,26,20,6,{seam:0,sha:.25});FK.dome(g,x,y-1,5.5,busy?FPAL.c:FPAL.t);
+ for(const[a,b]of[[-10,-8],[10,-8],[-10,6],[10,6]]){g.fillStyle=busy?FPAL.c:'#9fe9e1';g.fillRect(x+a-1,y+b-1,2,2)}
+ if(busy&&!RM){const ph=(T*1.4)%1;g.strokeStyle=`rgba(79,216,255,${.4*(1-ph)})`;g.lineWidth=1.2;SK.circ(g,x,my+2,10+ph*26);g.stroke()}
+ if(man){g.strokeStyle=C.hazard;g.lineWidth=2;g.setLineDash([5,4]);g.lineDashOffset=-T*20;SK.circ(g,x,y,34);g.stroke();g.setLineDash([]);const j=c.job;if(j){const t=c.state==='toPick'||c.state==='idle'?j.from:j.to;if(t){g.strokeStyle='rgba(245,197,24,.8)';g.lineWidth=2;SK.circ(g,t.x,t.y,26+Math.sin(T*6)*3);g.stroke()}}}
+ return true}
 
 /* ================= people and vehicles ================= */
 /* clean-suit operator: white overall with a band in the route colour, a white helmet with a dark visor; the player has a hovering
