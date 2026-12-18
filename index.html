@@ -2230,12 +2230,18 @@ function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();
   if(bell&&c<2&&T-(AMB.ev.bell||-9)>(c===0?3.2:1.4)){AMB.ev.bell=T;const[,p]=ambAt(bell.x,bell.y);const B=V.bell;
    try{const f=c===0?1180:1900;B.o[0].frequency.setValueAtTime(f,t);B.o[1].frequency.setValueAtTime(c===0?f*2.76:f*2,t);B.fl.frequency.setValueAtTime(c===0?5000:2600,t)}catch(e){}
    if(c===0)ambHit('bell',p,.04*bell.a,.3);else{ambHit('bell',p,.022*bell.a,.035);ambHit('bell',p,.022*bell.a,.035,0,0,0,.16)}}}
- /* --- trucks, the train, the ship: engines while they drive (idling quietly while loading); steam puffs on the old train --- */
+ /* --- trucks, the train, the ship, the feeder truck: engines while they drive (idling quietly while loading); steam puffs on the
+    old train. Positions as drawn in 5_draw (drawTruckV/H, drawTrain, drawShip, drawFeeder): the engine end of each --- */
  {const veh=(v,x,y,R,idle)=>put('rumble',x,y,v.drive>0?.85:idle,c===2?200:110,R);
-  veh(VEH.bil1,POS.truck1.x,POS.truck1.y+VEH.bil1.off,.9,.12);if(B_('stel'))veh(VEH.bil2,POS.truck2.x+VEH.bil2.off,POS.truck2.y,.9,.12);
-  if(B_('tog')){const v=VEH.tog,x=3960+v.off,y=POS.railY;veh(v,x,y,1.2,.25);if(c===0&&v.drive>0&&T-AMB.puff>.34){AMB.puff=T;const[a,p]=ambAt(x,y,1.2);if(a>.03)ambHit('thump',p,.07*a,.09,950,.8,'bandpass')}
-   else if(c===0&&v.drive<=0)put('hiss',x,y,.25,2200,1)}
-  if(B_('kai'))veh(VEH.kai,QX+160+VEH.kai.off,QY+120,1.2,.2)}
+  veh(VEH.bil1,POS.truck1.x,POS.truck1.y+VEH.bil1.off+85,.9,.12);/* vertical truck: cab at +62…+108 */
+  if(B_('stel'))veh(VEH.bil2,POS.truck2.x+VEH.bil2.off+120,POS.truck2.y,.9,.12);/* horizontal truck: cab at +94…+148 */
+  if(B_('tog')){const v=VEH.tog,lx=3955+v.off,y=POS.railY;/* locomotive 3900…4010, three wagons back to 3504 */veh(v,lx-200,y,1.3,.25);
+   if(c===0&&v.drive>0&&T-AMB.puff>.34){AMB.puff=T;const[a,p]=ambAt(lx,y,1.2);if(a>.03)ambHit('thump',p,.07*a,.09,950,.8,'bandpass')}
+   else if(c===0&&v.drive<=0)put('hiss',lx,y,.25,2200,1)}
+  if(B_('kai'))veh(VEH.kai,QX+370+VEH.kai.off,QY+180,1.4,.2);/* hull QX+60…+680, QY+120…+240 */
+  if(FEED.t>=0){const q=FEEDP[FEED.to];if(q){const t=FEED.t,tOut=feedEnd()-FEED_OUT,mv=t<FEED_IN||t>tOut,dx=t<FEED_IN?(1-ease(t/FEED_IN))*360:t>tOut?ease((t-tOut)/FEED_OUT)*360:0;veh({drive:mv?1:0},q.x+dx,q.y,.9,.3)}}}
+ /* --- Phase 6 (5g_new_eras, 2060→2100): clean synth layers --- */
+ if(NE_ON&&B_('strip'))ambNE(put,c);
  /* --- the steam age: now and then a clank from the shop floor near a working furnace --- */
  if(c===0&&F.arc>0&&Math.random()<tdt*.25){const[a,p]=ambAt(F.x+rnd(-200,200),F.y+rnd(-150,150));if(a>.05)ambHit('thump',p,.06*a,.05,900+Math.random()*500,4,'bandpass')}
  /* --- set the voices: energy sum of the sources (capped), the pan and filter of the strongest ones --- */
@@ -2245,6 +2251,27 @@ function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();
   try{v.g.gain.setTargetAtTime(g,t,k==='crack'?.02:.15);if(q.w>0){if(v.pn)v.pn.pan.setTargetAtTime(q.p/q.w,t,.2);if(k!=='crack'&&q.f>0)v.fl.frequency.setTargetAtTime(q.f/q.w,t,.2);if(k==='whine')v.o[0].frequency.setTargetAtTime(q.f/q.w*.5,t,.25)}}catch(e){}
   if(log)log[k]=+g.toFixed(4)}
  if(log){AMB.log.push(log);if(AMB.log.length>4000)AMB.log.shift()}}
+/* Phase 6: strip casting + endless rolling, maglev terminal, spaceport launches, Moon base, asteroid refinery, solar mirrors
+   (geometry NEG and state NE in 5g_new_eras.js; the space plants are heard when the camera looks at them, or at their hologram tables) */
+function ambNE(put,c){const L=NEG.L,y=L.y,SL=NE.strip,k=SL.heat||0;
+ /* the strip line: induction tundish hum, the belt caster's rumble, laminar-cooling hiss, a soft clean beat from the in-line stands */
+ put('hum',L.mel.x,y,.35+.45*k,1100,1);put('rumble',...ambNear([[L.cas0,y],[L.cas1,y]]),.25+.4*k,170,.9);put('hiss',...ambNear([[L.cool0,y],[L.cool1,y]]),.2+.4*k,5200,.9);
+ if(B_('eroll')&&SL.r>0){const[sx,sy]=ambNear([[L.st0,y],[L.st1,y]]);put('hum',sx,sy,.4,700,.9);if(T-(AMB.ev.st||-9)>.42){AMB.ev.st=T;const[a,p]=ambAt(sx,sy,.9);if(a>.03)ambHit('thump',p,.06*a,.06,150,1.1,'lowpass')}}
+ /* coils riding to the sea on the rail car (era 11) or whooshing through the feeder tube (era 12+) */
+ {let best=null,bd=1e18;for(const cl of SL.coils){if(cl.t<1.6)continue;const q=nePath(cl),d=(q.x-cam.x)**2+(q.y-cam.y)**2;if(d<bd){bd=d;best=q}}if(best){if(best.tube)put('hiss',best.x,best.y,.5,2600,.8);else put('rumble',best.x,best.y,.5,140,.8)}}
+ /* maglev terminal: the hall hums; pods whoosh east through the export tube */
+ if(B_('mag')){const h=NEG.hall;put('hum',(h.x0+h.x1)/2,(h.y0+h.y1)/2,VEH.mag.drive>0?.6:.3,900,1);for(const pd of NE.pods)put('hiss',pd.x,NEG.etube,.8,1800,.9)}
+ /* spaceport: a launch roars and rumbles over the whole band, a landing a bit less */
+ if(B_('lpad')){const P0=NEG.pad,ev=NE.port.ev;put('hum',NEG.tower.x,NEG.tower.y,.2,1300,.8);
+  if(ev){const u=clamp(ev.t/4.2,0,1),lv0=ev.k==='up'?(u<.15?u/.15:1-u)*1:(1-u)*.6;put('roar',P0.x,P0.y,lv0,ev.k==='up'?170:260,1.8);put('rumble',P0.x,P0.y,lv0,90,1.8)}
+  /* landers and tugs on their way home, along the drawn arc (5g neDrawSpace) */
+  const M=NEG.moon,A=NEG.ast;for(const f of NE.flights){const u=ease(clamp(f.t/f.d,0,1)),mo=f.src==='moon',sx=mo?M.lpad.x:A.st.x+60,sy=mo?M.lpad.y-110:A.st.y-60,cx=mo?1300:1900,cy=mo?2700:2560,ex=NEG.pad.x,ey=WHMAX+10,w=1-u;
+   put('roar',w*w*sx+2*w*u*cx+u*u*ex,w*w*sy+2*w*u*cy+u*u*ey,.45,420,1.1)}}
+ /* Moon base: reactors hum, excavators grind (on the lunar vista); a quiet hum at its hologram table on Earth */
+ if(B_('moon')){const M=NEG.moon,m=NE.moon;put('hum',M.reac.x0+M.reac.dx,M.reac.y,.3+.4*(m.heat||0),1000,1.2);if(m.dig>0)put('rumble',M.pit.x,M.pit.y,.4,120,1);put('hum',NEG.holoM.x,NEG.holoM.y,.25,1600,.7)}
+ /* asteroid refinery: cutting lasers sing, induction melters hum; the solar mirror array shimmers */
+ if(B_('ast')){const A=NEG.ast,a=NE.ast;put('whine',A.x,A.y,.3+.4*(a.r>.05?1:0),1400,1.2);put('hum',A.x,A.y,.3+.4*(a.heat||0),1200,1.2);put('hum',NEG.holoA.x,NEG.holoA.y,.25,1600,.7);
+  if(B_('smir'))put('hiss',A.mir.x,A.mir.y,.35,7000,1.2)}}
 
 /* ---------- solids + navigation ---------- */
 let SOLIDS=[];

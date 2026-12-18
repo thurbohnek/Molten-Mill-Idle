@@ -60,12 +60,13 @@ fs.writeFileSync(LOG,'# Molten Mill Idle – ambience voice gains per tick (befo
  't\tx\ty\t'+K.join('\t')+'\n'+log.map(r=>[r.t,r.x,r.y,...K.map(k=>r[k].toFixed(4))].join('\t')).join('\n')+'\n');
 console.log('  gains log: '+LOG+' ('+log.length+' rows)');
 /* other eras: the steam age, Consteel, the future plants – no errors, some voice is on near the furnace, future tones are sines */
-for(const e of[0,5,8,10]){const cx2=await b.newContext({viewport:{width:800,height:600}});const pg=await cx2.newPage();const er=[];pg.on('pageerror',x=>er.push(x.message));await pg.goto('file://'+PG);await pg.waitForTimeout(600);
+const SPOT={11:[-300,2000,100,2000],12:[3000,2000,3300,2000],13:[1250,1950,1550,1950],14:[2450,1950,2750,1950]};
+for(const e of[0,5,8,10,11,12,13,14]){const sp=SPOT[e]||[700,760,1100,760];const cx2=await b.newContext({viewport:{width:800,height:600}});const pg=await cx2.newPage();const er=[];pg.on('pageerror',x=>er.push(x.message));await pg.goto('file://'+PG);await pg.waitForTimeout(600);
  try{await pg.getByText('Start',{exact:true}).click({timeout:3000})}catch(_){}await pg.keyboard.press('KeyQ');
- await pg.evaluate(e=>{const W=window.__smelt;try{W.endIntro()}catch(_){}W.S.endSeen=1;if(e)W.toEra(e);W.rebuildSolids&&W.rebuildSolids();W.P.x=700;W.P.y=760;W.cam.x=800;W.cam.y=700;W.AMB.log=[];
-  setInterval(()=>{const F=W.F;if(F.state==='melt'&&F.solid<5)F.solid=20},200)},e);
- await pg.evaluate(()=>window.__smelt.goTo(1100,760));await pg.waitForTimeout(3500);
- const r=await pg.evaluate(()=>{const W=window.__smelt,L=W.AMB.log,K=['roar','crack','hum','rumble','hiss','whine'],m={};for(const k of K)m[k]=+Math.max(0,...L.map(q=>q[k])).toFixed(4);return{era:W.era(),m,hum:W.AMB.v.hum.o[0].type,steps:W.AMB.v.step.t>0}});
- ok(er.length===0&&Object.values(r.m).some(v=>v>.003),`era ${r.era}: no errors, voices ${JSON.stringify(r.m)}, hum ${r.hum}, steps ${r.steps} ${er.join(' ')}`);
+ await pg.evaluate(([e,sp])=>{const W=window.__smelt;try{W.endIntro()}catch(_){}W.S.endSeen=1;if(e)W.toEra(e);W.rebuildSolids&&W.rebuildSolids();W.P.x=sp[0];W.P.y=sp[1];W.cam.x=sp[0];W.cam.y=sp[1];W.AMB.log=[];
+  setInterval(()=>{const F=W.F;if(F.state==='melt'&&F.solid<5)F.solid=20},200)},[e,sp]);
+ await pg.evaluate(sp=>window.__smelt.goTo(sp[2],sp[3]),sp);await pg.waitForTimeout(3500);
+ const r=await pg.evaluate(()=>{const W=window.__smelt,L=W.AMB.log.filter(q=>q.t>1),K=['roar','crack','hum','rumble','hiss','whine'],m={};for(const k of K)m[k]=+Math.max(0,...L.map(q=>q[k])).toFixed(4);return{era:W.era(),cam:[Math.round(W.cam.x),Math.round(W.cam.y)],m,hum:W.AMB.v.hum.o[0].type,steps:W.AMB.v.step.t>0}});
+ ok(er.length===0&&r.era===e&&Object.values(r.m).some(v=>v>.003),`era ${r.era} cam ${r.cam}: no errors, voices ${JSON.stringify(r.m)}, hum ${r.hum}, steps ${r.steps} ${er.join(' ')}`);
  if(r.era>=8)ok(r.hum==='sine','future era hum is a clean sine');await cx2.close()}
 console.log(bad?'FAIL':'PASS');await b.close();process.exit(bad?1:0)})();
