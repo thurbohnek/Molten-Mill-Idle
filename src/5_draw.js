@@ -886,7 +886,7 @@ function drawPin(){G.pin=null;if(G.mode!=='play')return;const[sx,sy]=ws(P.x,P.y-
  ctx.restore();ctx.restore()}
 const PADT={};function arrow(tx,ty){const[sx,sy]=ws(tx,ty),m=34,top=max(124,HUDM.top+10),bot=cssH-max(56,HUDM.bot+6);ctx.fillStyle=C.hazard;ctx.strokeStyle='#111';ctx.lineWidth=2.5;ctx.lineJoin='round';
  const isPad=PADS.some(d=>vis(d)&&d.x===tx&&d.y===ty);
- if(sx>m&&sx<cssW-m&&sy>top&&sy<bot){const b=RM?0:Math.abs(Math.sin(T*5))*10,y=sy-(isPad?86:52)*zoom-20-b;ctx.beginPath();ctx.moveTo(sx,y+16);ctx.lineTo(sx-14,y);ctx.lineTo(sx-6,y);ctx.lineTo(sx-6,y-14);ctx.lineTo(sx+6,y-14);ctx.lineTo(sx+6,y);ctx.lineTo(sx+14,y);ctx.closePath();ctx.stroke();ctx.fill()}
+ if(sx>m&&sx<cssW-m&&sy>top&&sy<bot){/* (18.12, Ørjan) on a pad the tip sits on the pad's top edge (it hung 86 units up, over the pad above in a row) */const b=RM?0:Math.abs(Math.sin(T*5))*7,y=isPad?sy-24*zoom-18-b:sy-52*zoom-20-b;ctx.beginPath();ctx.moveTo(sx,y+16);ctx.lineTo(sx-14,y);ctx.lineTo(sx-6,y);ctx.lineTo(sx-6,y-14);ctx.lineTo(sx+6,y-14);ctx.lineTo(sx+6,y);ctx.lineTo(sx+14,y);ctx.closePath();ctx.stroke();ctx.fill()}
  else{const cx=clamp(sx,m,cssW-m),cy=clamp(sy,top,bot),a=Math.atan2(sy-cssH/2,sx-cssW/2),p=RM?0:Math.sin(T*6)*3;ctx.save();ctx.translate(cx+Math.cos(a)*p,cy+Math.sin(a)*p);ctx.rotate(a);ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-10,-13);ctx.lineTo(-4,0);ctx.lineTo(-10,13);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}
 /* ======================= Consteel line (era 5), top-down with a light oblique for the tall gas-cleaning plant =======================
    open charging section (oscillating pan conveyor, loaded by the magnet crane) → dynamic seal → preheating tunnel with

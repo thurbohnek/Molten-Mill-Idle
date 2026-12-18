@@ -5,6 +5,14 @@
 
 
 
+
+## 2026-12-18 – Goal arrow lower on pads; the double-it offer survives updates (branch `cranes`)
+- **Goal arrow:** on a pad, the tip now sits on the pad's top edge, with a smaller bounce. It used to hang 86 units up, so in a row it seemed to point at the pad above.
+- **Double-it offer:** coming back from the background with a game update ready, the kit swaps the page at once (freshUntil), so the "watch a video to double" offer vanished after the money was paid.
+  - The pending amount is now kept in the save (`S.offPend`, 15 min). `offerOffline()` picks it up after the reload, and it is cleared when the card shows.
+  - `hooks.canReload` is also false while a card is open.
+  - Not testable headless, because there are no ads there; check on a phone.
+
 ## 2026-12-18 – Hold on the worker: what he carries (branch `carryinfo`)
 - Ørjan: when you carry something, you must be able to find out what it is: hold on it or on the man, and everything he has on his head comes up with an explanation.
 - `hitInfo`: a long press on the worker's upper body or his stack (when he carries something) gives type `carry`. The info card shows "You carry n of cap", one paragraph per kind ("2 × Scrap: …" with the `IX.kind` text) and the total tonnes. `#info p` now keeps line breaks (pre-line).

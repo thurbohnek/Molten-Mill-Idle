@@ -32,7 +32,11 @@ function rewardCard(title,html){showModal(title,html,'OK',()=>{},true);$('modal'
 async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0||own2x())return;
  if(await adRun(s)){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;sfx('coin');kitEv('ad',{what:'boost'});rewardCard(t_('Takk for at du så videoen!'),t_('<b>2× inntekt i 10 minutter</b> er slått på.<br>Tiden som er igjen står i menyen.'))}
  monMenu()}
-function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;
+/* (18.12, Ørjan) the offer to double what was earned away survives a quiet game update: the app often comes back from the
+   background with an update ready and the kit swaps the page at once – the money was already paid, but the offer was lost.
+   The pending amount is kept in the save (S.offPend) until the card has been shown, and offered again after the reload. */
+function offerOffline(){if(!(G.offline>0)&&S.offPend&&Date.now()-S.offPend.t<15*60e3&&S.offPend.a>0){G.offline=S.offPend.a;MON.offerDone=false}
+ if(MON.offerDone||!(G.offline>0))return;const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;S.offPend=null;save();
  const add=G.offline;
  showModal(t_('Velkommen tilbake'),t_('Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?',kr(add)),t_('▶ Doble'),async()=>{closeModal();
    if(await adRun(s)){S.money+=add;earnAway(add);sfx('coin');save();kitEv('ad',{what:'offline'});G.offline=0;rewardCard(t_('Doblet!'),t_('Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.',kr(add),kr(add*2)))}});}
