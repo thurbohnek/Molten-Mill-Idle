@@ -4,6 +4,12 @@
 
 
 
+
+## 2026-12-18 – Hold on the worker: what he carries (branch `carryinfo`)
+- Ørjan: when you carry something, you must be able to find out what it is: hold on it or on the man, and everything he has on his head comes up with an explanation.
+- `hitInfo`: a long press on the worker's upper body or his stack (when he carries something) gives type `carry`. The info card shows "You carry n of cap", one paragraph per kind ("2 × Scrap: …" with the `IX.kind` text) and the total tonnes. `#info p` now keeps line breaks (pre-line).
+- New test `tests/carryinfo.js`; infotest, i18n and inputtest14 pass.
+
 ## 2026-12-18 – v7.15.0 released without the new cranes
 - Ørjan: "Push everything except the crane job – we push that later." The crane merge (951c01a) is reverted on `release-715` (b7e7d40), so the cranes are drawn as before. The new cranes (`up-crn`, `src/5m_cranes.js`) cost about 20 ms per frame in rasterising and are being optimised; they go in a later update.
 - v7.15.0 contains:
