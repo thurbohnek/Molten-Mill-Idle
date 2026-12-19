@@ -287,7 +287,7 @@ function drawCaster(){if(FUT()&&futCaster())return;if(!B_('strang')||!inView(154
  g.fillStyle='#1d2025';g.fillRect(1488,TD.y0-6,52,TD.y1-TD.y0+12);
  g.fillStyle='#2a2d33';g.fillRect(1568,TD.y0+2,84,TD.y1-TD.y0-4);
  SK.box(g,1652,668,110,326,'#30343b','#15171a',4);
- const step=RM||!CAST.bed.length?0:Math.sin(T*2.4)*2.5;/* walking-beam cooling bed: fixed and moving notched rails (they walk only while billets lie on the bed) */
+ const step=RM||!bedRun()?0:Math.sin(T*2.4)*2.5;/* walking-beam cooling bed: fixed and moving notched rails (they walk only with billets on them) */
  g.strokeStyle='#565c65';g.lineWidth=2;g.beginPath();for(let r=0;r<6;r++){const xx=1662+r*18,dy=r%2?step:0;g.moveTo(xx,674+dy);for(let yy=674;yy<988;yy+=10){g.lineTo(xx+3,yy+5+dy);g.lineTo(xx,yy+10+dy)}}g.stroke();
  drawTurret();drawTundish(n);drawShroudPark();
  /* mould water manifold along the mould row */
@@ -340,7 +340,7 @@ function drawGjv(){if(FUT()&&futGjv())return;if(!B_('vv')||!inView(POS.gjv.x,POS
  SK.shadow(g,(x0+x1)/2+4,y0+h/2+5,(x1-x0)/2+6,h/2+4,.3);SK.box(g,x0-6,y0-6,x1-x0+12,h+12,'#5a5f66','#1c1e22',5);SK.box(g,x0,y0,x1-x0,h,'#2a1d18',null,3);
  for(let i=0;i<10;i++){const bx=x0+12+i*24;[y0-3,y0+h+3].forEach(by=>{g.fillStyle=`rgba(255,${120+80*fl(i)|0},40,${busy?.5+.4*fl(i+2):.25})`;SK.circ(g,bx,by,2.4);g.fill()})}
  const q=min(14,nodeQ('gjv')),n=NODE.gjv,pp=n.cur?n.p:0;
- if(walk){const P=1.8,st=RM||!q?0:T/P,/* (19.12) the beams walk only with billets in the furnace */f=st-floor(st),up=f<.25?ease(f/.25):f<.6?1:f<.8?1-ease((f-.6)/.2):0;g.fillStyle='rgba(120,130,140,.35)';for(let r=0;r<3;r++)g.fillRect(x0+4,y0+24+r*48-(up*2),x1-x0-8,3)}
+ if(walk){const P=1.8,st=RM||!(q||busy)?0:T/P,f=st-floor(st),up=f<.25?ease(f/.25):f<.6?1:f<.8?1-ease((f-.6)/.2):0;g.fillStyle='rgba(120,130,140,.35)';for(let r=0;r<3;r++)g.fillRect(x0+4,y0+24+r*48-(up*2),x1-x0-8,3)}
  for(let i=0;i<q;i++){const x=x1-14-i*16-(walk?0:pp*6);if(x<x0+4)break;g.fillStyle=SK.heat(clamp((x-x0)/(x1-x0)*.9+.05,0,1));g.fillRect(x,y0+10,8,h-20)}
  if(!walk&&q){const rx=x0-40+pp*8;SK.box(g,rx,y0+h/2-8,30,16,'#4a5058','#111',2)}
  const sp=RM?.6:max(0,Math.sin(T*3));if(busy)SK.parts(8,2.5,y0,T,(f,a)=>{g.fillStyle=`rgba(160,210,255,${.7*(1-f)*sp})`;SK.circ(g,x1+8+f*14,y0+h/2+(a-.5)*30*f,1.5);g.fill()})}
@@ -359,10 +359,14 @@ function drawTC(){if(FUT()&&futTC())return;if(!B_('tc')||!inView(POS.tc.x,POS.tc
  SK.shadow(g,3010,y+6,70,30,.3);SK.box(g,2950,y-26,120,52,'#3d4756','#14171c',5);g.fillStyle='rgba(58,143,208,.5)';g.fillRect(2954,y-22,112,44);
  for(let i=0;i<8;i++)for(let j=0;j<2;j++){g.fillStyle='#9cc8ff';SK.circ(g,2962+i*14,y-14+j*28,2.2);g.fill()}
  if(busy)SK.parts(14,.35,6,T,(f,a)=>{g.fillStyle=`rgba(230,236,242,${.36*(1-f)})`;SK.circ(g,2960+a*100-f*20,y-30-f*42,5+f*12);g.fill()})}
+/* (19.12) the Stelmor fans run (and are heard) while rod is being laid – not while the line waits */
+function stelRun(){return!!(NODE.stel&&NODE.stel.cur)||rate('o:stel')>.01}
+/* the caster's walking-beam bed steps only while it carries billets or the strands run */
+function bedRun(){return CAST.flow||CAST.bed.length>0}
 function drawStel(){if(FUT()&&futStel())return;if(!B_('stel')||!inView(POS.stel.x+150,150,360))return;const y=150,busy=!!NODE.stel.cur;
  g.fillStyle=busy?SK.heat(.8):'#3a2018';g.fillRect(2622,y-2,60,4);SK.box(g,2630,y-16,48,32,'#3d4756','#14171c',4);for(let i=0;i<6;i++){g.strokeStyle='#8b939e';g.lineWidth=2;g.beginPath();g.moveTo(2636+i*7,y-10);g.lineTo(2640+i*7,y+10);g.stroke()}
  g.fillStyle=busy?SK.heat(.7):'#3a2018';g.fillRect(2678,y-1.5,70,3);SK.box(g,2690,y-12,44,24,'#2f5f8a','#14171c',4);g.fillStyle='rgba(160,210,255,.4)';g.fillRect(2694,y-8,36,16);
- SK.box(g,2800,y-40,200,80,'#2a2d33','#111',4);for(let i=0;i<5;i++)SK.fan(g,2822+i*40,y,12,T,lv('stelmor')?12:6);
+ SK.box(g,2800,y-40,200,80,'#2a2d33','#111',4);{const sr=stelRun();for(let i=0;i<5;i++)SK.fan(g,2822+i*40,y,12,sr?T:0,lv('stelmor')?12:6)}
  g.save();g.beginPath();g.rect(2802,y-40,196,80);g.clip();if(busy){const off=RM?0:(T*14)%5;for(let i=-2;i<42;i++){const x=2800+i*5+off;const k=clamp(.62-(x-2800)/200*.55,.08,1);g.strokeStyle=SK.heat(k);g.lineWidth=1.6;SK.ell(g,x,y,22,34,0);g.stroke()}}g.restore();
  SK.shadow(g,2774,y+4,22,22,.3);g.fillStyle='#4a5058';SK.circ(g,2772,y,21);g.fill();const a0=RM?0:T*14*(busy?1:0);g.strokeStyle=busy?SK.heat(.75):'#5a3a2a';g.lineWidth=2.4;g.beginPath();for(let s=0;s<=1;s+=.04){const a=a0+s*TAU*1.5,r=4+s*14;s?g.lineTo(2772+Math.cos(a)*r,y+Math.sin(a)*r):g.moveTo(2772+Math.cos(a)*r,y+Math.sin(a)*r)}g.stroke();
  g.fillStyle='#3a3f46';SK.circ(g,3040,y,22);g.fill();g.strokeStyle='#8b939e';g.lineWidth=1.5;SK.circ(g,3040,y,22);g.stroke()}

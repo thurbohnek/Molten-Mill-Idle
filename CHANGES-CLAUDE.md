@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+
+## 2026-12-19 – Converter shell without rings (branch `convfx`)
+- Ørjan (video, LD tilting to tap): "the smoke rings move in time with the flame". These were the 30 separately shaded slices of the converter body; their edges showed as rings that slid over the vessel while it tilted.
+- `SK2.converter` (2_gfx): the shell is now one outline of 60 slices, shaded once across the vessel's axis with light from the upper left, plus the trunnion ring as one band. The dark dot near the mouth is the taphole on the cone; it faces up while charging and the steel runs out of it when tapping, as on a real BOF. Unchanged.
+
 ## 2026-12-19 – Eras 4–7: effects only while the process does it (branch `fxb`)
 - Ørjan asked to go through the rest of the game for effects like the converter's (sparks/fume while it waited). Eras 4–7 checked in code and screenshots.
 - **Arc furnace (5_draw `arcVis()`):** the arc light, the burner/lance flames, the arc sparks, the 4th-hole duct fume and the arc crackle/hum (2s_sound) now follow the power, not the sim's .25 "warm bath" value. Off while the roof is swung for a bucket, while the furnace stands (slag pot full) and after 1.5 s waiting for scrap. Before, flames and sparks fired into the open furnace during a bucket charge, and the arc glowed on the swung-away roof. The big furnace plume drops to .35 while the power is off.
@@ -35,6 +40,24 @@
 - Ore-train shunter: no exhaust and beacon off with the ironworks closed.
 - Caster cooling-bed walking beams and the reheating furnace's walking beams only move with billets on them.
 - Shots: `/home/claude/fut_shots/fx/a/` (before/after). Tests: i18n, harness6 60, era10, inputtest14, soundtest pass.
+## 2026-12-19 – Effects follow what the plant does (eras 8–14 and the whole works) (branch `fxc`)
+- Ørjan, after the converter fix: "go through the rest of the game and look for other things like this". Graphics, sound and texts only; the sim is unchanged (seeded harness run identical to before).
+- Root cause in several plants: the heat value settles at .3 when a plant stands, and the drawing tested `>.3`, so it stayed "hot" for ever.
+- MOE (2040): O₂ bubbles, the spinning rectifier rings, the blinking lamps and the anode changes only while the cells electrolyse. Standing warm, the cells keep their glow and the gantry parks.
+- Plasma reactor (2045): the violet plasma, the torch tips and the dome light only while it reduces. Standing warm it shows a dull ember.
+- Electrowinning (2050+): the stirrer, gas bubbles and rectifier lamps only while plates grow. The harvest gantry lifts plates only while it harvests.
+- Moon base / asteroid refinery: the reactors and the induction module are hot (and glow) only while they melt. The excavators drive only while they dig and otherwise stand still where they are. The separator ring turns only while it separates. The habitat windows no longer blink twice a second.
+- Strip line: the plate robot rests while the line stands. Maglev terminal: the loading arm swings only at the bay whose pod is being filled.
+- Laid-down plants: a steady standby light, no pulsing ring or strip.
+- All eras: the caster's walking-beam cooling bed steps only with billets on it or strands running (old and future look). The reheating furnace's walking beam moves only with stock in it. The Stelmor fans turn only while rod is being laid.
+- Sound: the Stelmor fan hiss only while rod runs. The strip caster's rumble and the laminar-cooling hiss only while the line casts. The asteroid lasers' whine only while they cut. No induction/holding-furnace hum while the furnace stands (full slag pot).
+- Goal line: the holding furnace (2040/45) said "The furnace is melting … 1530 °C" while the status line said 0 % and 0 t/min. It now says "The holding furnace is waiting for steel from the plant" or "… is filling … n %". The induction furnace without plates says "The induction furnace is waiting for iron plates". There are 3 new i18n keys.
+- Toasts: the same message is not queued again while it waits or is on screen.
+- Checked, no change needed:
+  - The goal arrow never pointed at an unreachable spot (3857 samples, eras 0–14, three upgrade levels).
+  - The "darker eras 9 and 12" is the one-time 2040 reveal sweep (S.futRev). It dims the screen ahead of its scan line and plays the first time a save shows the future look, so test saves that jump straight to era 9/12 catch it. It is not a night mode; same-spot screenshots of eras 8–14 have the same brightness.
+- Before/after: /home/claude/fut_shots/fx/c (cmp_*.png idle plants; motion_*.png = two frames 0.45 s apart, red = what moved).
+- Tests: i18ntest, harness6 60, era14test, inputtest14, soundtest and mapviews pass.
 
 ## 2026-12-19 – Converter quiet while waiting; softer heat haze (branch `convfx`)
 - Ørjan (screen recording, LD waiting for hot metal): "strange smoke stripes, and that spark on top – was it like that?" No: the effects ran in `F.state==='melt'` even with an empty converter (status "waiting").

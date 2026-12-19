@@ -70,7 +70,7 @@ function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();
   if(typ==='eaf'){put('crack',x,y,arc,0,1.1);put('hum',x,y,arc*.9,c===2?900:420,1.1);put('roar',x,y,arc*.5,300,1.1)}
   else if(typ==='conv'){/* the blow: a hard roar (Bessemer rougher, with sparks) */const b=arc*(e===0?1:.85);put('roar',x,y,b,e===0?520:680,1.3);put('hiss',x,y,b*.45,3000,1.1);if(e===0)put('crack',x,y,b*.35,0,1)}
   else if(typ==='sm'){/* the regenerative burner: a whoosh that swells as the flame reverses */const b=(F.state==='tapping'?.3:F.arc>0||F.state==='refine'?.85:.5)*(.75+.25*Math.sin(T*.7));put('roar',x,y,b,260,1.2)}
-  else{/* induction / holding furnace: a clean electric hum */put('hum',x,y,arc>0||F.state==='refine'?.8:.35,c===2?1200:900,1)}}
+  else if(!F.stop){/* induction / holding furnace: a clean electric hum */put('hum',x,y,arc>0||F.state==='refine'?.8:.35,c===2?1200:900,1)}}
  /* --- ironworks and the hydrogen-era plants --- */
  if(!rjClosed()&&RJ.rate>0){put('roar',POS.rjF.x,POS.rjF.y,.7,220,1.2);put('hiss',POS.rjF.x+60,POS.rjF.y-120,.35,1800,.8)}
  if(e===7&&ESF.rate>0){put('hum',ESFG.x0/2+ESFG.x1/2,ESFG.cy,.8,500,1.1);put('crack',ESFG.x0/2+ESFG.x1/2,ESFG.cy,.35,0,1)}
@@ -88,7 +88,7 @@ function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();
  /* --- rolling mill: motor hum while a bar is in, a thump as it enters each stand --- */
  {const n=NODE.vv;if(n&&n.on()&&n.cur){put('hum',POS.vv.x,POS.vv.y,.45,c===2?700:300,1);const s=floor(n.p*6);if(s!==AMB.mill){AMB.mill=s;if(s>=0&&s<6){const sx=2340+s*90,[a,p]=ambAt(sx,600,1.1);if(a>.03)ambHit('thump',p,(c===2?.08:.15)*a,.07,c===0?220:170,1.2,'lowpass')}}}else AMB.mill=-1}
  /* --- cooling fans (wire-rod bed, Consteel off-gas fan) and the floor sweeper --- */
- if(B_('stel'))put('hiss',2900,150,lv('stelmor')?.7:.45,900,.9);
+ if(B_('stel')&&stelRun())put('hiss',2900,150,lv('stelmor')?.7:.45,900,.9);
  if(CS())put('hiss',128,212,.35+.4*(CSB.gasK||0),700,.8);
  if(SWEEP.on&&SWEEP.z){put('hiss',SWEEP.x,SWEEP.y,.6,2600,.7);put('rumble',SWEEP.x,SWEEP.y,.3,200,.7)}
  /* --- cranes: travel motors while they move; a bell (steam age) or a travel beep (electric age) as they go --- */
@@ -124,7 +124,7 @@ function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();
    (geometry NEG and state NE in 5g_new_eras.js; the space plants are heard when the camera looks at them, or at their hologram tables) */
 function ambNE(put,c){const L=NEG.L,y=L.y,SL=NE.strip,k=SL.heat||0;
  /* the strip line: induction tundish hum, the belt caster's rumble, laminar-cooling hiss, a soft clean beat from the in-line stands */
- put('hum',L.mel.x,y,.35+.45*k,1100,1);put('rumble',...ambNear([[L.cas0,y],[L.cas1,y]]),.25+.4*k,170,.9);put('hiss',...ambNear([[L.cool0,y],[L.cool1,y]]),.2+.4*k,5200,.9);
+ const run=SL.r>.05;put('hum',L.mel.x,y,.35+.45*k,1100,1);if(run){put('rumble',...ambNear([[L.cas0,y],[L.cas1,y]]),.25+.4*k,170,.9);put('hiss',...ambNear([[L.cool0,y],[L.cool1,y]]),.2+.4*k,5200,.9)}
  if(B_('eroll')&&SL.r>0){const[sx,sy]=ambNear([[L.st0,y],[L.st1,y]]);put('hum',sx,sy,.4,700,.9);if(T-(AMB.ev.st||-9)>.42){AMB.ev.st=T;const[a,p]=ambAt(sx,sy,.9);if(a>.03)ambHit('thump',p,.06*a,.06,150,1.1,'lowpass')}}
  /* coils riding to the sea on the rail car (era 11) or whooshing through the feeder tube (era 12+) */
  {let best=null,bd=1e18;for(const cl of SL.coils){if(cl.t<1.6)continue;const q=nePath(cl),d=(q.x-cam.x)**2+(q.y-cam.y)**2;if(d<bd){bd=d;best=q}}if(best){if(best.tube)put('hiss',best.x,best.y,.5,2600,.8);else put('rumble',best.x,best.y,.5,140,.8)}}
@@ -139,5 +139,5 @@ function ambNE(put,c){const L=NEG.L,y=L.y,SL=NE.strip,k=SL.heat||0;
  /* Moon base: reactors hum, excavators grind (on the lunar vista); a quiet hum at its hologram table on Earth */
  if(B_('moon')){const M=NEG.moon,m=NE.moon;put('hum',M.reac.x0+M.reac.dx,M.reac.y,.3+.4*(m.heat||0),1000,1.2);if(m.dig>0)put('rumble',M.pit.x,M.pit.y,.4,120,1);put('hum',NEG.holoM.x,NEG.holoM.y,.25,1600,.7)}
  /* asteroid refinery: cutting lasers sing, induction melters hum; the solar mirror array shimmers */
- if(B_('ast')){const A=NEG.ast,a=NE.ast;put('whine',A.x,A.y,.3+.4*(a.r>.05?1:0),1400,1.2);put('hum',A.x,A.y,.3+.4*(a.heat||0),1200,1.2);put('hum',NEG.holoA.x,NEG.holoA.y,.25,1600,.7);
+ if(B_('ast')){const A=NEG.ast,a=NE.ast;if(a.r>.05)put('whine',A.x,A.y,.7,1400,1.2);put('hum',A.x,A.y,.3+.4*(a.heat||0),1200,1.2);put('hum',NEG.holoA.x,NEG.holoA.y,.25,1600,.7);
   if(B_('smir'))put('hiss',A.mir.x,A.mir.y,.35,7000,1.2)}}

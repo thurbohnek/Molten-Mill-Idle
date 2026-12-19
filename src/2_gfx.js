@@ -317,8 +317,14 @@ function converter(g,cx,cy,R,t,o){o=o||{};const tl=o.tilt||0,ld=!!o.ld,z0=R*1.15
  const pin=(sy)=>{g.fillStyle='#6b7079';circ(g,cx,cy+sy-z0*OK,R*.17);g.fill();g.strokeStyle='#22252a';g.lineWidth=2;circ(g,cx,cy+sy-z0*OK,R*.17);g.stroke();g.fillStyle='#22252a';circ(g,cx,cy+sy-z0*OK,R*.06);g.fill()};
  ped(-R*1.08);pin(-R*1.08);
  /* body: slices sorted by height */
- const N=30,list=[];for(let i=0;i<=N;i++){const s=-1+i*2.05/N;list.push(s)}if(Math.cos(tl)<0)list.reverse();
- for(const s of list){const[x,y]=convPt(cx,cy,R,tl,s),r=convProfile(s)*R;if(r<.5)continue;const ring=s>-.08&&s<.14;slice(g,x,y,ring?r*1.07:r,ring?'#7a7f87':c0,ring?'#c9ced6':c1)}
+ const N=60,list=[];for(let i=0;i<=N;i++){const s=-1+i*2.05/N;list.push(s)}if(Math.cos(tl)<0)list.reverse();
+ /* (19.12, Ørjan: rings on the shell that moved with the flame) the shell is one smooth body: all slices as one outline, shaded once
+    across the vessel's axis (left-lit upright, top-lit when tilted), then the trunnion ring as one band – no stack of separately
+    shaded discs whose edges showed as rings sliding over the vessel while it tilts */
+ const shade=(rad,ca,cb,lo,hi)=>{const ax=Math.sin(tl),ay=-Math.cos(tl)*OK,al=Math.hypot(ax,ay)||1;let px=-ay/al,py=ax/al;if(px+py>0){px=-px;py=-py}/* light from the upper left */
+  const[mx0,my0]=convPt(cx,cy,R,tl,(lo+hi)/2),gr=g.createLinearGradient(mx0+px*R,my0+py*R,mx0-px*R,my0-py*R);gr.addColorStop(0,cb);gr.addColorStop(.45,ca);gr.addColorStop(1,mix(ca,'#000000',.45));
+  g.beginPath();for(const sv of list){if(sv<lo||sv>hi)continue;const[x,y]=convPt(cx,cy,R,tl,sv),r=convProfile(sv)*R*rad;if(r<.5)continue;g.moveTo(x+r,y);g.arc(x,y,r,0,PI*2)}g.fillStyle=gr;g.fill()};
+ shade(1,c0,c1,-2,2);shade(1.07,'#7a7f87','#c9ced6',-.08,.14);
  /* Bessemer: wind box under the bottom + blast pipe up to the trunnion */
  if(!ld){const[bx,by]=convPt(cx,cy,R,tl,-1.04);g.fillStyle='#3a3230';circ(g,bx,by,R*.32);g.fill();g.strokeStyle='#1d1715';g.lineWidth=1.5;circ(g,bx,by,R*.32);g.stroke();
   const[px,py]=convPt(cx,cy,R,tl,-.02);SK.pipe(g,[[cx,cy+R*1.08-z0*OK],[px+R*.95*Math.cos(tl)*.0+R*.6,py+R*.2],[bx+R*.25,by]],R*.09,'#6b5e56',t)}

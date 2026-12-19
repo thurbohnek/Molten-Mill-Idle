@@ -6,7 +6,8 @@ function confetti(x,y,n){const cols=[C.hazard,C.molten,C.good,C.ui];n=n||30;if(R
    message) is lifted above it */
 function ftext(t,x,y,c){if(texts.length>40)texts.shift();for(let k=0;k<6;k++){const o=texts.find(q=>q.a<.9&&Math.abs(q.x-x)<70&&Math.abs(q.y-y)<18);if(!o)break;y=o.y-20}texts.push({t,x,y,c:c||C.ui,a:0})}
 function fly(it,x,y,tg,i){if(flyers.length>80)flyers.shift();flyers.push({it,x0:x,y0:y,tg,i,t:0,d:.22})}
-const qT=[];let tOn=0;function toast(m,big){if(qT.length>4)qT.shift();qT.push([m,!!big])}
+/* (19.12) the same message twice in a row is shown once: not queued again while it waits or is on screen */
+const qT=[];let tOn=0;function toast(m,big){if(qT.some(q=>q[0]===m))return;if(tOn>0){const e=$('toast');if(e&&e.textContent===m)return}if(qT.length>4)qT.shift();qT.push([m,!!big])}
 /* standing on TAP with no empty ladle: a 'Ready to tap!' toast (shown or queued) must not say otherwise */
 function noLadleToast(){const rd=t_('Klar for tapping! Gå på TAPP'),nd=t_('Trenger en tom øse under tappen');for(const q of qT)if(q[0]===rd)q[0]=nd;
  const e=$('toast');if(tOn>0&&e.textContent===rd)e.textContent=nd}
@@ -130,6 +131,10 @@ function tutor(){const L=tapLadle();
  if(F.state==='tapping')return{m:t_('Tapper stål i øsa!')};
  if(ET()==='conv'){if(F.ch)return{m:t_('Konverteren tippes: skrap og <span>råjern</span> chargeres')};if(F.solid>0)return{m:t_('Konverteren blåser luft gjennom råjernet … <span>{0} °C</span>',Math.round(F.temp))};if(F.state==='refine')return{m:t_('Prøvetaking …')};return{m:t_('Venter på <span>råjern</span> fra masovnen ({0} t klart)',tf(S.hm))}}
  if(F.state==='ready')return{m:t_('Venter på tom øse')};
+ /* (19.12) the holding / induction furnace standing empty says what it waits for (it used to say "melting" at 0 %) */
+ if(F.state==='melt'&&F.solid<=1e-6&&ET()==='hold'&&F.waitHM>1.5)return{m:t_('Holdeovnen venter på stål fra anlegget')};
+ if(F.state==='melt'&&F.solid<=1e-6&&E_().ch==='plate'&&F.starve>1.5)return{m:t_('Induksjonsovnen venter på jernplater')};
+ if(F.state==='melt'&&ET()==='hold')return{m:t_('Holdeovnen fylles … <span>{0} %</span>',Math.floor(min(1,F.bath/fcap())*100))};
  return{m:t_(F.state==='refine'?'Raffinerer … <span>{0} °C</span>':'Ovnen smelter … <span>{0} °C</span>',Math.round(F.temp))}}
 const PW=d=>d.kind==='build'||d.kind==='restart'?40:d.kind==='hire'?3:d.kind==='demol'?.6:1;
 /* the goal / bot never suggests tearing down a plant a later era will restart (the LD converter) */

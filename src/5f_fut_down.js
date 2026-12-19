@@ -36,7 +36,7 @@ function futCaster(){if(!B_('strang')||!inView(1540,830,320))return true;const n
  /* clean slab under the strand line, cooling bed as a white frame with a dark deck */
  g.fillStyle='#d3dce3';SK.rr(g,1484,y0-12,170,y1-y0+24,8);g.fill();g.strokeStyle='rgba(32,178,166,.5)';g.lineWidth=1;SK.rr(g,1484.5,y0-11.5,169,y1-y0+23,8);g.stroke();
  fdMod('cbed',1652,668,110,326,{r:8,win:[[6,6,98,314]]});
- const step=RM?0:Math.sin(T*2.4)*2.5;g.strokeStyle='rgba(120,200,210,.35)';g.lineWidth=1.4;g.beginPath();for(let r=0;r<6;r++){const xx=1664+r*17,dy=r%2?step:0;g.moveTo(xx,676+dy);g.lineTo(xx,984+dy)}g.stroke();
+ const step=RM||!bedRun()?0:Math.sin(T*2.4)*2.5;g.strokeStyle='rgba(120,200,210,.35)';g.lineWidth=1.4;g.beginPath();for(let r=0;r<6;r++){const xx=1664+r*17,dy=r%2?step:0;g.moveTo(xx,676+dy);g.lineTo(xx,984+dy)}g.stroke();
  fdStrip(1658,671,1756,671,flow,.1);fdStrip(1658,991,1756,991,flow,.6);
  fdTurret();fdTundish(n);fdShroudPark();
  g.fillStyle=rgba(FD.TE,.6);g.fillRect(TD.x1+1,TD.y0+4,2,TD.y1-TD.y0-8);
@@ -151,7 +151,7 @@ function futGjv(){if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return true;con
  /* induction coil bands across the tunnel glow when it heats */
  for(let i=0;i<10;i++){const bx=x0+12+i*24,k=busy?(RM?.6:.45+.35*Math.sin(T*6-i*.7)):.12;g.fillStyle=rgba('#ff9a3c',k*.35);g.fillRect(bx-1.5,y0+9,3,h-18)}
  const q=min(14,nodeQ('gjv')),n=NODE.gjv,pp=n.cur?n.p:0;
- if(walk){const P=1.8,st=RM?0:T/P,f=st-floor(st),up=f<.25?ease(f/.25):f<.6?1:f<.8?1-ease((f-.6)/.2):0;g.fillStyle='rgba(140,220,230,.22)';for(let r=0;r<3;r++)g.fillRect(x0+4,y0+24+r*48-(up*2),x1-x0-8,2)}
+ if(walk){const P=1.8,st=RM||!(q||busy)?0:T/P,f=st-floor(st),up=f<.25?ease(f/.25):f<.6?1:f<.8?1-ease((f-.6)/.2):0;g.fillStyle='rgba(140,220,230,.22)';for(let r=0;r<3;r++)g.fillRect(x0+4,y0+24+r*48-(up*2),x1-x0-8,2)}
  for(let i=0;i<q;i++){const x=x1-14-i*16-(walk?0:pp*6);if(x<x0+4)break;g.fillStyle=SK.heat(clamp((x-x0)/(x1-x0)*.9+.05,0,1));g.fillRect(x,y0+12,8,h-24)}
  if(!walk&&q){const rx=x0-40+pp*8;SK.box(g,rx,y0+h/2-8,30,16,'#eef3f6','#6f7e8a',4);fdLed(rx+24,y0+h/2,true)}
  fdGlass(x0+2,y0+8,x1-x0-4,h-16,3,false);
@@ -186,7 +186,7 @@ function futStel(){if(!B_('stel')||!inView(POS.stel.x+150,150,360))return true;c
  g.fillStyle=busy?SK.heat(.7):'#9d8d84';g.fillRect(2678,y-1.5,70,3);
  SK.box(g,2688,y-13,48,26,'#eef3f6','#6f7e8a',8);g.fillStyle='rgba(58,170,220,.55)';SK.rr(g,2692,y-9,40,18,3);g.fill();
  fdMod('stm',2800,y-40,200,80,{r:12,win:[[5,5,190,70]]});
- for(let i=0;i<5;i++){const fx=2822+i*40;g.strokeStyle=rgba(FD.TE,busy?.55:.2);g.lineWidth=1.5;SK.circ(g,fx,y,12);g.stroke();const a0=RM?0:T*(lv('stelmor')?12:6);g.fillStyle='rgba(170,190,205,.5)';for(let k=0;k<3;k++){g.save();g.translate(fx,y);g.rotate(a0+k*TAU/3);SK.ell(g,5,0,5,1.8);g.fill();g.restore()}}
+ const sr=stelRun();for(let i=0;i<5;i++){const fx=2822+i*40;g.strokeStyle=rgba(FD.TE,busy?.55:.2);g.lineWidth=1.5;SK.circ(g,fx,y,12);g.stroke();const a0=RM||!sr?i:T*(lv('stelmor')?12:6);g.fillStyle='rgba(170,190,205,.5)';for(let k=0;k<3;k++){g.save();g.translate(fx,y);g.rotate(a0+k*TAU/3);SK.ell(g,5,0,5,1.8);g.fill();g.restore()}}
  g.save();g.beginPath();g.rect(2805,y-35,190,70);g.clip();if(busy){const off=RM?0:(T*14)%5;for(let i=-2;i<42;i++){const x=2800+i*5+off;const k=clamp(.62-(x-2800)/200*.55,.08,1);g.strokeStyle=SK.heat(k);g.lineWidth=1.6;SK.ell(g,x,y,22,30,0);g.stroke()}}g.restore();
  fdGlass(2805,y-35,190,70,4,false);fdStrip(2808,y-43,2992,y-43,busy,0);fdStrip(2808,y+43,2992,y+43,busy,.5);
  /* laying head: a white ring with a lit rim */
