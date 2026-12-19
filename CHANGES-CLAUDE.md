@@ -1,6 +1,11 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
 
+
+## 2026-12-19 – Smoke without rings (branch `convfx`)
+- Ørjan (marked on a screenshot of the LD blow): round "smoke rings" next to the flame that rise in step. These were the plume puffs: identical round glow sprites at even phases, rising at the same speed.
+- `plume()` (5_draw) now draws from `smokeSpr`: four lumpy cloud shapes per colour with a gaussian falloff. Each puff has its own size, speed, sway, rotation and phase, and there are twice as many at lower alpha, so the column reads as one billowing plume. This applies to every plume in every era (Bessemer brown, open hearth black, LD fume, stacks).
+
 ## 2026-12-19 – Converter shell without rings (branch `convfx`)
 - Ørjan (video, LD tilting to tap): "the smoke rings move in time with the flame". These were the 30 separately shaded slices of the converter body; their edges showed as rings that slid over the vessel while it tilted.
 - `SK2.converter` (2_gfx): the shell is now one outline of 60 slices, shaded once across the vessel's axis with light from the upper left, plus the trunnion ring as one band. The dark dot near the mouth is the taphole on the cone; it faces up while charging and the steel runs out of it when tapping, as on a real BOF. Unchanged.

@@ -5749,9 +5749,19 @@ function glowP5(){if(era()===8&&MOE.rate>.01){const m=P5G.moe;for(let i=0;i<nCel
 const DIRT=[1,.9,.75,.55,.45,.35,.12,.15,.04,.04,.03];
 const dirt=()=>DIRT[clamp(era(),0,DIRT.length-1)];
 const SMK={brown:'#a07c58',black:'#5c534c',rust:'#b0683e',grey:'#9a9ca2',light:'#b9bdc3',white:'#eef2f5'};
-function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const s=glowSpr(col),ga=ctx.globalAlpha,t=RM?0:T;
- for(let k=0;k<n;k++){const ph=(t/life+k/n+hsh(x+k)*.13)%1,px=x+(wind||28)*ph*h/100+Math.sin(t*.7+k*2.3)*10*ph,py=y-ph*h,r=16+ph*h*.4;
-  ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.08?ph/.08:1)*.85);ctx.drawImage(s,px-r,py-r,r*2,r*2)}ctx.globalAlpha=ga}
+/* (19.12, Ørjan: "smoke rings that move in time with the flame") smoke is drawn from soft, lumpy cloud sprites (four shapes per colour,
+   gaussian falloff – no disc edge), each puff with its own size, speed, sway and turn, and twice as many, overlapping, so the column
+   reads as one billowing plume instead of a row of round rings rising in step */
+const SMOKES={};function smokeSpr(col,v){const key=col+'|'+v;let c=SMOKES[key];if(c)return c;c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ if(g){let sd=(v+1)*9301;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<7;i++){const a=rnd()*PI*2,d=i?14+rnd()*16:0,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=i?22+rnd()*16:34;
+   const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,.55));gr.addColorStop(.45,rgba(col,.32));gr.addColorStop(.75,rgba(col,.1));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,128,128)}}
+ return SMOKES[key]=c}
+function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const ga=ctx.globalAlpha,t=RM?0:T,N=n*2;
+ for(let k=0;k<N;k++){const hk=hsh(x*3.1+k*7.7),hk2=hsh(y+k*13.3),lf=life*(.75+.5*hk),ph=(t/lf+hk2)%1,
+   px=x+(wind||28)*ph*h/100+Math.sin(t*(.4+.5*hk)+k*2.3)*(8+14*hk)*ph,py=y-ph*h*(.85+.3*hk2),r=(12+ph*h*.5)*(.75+.5*hk);
+  ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.1?ph/.1:1)*.6);const sp=smokeSpr(col,k&3);
+  ctx.save();ctx.translate(px,py);ctx.rotate(hk*6.28+t*.15*(hk-.5));ctx.drawImage(sp,-r,-r,r*2,r*2);ctx.restore()}ctx.globalAlpha=ga}
 /* (19.12, Ørjan: "strange smoke stripes and that spark on top – was it like that?") a converter only throws sparks and the big
    brown fume while the oxygen (or air) is actually blowing. Standing charged but waiting for hot metal or scrap it is quiet:
    a little heat over the mouth, no sparks. */
