@@ -3,7 +3,7 @@
 
 
 
-## 19.12 – buy-pad guide in the menu (branch padkey, not pushed)
+## 19.12 – v7.16.1: buy-pad guide in the menu (Pads tab)
 - Menu tab "Pads" (between Stats and Settings, Ørjan) shows a page with every look a pad can have, drawn small with the real colours: can't afford, can buy (pulsing ring), partly paid (green fill), bottleneck (red + !), NEXT, hire, build, new mill, restart/LOCKED, demolish, maxed, +n when zoomed out, and what moves (src/4k_padkey.js).
 
 ## 2026-12-19 – v7.16.0 live: `menu2x` merged (shared chat)
