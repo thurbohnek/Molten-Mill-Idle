@@ -66,7 +66,7 @@ function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();
  const A={};for(const k in AMBV)A[k]={e:0,p:0,f:0,w:0};
  const put=(k,x,y,lv,f,R)=>{if(!(lv>0))return 0;const[a,p]=ambAt(x,y,R),v=lv*a;if(v<.002)return v;const q=A[k];q.e+=v*v;q.p+=p*v;q.f+=(f||0)*v;q.w+=v;return v};
  /* --- furnace (melt shop) --- */
- {const typ=ET(),arc=F.arc||0,x=F.x,y=F.y;
+ {const typ=ET(),arc=typ==='eaf'?arcVis():typ==='conv'?(convBlow()?F.arc||0:0):F.arc||0,x=F.x,y=F.y;/* (19.12) no arc crackle or blow roar while the power is off / the converter waits */
   if(typ==='eaf'){put('crack',x,y,arc,0,1.1);put('hum',x,y,arc*.9,c===2?900:420,1.1);put('roar',x,y,arc*.5,300,1.1)}
   else if(typ==='conv'){/* the blow: a hard roar (Bessemer rougher, with sparks) */const b=arc*(e===0?1:.85);put('roar',x,y,b,e===0?520:680,1.3);put('hiss',x,y,b*.45,3000,1.1);if(e===0)put('crack',x,y,b*.35,0,1)}
   else if(typ==='sm'){/* the regenerative burner: a whoosh that swells as the flame reverses */const b=(F.state==='tapping'?.3:F.arc>0||F.state==='refine'?.85:.5)*(.75+.25*Math.sin(T*.7));put('roar',x,y,b,260,1.2)}

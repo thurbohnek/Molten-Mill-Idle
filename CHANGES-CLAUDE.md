@@ -1,5 +1,15 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2026-12-19 – Eras 4–7: effects only while the process does it (branch `fxb`)
+- Ørjan asked to go through the rest of the game for effects like the converter's (sparks/fume while it waited). Eras 4–7 checked in code and screenshots.
+- **Arc furnace (5_draw `arcVis()`):** the arc light, the burner/lance flames, the arc sparks, the 4th-hole duct fume and the arc crackle/hum (2s_sound) now follow the power, not the sim's .25 "warm bath" value. Off while the roof is swung for a bucket, while the furnace stands (slag pot full) and after 1.5 s waiting for scrap. Before, flames and sparks fired into the open furnace during a bucket charge, and the arc glowed on the swung-away roof. The big furnace plume drops to .35 while the power is off.
+- **Converter sound (era 7 LD, also era 2):** no blow roar while it waits for hot metal (it used F.arc, which is 1 with scrap in it); follows `convBlow()` like the sparks.
+- **Electric smelting furnace (era 7):** the closed roof is steel panels with a dull heat tint, not a uniform orange slab; the electrode-port arcs only show while it melts (not at the idle heat .3).
+- **Endless line:** during a roll change (loop takes the strand) the quench steam, the stand drive marks and the laser gauge stop.
+- **Consteel gas cleaning:** the stack plume follows the off-gas load (`CSB.gasK`).
+- Sim/economy untouched. Before/after: /home/claude/fut_shots/fx/b/ (e4_charge, e4_starve, e5_stop, e5_starve, e7_esf, e5_endless_rollchange; *_before / *_after).
+- Tests: i18n, harness6 60, era10, inputtest14, soundtest, era7test, consteeltest pass.
+
 
 
 
