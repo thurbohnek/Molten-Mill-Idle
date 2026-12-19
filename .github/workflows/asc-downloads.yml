@@ -51,5 +51,5 @@ jobs:
           for a,cc in sorted(perapp.items(),key=lambda x:-x[1]['new']): print('::notice::%s: new %d, re %d, updates %d, purchases %d'%(a,cc['new'],cc['redownload'],cc['update'],cc['purchase']))
           print('::notice::By country (new): '+(', '.join('%s %d'%x for x in countries.most_common(25)) or '-'))
           print('::notice::Per day: '+(days_txt or 'no sales days'))
-          for dd in sorted(appday): print('::notice::Day %s new by app: %s'%(dd,', '.join('%s %d'%x for x in appday[dd].most_common())))
+          print('::notice::BYAPPDAY '+' | '.join('%s: %s'%(dd,', '.join('%s %d'%(a[:7],n) for a,n in appday[dd].most_common())) for dd in sorted(appday)))
           PY
