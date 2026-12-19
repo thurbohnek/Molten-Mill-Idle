@@ -532,10 +532,12 @@ function padLab(d){const row=d.kind==='up'||d.kind==='hire';
   if(!c){let fs=10,lines=null;for(;fs>=7.5;fs-=.5){lines=wrap2(nm,w-8,fs);if(lines)break}if(!lines){fs=7.5;lines=[nm.replace(/­/g,'')]}
    let sf=9;ctx.font=`600 ${sf}px ${FONT}`;while(ctx.measureText(sub).width>w-6&&sf>7){sf-=.5;ctx.font=`600 ${sf}px ${FONT}`}
    c=LABC[key]={lines,fs,sf,h:lines.length*(fs+1)+sf+8};if(Object.keys(LABC).length>600)for(const k in LABC)delete LABC[k]}
-  return{x:d.x-w/2,y:d.y-s-3-c.h,w,h:c.h,nm,sub,s,lines:c.lines,fs:c.fs,sf:c.sf}}
+  return{x:d.x-w/2,y:d.y-s-3-c.h-goalLift(d),w,h:c.h,nm,sub,s,lines:c.lines,fs:c.fs,sf:c.sf}}
  const s=d.kind==='build'?34:30,nm=padName(d),sub=padSub(d);
  ctx.font=`800 11px ${FONT}`;let w=ctx.measureText(nm).width;ctx.font=`600 9px ${FONT}`;w=max(w,ctx.measureText(sub).width,60)+16;
- return{x:d.x-w/2,y:d.y-s-34,w,h:28,nm,sub,s}}
+ return{x:d.x-w/2,y:d.y-s-34-goalLift(d),w,h:28,nm,sub,s}}
+/* (19.12, Ørjan) the goal pad's name plate moves up to make room for the goal arrow, which stays with its tip on the pad */
+function goalLift(d){return gCache.x===d.x&&gCache.y===d.y&&!G.crane&&!END.on&&G.mode==='play'?42/zoom:0}
 function drawRowLab(L,lx,ly,urg,maks){ctx.fillStyle=urg?'rgba(48,14,12,.94)':'rgba(16,19,26,.9)';rr(lx,ly,L.w,L.h,7);ctx.fill();ctx.strokeStyle=urg?rgba(C.danger,.9):'rgba(255,255,255,.1)';ctx.lineWidth=urg?1.5:1;rr(lx+.5,ly+.5,L.w-1,L.h-1,7);ctx.stroke();
  let y=ly+3.5+(L.fs+1)/2;for(const t of L.lines){txt(t,lx+L.w/2,y,L.fs,maks?C.uidim:C.ui,800);y+=L.fs+1}txt(L.sub,lx+L.w/2,y-(L.fs+1)/2+L.sf/2+1.5,L.sf,maks?C.good:urg?'#ffb0a6':C.uidim,maks?800:600)}
 function drawUpPads(){layoutPads();for(const d of PADS){const maks=padMaks(d);if(!maks&&!vis(d)||!inView(d.x,d.y,90))continue;const pres=d.kind==='prestige',bld=d.kind==='build',row=d.kind==='up'||d.kind==='hire';
@@ -911,7 +913,7 @@ function drawPin(){G.pin=null;if(G.mode!=='play')return;const[sx,sy]=ws(P.x,P.y-
  if(pf){ctx.fillStyle='#1d2a36';rr(-R*.34,-2.2,R*.68,4.6,2);ctx.fill();ctx.fillStyle=FPAL.c;ctx.fillRect(-R*.24,-1.4,R*.2,1.2)}
  else{ctx.fillStyle='#2a2a2a';circ(-3.6,0.5,1.4);ctx.fill();circ(3.6,0.5,1.4);ctx.fill()}
  ctx.restore();ctx.restore()}
-const PADT={};function arrow(tx,ty){const[sx,sy]=ws(tx,ty),m=34,top=max(124,HUDM.top+10),bot=cssH-max(56,HUDM.bot+6);ctx.fillStyle=C.hazard;ctx.strokeStyle='#111';ctx.lineWidth=2.5;ctx.lineJoin='round';
+const PADT={};function arrow(tx,ty){const[sx,sy]=ws(tx,ty),m=34,top=max(124,HUDM.top+10),bot=cssH-max(56,HUDM.bot+6);/* (19.12, Ørjan) see-through, so nothing under it is hidden */ctx.fillStyle=rgba(C.hazard,.6);ctx.strokeStyle='rgba(17,17,17,.55)';ctx.lineWidth=2.5;ctx.lineJoin='round';
  const isPad=PADS.some(d=>vis(d)&&d.x===tx&&d.y===ty);
  if(sx>m&&sx<cssW-m&&sy>top&&sy<bot){/* (18.12, Ørjan) on a pad the tip sits on the pad's top edge (it hung 86 units up, over the pad above in a row) */const b=RM?0:Math.abs(Math.sin(T*5))*7,y=isPad?sy-24*zoom-18-b:sy-52*zoom-20-b;ctx.beginPath();ctx.moveTo(sx,y+16);ctx.lineTo(sx-14,y);ctx.lineTo(sx-6,y);ctx.lineTo(sx-6,y-14);ctx.lineTo(sx+6,y-14);ctx.lineTo(sx+6,y);ctx.lineTo(sx+14,y);ctx.closePath();ctx.stroke();ctx.fill()}
  else{const cx=clamp(sx,m,cssW-m),cy=clamp(sy,top,bot),a=Math.atan2(sy-cssH/2,sx-cssW/2),p=RM?0:Math.sin(T*6)*3;ctx.save();ctx.translate(cx+Math.cos(a)*p,cy+Math.sin(a)*p);ctx.rotate(a);ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-10,-13);ctx.lineTo(-4,0);ctx.lineTo(-10,13);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}

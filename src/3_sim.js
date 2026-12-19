@@ -1350,4 +1350,4 @@ initRun();
 try{document.fonts&&document.fonts.ready.then(bakeFloor)}catch(e){}
 
 /* offline earnings */
-(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){G.offline=floor(S.rate*min(dt,offCap())*offShare());/* the 2× video boost never doubles the away money (S.rate leaves it out): that has its own video when you come back */S.money+=G.offline;earnAway(G.offline);S.offPend={a:G.offline,t:Date.now()}}})();
+(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){G.offline=floor(S.rate*min(dt,offCap())*offShare());/* the 2× video boost never doubles the away money (S.rate leaves it out): that has its own video when you come back */S.money+=G.offline;earnAway(G.offline);G.offAway=dt;S.offPend={a:G.offline,t:Date.now(),w:dt}}})();
