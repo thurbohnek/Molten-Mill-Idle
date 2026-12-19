@@ -48,7 +48,7 @@ ok(log.length>200&&log.length<60*16,`ambience updates ≤ ~15/s: ${log.length} t
 /* the Ambience switch and the modal duck the bus */
 const bus=async()=>p.evaluate(()=>window.__smelt.AMB.bus.gain.value);
 await p.click('#menuBtn');await p.waitForTimeout(800);const bMenu=await bus();
-await p.click('#mAmb');await p.waitForTimeout(1500);const bOff=await bus();const pressed=await p.evaluate(()=>document.getElementById('mAmb').getAttribute('aria-pressed'));
+await p.click('[data-tab="set"]');await p.waitForTimeout(300);await p.click('#mAmb');await p.waitForTimeout(1500);const bOff=await bus();const pressed=await p.evaluate(()=>document.getElementById('mAmb').getAttribute('aria-pressed'));
 await p.click('#mAmb');await p.keyboard.press('Escape');await p.waitForTimeout(1500);const bOn=await bus();
 ok(bMenu<.6,'the open menu ducks the ambience: '+bMenu.toFixed(2));ok(bOff<.02&&pressed==='false','the Ambience switch turns the layer off: '+bOff.toFixed(3));ok(bOn>.9,'and back on: '+bOn.toFixed(2));
 ok(await p.evaluate(()=>window.__smelt.S.ambOff===false),'setting stored in the save state');

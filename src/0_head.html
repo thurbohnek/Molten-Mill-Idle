@@ -191,6 +191,34 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 #info p.n{margin-top:6px;color:var(--uidim);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
 #info p.n:empty{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* (19.12) menu in tabs: Production · 2× income · Stats · Settings */
+.mtabs{position:sticky;top:-6px;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 -14px 4px;padding:8px 8px 6px;background:#10131a;border-bottom:1px solid rgba(255,255,255,.08)}
+.mtabs button{position:relative;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#1a1f29;color:var(--uidim);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;padding:0 2px;line-height:1.1}
+.mtabs button[aria-selected="true"]{background:var(--hazard);color:#111;border-color:transparent}
+.mtabs button[hidden]{display:none}.mtabs:has(button[hidden]){grid-template-columns:repeat(3,1fr)}
+.mtabs button.new::after{content:"";position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px #10131a}
+.mpane[hidden]{display:none}
+.mhelp{font-size:12px;color:var(--uidim);margin:0 0 6px;line-height:1.4}
+.rcard{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px;margin:0 0 8px;background:#151a23}
+.rcard.new{border-color:var(--hazard);box-shadow:0 0 0 2px rgba(245,197,24,.25)}
+.rcard.flash{animation:rflash 1.2s ease-out 2}
+@keyframes rflash{0%{box-shadow:0 0 0 4px rgba(245,197,24,.8)}100%{box-shadow:0 0 0 0 rgba(245,197,24,0)}}
+.rcard h3{margin:0 0 6px;font-size:13.5px;font-weight:800;display:flex;justify-content:space-between;gap:6px}.rcard h3 em{font-style:normal;font-size:10px;background:var(--hazard);color:#111;border-radius:6px;padding:2px 5px;align-self:center}
+.rseg{display:grid;gap:5px}.rseg .mbtn{min-width:0;min-height:38px;padding:0 4px;font-size:12.5px}
+.rseg .mbtn[aria-checked="true"]{background:var(--good);color:#0c1a12;border-color:transparent}
+.rcard p{margin:6px 0 0;font-size:11.5px;color:var(--uidim);line-height:1.35}
+#mBoost{border:1.5px solid var(--hazard);border-radius:14px;padding:10px 12px;margin:6px 0 8px;background:#1a1810}
+#mBoost h3{margin:0 0 4px;font-size:16px;font-weight:800}#mBoost .bt{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--hazard)}
+#mBoost p{margin:6px 0;font-size:12.5px;color:var(--uidim);line-height:1.4}#mBoost p b{color:var(--ui)}#mBoost .mbtn{width:100%;margin-top:4px}
+#menuBtn{position:relative}#menuBtn.new::after{content:"";position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--frame,#0b0d12)}
+/* the 2× income button, bottom right: ▶ 2× to start, the play time left while it runs */
+#bxBtn{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);min-width:64px;height:44px;border-radius:16px;border:2px solid var(--hazard);background:var(--panel2,#151a23);color:var(--hazard);font:inherit;font-weight:800;cursor:pointer;padding:0 10px;display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:3}
+#bxBtn b{font-size:16px}#bxBtn small{font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--ui)}
+#bxBtn.on{background:var(--hazard);color:#111}#bxBtn.on small{color:#111}
+#bxBtn.pulse{animation:bxp 1.1s ease-in-out 6}
+@keyframes bxp{50%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(245,197,24,.35)}}
+#stage.bxon #bxBtn{display:flex}#stage.bxon #stat{max-width:calc(100% - 24px - 80px)}
+#stage.intro #bxBtn,#stage.cine #bxBtn{opacity:0;pointer-events:none}
 </style>
 <div id="app"><div id="stage" class="intro">
   <canvas id="c" tabindex="0" aria-label="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring." data-ia="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring."></canvas>
@@ -206,35 +234,12 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <button id="craneBtn" type="button" hidden>Styr kranen</button>
   <div id="stat" class="chip"><i id="sdot"></i><span id="st"></span></div>
   <div id="ord" role="status" aria-live="polite"></div>
+  <button id="bxBtn" type="button" aria-label="2× income"><b>▶ 2×</b><small>income</small></button>
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
-    <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
-    <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
-    <div class="mrow" id="mEndRow" hidden><span data-i="Avslutningen">Avslutningen</span><button class="mbtn" id="mEnd" type="button" data-i="Vis">Vis</button></div>
-    <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
-    <div class="mrow"><span data-i="Maskinlyd og skritt">Maskinlyd og skritt</span><button class="mbtn" id="mAmb" type="button" aria-pressed="true">På</button></div>
-    <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
-    <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
-    <div class="mrow" id="mAdRow" hidden><span id="mAdTxt">2× income for 10 minutes</span><button class="mbtn go" id="mAd" type="button">▶ Watch video</button></div>
-    <div class="mrow" id="mBuyRow" hidden><span>Double income forever</span><button class="mbtn go" id="mBuy" type="button">Buy</button></div>
-    <div class="mrow" id="mOwnRow" hidden><span>Double income forever</span><span>✓ Owned</span></div>
-    <div class="mrow" id="mCloudRow" hidden><span>Backup &amp; restore code</span><button class="mbtn" id="mCloud" type="button">Open</button></div>
-    <div class="mrow" id="mRestRow" hidden><span>Restore purchases</span><button class="mbtn" id="mRest" type="button">Restore</button></div>
-    <div class="mrow" id="mPrivRow" hidden><span>Privacy choices (ads)</span><button class="mbtn" id="mPriv" type="button">Open</button></div>
-    <div class="mrow" id="mYouRow" hidden><span>Your stats</span><button class="mbtn" id="mYou" type="button">Open</button></div>
-    <div class="mrow" id="mFbRow" hidden><span data-i="Tilbakemelding">Tilbakemelding</span><button class="mbtn" id="mFb" type="button" data-i="Send">Send</button></div>
-    <div id="mCastW" hidden><h2 data-i="Støping">Støping</h2>
-    <div class="dest" id="mCast" role="radiogroup" aria-label="Støping" data-ia="Støping">
-      <button class="mbtn" type="button" role="radio" data-c="auto" data-i="Auto">Auto</button>
-      <button class="mbtn" type="button" role="radio" data-c="blokk" data-i="Blokk">Blokk</button>
-      <button class="mbtn" type="button" role="radio" data-c="strang" data-i="Streng">Streng</button>
-    </div></div>
-    <div id="mMixW" hidden><h2 data-i="Valseprogram">Valseprogram</h2>
-    <div class="dest" id="mMix" role="radiogroup" aria-label="Valseprogram" data-ia="Valseprogram">
-      <button class="mbtn" type="button" role="radio" data-m="arm" data-i="Armering">Armering</button>
-      <button class="mbtn" type="button" role="radio" data-m="begge" data-i="Begge">Begge</button>
-      <button class="mbtn" type="button" role="radio" data-m="vals" data-i="Valstråd">Valstråd</button>
-    </div></div>
-    <div id="mTogW" hidden><h2 data-i="Automatiske transporter: videre eller salg">Automatiske transporter: videre eller salg</h2><div id="mTog"></div></div>
+    <div class="mtabs" role="tablist"><button type="button" role="tab" data-tab="prod" data-i="tab§Produksjon">Produksjon</button><button type="button" role="tab" data-tab="inc" id="mTabInc" data-i="tab§2× inntekt">2× inntekt</button><button type="button" role="tab" data-tab="stat" data-i="tab§Statistikk">Statistikk</button><button type="button" role="tab" data-tab="set" data-i="tab§Innstillinger">Innstillinger</button></div>
+    <div class="mpane" data-pane="prod">
+    <h2>Production route</h2><p class="mhelp" id="mRouteHelp"></p>
+    <div id="mRoute"></div>
     <h2 data-i="Hjelpere leverer til">Hjelpere leverer til</h2>
     <div class="dest" id="mDest" role="radiogroup" aria-label="Hjelpere leverer til" data-ia="Hjelpere leverer til">
       <button class="mbtn" type="button" role="radio" id="d_best" data-d="best">Beste pris</button>
@@ -245,11 +250,32 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div id="destInfo" class="dinfo"></div>
     <h2 data-i="Priser per tonn (lastebil)">Priser per tonn (lastebil)</h2>
     <div id="prices" class="plist"></div>
-    <h2 data-i="Statistikk">Statistikk</h2>
+    </div>
+    <div class="mpane" data-pane="inc" hidden>
+    <div id="mBoost"></div>
+    <div class="mrow" id="mBuyRow" hidden><span>Double income forever</span><button class="mbtn go" id="mBuy" type="button">Buy</button></div>
+    <div class="mrow" id="mOwnRow" hidden><span>Double income forever</span><span>✓ Owned</span></div>
+    <div class="mrow" id="mRestRow" hidden><span>Restore purchases</span><button class="mbtn" id="mRest" type="button">Restore</button></div>
+    <div class="mrow" id="mPrivRow" hidden><span>Privacy choices (ads)</span><button class="mbtn" id="mPriv" type="button">Open</button></div>
+    </div>
+    <div class="mpane" data-pane="stat" hidden>
     <div id="stats"></div>
+    <div class="mrow" id="mYouRow" hidden><span>Your stats</span><button class="mbtn" id="mYou" type="button">Open</button></div>
+    </div>
+    <div class="mpane" data-pane="set" hidden>
+    <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
+    <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
+    <div class="mrow" id="mEndRow" hidden><span data-i="Avslutningen">Avslutningen</span><button class="mbtn" id="mEnd" type="button" data-i="Vis">Vis</button></div>
+    <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow"><span data-i="Maskinlyd og skritt">Maskinlyd og skritt</span><button class="mbtn" id="mAmb" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow" id="mCloudRow" hidden><span>Backup &amp; restore code</span><button class="mbtn" id="mCloud" type="button">Open</button></div>
+    <div class="mrow" id="mFbRow" hidden><span data-i="Tilbakemelding">Tilbakemelding</span><button class="mbtn" id="mFb" type="button" data-i="Send">Send</button></div>
     <div class="mrow" id="resetRow"><span data-i="Nullstill spillet">Nullstill spillet</span><button class="mbtn warn" id="mReset" type="button" data-i="Nullstill">Nullstill</button></div>
     <div class="mrow" id="resetConf" hidden><span data-i="Slette alt?">Slette alt?</span><span style="display:flex;gap:6px"><button class="mbtn warnf" id="mResetYes" type="button" data-i="Ja, slett">Ja, slett</button><button class="mbtn" id="mResetNo" type="button" data-i="Avbryt">Avbryt</button></span></div>
     <div class="mcopy">© 2026 Studio.grane · <span data-i="Alle rettigheter forbeholdt">Alle rettigheter forbeholdt</span></div>
+    </div>
   </div>
   <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="box"><h2 id="mdT"></h2><p id="mdP"></p><div class="btns"><button class="mbtn go" id="mdYes" type="button"></button><button class="mbtn" id="mdNo" type="button" data-i="Avbryt">Avbryt</button></div></div></div>
   <div id="mapov" role="dialog" aria-modal="true" aria-label="Kart over produksjonslinja" data-ia="Kart over produksjonslinja">

@@ -457,7 +457,7 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
  case'carry':{const o=[],c={};let tt=0;for(const it of P.stack){if(c[it.k]==null){c[it.k]=0;o.push(it.k)}c[it.k]++;tt+=it.t||0}
   const nm=k=>{const s=KNAME[k]?t_(KNAME[k]):k;return s.charAt(0).toUpperCase()+s.slice(1)};
   return{t:t_('Du bærer {0} av {1}',P.stack.length,capCarry()),d:o.map(k=>c[k]+' × '+nm(k)+(IX.kind[k]?': '+ixs(IX.kind[k]):'')).join('\n\n'),n:tt>0?t_('{0} t til sammen',tf(tt)):''}}
- case'boss':return{t:t_('Sjef'),d:t_('Sjefene går runden i verket med skriveplata. De gjør ingen jobb selv, men følger med på at alt går som det skal.')};
+ case'boss':{/* (19.12, Ørjan) two of the four bosses have names */const nm=['Breen','Tustervatn'][+String(h.key).split(':')[1]];return{t:nm?t_('Sjef')+' '+nm:t_('Sjef'),d:t_('Sjefene går runden i verket med skriveplata. De gjør ingen jobb selv, men følger med på at alt går som det skal.')}}
  case'helper':{const r=h.h.r,hi=HIRE[r];if(AUTO()&&IX.op[r])return{t:hName(hi),d:ixs(IX.op[r]),n:t_('Operatører {0} av {1}',lv(hi.id),hi.costs.length)};return{t:hName(hi),d:ixs(IX.hire[r])+' '+ixs(IX.hire.all),n:t_('Hjelpere {0} av {1}',lv(hi.id),hi.costs.length)}}
  case'agv':{const r=h.h.r,[ti,tx]=ix4(IX.misc.agv);return{t:ti,d:tx,n:t_('{0} vogner ved {1}',nAGV(r),t_(PR[AGVK[r]].n))+' · '+t_('last {0} stk',hcap())}}
  case'mb':{const u=h.u,M=MBU[u],[,tx]=ix4(IX.misc.mb),[,tr]=ix4(IX.misc.mbre);return{t:mbName(u)+' · '+M.yr,d:tx+(mbFuture(u)?' '+tr:''),n:t_('LAGT NED')+' · '+t_('vedlikehold {0}',kr(M.up*DEF(),'/min'))}}
