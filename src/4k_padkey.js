@@ -1,5 +1,5 @@
 /* ---------- (19.12, Ørjan) the buy-pad guide: "what do all the looks of the buy squares mean" ----------
-   A page inside the menu (Settings → Buy pads, or the link at the bottom of Production). Every look a pad can have
+   A tab in the menu ("Pads", between Stats and Settings). Every look a pad can have
    (src/5_draw.js drawUpPads / drawPadDots) is drawn here small, with the same colours and shapes, and explained.
    The pictures are still; the text says which parts move in the game. */
 function pkDraw(cv,o){const dpr=Math.min(2,window.devicePixelRatio||1),W=64;cv.width=W*dpr;cv.height=W*dpr;const q=cv.getContext('2d');q.scale(dpr,dpr);q.translate(W/2,W/2);
@@ -40,6 +40,5 @@ const PK=[
 function padKeyMenu(){const L=$('mPadList');if(!L)return;L.innerHTML='';
  for(const[o,h,t]of PK){const r=document.createElement('div');r.className='pk';const cv=document.createElement('canvas');r.appendChild(cv);const d=document.createElement('div');d.innerHTML='<b>'+h+'</b><span>'+t+'</span>';r.appendChild(d);L.appendChild(r);try{pkDraw(cv,o)}catch(e){}}
  const n=document.createElement('p');n.className='pknote';n.textContent='What moves: the dashed frame creeps slowly round every pad that is not finished. Only the yellow ring (you can buy) pulses, and NEXT blinks softly. A pad with nothing moving except the frame cannot be bought yet.';L.appendChild(n)}
-let pkFrom='set';function openPadKey(){pkFrom=menu.classList.contains('on')&&mTab!=='pads'?mTab:'set';openMenu(true);setTab('pads');padKeyMenu()}
-for(const id of['mPadKey','mPadKey2'])try{$(id).addEventListener('click',openPadKey)}catch(e){}
-try{$('mPadBack').addEventListener('click',()=>setTab(pkFrom))}catch(e){}
+/* (19.12, Ørjan) its own tab between Stats and Settings */
+for(const b of qa('.mtabs button[data-tab="pads"]'))b.addEventListener('click',padKeyMenu);

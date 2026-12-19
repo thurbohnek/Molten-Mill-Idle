@@ -214,10 +214,10 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 #info p.n:empty{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* (19.12) menu in tabs: Production · 2× income · Stats · Settings */
-.mtabs{position:sticky;top:-6px;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 -14px 4px;padding:8px 8px 6px;background:#10131a;border-bottom:1px solid rgba(255,255,255,.08)}
-.mtabs button{position:relative;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#1a1f29;color:var(--uidim);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;padding:0 2px;line-height:1.1}
+.mtabs{position:sticky;top:-6px;z-index:2;display:flex;gap:3px;margin:0 -14px 4px;padding:8px 8px 6px;background:#10131a;border-bottom:1px solid rgba(255,255,255,.08)}
+.mtabs button{position:relative;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#1a1f29;color:var(--uidim);font:inherit;font-size:10.5px;font-weight:800;cursor:pointer;padding:0 4px;line-height:1.1;white-space:normal}
 .mtabs button[aria-selected="true"]{background:var(--hazard);color:#111;border-color:transparent}
-.mtabs button[hidden]{display:none}.mtabs:has(button[hidden]){grid-template-columns:repeat(3,1fr)}
+.mtabs button[hidden]{display:none}.mtabs button{flex:1 1 auto}
 .mtabs button.new::after{content:"";position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px #10131a}
 .mpane[hidden]{display:none}
 .mhelp{font-size:12px;color:var(--uidim);margin:0 0 6px;line-height:1.4}
@@ -263,7 +263,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <div id="ord" role="status" aria-live="polite"></div>
   <button id="bxBtn" type="button" aria-label="2× income"><b>▶ 2×</b><small>income</small></button>
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
-    <div class="mtabs" role="tablist"><button type="button" role="tab" data-tab="prod" data-i="tab§Produksjon">Produksjon</button><button type="button" role="tab" data-tab="inc" id="mTabInc" data-i="tab§2× inntekt">2× inntekt</button><button type="button" role="tab" data-tab="stat" data-i="tab§Statistikk">Statistikk</button><button type="button" role="tab" data-tab="set" data-i="tab§Innstillinger">Innstillinger</button></div>
+    <div class="mtabs" role="tablist"><button type="button" role="tab" data-tab="prod" data-i="tab§Produksjon">Produksjon</button><button type="button" role="tab" data-tab="inc" id="mTabInc" data-i="tab§2× inntekt">2× inntekt</button><button type="button" role="tab" data-tab="stat" data-i="tab§Statistikk">Statistikk</button><button type="button" role="tab" data-tab="pads" data-i="tab§Kjøpsruter">Kjøpsruter</button><button type="button" role="tab" data-tab="set" data-i="tab§Innstillinger">Innstillinger</button></div>
     <div class="mpane" data-pane="prod">
     <h2>Production route</h2><p class="mhelp" id="mRouteHelp"></p>
     <div id="mRoute"></div>
@@ -277,10 +277,8 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div id="destInfo" class="dinfo"></div>
     <h2 data-i="Priser per tonn (lastebil)">Priser per tonn (lastebil)</h2>
     <div id="prices" class="plist"></div>
-    <button class="mbtn pklink" id="mPadKey2" type="button">What do the buy pads mean?</button>
     </div>
     <div class="mpane" data-pane="pads" hidden>
-    <button class="mbtn pkback" id="mPadBack" type="button">‹ Back</button>
     <h2>Buy pads – what they mean</h2>
     <div id="mPadList"></div>
     </div>
@@ -298,7 +296,6 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div class="mpane" data-pane="set" hidden>
     <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
     <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
-    <div class="mrow"><span>Buy pads – what they mean</span><button class="mbtn" id="mPadKey" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow" id="mEndRow" hidden><span data-i="Avslutningen">Avslutningen</span><button class="mbtn" id="mEnd" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span data-i="Maskinlyd og skritt">Maskinlyd og skritt</span><button class="mbtn" id="mAmb" type="button" aria-pressed="true">På</button></div>
@@ -2118,7 +2115,7 @@ function t_(s,...a){let o=s==null?'':''+s;
  else{const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}
  return a.length?o.replace(/\{(\d)\}/g,(m,i)=>a[+i]):o}
 const EN={
- 'tab§Produksjon':'Production','tab§2× inntekt':'2× income','tab§Statistikk':'Stats','tab§Innstillinger':'Settings',
+ 'tab§Produksjon':'Production','tab§2× inntekt':'2× income','tab§Statistikk':'Stats','tab§Innstillinger':'Settings','tab§Kjøpsruter':'Pads',
  'Bærer {0}/{1}: {2}':'Carrying {0}/{1}: {2}','Fiks flaskehalsen: {0} – {1}':'Fix the bottleneck: {0} – {1}','Spar til {0}: {1} igjen':'Save up for {0}: {1} to go','Takk for at du så videoen!':'Thanks for watching!','<b>2× inntekt i 10 minutter</b> er slått på.<br>Tiden som er igjen står i menyen.':'<b>2× income for 10 minutes</b> is on.<br>The time left is shown in the menu.','Doblet!':'Doubled!','Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.':'You got <b>+{0}</b> extra.<br>{1} in total while you were away.','Velkommen tilbake':'Welcome back','Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?':'While you were away the mill earned <b>{0}</b>.<br>Watch a short video to double it?','▶ Doble':'▶ Double it','+{0} · doblet!':'+{0} · doubled!',
  /* --- the ending --- */
  'Verket er komplett':'The mill is complete','170 år med stål – fra Bessemer til kald elektrolyse':'170 years of steel – from Bessemer to electrowinning','Hopp over':'Skip',
@@ -5209,7 +5206,7 @@ function routeTick(dt){routeLookTick(dt);_rtQ+=dt;_rtT+=dt;if(_rtT<2)return;_rtT
    setTimeout(()=>{const c=qa('.rcard[data-r="'+fresh[0]+'"]')[0];if(c){c.classList.add('flash');try{c.scrollIntoView({block:'center'})}catch(e){}}},60)});
  $('mdNo').textContent='Later'}
 /* ---------- (19.12, Ørjan) the buy-pad guide: "what do all the looks of the buy squares mean" ----------
-   A page inside the menu (Settings → Buy pads, or the link at the bottom of Production). Every look a pad can have
+   A tab in the menu ("Pads", between Stats and Settings). Every look a pad can have
    (src/5_draw.js drawUpPads / drawPadDots) is drawn here small, with the same colours and shapes, and explained.
    The pictures are still; the text says which parts move in the game. */
 function pkDraw(cv,o){const dpr=Math.min(2,window.devicePixelRatio||1),W=64;cv.width=W*dpr;cv.height=W*dpr;const q=cv.getContext('2d');q.scale(dpr,dpr);q.translate(W/2,W/2);
@@ -5250,9 +5247,8 @@ const PK=[
 function padKeyMenu(){const L=$('mPadList');if(!L)return;L.innerHTML='';
  for(const[o,h,t]of PK){const r=document.createElement('div');r.className='pk';const cv=document.createElement('canvas');r.appendChild(cv);const d=document.createElement('div');d.innerHTML='<b>'+h+'</b><span>'+t+'</span>';r.appendChild(d);L.appendChild(r);try{pkDraw(cv,o)}catch(e){}}
  const n=document.createElement('p');n.className='pknote';n.textContent='What moves: the dashed frame creeps slowly round every pad that is not finished. Only the yellow ring (you can buy) pulses, and NEXT blinks softly. A pad with nothing moving except the frame cannot be bought yet.';L.appendChild(n)}
-let pkFrom='set';function openPadKey(){pkFrom=menu.classList.contains('on')&&mTab!=='pads'?mTab:'set';openMenu(true);setTab('pads');padKeyMenu()}
-for(const id of['mPadKey','mPadKey2'])try{$(id).addEventListener('click',openPadKey)}catch(e){}
-try{$('mPadBack').addEventListener('click',()=>setTab(pkFrom))}catch(e){}
+/* (19.12, Ørjan) its own tab between Stats and Settings */
+for(const b of qa('.mtabs button[data-tab="pads"]'))b.addEventListener('click',padKeyMenu);
 /* ---------- KART: several ways to look at the same flow (18.12, Ørjan: "flere måter å vise det på … også fliser som representerer verkets layout").
    The view is chosen at the top of the map and remembered (S.mapView). Every view reads the same numbers as the line drawing
    (mUtil, mStat, edgeV) and a tap on a station selects it, so the detail panel under the map works in all of them.
