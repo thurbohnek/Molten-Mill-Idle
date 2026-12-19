@@ -188,7 +188,7 @@ function drawStore(s){if(!s.open()||!inView(s.x,s.y,100))return;const x=s.x,y=s.
 /* ---- ladles on the ladle car / under the crane ---- */
 function drawLadle(L){if(!inView(L.x,L.y,60))return;const f=L.sm>0?clamp(L.steel/L.sm,0,1):0,car=!carOn()&&(L.state==='park'||L.state==='filling'||(L.state==='await'&&hyp(L.x-POS.tap.x,L.y-POS.tap.y)<30));
  if(car)SK.car(g,L.x,L.y,66,52);
- const sc=L.state==='carried'?1.12:1;SK.ladle(g,L.x,L.y,26*sc,T,{fill:L.steel>.01?max(.15,f):0,eye:L.state==='lf'||L.state==='cast',rot:L.arm!=null&&L.state!=='carried'?armA(L.arm)-PI/2:0});
+ const sc=L.state==='carried'?1.12:1;SK.ladle(g,L.x,L.y,26*sc,T,{r0:26,fill:L.steel>.01?max(.15,f):0,eye:L.state==='lf'||L.state==='cast',rot:L.arm!=null&&L.state!=='carried'?armA(L.arm)-PI/2:0});
  if(L.steel>.05&&L.state!=='filling'){const t=tf(L.steel)+' t';ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+8;LBL.push({k:'L'+L.i,x:L.x-w/2,y:L.y-50,w,h:16,pr:0,f:(lx,ly)=>txt(t,lx+w/2,ly+8,11,C.moltenhi,800,'center',3)})}}
 /* ---- the ladle car: a low rail car with a hydraulic table, four wheels on the 40 px gauge, a cable reel and a beacon ---- */
 function drawLF(){if(!B_('lf')||!inView(POS.lf.x,POS.lf.y,200))return;if(FUT()&&futLF())return;const cx=POS.lf.x,cy=POS.lf.y,L=LADLES.find(l=>l.state==='lf'),R=44;
@@ -400,7 +400,7 @@ function hmLadlePos(){const c=F.ch,hp=POS.hmL;
 function drawHMStation(){if(!usesHM()||!inView(POS.hmL.x,POS.hmL.y,200))return;const p=hmLadlePos(),hp=POS.hmL,f=clamp(S.hm/hmCap(),0,1);
  SK.car(g,hp.x,hp.y,62,50);
  if(p.lift>0){SK.line(g,p.x-8,p.y-70,p.x-8,p.y-20,'#15161a',1.5);SK.line(g,p.x+8,p.y-70,p.x+8,p.y-20,'#15161a',1.5);SK.box(g,p.x-16,p.y-80,32,12,'#c79a1e','#5a4510',3)}
- SK.ladle(g,p.x,p.y,24*(1+.12*p.lift),T,{fill:S.hm>.05||p.pour?max(.25,f):0,eye:false});
+ SK.ladle(g,p.x,p.y,24*(1+.12*p.lift),T,{r0:24,fill:S.hm>.05||p.pour?max(.25,f):0,eye:false});
  const t=t_('RÅJERN')+' '+tf(S.hm)+'/'+Math.round(hmCap())+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(t).width+10;
  LBL.push({k:'hm',x:hp.x-w/2,y:hp.y+30,w,h:15,pr:1,ax:hp.x,f:(lx,ly)=>txt(t,lx+w/2,ly+7,10,F.waitHM>1.5?C.danger:C.moltenhi,800,'center',3)})}
 function drawConvCharge(){const c=F.ch;if(!c||ET()!=='conv')return;const k=c.t/c.dur,[mx,my]=convMouth();
