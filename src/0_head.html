@@ -219,6 +219,11 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 @keyframes bxp{50%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(245,197,24,.35)}}
 #stage.bxon #bxBtn{display:flex}#stage.bxon #stat{max-width:calc(100% - 24px - 80px)}
 #stage.intro #bxBtn,#stage.cine #bxBtn{opacity:0;pointer-events:none}
+/* (19.12, Ørjan) the buy-pad guide: a page inside the menu with every look a pad can have */
+.pkback{min-height:36px;margin:4px 0 2px}.pklink{width:100%;margin:10px 0 4px}
+.pk{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+#menu .pk canvas{position:static;inset:auto;display:block;width:64px;height:64px;touch-action:auto}.pk b{display:block;font-size:13px;margin-bottom:2px}.pk span{font-size:11.5px;color:var(--uidim);line-height:1.35}
+.pknote{font-size:11.5px;color:var(--uidim);line-height:1.4;margin:8px 0 4px}
 </style>
 <div id="app"><div id="stage" class="intro">
   <canvas id="c" tabindex="0" aria-label="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring." data-ia="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring."></canvas>
@@ -250,6 +255,12 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div id="destInfo" class="dinfo"></div>
     <h2 data-i="Priser per tonn (lastebil)">Priser per tonn (lastebil)</h2>
     <div id="prices" class="plist"></div>
+    <button class="mbtn pklink" id="mPadKey2" type="button">What do the buy pads mean?</button>
+    </div>
+    <div class="mpane" data-pane="pads" hidden>
+    <button class="mbtn pkback" id="mPadBack" type="button">‹ Back</button>
+    <h2>Buy pads – what they mean</h2>
+    <div id="mPadList"></div>
     </div>
     <div class="mpane" data-pane="inc" hidden>
     <div id="mBoost"></div>
@@ -265,6 +276,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div class="mpane" data-pane="set" hidden>
     <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
     <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
+    <div class="mrow"><span>Buy pads – what they mean</span><button class="mbtn" id="mPadKey" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow" id="mEndRow" hidden><span data-i="Avslutningen">Avslutningen</span><button class="mbtn" id="mEnd" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span data-i="Maskinlyd og skritt">Maskinlyd og skritt</span><button class="mbtn" id="mAmb" type="button" aria-pressed="true">På</button></div>

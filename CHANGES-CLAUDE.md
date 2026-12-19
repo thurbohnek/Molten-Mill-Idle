@@ -3,6 +3,9 @@
 
 
 
+## 19.12 – buy-pad guide in the menu (branch padkey, not pushed)
+- Settings → "Buy pads – what they mean" (and a link at the bottom of Production) opens a page in the menu with every look a pad can have, drawn small with the real colours: can't afford, can buy (pulsing ring), partly paid (green fill), bottleneck (red + !), NEXT, hire, build, new mill, restart/LOCKED, demolish, maxed, +n when zoomed out, and what moves (src/4k_padkey.js).
+
 ## 2026-12-19 – v7.16.0 live: `menu2x` merged (shared chat)
 - Merged `menu2x` into `main` (stacking 2× boost, menu in tabs, production route cards, boss names, zoom 2.6, torpedo streams). package.json 7.16.0.
 - What's new (`WN_ID` 7.16.0, shown to Ørjan first): "Stack 2× income videos – up to 2 hours." / "New menu: choose your production route." / "Bug fixes."
