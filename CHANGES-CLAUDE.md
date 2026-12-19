@@ -3,6 +3,9 @@
 
 
 
+## 19.12 – POINTER: next release waits on branch `convfx`
+- Everything since v7.15.2 (effects review, zoomed-out pads, converter/smoke without rings, tap streams, double-it offer after updates) is on branch `convfx`, tested (i18ntest, era10test, inputtest14, harness6). To release: merge into main, bump package.json to 7.15.3, set WN_ID '7.15.3' in src/6_main.js with a short What's new (suggestion: 'Bug fixes and better effects.'), sh build.sh, push main + live, run Games live.
+
 ## 19.12 – double-it offer survives an update (convfx)
 - The offer to double the away earnings is tried every second for 2 min (was 30 s) after start, return and quiet update, and again when any card closes. Before, with What's new open and ads slow to get ready, the offer gave up and never came (checked: live 8edf147 shows no offer in that case, this build does).
 
