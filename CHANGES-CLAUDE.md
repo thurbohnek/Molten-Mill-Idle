@@ -3,6 +3,9 @@
 
 
 
+## 19.12 – POINTER: next release waits on branch `menu2x`
+- Built on v7.15.3 (fa68400), tested (i18ntest, era10test, inputtest14, harness6, torptest, mothballtest, mapviews, carryinfo, enroute, pinchzoom). Contents: entries below dated 19.12 (stacking 2× boost with HUD button and tips, menu in tabs, production route cards, boss names, zoom 2.6, torpedo streams/sparks). To release: merge into main, bump package.json to 7.16.0, set WN_ID '7.16.0' in src/6_main.js with a short What's new (suggestion: 'Stack 2× income videos – up to 2 hours.', 'New menu: choose your production route.', 'Bug fixes.'), sh build.sh, push main + live, run Games live.
+
 ## 2026-12-19 – v7.15.3 live: `convfx` merged (shared chat)
 - Merged `convfx` into `main` (effects review eras 0–14, zoomed-out pads, smoke and converter without rings, tap streams, double-it offer after updates). Removed the stray symlink `studio-kit/node_modules` that the branch had committed.
 - package.json 7.15.3. What's new (`WN_ID` 7.15.3): "Bug fixes." / "Better effects: furnaces, sparks and smoke now follow what the plant is doing." / "Smoother smoke and converter."
