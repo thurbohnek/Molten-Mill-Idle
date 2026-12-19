@@ -5,6 +5,9 @@ function initAudio(){
  if(AU.hold&&AU.wake)AU.wake();
  if(AU.ac){if(AU.hold)return;if(AU.ac.state!=='running')AU.ac.resume().then(()=>{if(AU.m&&!AU.hold)AU.m.gain.setTargetAtTime(S.mute?0:.7,AU.ac.currentTime,.08)}).catch(()=>{});return}
  if(AU.hold)return;
+ /* (19.12, a player listening to Spotify) the game's sound mixes with other apps' music instead of stopping it:
+    'ambient' audio session (WebKit/iOS 16.4+; ignored where not supported) – set before the AudioContext is made */
+ try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();AU.ac=ac;if(AU.onCtx)AU.onCtx(ac);
   AU.m=ac.createGain();AU.m.gain.value=S.mute?0:.7;AU.m.connect(ac.destination);
   const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.nb=nb;
