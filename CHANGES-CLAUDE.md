@@ -8,6 +8,13 @@
 
 
 
+
+## 2026-12-19 – Converter quiet while waiting; softer heat haze (branch `convfx`)
+- Ørjan (screen recording, LD waiting for hot metal): "strange smoke stripes, and that spark on top – was it like that?" No: the effects ran in `F.state==='melt'` even with an empty converter (status "waiting").
+- `convBlow()` (5_draw) is true only while the converter really blows: a charge in it, not charging, not starved. Sparks (`emSparks`) and the big fume (`furnAct` → .12 when waiting) follow it. A real converter waiting for hot metal stands quiet.
+- `shimmer` (5c): seven faint, short wisps that fade as they rise, instead of four solid wavy stripes, and only weak (.35) when the furnace is waiting.
+- Tests: harness6 60, i18n, era10 and inputtest14 pass.
+
 ## 2026-12-18 – v7.15.2: floor dust shows at once when swiping (branch `dustfast`)
 - Ørjan (screen recording): when swiping, the floor dust loaded in too slowly; whole chunks stayed clean, then popped in.
 - 5j: a chunk with nothing to show is first baked coarse (lod .25), then sharp. The budget is 3 ms while anything on screen is bare (6 ms over 30 %), 1.5 ms while only sharpening and 1 ms otherwise.

@@ -1272,7 +1272,11 @@ const SMK={brown:'#a07c58',black:'#5c534c',rust:'#b0683e',grey:'#9a9ca2',light:'
 function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const s=glowSpr(col),ga=ctx.globalAlpha,t=RM?0:T;
  for(let k=0;k<n;k++){const ph=(t/life+k/n+hsh(x+k)*.13)%1,px=x+(wind||28)*ph*h/100+Math.sin(t*.7+k*2.3)*10*ph,py=y-ph*h,r=16+ph*h*.4;
   ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.08?ph/.08:1)*.85);ctx.drawImage(s,px-r,py-r,r*2,r*2)}ctx.globalAlpha=ga}
-function furnAct(){return F.stop?0:F.state==='melt'||F.state==='refine'?1:F.state==='tapping'?.7:.35}
+/* (19.12, Ørjan: "strange smoke stripes and that spark on top – was it like that?") a converter only throws sparks and the big
+   brown fume while the oxygen (or air) is actually blowing. Standing charged but waiting for hot metal or scrap it is quiet:
+   a little heat over the mouth, no sparks. */
+function convBlow(){return ET()==='conv'&&!F.stop&&!F.ch&&(F.state==='refine'||F.state==='melt'&&F.solid>0)&&F.waitHM<1.5&&F.starve<1.5}
+function furnAct(){if(F.stop)return 0;if(ET()==='conv'&&(F.state==='melt'||F.state==='refine'))return convBlow()?1:.12;return F.state==='melt'||F.state==='refine'?1:F.state==='tapping'?.7:.35}
 function drawEmissions(){const e=era(),d=dirt();
  /* haze over the works in the smoky eras */
  if(d>=.4){ctx.fillStyle=rgba('#6a5038',.11*d);ctx.fillRect(WXL,0,WW-WXL,WH)}
@@ -1296,7 +1300,7 @@ function emSparks(){if(RM)return;const d=dirt(),k=.45+.55*d,e=era();
    p0=max(0,ph-.07),hx=x+Math.cos(a)*sp*ph,hy=y+Math.sin(a)*sp*ph+ph*ph*R*grav,tx=x+Math.cos(a)*sp*p0,ty=y+Math.sin(a)*sp*p0+p0*p0*R*grav;
    ctx.globalAlpha=(1-ph)*.95;ctx.lineWidth=ph<.35?2.6:1.8;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);ctx.stroke()}ctx.globalAlpha=1};
  /* furnace: Bessemer/LD blow from the mouth, arc sparks in the arc-furnace eras */
- if(e<=7&&(F.state==='melt'||F.state==='refine')){if(ET()==='conv'){const[mx,my]=convMouth();shower(mx,my,(e===0?64:34)*k,e===0?180:130,C.moltenhi,-PI/2,2.4,.5,1)}
+ if(e<=7&&(F.state==='melt'||F.state==='refine')){if(ET()==='conv'){if(!convBlow())return;const[mx,my]=convMouth();shower(mx,my,(e===0?64:34)*k,e===0?180:130,C.moltenhi,-PI/2,2.4,.5,1)}
   else if(F.arc>0)shower(F.x,F.y-30,34*k,110,C.moltenhi,-PI/2,PI*1.6,.4,2)}
  /* the tap stream into the ladle */
  if(F.state==='tapping'&&F.L&&F.tapT>tapA(tapDur()))shower(F.L.x,F.L.y-6,46*k,110,C.moltenhi,-PI/2,PI*1.3,.7,3);

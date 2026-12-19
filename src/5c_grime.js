@@ -154,8 +154,12 @@ function lifeTick(dt){walkTick(dt);droneTick(dt);puddleTick(dt);sweepTick(dt);cl
 function drawLifeGlow(){for(const c of CRANES){if(!c.built()||CRL[c.id]==null)continue;if(c.state&&c.state!=='idle'){const b=crnBeaconPt(c);beacon(b.x,b.y,FUT()?'#4fd8ff':'#ffb020',1)}}
  if(SWEEP.on&&SWEEP.fade>.5)beacon(SWEEP.x-10,SWEEP.y,'#ffb020',1);if(FEED.t>=0&&FEEDP[FEED.to]){const p=FEEDP[FEED.to];beacon(p.x,p.y-30,'#ffb020',.8)}/* (no feeder truck at the maglev terminal: 5g draws the pods) */
  for(const h of helpers)if(h.agv)beacon(h.x,h.y-8,'#4aa8ff',.6);
- /* heat shimmer over hot metal */if(!RM){if(F.state!=='idle'&&era()<8)shimmer(F.x,F.y-60,120,160,F.state==='melt'||F.state==='refine'?1:.5);for(const L of LADLES)if(L.steel>0&&L.state!=='carried')shimmer(L.x,L.y-20,40,80,.6);if(PIT.state==='pour'||PIT.state==='solid')shimmer(POS.pit.x,POS.pit.y-20,90,110,.7);if(B_('strang')&&CAST.flow)shimmer(1500,800,80,90,.4)}}
-function shimmer(x,y,w,h,k){if(!inView(x,y-h/2,h))return;ctx.strokeStyle=`rgba(255,200,150,${.07*k})`;ctx.lineWidth=3;for(let i=0;i<4;i++){const x0=x-w/2+w*(i+.5)/4;ctx.beginPath();for(let s=0;s<=8;s++){const yy=y-s*h/8,xx=x0+Math.sin(T*5+s*1.3+i*2)*6*(s/8);if(s)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy)}ctx.stroke()}}
+ /* heat shimmer over hot metal */if(!RM){if(F.state!=='idle'&&era()<8&&!F.stop){const busy=ET()==='conv'?convBlow():(F.state==='melt'||F.state==='refine')&&F.starve<1.5&&F.waitHM<1.5;shimmer(F.x,F.y-60,110,130,busy?1:.35)};for(const L of LADLES)if(L.steel>0&&L.state!=='carried')shimmer(L.x,L.y-20,40,80,.6);if(PIT.state==='pour'||PIT.state==='solid')shimmer(POS.pit.x,POS.pit.y-20,90,110,.7);if(B_('strang')&&CAST.flow)shimmer(1500,800,80,90,.4)}}
+/* (19.12) heat haze: many faint, short wisps that fade as they rise and drift – not four solid wavy stripes */
+function shimmer(x,y,w,h,k){if(!inView(x,y-h/2,h))return;ctx.lineWidth=2;ctx.lineCap='round';
+ for(let i=0;i<7;i++){const ph=(T*.35+i*.37)%1,x0=x-w/2+w*((i*.618)%1),y0=y-ph*h*.35,len=h*(.45+.25*((i*.41)%1));
+  for(let s=0;s<6;s++){const f0=s/6,f1=(s+1)/6,a=.055*k*(1-f0)*(ph<.15?ph/.15:1);if(a<.004)break;ctx.strokeStyle=`rgba(255,205,160,${a.toFixed(3)})`;ctx.beginPath();
+   ctx.moveTo(x0+Math.sin(T*4+f0*4+i*2)*5*f0,y0-f0*len);ctx.lineTo(x0+Math.sin(T*4+f1*4+i*2)*5*f1,y0-f1*len);ctx.stroke()}}ctx.lineCap='butt'}
 /* ---------- save: the grid at half resolution as bytes, in its own key (the game save stays small) ---------- */
 const GKEY='molten.grime';
 function grimeSave(){try{const hx=Math.ceil(GNX/2),hy=Math.ceil(GNY/2),A=[WEAR,POL,...DU],b=new Uint8Array(hx*hy*A.length);
