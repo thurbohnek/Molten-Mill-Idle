@@ -2,6 +2,13 @@
 
 
 
+
+## 2026-12-19 – Tap streams start where the steel comes out (branch `convfx`)
+- Ørjan: "the taphole seemed strange – the stream doesn't come out of it. Check the other furnaces too."
+- **LD (eras 2 and 7):** the stream started at the mouth. It now starts at the taphole on the cone; `SK2.convTap()` is shared by the drawn dot and the stream. Bessemer still pours over the mouth, as it really did.
+- **Arc furnace:** the stream started at a fixed F.x+86 even while the furnace tilts to tap (it is drawn with rotate(tilt·.25)). It now starts at the EBT nose (R·1.02), or at the tip of the long spout in 1975 (R·1.46), turned with the tilt.
+- Checked unchanged: the SM spout (F.x+100), the blast-furnace taphole → runner → spout, the ESF taphole box, the hot-metal ladle and teeming. Checked with frozen tapping poses in eras 0–5.
+
 ## 2026-12-19 – Smoke without rings (branch `convfx`)
 - Ørjan (marked on a screenshot of the LD blow): round "smoke rings" next to the flame that rise in step. These were the plume puffs: identical round glow sprites at even phases, rising at the same speed.
 - `plume()` (5_draw) now draws from `smokeSpr`: four lumpy cloud shapes per colour with a gaussian falloff. Each puff has its own size, speed, sway, rotation and phase, and there are twice as many at lower alpha, so the column reads as one billowing plume. This applies to every plume in every era (Bessemer brown, open hearth black, LD fume, stacks).

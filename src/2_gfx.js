@@ -310,6 +310,8 @@ function cap(g,x,y,r,c){g.fillStyle=c;circ(g,x,y,r);g.fill();g.strokeStyle='rgba
 /* ---- converter (Bessemer / LD): pear on trunnions; tilt > 0 turns the mouth toward +x (tap side) ---- */
 function convProfile(s){if(s<-.62)return .9*Math.sqrt(max(0,1-Math.pow((s+.62)/.38,2)));if(s<.2)return .9;if(s<.92)return lerp(.9,.46,(s-.2)/.72);return .5}
 function convPt(cx,cy,R,tilt,s){const z0=R*1.15;return[cx+s*R*Math.sin(tilt),cy-(z0+s*R*Math.cos(tilt))*OK]}
+/* the LD taphole on the cone (tap side): where the dot is drawn and where the tap stream starts */
+function convTap(cx,cy,R,tl){const[hx,hy]=convPt(cx,cy,R,tl,.78);return[hx+Math.cos(tl)*R*.46,hy+Math.sin(tl)*R*.46*OK]}
 function converter(g,cx,cy,R,t,o){o=o||{};const tl=o.tilt||0,ld=!!o.ld,z0=R*1.15,c0=ld?'#5d636c':'#5f5048',c1=ld?'#9aa2ac':'#9a8676';
  shadow(g,cx+6,cy+8,R*1.15,R*.75,.35);
  /* pedestals + trunnion pins (back one first) */
@@ -334,7 +336,7 @@ function converter(g,cx,cy,R,t,o){o=o||{};const tl=o.tilt||0,ld=!!o.ld,z0=R*1.15
  const hot=o.hot||0;if(hot>0){const gr=g.createRadialGradient(0,0,0,0,0,rm);gr.addColorStop(0,`rgba(255,240,190,${.9*hot})`);gr.addColorStop(.6,`rgba(255,140,40,${.7*hot})`);gr.addColorStop(1,'rgba(160,50,10,0)');g.fillStyle=gr;circ(g,0,0,rm);g.fill()}
  g.restore();
  /* taphole on the cone (LD) */
- if(ld){const[hx,hy]=convPt(cx,cy,R,tl,.78);const dx=Math.cos(tl)*R*.46;g.fillStyle=o.tapping?heat(.95):'#2a1a14';circ(g,hx+dx,hy+Math.sin(tl)*R*.46*OK,R*.08);g.fill()}
+ if(ld){const[tx,ty]=convTap(cx,cy,R,tl);g.fillStyle=o.tapping?heat(.95):'#2a1a14';circ(g,tx,ty,R*.08);g.fill()}
  ped(R*1.08);pin(R*1.08);
  /* blow: tall flame out of the mouth (Bessemer: the famous flame; LD: shorter, with the lance) */
  if(o.blow>0&&Math.cos(tl)>.6){const fl=RM?1:1+.12*Math.sin(t*23)+.08*Math.sin(t*37),H=R*(ld?1.4:2.5)*fl*o.blow,W=rm*(ld?.9:1.15);
@@ -415,7 +417,7 @@ function torpBody(g,L,r,z,ox,oy){ox=ox||0;oy=oy||0;const x=ox,y=oy,yy=y-z*OK;
  g.fillStyle='#2a2d33';circ(g,x+L/2+8,yy,6.5);g.fill();g.strokeStyle='#6a7078';g.lineWidth=1;g.setLineDash([1.2,1]);circ(g,x+L/2+8,yy,6);g.stroke();g.setLineDash([]);g.fillStyle='#7a8088';circ(g,x+L/2+8,yy,2);g.fill();
  /* refractory and slag crust round the mouth */g.fillStyle='rgba(120,112,104,.5)';g.beginPath();g.ellipse(x,yy-r*.55,17,8.5,0,0,TAU);g.fill();
  for(let i=0;i<14;i++){const a=hsh(i*3.1)*TAU,d=15+hsh(i*7.7)*6;g.fillStyle=i%3?'rgba(70,60,55,.6)':'rgba(170,160,150,.5)';circ(g,x+Math.cos(a)*d,yy-r*.55+Math.sin(a)*d*.45,.8+hsh(i)*1.3);g.fill()}}
-return{slice,cyl,cap,converter,convPt,blastFurnace,elFurnace,cowper,torpedo,bfTap}})();
+return{slice,cyl,cap,converter,convPt,convTap,blastFurnace,elFurnace,cowper,torpedo,bfTap}})();
 
 /* ---------- floor bake: static floor, zones, rails and roller tables go to one offscreen canvas ---------- */
 const FS=1,fc=document.createElement('canvas');fc.width=(WW-WX0)*FS;fc.height=WHM*FS;
