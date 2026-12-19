@@ -9,6 +9,19 @@
 
 
 
+## 2026-12-19 – Effects review, eras 0–3: effects only while the process really runs (branch `fxa`)
+- Ørjan: "go through the rest of the game and look for other things like this". Graphics and sound only; no economy or sim change.
+- `emSparks` (5_draw): the converter check did `return` from the whole function, so while the LD/Bessemer stood waiting the tap stream, teeming, blast-furnace taphole, cutter and ladle-furnace sparks vanished too. Now only the converter shower is skipped.
+- `convBlow` no longer counts 'refine' (turned down for a sample: flame and lance already stopped, but sparks and the brown fume went on).
+- New `arcVis()` (5_draw): the arc furnace's arcs (sprite glow, electrode sparks, oxygen-lance flames, duct smoke, blue arc glow, spark shower, flicker, plume, crackle/hum in 2s_sound) only while melting with the roof on and the pot not full, or refining. The sim's standby F.arc = .25 (waiting for scrap, bucket charging with the roof swung off, slag pot full) showed and sounded as power on. Conveyor-fed furnaces (Consteel, era 5+) unchanged.
+- Converter sound: no blow roar/hiss while it stands waiting; steam-age clanks only near a working furnace.
+- Open hearth: no more blue-white arc sparks in the bath (3_sim `spark` call, visual only: now skipped for `sm`).
+- `SK.fan` / `SK.belt` (2_gfx): speed 0 fell back to the default (`sp||6`, `speed||16`), so "stopped" fans spun and belts ran. Fixed (cold-blast fan, by-pass fans, 5g belts). Lime/coke belts now stand while nothing is used; the coke belt stands with the blast furnace stopped or closed.
+- Mothballed open hearth (`smFurnace` `cold`): no glowing checkers, door glow, bath colour or stack smoke.
+- Ore-train shunter: no exhaust and beacon off with the ironworks closed.
+- Caster cooling-bed walking beams and the reheating furnace's walking beams only move with billets on them.
+- Shots: `/home/claude/fut_shots/fx/a/` (before/after). Tests: i18n, harness6 60, era10, inputtest14, soundtest pass.
+
 ## 2026-12-19 – Converter quiet while waiting; softer heat haze (branch `convfx`)
 - Ørjan (screen recording, LD waiting for hot metal): "strange smoke stripes, and that spark on top – was it like that?" No: the effects ran in `F.state==='melt'` even with an empty converter (status "waiting").
 - `convBlow()` (5_draw) is true only while the converter really blows: a charge in it, not charging, not starved. Sparks (`emSparks`) and the big fume (`furnAct` → .12 when waiting) follow it. A real converter waiting for hot metal stands quiet.

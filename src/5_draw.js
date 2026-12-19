@@ -125,7 +125,7 @@ const dropRing=()=>padRing(POS.drop.x,POS.drop.y,40,E_().ch==='box'?t_('KASSER')
 /* ---- the furnace, per era ---- */
 const ROT=PI/2;/* local −x (transformer side) faces up toward the supply zone, tap faces right */
 function furnOpts(){const e=era(),A={tap:-PI/2,door:0,car:PI/2,h4:-2.4-ROT,h5:-.9-ROT},melt=F.solid>0&&!F.stop&&!(F.ch&&E_().ch==='bucket');
- const o={a:A,trafo:e>=4?2:1,arc:F.arc*(F.state==='tapping'?0:1),tapping:F.state==='tapping'&&F.tapT>.6,slag:slagOn()&&melt,ductAng:-2.4-ROT,duct:92*1.05,smoke:true};
+ const o={a:A,trafo:e>=4?2:1,arc:arcVis(),tapping:F.state==='tapping'&&F.tapT>.6,slag:slagOn()&&melt,ductAng:-2.4-ROT,duct:92*1.05,smoke:true};
  if(e===3){o.refr=1;o.spout=1;o.h5=false;o.inj=lv('lans')?[]:[];o.roofOff=F.roof;o.bath=clamp(F.bath/fcap(),.15,1);o.scrapIn=clamp(F.solid/fcap(),0,1)}
  if(e>=4){o.inj=lv('lans')>=2?[-2.0-ROT,-2.7-ROT,2.6-ROT,-1.0-ROT]:[-1.0-ROT];o.kullInj=lv('kull')?0:-1;if(lv('kull'))o.inj=[-2.05-ROT].concat(o.inj);o.roofOff=F.roof;o.foam=lv('kull')>0;o.bath=clamp(F.bath/fcap(),.2,1)}
  if(e===5||e===6){o.car=true;o.roofOff=0;o.h4=false}
@@ -137,7 +137,7 @@ function drawFurnace(){const x=F.x,y=F.y;if(!inView(x,y,260))return;const e=era(
  g.save();g.translate(x,y);g.rotate(tl*.25);SK.eaf(g,0,0,92,T,ROT,furnOpts());g.restore()}
 /* supply plants (blue zone) and the pipes / belt that feed the furnace; flow animates with real use */
 function drawSupply(){if(!inView(800,170,360))return;if(FUT()&&futSupply())return;const u=s=>supCap(s)>0?clamp(rate('s:'+s)/(supCap(s)*60),0,1):0;const lim=F.lim;
- const sp=s=>16+50*u(s);
+ const sp=s=>u(s)>.01?16+50*u(s):0;/* (19.12) an idle belt stands still */
  /* lime / dolomite: day silos → weigh hoppers → inclined belt to the roof 5th hole */
  if(lv('kalk')){const cols=['#e9e4d6','#c9a98a','#e9e4d6'];const n=min(3,1+floor(lv('kalk')/6));for(let i=0;i<3;i++){const sx=948+i*36;if(i<n){SK.silo(g,sx,86,15,cols[i]);SK.box(g,sx-7,106,14,11,'#3b4048','#17191c',2);g.fillStyle=u('kalk')>.02?'#5fd38d':'#565d67';g.fillRect(sx-4,109,8,3)}}
   const kItems=(g2,L,w2,tt)=>{if(u('kalk')<.01)return;const nn=max(6,floor(L/18));for(let i=0;i<nn;i++){const p=((RM?i/nn:tt*.1*(.4+u('kalk'))*140/L+i/nn)%1)*L;g2.fillStyle=i%2?'#c9a98a':'#e9e4d6';SK.circ(g2,p,(hsh(i)-.5)*w2*.5,1.8);g2.fill()}};
@@ -280,7 +280,7 @@ function drawCaster(){if(FUT()&&futCaster())return;if(!B_('strang')||!inView(154
  g.fillStyle='#1d2025';g.fillRect(1488,TD.y0-6,52,TD.y1-TD.y0+12);
  g.fillStyle='#2a2d33';g.fillRect(1568,TD.y0+2,84,TD.y1-TD.y0-4);
  SK.box(g,1652,668,110,326,'#30343b','#15171a',4);
- const step=RM?0:Math.sin(T*2.4)*2.5;/* walking-beam cooling bed: fixed and moving notched rails */
+ const step=RM||!CAST.bed.length?0:Math.sin(T*2.4)*2.5;/* walking-beam cooling bed: fixed and moving notched rails (they walk only while billets lie on the bed) */
  g.strokeStyle='#565c65';g.lineWidth=2;g.beginPath();for(let r=0;r<6;r++){const xx=1662+r*18,dy=r%2?step:0;g.moveTo(xx,674+dy);for(let yy=674;yy<988;yy+=10){g.lineTo(xx+3,yy+5+dy);g.lineTo(xx,yy+10+dy)}}g.stroke();
  drawTurret();drawTundish(n);drawShroudPark();
  /* mould water manifold along the mould row */
@@ -333,7 +333,7 @@ function drawGjv(){if(FUT()&&futGjv())return;if(!B_('vv')||!inView(POS.gjv.x,POS
  SK.shadow(g,(x0+x1)/2+4,y0+h/2+5,(x1-x0)/2+6,h/2+4,.3);SK.box(g,x0-6,y0-6,x1-x0+12,h+12,'#5a5f66','#1c1e22',5);SK.box(g,x0,y0,x1-x0,h,'#2a1d18',null,3);
  for(let i=0;i<10;i++){const bx=x0+12+i*24;[y0-3,y0+h+3].forEach(by=>{g.fillStyle=`rgba(255,${120+80*fl(i)|0},40,${busy?.5+.4*fl(i+2):.25})`;SK.circ(g,bx,by,2.4);g.fill()})}
  const q=min(14,nodeQ('gjv')),n=NODE.gjv,pp=n.cur?n.p:0;
- if(walk){const P=1.8,st=RM?0:T/P,f=st-floor(st),up=f<.25?ease(f/.25):f<.6?1:f<.8?1-ease((f-.6)/.2):0;g.fillStyle='rgba(120,130,140,.35)';for(let r=0;r<3;r++)g.fillRect(x0+4,y0+24+r*48-(up*2),x1-x0-8,3)}
+ if(walk){const P=1.8,st=RM||!q?0:T/P,/* (19.12) the beams walk only with billets in the furnace */f=st-floor(st),up=f<.25?ease(f/.25):f<.6?1:f<.8?1-ease((f-.6)/.2):0;g.fillStyle='rgba(120,130,140,.35)';for(let r=0;r<3;r++)g.fillRect(x0+4,y0+24+r*48-(up*2),x1-x0-8,3)}
  for(let i=0;i<q;i++){const x=x1-14-i*16-(walk?0:pp*6);if(x<x0+4)break;g.fillStyle=SK.heat(clamp((x-x0)/(x1-x0)*.9+.05,0,1));g.fillRect(x,y0+10,8,h-20)}
  if(!walk&&q){const rx=x0-40+pp*8;SK.box(g,rx,y0+h/2-8,30,16,'#4a5058','#111',2)}
  const sp=RM?.6:max(0,Math.sin(T*3));if(busy)SK.parts(8,2.5,y0,T,(f,a)=>{g.fillStyle=`rgba(160,210,255,${.7*(1-f)*sp})`;SK.circ(g,x1+8+f*14,y0+h/2+(a-.5)*30*f,1.5);g.fill()})}
@@ -405,7 +405,7 @@ function drawCoke(){const n=lv('koks')?min(3,1+floor(lv('koks')/6)):0,u=rjSupCap
  if(!n){for(let i=0;i<26;i++){g.fillStyle=i%2?'#1e1e22':'#2b2b2e';SK.circ(g,-660+hsh(i)*90,170+hsh(i*3)*44,3+hsh(i*5)*3);g.fill()}if(!rjClosed())labFix('koks',t_('KOKS KJØPES INN'),-616,232,8.5,C.uidim)}
  for(let i=0;i<3;i++){if(i>=n)continue;const x=-690+i*52;SK2.cyl(g,x,214,22,0,80,'#3a3c42','#6a6e76',26);SK2.cap(g,x,214-80*OK,22,'#4a4e55')}
  const items=(g2,L,w2,tt)=>{if(!n||u<.01)return;const nn=max(6,floor(L/16));for(let i=0;i<nn;i++){const p=((RM?i/nn:tt*.08*(.4+u)*140/L+i/nn)%1)*L;g2.fillStyle=i%2?'#1e1e22':'#3a3a40';SK.circ(g2,p,(hsh(i)-.5)*w2*.5,2.2);g2.fill()}};
- SK.belt(g,-540,224,-540,640,10,T,{trestle:true,speed:16+50*u,items});SK.belt(g,-540,640,-500,664,10,T,{speed:16+50*u,items})}
+ const cs=rjRun()>0?16+50*u:0;/* (19.12) the coke belt stands while the blast furnace does not run (starved or closed) */SK.belt(g,-540,224,-540,640,10,T,{trestle:true,speed:cs,items});SK.belt(g,-540,640,-500,664,10,T,{speed:cs,items})}
 function drawCowpers(){if(rjEra()){/* electric furnace: three single-phase transformers instead of hot-blast stoves */
   for(let i=0;i<3;i++){const x=-450+i*80,y=236;SK.box(g,x-28,y-46,56,44,'#8a8a84','rgba(0,0,0,.45)',4);for(let k=0;k<6;k++){g.fillStyle=k%2?'#5c5c56':'#a3a39c';g.fillRect(x-30+k*11,y-4,6,9)}
    g.save();g.translate(x,y-28);g.fillStyle='#f5c518';g.beginPath();g.moveTo(0,-7);g.lineTo(6,5);g.lineTo(-6,5);g.closePath();g.fill();g.fillStyle='#111';g.fillRect(-.8,-3,1.6,5);g.restore()}
@@ -457,7 +457,7 @@ function mbSprite(u){const G2=mbGeo(u),M=MBU[u],z=G2.z,W2=z.x1-z.x0,H2=z.y1-z.y0
  if(M.kind==='conv'){if(M.torp){const y=G2.torpY;q.fillStyle='#2b2620';for(let x=z.x0+18;x<z.x0+330;x+=8)q.fillRect(x,y-13,3.4,26);q.fillStyle='#5a4e44';q.fillRect(z.x0+16,y-9,316,2.6);q.fillRect(z.x0+16,y+7,316,2.6);
    SK2.torpedo(q,z.x0+92,y,130,0,0,{tilt:0});SK2.torpedo(q,z.x0+246,y,130,0,0,{tilt:0})}
   SK2.converter(q,cx,cy,M.R,0,{tilt:0,ld:!!M.ld,blow:0,lance:0,hot:0,tapping:false})}
- else if(M.kind==='sm'){q.save();q.translate(cx,cy);q.rotate(-PI/2);q.scale(.8,.8);SK.smFurnace(q,0,0,0,{heat:0,door:-1,tapping:false,fire:false});q.restore()}
+ else if(M.kind==='sm'){q.save();q.translate(cx,cy);q.rotate(-PI/2);q.scale(.8,.8);SK.smFurnace(q,0,0,0,{heat:0,door:-1,tapping:false,fire:false,cold:true});q.restore()}
  else{const A={tap:-PI/2,door:0,car:PI/2,h4:-2.4-ROT,h5:-.9-ROT};SK.eaf(q,cx,cy,80,0,ROT,{a:A,trafo:M.e>=4?2:1,arc:0,tapping:false,slag:false,ductAng:-2.4-ROT,duct:84,smoke:false,refr:M.e===3?1:0,spout:M.e===3?1:0,h5:false,roofOff:0,bath:.2})}
  /* cold and dark: grey it, then darken only where the plant was drawn */
  q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(70,74,82,.55)';q.fillRect(0,0,c.width,c.height);q.fillStyle='rgba(12,14,18,.35)';q.fillRect(0,0,c.width,c.height);q.globalCompositeOperation='source-over';
@@ -831,8 +831,8 @@ function draw(){
  DIRT_W=0;/* 5k: no dirt on the overlay pass */ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  drawEmissions();drawDrones();
  ctx.globalCompositeOperation='lighter';drawLifeGlow();
- {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1;glowC(F.x,F.y,170*F.flick,C.molten,.22*heatK);
-  if(F.arc>0&&isEAF()&&inView(F.x,F.y,120)&&!F.roof){glowC(F.x,F.y,60,C.arc,.2*F.arc*F.flick)}
+ {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1,av=arcVis(),fk=ET()==='conv'?(convBlow()?F.flick:1):isEAF()?(av>0?F.flick:1):F.flick;glowC(F.x,F.y,170*fk,C.molten,.22*heatK);
+  if(av>0&&inView(F.x,F.y,120)){glowC(F.x,F.y,60,C.arc,.2*av*F.flick)}
   if(F.state==='tapping'&&F.L&&inView(F.x,F.y,240)&&F.tapT>tapA(tapDur())){const D=tapDur(),a=tapA(D),r=a*.5,w=F.tapT<a+r?(F.tapT-a)/r:F.tapT>D-a*7/6?max(0,(D-a*2/3-F.tapT)/r):1;glowC(F.L.x,F.L.y,110,C.molten,.4*w);{const sp=ET()==='conv'?convMouth():ET()==='sm'?[F.x+100,F.y]:[F.x+86,F.y];stream(sp[0],sp[1],F.L.x,F.L.y-6,max(0,w))}}}
  for(const L of LADLES)if(L.steel>0)glowC(L.x,L.y,90,C.molten,(L.state==='lf'?.1:.26)*(L.steel/max(1,L.sm))+.05);
  if(inView(POS.pit.x,POS.pit.y,200)){const st=PIT.state;if(st==='pour'){const L=PIT.L;if(L){const w=PIT.fill<.08?PIT.fill/.08:PIT.fill>.94?(1-PIT.fill)/.06:1;stream(L.x,L.y+12,POS.pit.x,POS.pit.y-4,w)}glowC(POS.pit.x,POS.pit.y,160,C.molten,.35)}else if(st==='solid'||st==='strip'){glowC(POS.pit.x,POS.pit.y,140,C.molten,.2)}}
@@ -1275,8 +1275,13 @@ function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;
 /* (19.12, Ørjan: "strange smoke stripes and that spark on top – was it like that?") a converter only throws sparks and the big
    brown fume while the oxygen (or air) is actually blowing. Standing charged but waiting for hot metal or scrap it is quiet:
    a little heat over the mouth, no sparks. */
-function convBlow(){return ET()==='conv'&&!F.stop&&!F.ch&&(F.state==='refine'||F.state==='melt'&&F.solid>0)&&F.waitHM<1.5&&F.starve<1.5}
-function furnAct(){if(F.stop)return 0;if(ET()==='conv'&&(F.state==='melt'||F.state==='refine'))return convBlow()?1:.12;return F.state==='melt'||F.state==='refine'?1:F.state==='tapping'?.7:.35}
+function convBlow(){return ET()==='conv'&&!F.stop&&!F.ch&&F.state==='melt'&&F.solid>0&&F.waitHM<1.5&&F.starve<1.5}
+/* (19.12, fx review) the blow ends when the charge is refined: in 'refine' the vessel is turned down for a sample (the flame and the
+   lance already stop then), so the spark shower and the fume stop with them. The arc furnace's arcs only burn while the power is on:
+   melting a charge (roof closed, pot not full) or refining. The sim keeps F.arc at .25 while it waits for scrap, charges a bucket or
+   stands with a full slag pot; drawn and heard, that is power off. */
+function arcVis(){if(!isEAF())return 0;if(E_().ch==='belt')return F.arc*(F.state==='tapping'?0:1);/* conveyor-fed flat bath: unchanged (out of this review) */if(F.stop||F.roof>.02)return 0;if(F.state==='refine')return F.arc;return F.state==='melt'&&F.solid>0&&!F.ch?F.arc:0}
+function furnAct(){if(F.stop)return 0;if(ET()==='conv'&&(F.state==='melt'||F.state==='refine'))return convBlow()?1:.12;if(isEAF()&&E_().ch!=='belt'&&(F.state==='melt'||F.state==='refine'))return arcVis()>0?1:.15;return F.state==='melt'||F.state==='refine'?1:F.state==='tapping'?.7:.35}
 function drawEmissions(){const e=era(),d=dirt();
  /* haze over the works in the smoky eras */
  if(d>=.4){ctx.fillStyle=rgba('#6a5038',.11*d);ctx.fillRect(WXL,0,WW-WXL,WH)}
@@ -1300,8 +1305,8 @@ function emSparks(){if(RM)return;const d=dirt(),k=.45+.55*d,e=era();
    p0=max(0,ph-.07),hx=x+Math.cos(a)*sp*ph,hy=y+Math.sin(a)*sp*ph+ph*ph*R*grav,tx=x+Math.cos(a)*sp*p0,ty=y+Math.sin(a)*sp*p0+p0*p0*R*grav;
    ctx.globalAlpha=(1-ph)*.95;ctx.lineWidth=ph<.35?2.6:1.8;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);ctx.stroke()}ctx.globalAlpha=1};
  /* furnace: Bessemer/LD blow from the mouth, arc sparks in the arc-furnace eras */
- if(e<=7&&(F.state==='melt'||F.state==='refine')){if(ET()==='conv'){if(!convBlow())return;const[mx,my]=convMouth();shower(mx,my,(e===0?64:34)*k,e===0?180:130,C.moltenhi,-PI/2,2.4,.5,1)}
-  else if(F.arc>0)shower(F.x,F.y-30,34*k,110,C.moltenhi,-PI/2,PI*1.6,.4,2)}
+ if(e<=7&&(F.state==='melt'||F.state==='refine')){if(ET()==='conv'){if(convBlow()){const[mx,my]=convMouth();shower(mx,my,(e===0?64:34)*k,e===0?180:130,C.moltenhi,-PI/2,2.4,.5,1)}}/* (not a return: the tap, teeming, taphole and cutter sparks below still fly while the converter waits) */
+  else if(arcVis()>0)shower(F.x,F.y-30,34*k,110,C.moltenhi,-PI/2,PI*1.6,.4,2)}
  /* the tap stream into the ladle */
  if(F.state==='tapping'&&F.L&&F.tapT>tapA(tapDur()))shower(F.L.x,F.L.y-6,46*k,110,C.moltenhi,-PI/2,PI*1.3,.7,3);
  /* teeming into the ingot moulds */
