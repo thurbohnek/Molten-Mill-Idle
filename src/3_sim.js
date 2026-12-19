@@ -407,7 +407,7 @@ function updFurnace(dt){const E=E_(),cap=fcap(),typ=E.type;
   for(const s of E.req)if(lv(s)>0)rec('s:'+s,m);
   if(isEAF()){S.elek=max(0,S.elek-m/E.elek)}
   if(slagOn()){F.slagAcc+=m/E.slag*(era()===6?1+.6*DRI.sh:1);while(F.slagAcc>=1){F.slagAcc-=1;if(S.pot<potMax())S.pot++}}
-  if(typ!=='conv'&&Math.random()<dt*30)spark(F.x+rnd(-30,30),F.y-20+rnd(-20,20),2,120,C.arc,.35)}
+  if(typ!=='conv'&&typ!=='sm'&&Math.random()<dt*30)spark(F.x+rnd(-30,30),F.y-20+rnd(-20,20),2,120,C.arc,.35)/* (visual only) arc sparks – the open hearth has a gas flame, no arc */}
  G.chgFull=(G.chgFull||0)*(1-dt*.1)+(F.state!=='ready'&&!F.stop&&!F.waitHM&&(typ==='hold'?false:E.ch==='plate'?S.hm>=hmCap()*.9:typ==='conv'?S.hm>=hmCap()*.95&&S.chg>=scrapMin():E.ch==='belt'?S.chg>=chgCap()*.8&&!csLim():S.chg>=chgCap()-SCRAP_T-.01)?dt*.1:0);
  /* waiting reasons: no scrap (starve) or no råjern (waitHM) */
  const waiting=F.state==='melt'&&F.solid<=1e-6&&!F.ch&&!F.hmCh&&F.bath<cap-.01;
