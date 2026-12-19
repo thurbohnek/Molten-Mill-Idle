@@ -7,6 +7,8 @@
 - Merged `convfx` into `main` (effects review eras 0–14, zoomed-out pads, smoke and converter without rings, tap streams, double-it offer after updates). Removed the stray symlink `studio-kit/node_modules` that the branch had committed.
 - package.json 7.15.3. What's new (`WN_ID` 7.15.3): "Bug fixes." / "Better effects: furnaces, sparks and smoke now follow what the plant is doing." / "Smoother smoke and converter."
 - Tests: i18ntest, era10test, era7test, consteeltest, soundtest, carryinfo, inputtest14, savetest14 and harness6 60 pass.
+## 19.12 – bosses: tapping boss 1 shows "Boss Breen", boss 2 "Boss Tustervatn", the other two "Boss" (Ørjan)
+
 ## 19.12 – stacking 2× boost, menu in tabs, production route choices (not pushed)
 - 2× income video stacks: +10 min per video, up to 2 h. The time is clock time (Ørjan: keeps running when the game is closed; localStorage molten.bx = end time). S.rate leaves the ad boost out (adMul in earn); away money is never doubled by it (it has its own video on return), but the clock keeps running while away. The time stands still while any ad plays (adRun + kit adStart/adEnd).
 - 2× button bottom right (▶ 2× / time left), tap opens the 2× income tab. Tips: a card the first time (after 4 min of play), then a toast + pulse once per session; toast when it runs out.
