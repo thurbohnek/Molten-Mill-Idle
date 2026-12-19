@@ -3,7 +3,7 @@
 
 
 
-## 19.12 – machines keep their dirt when they move (not pushed)
+## 19.12 – v7.16.2: machines keep their dirt when they move
 - Tilting converter: the dirt used to be skipped whenever it tipped; now the upright overlay is turned/stretched to the axis and clipped to the tipped outline (5k converter wrapper).
 - Arc-furnace roof swung out for charging: the roof's dirt goes with the roof, the shell ring keeps its own (was skipped).
 - Any box turned past ~11° (tipping scrap boxes etc.) no longer switches to a new, unbaked record: orientation is no longer in the record key.
