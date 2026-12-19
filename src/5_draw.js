@@ -408,7 +408,8 @@ function drawConvCharge(){const c=F.ch;if(!c||ET()!=='conv')return;const k=c.t/c
   SK.line(g,bx-10,by-60,bx-10,by-12,'#15161a',1.4);SK.line(g,bx+10,by-60,bx+10,by-12,'#15161a',1.4);
   g.save();g.translate(bx,by);g.rotate(rot);SK.box(g,-28,-14,56,28,'#4a5058','#1b1e22',3);if(kk<.7)for(let q=0;q<8;q++)SK.chunk(g,-20+(q%4)*13,-6+floor(q/4)*11,4,hsh(q),SK.SCRAPC[q%5]);g.restore();
   if(kk>.55)SK.parts(10,2.5,5,T,(ff,a)=>SK.chunk(g,lerp(bx-24,mx,ff)+(a-.5)*10,lerp(by,my,ff)+ff*ff*8,3,a,SK.SCRAPC[floor(a*4.99)%5]))}}
-function drawHMPour(){if(!usesHM())return;const p=hmLadlePos();if(!p.pour||!p.to)return;stream(p.x+16,p.y-8,p.to[0],p.to[1],.75)}
+function drawHMPour(){if(!usesHM())return;if(G.torpPour&&inView(POS.hmL.x,POS.hmL.y,220)){const p=hmLadlePos();stream(G.torpPour[0],G.torpPour[1],p.x-3,p.y-2,.6)}
+ const p=hmLadlePos();if(!p.pour||!p.to)return;stream(p.x+16,p.y-8,p.to[0],p.to[1],.75)}
 /* ---- råjernsverk ---- */
 const RJX=POS.rjF.x,RJY=POS.rjF.y;
 function rjRun(){return rjClosed()?0:clamp(RJ.rate/max(.01,RJ.rp*.5),0,1)}
@@ -454,13 +455,13 @@ function drawRJ(){if(rjGone()||!inView(-368,570,560))return;if(FUT()&&futRJ())re
  if(cl){/* closed: desaturate and darken the whole råjernsverk (cheap blend modes, no canvas filter) */g.save();const z0=ZN.rjsup,z1=ZN.rj;g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(z0.x0,z0.y0,z0.x1-z0.x0,z1.y1-z0.y0);g.globalCompositeOperation='source-over';g.fillStyle='rgba(18,20,24,.42)';g.fillRect(z0.x0,z0.y0,z0.x1-z0.x0,z1.y1-z0.y0);g.restore();const a=.85;g.globalAlpha=a;SK.box(g,RJX-60,RJY-40,120,28,'rgba(16,19,26,.9)','rgba(255,255,255,.2)',8);txt(t_('NEDLAGT'),RJX,RJY-26,14,C.uidim,800);g.globalAlpha=1}
  /* malm buffer at the top */
  if(!cl){const t=t_('SKIP')+' '+tf(S.rj.ore)+'/'+skipCap()+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(t).width+10;LBL.push({k:'skip',x:POS.skip.x-w/2,y:POS.skip.y+44,w,h:15,pr:1,ax:POS.skip.x,f:(lx,ly)=>txt(t,lx+w/2,ly+7,10,RJ.starve>1.5?C.danger:C.ui,800,'center',3)})}}
-function drawTorps(){if(era()>=8){drawP5Cars();return}const e7=era()===7;if(rjClosed()&&!e7||!inView(e7?-200:220,700,e7?900:700))return;const cl=false;
+function drawTorps(){G.torpPour=null;if(era()>=8){drawP5Cars();return}const e7=era()===7;if(rjClosed()&&!e7||!inView(e7?-200:220,700,e7?900:700))return;const cl=false;
  for(const t of TORPS){if(cl&&t.i>0)continue;const onA=t.st==='go'||t.st==='pour'||(t.st==='fill'&&fillQ()[0]===t&&Math.abs(t.x-POS.torpX0)<3),y=onA?POS.torpA:POS.torpB;if(!inView(t.x,y,90))continue;
   const k=t.load/max(1,torpCap()),pour=t.st==='pour'&&t.pouring;SK2.torpedo(g,t.x,y,130,k,T,{tilt:pour?.9:0});
-  if(pour){const mx=t.x,my=y-16*OK+10;stream(mx,my,POS.hmL.x-6,POS.hmL.y-6,.6)}
+  if(pour){/* (19.12) from the tilted mouth (same formula as SK2.torpedo), drawn after the ladle station (drawHMPour) */const ro=.9;G.torpPour=[t.x+9,y-16*OK-17*.55*Math.cos(ro)+17*.7*Math.sin(ro)]}
   if(t.load>.5){const s=tf(t.load)+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(s).width+8;LBL.push({k:'tp'+t.i,x:t.x-w/2,y:y-48,w,h:15,pr:0,ax:t.x,f:(lx,ly)=>txt(s,lx+w/2,ly+7,10,C.moltenhi,800,'center',3)})}}
  /* tap stream into the car at the cast house */
- const tc=castTorp();if(tc&&RJ.tapping&&!RJ.overflow&&!cl){if(e7)stream(ESFG.x1+8,ESFG.cy-26,tc.x,POS.torpA-16*OK-4,.6);else stream(-112,664,tc.x,POS.torpA-16*OK-4,.6)}}
+ const tc=castTorp();if(tc&&RJ.tapping&&!RJ.overflow&&!cl){if(e7)stream(ESFG.x1+8,ESFG.cy-26,tc.x,POS.torpA-16*OK-9,.6);else stream(-112,668,tc.x,POS.torpA-16*OK-9,.6)}}
 /* ---- mothballed plants on the reserve plots: drawn once, cold, into a sprite that is darkened and greyed ---- */
 function mbSprite(u){const G2=mbGeo(u),M=MBU[u],z=G2.z,W2=z.x1-z.x0,H2=z.y1-z.y0,K=2,c=document.createElement('canvas');c.id='ov';c.width=W2*K;c.height=H2*K;const q=c.getContext('2d');
  q.scale(K,K);q.translate(-z.x0,-z.y0);const{cx,cy}=G2;
@@ -1348,7 +1349,7 @@ function emSparks(){if(RM)return;const d=dirt(),k=.45+.55*d,e=era();
  /* teeming into the ingot moulds */
  if(PIT.state==='pour')shower(POS.pit.x,POS.pit.y-4,40*k,100,C.moltenhi,-PI/2,PI*1.4,.7,4);
  /* blast-furnace taphole and runner */
- if(typeof RJ!=='undefined'&&RJ.tapping&&!rjGone())shower(POS.tapRJ.x,POS.tapRJ.y,42*k,105,C.molten,-PI/2,PI*1.4,.7,5);
+ if(typeof RJ!=='undefined'&&RJ.tapping&&!rjGone()){const tc=castTorp();/* (19.12) at the car's mouth, not under it */if(tc&&!RJ.overflow)shower(tc.x,POS.torpA-16*OK-9,42*k,105,C.molten,-PI/2,PI*1.4,.7,5);else if(RJ.overflow>0)shower(-40,644,30*k,90,C.molten,-PI/2,PI*1.4,.6,4)}
  /* strand cut-off: a torch throws a jet of sparks and slag down the strand; the shear a short burst */
  if(B_('strang'))for(const c of CAST.cut){const y=SY(c.lane),x=CUTX()+6;if(lv('torch')){if(c.t<.6)shower(x,y,30*k+10,85,C.moltenhi,PI/2,1.3,.2,6+c.lane)}else if(c.t<.18)shower(x,y,22*k+6,55,C.molten,0,PI*2,.3,6+c.lane)}
  /* ladle furnace arcs */

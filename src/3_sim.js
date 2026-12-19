@@ -462,6 +462,9 @@ function rjRate(){let rp=rjPow(),r=rp,lim='';RJ.rp=rp;for(const s of rjReq()){co
 const castTorp=()=>TORPS.find(t=>t.st==='fill'&&Math.abs(t.x-POS.torpX0)<4);
 /* the taphole and the car pour scale with the plant, so a big furnace and big cars are not held back by a fixed 4-5 t/s stream */
 const tapRate=()=>era()>=8?max(4,p5Nom()*1.6,torpCap()/6):max(4,(era()===7?esfRate():rjPow())*1.6,torpCap()/10),pourRate=()=>era()>=8?max(40,torpCap()/3):max(5,torpCap()/6);
+/* (19.12, Ørjan) the furnace is tapped in runs: it opens when a batch has gathered in the hearth and runs until it is empty,
+   instead of a one-frame flash of stream and sparks every time a little iron has come in */
+function tapGo(){const th=min(hearthCap()*.3,max(.5,tapRate()*2.5));if(S.rj.hearth>=th)RJ.tapOn=true;else if(S.rj.hearth<=.05)RJ.tapOn=false;return !!RJ.tapOn}
 function updRJ(dt){if(era()>=8){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updP5(dt);return}if(era()===7){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updESF(dt);return}if(rjClosed()){RJ.rate=0;RJ.tapping=false;RJ.heat=max(0,RJ.heat-dt*.05);return}
  /* ore train fills the ore yard */
  const oy=SRCm.ore;S.yard.ore=min(oreYardCap(),yardT(oy)+oreYardRate()*dt);RJ.trainT+=dt;
@@ -474,7 +477,7 @@ function updRJ(dt){if(era()>=8){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updP5(dt
  RJ.heat=lerp(RJ.heat,m>0?1:.55,dt*.5);RJ.cow+=dt;
  /* tapping: into the torpedo car at the cast house, or to the pig-casting machine (sale switch, or no car there) */
  const tc=castTorp(),toSteel=S.tg.rj&&usesHM();RJ.tapping=false;RJ.overflow=0;
- if(tc&&toSteel&&S.rj.hearth>.05){const a=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(a>0){tc.load+=a;S.rj.hearth-=a;RJ.tapping=true}}
+ if(tc&&toSteel&&tapGo()){const a=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(a>0){tc.load+=a;S.rj.hearth-=a;RJ.tapping=true}}
  else if(S.rj.hearth>0&&(!toSteel||S.rj.hearth>=hearthCap()*.85)){const a=min(S.rj.hearth,max(toSteel?1.2:3,rjPow()*1.3)*dt);S.rj.hearth-=a;RJ.pigAcc+=a;RJ.overflow=dt>0?a/dt:0;RJ.tapping=true;
   while(RJ.pigAcc>=PIG_T){RJ.pigAcc-=PIG_T;addPile({k:'pig',t:PIG_T,q:1});S.st.prod.pig=(S.st.prod.pig||0)+1;rec('o2:rj',PIG_T)}}
  RJ.tapT=RJ.tapping?RJ.tapT+dt:0;
@@ -1193,7 +1196,7 @@ function updESF(dt){const D=S.dri,room=max(0,hearthCap()-S.rj.hearth),per=esfDri
  ESF.slagT+=dt*(m>0?1:0);
  /* hot metal into the torpedo car at the taphole */
  const tc=castTorp();RJ.tapping=false;RJ.overflow=0;
- if(tc&&S.rj.hearth>.05){const t=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(t>0){tc.load+=t;S.rj.hearth-=t;RJ.tapping=true}}
+ if(tc&&tapGo()){const t=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(t>0){tc.load+=t;S.rj.hearth-=t;RJ.tapping=true}}
  RJ.stopT=room<=.01?RJ.stopT+dt:0;RJ.starve=0;updTorps(dt)}
 /* the LD converter is restarted (or rebuilt): it goes back into the melt shop, the conveyor-fed arc furnace is laid down on a
    reserve plot, and the torpedo line runs again – now from the electric smelting furnace */
@@ -1232,7 +1235,7 @@ function updP5(dt){const e=era();if(e===8)updMOE(dt);else if(e===9)updPLS(dt);el
  const room=max(0,hearthCap()-S.rj.hearth);
  /* the plant's outlet → the transfer car standing at the fill point */
  const tc=castTorp();RJ.tapping=false;RJ.overflow=0;
- if(tc&&S.rj.hearth>.05){const t=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(t>0){tc.load+=t;S.rj.hearth-=t;RJ.tapping=true}}
+ if(tc&&tapGo()){const t=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(t>0){tc.load+=t;S.rj.hearth-=t;RJ.tapping=true}}
  RJ.starve=0;updTorps(dt);
  /* held back: the outlet is full. The cars are the limit when none of them waits at the melt shop with steel */
  /* (slow averages: the share of the time the outlet is full; a car that empties it now and then does not make the plant free) */

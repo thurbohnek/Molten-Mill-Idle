@@ -7,6 +7,8 @@
 - Merged `convfx` into `main` (effects review eras 0–14, zoomed-out pads, smoke and converter without rings, tap streams, double-it offer after updates). Removed the stray symlink `studio-kit/node_modules` that the branch had committed.
 - package.json 7.15.3. What's new (`WN_ID` 7.15.3): "Bug fixes." / "Better effects: furnaces, sparks and smoke now follow what the plant is doing." / "Smoother smoke and converter."
 - Tests: i18ntest, era10test, era7test, consteeltest, soundtest, carryinfo, inputtest14, savetest14 and harness6 60 pass.
+## 19.12 – torpedo cars: tap stream and sparks at the car's mouth (sparks were under it), pour stream from the tilted mouth into the middle of the ladle (drawn after the station, used to stop at its rim), tapping in runs (tapGo hysteresis) instead of one-frame flashes
+
 ## 19.12 – max zoom in 1.9 → 2.6 (Ørjan: a little closer)
 
 ## 19.12 – bosses: tapping boss 1 shows "Boss Breen", boss 2 "Boss Tustervatn", the other two "Boss" (Ørjan)
