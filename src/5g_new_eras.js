@@ -299,7 +299,7 @@ function neDrawStrip(){if(!B_('strip')||!inView(150,NEG.L.y,980))return;const g=
   g.fillStyle='#dfe7ec';for(let x=x0+30;x<L.mag0;x+=60){g.fillRect(x-3,yy-14,6,28)}SK.belt(g,L.mag0+4,yy,L.mag0+4,y+46,14,T,{speed:on?30:0})}
  /* plate magazine with a loading robot */
  {neShell(L.mag0,y-52,L.mag1-L.mag0,104,10);const f=clamp(S.ne.mag/MAGCAP,0,1),n=Math.round(f*14);for(let i=0;i<n;i++){g.fillStyle=i%2?'#b6bec7':'#98a1ab';g.fillRect(L.mag0+12,y+40-i*5,L.mag1-L.mag0-24,4)}
-  neGlass(L.mag0+4,y-48,L.mag1-L.mag0-8,96,8,false);const a=RM?0:Math.sin(T*2.2)*.7;robotArm(L.mag1-6,y-34,-.9+a,1.6-a*.6,26,22,'#e6ecf0','grip',on)}
+  neGlass(L.mag0+4,y-48,L.mag1-L.mag0-8,96,8,false);const a=RM||!on?0:Math.sin(T*2.2)*.7;robotArm(L.mag1-6,y-34,-.9+a,1.6-a*.6,26,22,'#e6ecf0','grip',on)}
  /* induction tundish: a white shell, the induction coil glowing teal, the melt inside */
  {const m=L.mel,x=m.x;SK.shadow(g,x+4,y+8,m.r+6,m.r*.8,.18);g.fillStyle=NC_.white;SK.circ(g,x,y,m.r);g.fill();g.strokeStyle='#b8c4cc';g.lineWidth=2;g.stroke();
   g.strokeStyle=rgba(NC_.teal,.5+.5*run*(RM?1:.7+.3*Math.sin(T*9)));g.lineWidth=5;SK.circ(g,x,y,m.r-7);g.stroke();g.fillStyle=run>.3?neHot(.75+.2*run):'#5d6670';SK.circ(g,x,y,m.r-14);g.fill();
@@ -366,7 +366,7 @@ function neDrawMag(){if(!B_('mag'))return;const g=ctx,h=NEG.hall,e=NEG.etube;
  /* the terminal hall: a dark deck under a glass roof – the magnetic guideway, three loading bays, pods */
  const W2=h.x1-h.x0,H2=h.y1-h.y0;neShell(h.x0,h.y0,W2,H2,18);g.fillStyle='#d3e3ec';SK.rr(g,h.x0+12,h.y0+12,W2-24,H2-24,12);g.fill();
  g.fillStyle='#aab8c4';g.fillRect(h.x0+30,e-16,W2-30,32);neLight(h.x0+30,e,h.x1,e,.9,2);
- for(let i=0;i<3;i++){const bx=h.x0+110+i*150;g.fillStyle='#dfe7ec';SK.rr(g,bx-30,e+30,60,40,8);g.fill();g.fillStyle=NC_.teal;g.fillRect(bx-30,e+30,60,3);g.strokeStyle='#dfe7ec';g.lineWidth=4;g.beginPath();g.moveTo(bx,e+30);g.lineTo(bx+(RM?0:Math.sin(T*2+i)*10),e+14);g.stroke();
+ for(let i=0;i<3;i++){const bx=h.x0+110+i*150;g.fillStyle='#dfe7ec';SK.rr(g,bx-30,e+30,60,40,8);g.fill();g.fillStyle=NC_.teal;g.fillRect(bx-30,e+30,60,3);const ld0=VEH.mag.drive>0?0:VEH.mag.load,ldg=ld0>i*10&&ld0<i*10+10;g.strokeStyle='#dfe7ec';g.lineWidth=4;g.beginPath();g.moveTo(bx,e+30);g.lineTo(bx+(RM||!ldg?0:Math.sin(T*2+i)*10),e+14);g.stroke();
   g.fillStyle='#dfe7ec';SK.rr(g,bx-30,e-70,60,40,8);g.fill();g.fillStyle=NC_.teal;g.fillRect(bx-30,e-33,60,3)}
  /* pods in the bays, filling with the sales truck's bundles (and the coils from the line) */
  {const ld=VEH.mag.drive>0?0:VEH.mag.load;for(let i=0;i<3;i++){const px=h.x0+110+i*150,n=clamp(ld-i*10,0,10);g.fillStyle=NC_.white;SK.rr(g,px-62,e-14,124,28,14);g.fill();g.strokeStyle=NC_.teal;g.lineWidth=1.5;g.stroke();
@@ -381,7 +381,7 @@ function neDrawSpace(){const g=ctx,M=NEG.moon,A=NEG.ast;
  if(B_('moon')){g.save();g.setLineDash([10,12]);g.lineDashOffset=RM?0:-T*30;g.strokeStyle='rgba(159,252,240,.35)';g.lineWidth=3;
   const arc=(x1,y1,cx,cy)=>{g.beginPath();g.moveTo(NEG.pad.x,WHMAX+10);g.quadraticCurveTo(cx,cy,x1,y1);g.stroke()};arc(M.lpad.x,M.lpad.y-40,1300,2700);if(B_('ast'))arc(A.st.x+60,A.st.y-60,1900,2560);g.restore()}
  /* Moon base */
- if(B_('moon')&&inView(-250,3050,1500)){const o=NE.moon,hk=o.heat,nR=2+lv('mcell'),nS=2+floor(lv('mpow')/4),nE=1+floor(lv('mexc')/5);
+ if(B_('moon')&&inView(-250,3050,1500)){const o=NE.moon,hk=o.r>.01?o.heat:min(o.heat,.3),nR=2+lv('mcell'),nS=2+floor(lv('mpow')/4),nE=1+floor(lv('mexc')/5);
   /* roads: the pit → the reactors → the habitat → the landing pad, with light posts */
   {g.strokeStyle='rgba(225,230,236,.55)';g.lineWidth=14;g.lineCap='round';g.beginPath();g.moveTo(M.pit.x+60,M.pit.y-20);g.quadraticCurveTo(-700,3180,M.reac.x0-60,M.reac.y+40);g.lineTo(M.reac.x0+5*M.reac.dx+60,M.reac.y+40);g.quadraticCurveTo(560,3150,M.lpad.x-100,M.lpad.y+10);g.stroke();
    g.moveTo(M.hab.x,M.hab.y+14);g.beginPath();g.moveTo(M.hab.x,M.hab.y+14);g.lineTo(M.hab.x,M.reac.y+40);g.stroke();g.lineCap='butt';
@@ -391,28 +391,29 @@ function neDrawSpace(){const g=ctx,M=NEG.moon,A=NEG.ast;
   /* solar fields */for(let i=0;i<nS;i++){const x=M.sol.x0+(i%4)*150,y=M.sol.y0+floor(i/4)*110;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+6,y+8,120,64);g.fillStyle='#1d3f74';g.fillRect(x,y,120,64);g.strokeStyle='#7fb2ff';g.lineWidth=1;for(let k=1;k<6;k++){g.beginPath();g.moveTo(x+k*20,y);g.lineTo(x+k*20,y+64);g.stroke()}g.beginPath();g.moveTo(x,y+32);g.lineTo(x+120,y+32);g.stroke();g.fillStyle='#dfe7ec';g.fillRect(x+56,y+64,8,16)}
   /* power line to the reactors */g.strokeStyle='rgba(159,252,240,.5)';g.lineWidth=2;g.beginPath();g.moveTo(M.sol.x0+600,M.sol.y0+40);g.lineTo(M.reac.x0-60,M.reac.y);g.stroke();
   /* the mine pit and excavators */{const p=M.pit;g.fillStyle='rgba(30,34,40,.45)';g.beginPath();g.ellipse(p.x,p.y,150,46,0,0,TAU);g.fill();
-   for(let i=0;i<nE;i++){const u=RM?.3:(T*.05+i/nE)%1,go=u<.5,k2=go?u*2:2-u*2,x=lerp(p.x+60,M.reac.x0-40,ease(k2)),y=lerp(p.y-10,M.reac.y+50,ease(k2));g.fillStyle='#e6ecf0';SK.rr(g,x-20,y-10,40,20,6);g.fill();g.fillStyle=go?'#8d939b':'#b8bdc4';g.fillRect(x-12,y-16,24,8);g.fillStyle='#2b333b';for(const dx of[-14,14])SK.circ(g,x+dx,y+10,5),g.fill()}}
+   /* (19.12) they drive only while they dig (the pit stops when the regolith store is full): their own clock, not T */if(o.dig>.01&&!RM)o.u=(o.u||0)+min(.1,max(0,T-(o.uT==null?T:o.uT)))*.05;o.uT=T;
+   for(let i=0;i<nE;i++){const u=RM?.3:((o.u||0)+i/nE)%1,go=u<.5,k2=go?u*2:2-u*2,x=lerp(p.x+60,M.reac.x0-40,ease(k2)),y=lerp(p.y-10,M.reac.y+50,ease(k2));g.fillStyle='#e6ecf0';SK.rr(g,x-20,y-10,40,20,6);g.fill();g.fillStyle=go?'#8d939b':'#b8bdc4';g.fillRect(x-12,y-16,24,8);g.fillStyle='#2b333b';for(const dx of[-14,14])SK.circ(g,x+dx,y+10,5),g.fill()}}
   /* regolith reactors: glass domes with the molten rock glowing inside, O₂ tanks */
   for(let i=0;i<6;i++){const x=M.reac.x0+i*M.reac.dx,y=M.reac.y;if(i>=nR){g.save();g.setLineDash([5,5]);g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1.5;g.beginPath();g.arc(x,y,40,PI,0);g.stroke();g.restore();continue}
-   g.fillStyle='#d3dbe1';g.fillRect(x-48,y,96,16);g.fillStyle=hk>.3?neHot(.6+.35*hk*(RM?1:.85+.15*Math.sin(T*5+i))):'#5d6670';g.beginPath();g.ellipse(x,y,32,12,0,PI,0);g.fill();
+   g.fillStyle='#d3dbe1';g.fillRect(x-48,y,96,16);g.fillStyle=hk>.45?neHot(.6+.35*hk*(RM?1:.85+.15*Math.sin(T*5+i))):'#5d6670';g.beginPath();g.ellipse(x,y,32,12,0,PI,0);g.fill();
    g.fillStyle='rgba(214,244,250,.25)';g.beginPath();g.arc(x,y,42,PI,0);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.stroke();g.fillStyle=NC_.teal;g.fillRect(x-42,y-2,84,3);
    g.fillStyle='#e9eef2';SK.rr(g,x+28,y-40,14,40,7);g.fill()}
   /* the habitat and the landing pad with a lander */
   {const h=M.hab;for(const[dx,r]of[[-150,46],[150,40]]){g.fillStyle='rgba(214,244,250,.28)';g.beginPath();g.arc(h.x+dx,h.y,r,PI,0);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.stroke();g.fillStyle='#e9eef2';g.fillRect(h.x+dx-r-8,h.y,2*r+16,10);g.fillStyle='#ffe7a8';g.fillRect(h.x+dx-8,h.y-16,16,6)}
    g.fillStyle='rgba(214,244,250,.3)';g.beginPath();g.arc(h.x,h.y,90,PI,0);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2.5;g.stroke();for(let k=1;k<4;k++){g.beginPath();g.ellipse(h.x,h.y,90*k/4,90,0,PI,PI*1.5);g.stroke()}
-   g.fillStyle='#e9eef2';g.fillRect(h.x-100,h.y,200,14);for(let i=0;i<5;i++){g.fillStyle=RM||(floor(T*2)+i)%3?'#ffe7a8':'#c9a24a';g.fillRect(h.x-60+i*26,h.y-30,10,8)}}
+   g.fillStyle='#e9eef2';g.fillRect(h.x-100,h.y,200,14);for(let i=0;i<5;i++){g.fillStyle=hsh(i*2.3+floor(T/40))>.25?'#ffe7a8':'#c9a24a';g.fillRect(h.x-60+i*26,h.y-30,10,8)}}
   {const p=M.lpad;g.fillStyle='#b8bdc4';g.beginPath();g.ellipse(p.x,p.y,110,26,0,0,TAU);g.fill();g.strokeStyle=NC_.teal;g.lineWidth=2;g.stroke();
    const fl=NE.flights.filter(f=>f.src==='moon'),u=fl.length?clamp(fl[fl.length-1].t/1.2,0,1):0;if(u<1){neLander(p.x,p.y-30-u*80,1,u>0)}}}
  /* the asteroid refinery */
- if(B_('ast')&&inView(2600,2900,1200)){const o=NE.ast,hk=o.heat,st=A.st,a=RM?0:T*.6,nD=2+floor(lv('alas')/5);
+ if(B_('ast')&&inView(2600,2900,1200)){const o=NE.ast,hk=o.r>.01?o.heat:min(o.heat,.3),st=A.st,a=RM?0:T*.6,ra=o.r>.01?a:0,nD=2+floor(lv('alas')/5);
   /* solar wings (and the mirror array) */for(const s of[-1,1]){g.fillStyle='#1d3f74';g.fillRect(st.x-30+s*90-(s<0?160:0),st.y-46,160,92);g.strokeStyle='#7fb2ff';g.lineWidth=1;for(let k=1;k<8;k++){const x=st.x-30+s*90-(s<0?160:0)+k*20;g.beginPath();g.moveTo(x,st.y-46);g.lineTo(x,st.y+46);g.stroke()}}
   g.fillStyle='#dfe7ec';g.fillRect(st.x-140,st.y-4,280,8);
   if(B_('smir')){const m=A.mir;g.save();g.translate(m.x,m.y);g.rotate(-.35);const dg=g.createLinearGradient(-150,0,150,0);dg.addColorStop(0,'#c9d6e2');dg.addColorStop(.5,'#ffffff');dg.addColorStop(1,'#9fb0c0');g.fillStyle=dg;g.beginPath();g.ellipse(0,0,170,60,0,0,TAU);g.fill();
    g.strokeStyle='rgba(120,150,180,.6)';g.lineWidth=1;for(let k=-3;k<=3;k++){g.beginPath();g.ellipse(0,0,170*Math.abs(k)/3.2+4,60*Math.abs(k)/3.2+2,0,0,TAU);g.stroke()}g.restore();
    g.strokeStyle='rgba(255,240,190,.25)';g.lineWidth=18;g.beginPath();g.moveTo(m.x+20,m.y+30);g.lineTo(st.x,st.y-20);g.stroke()}
   /* the magnetic separator ring and the induction module */
-  g.strokeStyle=NC_.white;g.lineWidth=10;SK.circ(g,st.x,st.y,62);g.stroke();g.strokeStyle=NC_.teal;g.lineWidth=2;for(let i=0;i<8;i++){const b=a+i*TAU/8;g.beginPath();g.arc(st.x,st.y,62,b,b+.25);g.stroke()}
-  neShell(st.x-30,st.y-24,60,48,10);g.fillStyle=hk>.3?neHot(.7+.25*hk):'#5d6670';SK.rr(g,st.x-20,st.y-14,40,28,8);g.fill();
+  g.strokeStyle=NC_.white;g.lineWidth=10;SK.circ(g,st.x,st.y,62);g.stroke();g.strokeStyle=NC_.teal;g.lineWidth=2;for(let i=0;i<8;i++){const b=ra+i*TAU/8;g.beginPath();g.arc(st.x,st.y,62,b,b+.25);g.stroke()}
+  neShell(st.x-30,st.y-24,60,48,10);g.fillStyle=hk>.45?neHot(.7+.25*hk):'#5d6670';SK.rr(g,st.x-20,st.y-14,40,28,8);g.fill();
   /* cutter drones round the asteroid, their lasers on the surface */
   for(let i=0;i<nD;i++){const b=a*.4+i*TAU/nD,dx=Math.cos(b)*(A.r+90),dy=Math.sin(b)*(A.r*.8+70),x=A.x+dx,y=A.y+dy;g.fillStyle=NC_.white;SK.rr(g,x-14,y-9,28,18,6);g.fill();g.fillStyle=NC_.teal;g.fillRect(x-14,y-1,28,2);
    if(o.r>.05){const tx=A.x+dx*.68,ty=A.y+dy*.68;g.strokeStyle='rgba(255,90,70,.9)';g.lineWidth=2.5;g.beginPath();g.moveTo(x,y);g.lineTo(tx,ty);g.stroke();
@@ -430,8 +431,8 @@ function neGlow(){if(!NE_ON||!bandOn())return;const L=NEG.L;
  if(B_('lpad')&&NE.port.ev){const ev=NE.port.ev,u=clamp(ev.t/4,0,1),k=ev.k==='up'?u:1-u,p=NEG.pad;if(k<.95){glowC(p.x,p.y-k*40+40,90+120*k,'#ffd49a',.55*(1-k));if(!RM)glowC(p.x,p.y,(60+260*u)*(ev.k==='up'?1:.5),'#e6f6ff',.25*(1-u))}}
  for(const h of[[NEG.holoM,'moon'],[NEG.holoA,'ast']])if(B_(h[1]))glowC(h[0].x,h[0].y-10,70,NC_.teal,.18);
  if(!spaceOn())return;const M=NEG.moon,A=NEG.ast;
- if(B_('moon')&&NE.moon.heat>.3)for(let i=0;i<2+lv('mcell');i++)glowC(M.reac.x0+i*M.reac.dx,M.reac.y,70,C.molten,.3*NE.moon.heat);
- if(B_('ast')&&NE.ast.heat>.3){glowC(A.st.x,A.st.y,80,C.molten,.3*NE.ast.heat);if(NE.ast.r>.05)glowC(A.x,A.y,A.r+60,'#ff7a5a',.06)}
+ if(B_('moon')&&NE.moon.r>.01&&NE.moon.heat>.45)for(let i=0;i<2+lv('mcell');i++)glowC(M.reac.x0+i*M.reac.dx,M.reac.y,70,C.molten,.3*NE.moon.heat);
+ if(B_('ast')&&NE.ast.r>.01&&NE.ast.heat>.45){glowC(A.st.x,A.st.y,80,C.molten,.3*NE.ast.heat);if(NE.ast.r>.05)glowC(A.x,A.y,A.r+60,'#ff7a5a',.06)}
  glowC(M.earth.x,M.earth.y,M.earth.r*1.6,'#6fc0ff',.12)}
 /* ---------- name plates in the space area (over everything; the plots on Earth have theirs on the floor) ---------- */
 function neDrawOver(){if(!NE_ON||!spaceOn())return;const tag=(x,y,t,col,sub)=>{if(!inView(x+120,y,300))return;ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+18;SK.box(ctx,x,y,w,20,col,null,10);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111';ctx.fillText(t,x+w/2,y+10.5);

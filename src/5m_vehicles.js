@@ -328,7 +328,7 @@ function drawOreTrain(){const y=POS.oreTrainY,cl=rjClosed(),full=yardT(SRCm.ore)
   g.save();g.translate(x,y-tip*14);vBlit(spr,0,0);if(!empty&&tip<.9){g.globalAlpha*=1-tip*.6;if(i%2){g.scale(-1,1)}vBlit(heap,0,-tip*4)}g.restore();
   if(tip>.2&&i<3){const sx=x,sy=y-20;SK.parts(10,2,i*5,T,(ff,a)=>{g.fillStyle=a>.5?'#6b3d33':'#4a3a36';SK.circ(g,sx+(a-.5)*50,lerp(sy,POS.ore.y+120,ff),3);g.fill()})}}
  if(inView(-193,y,60)){const A=vWear('shunt');vBlit(vCache('shunt|'+s+'|'+A+'|'+sd0,-44,-24,90,50,q=>shunterBake(q,s,A,vSeed('shunt'))),-193,y);
-  if(s===0)vPuffs(-167,y-2,'#d6d2ca',4,3,40,4,12,.4,6);else{vPuffs(-195,y,'#8f8b86',2,2.4,20,3,7,.2,4);vLamp(-158,y-9,1.2,'#ffb020',RM||Math.sin(T*6)>0,.8)}}}
+  /* (19.12) with the ironworks closed the shunter stands cold: no exhaust, beacon off */if(!cl){if(s===0)vPuffs(-167,y-2,'#d6d2ca',4,3,40,4,12,.4,6);else vPuffs(-195,y,'#8f8b86',2,2.4,20,3,7,.2,4)}if(s>0)vLamp(-158,y-9,1.2,'#ffb020',!cl&&(RM||Math.sin(T*6)>0),.8)}}
 /* ================= the ladle car on its track under the tap ================= */
 function lcarBake(q,A,seed){vShadow(q,-42,-14,88,40,5,.8);
  for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const wx=a*31,wy=b*20;vPanel(q,wx-10,wy-6,20,12,2,'#3a3e44',{hi:.1});q.fillStyle='#0f1013';SK.rr(q,wx-8,wy-4.5,16,9,2);q.fill();q.fillStyle='#d8a91f';q.fillRect(wx-10,wy+(b<0?-6:4.4),20,1.6)}

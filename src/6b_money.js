@@ -35,6 +35,10 @@ async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0||own2x())retur
 /* (18.12, Ørjan) the offer to double what was earned away survives a quiet game update: the app often comes back from the
    background with an update ready and the kit swaps the page at once – the money was already paid, but the offer was lost.
    The pending amount is kept in the save (S.offPend) until the card has been shown, and offered again after the reload. */
+/* (19.12, Ørjan: "check that the ad comes even when you get an update") the offer to double is tried every second for two minutes
+   – after a cold start, after coming back from the background and after a quiet update – and again whenever a card closes (What's new
+   often opens first after an update, and the offer used to give up after 30 s while it was open) */
+let _offIv=0;function offerSoon(){if(_offIv)return;let n=0;_offIv=setInterval(()=>{offerOffline();if(MON.offerDone&&!(S.offPend)||++n>120){clearInterval(_offIv);_offIv=0}},1000)}
 function offerOffline(){if(!(G.offline>0)&&S.offPend&&Date.now()-S.offPend.t<15*60e3&&S.offPend.a>0){G.offline=S.offPend.a;MON.offerDone=false}
  if(MON.offerDone||!(G.offline>0))return;const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;S.offPend=null;save();
  const add=G.offline;
@@ -48,7 +52,7 @@ sk.hooks.offer=()=>own2x()?null:{product:MON.PID,title:'Double income forever',t
 sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;monMenu()}};
  sk.hooks.audioReset=()=>{try{if(AU.ac)AU.ac.close()}catch(e){}AU.ac=null;initAudio()};
  /* the offer comes when ads are ready (switches arrive a few seconds after start) */
- let n=0;const iv=setInterval(()=>{offerOffline();if(MON.offerDone||++n>30)clearInterval(iv)},1000);
+ offerSoon();
  if(sk.on)sk.on('adsReady',()=>offerOffline());}}
 /* (kit 1.3, Ørjan 5.12) full-screen ads only on good moments once the player is hooked; the game pauses behind it */
 function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.adWait||G.mode!=='play'||G.adBusy||(s.ads&&s.ads.busy))return;/* never right on top of a video */

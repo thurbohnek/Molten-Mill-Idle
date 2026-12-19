@@ -258,7 +258,7 @@ const EN={
  'Tapper stål i øsa!':'Tapping steel into the ladle!','Konverteren tippes: skrap og <span>råjern</span> chargeres':'The converter tilts: scrap and <span>hot metal</span> go in',
  'Konverteren blåser luft gjennom råjernet … <span>{0} °C</span>':'The converter blows air through the hot metal … <span>{0} °C</span>','Prøvetaking …':'Taking a sample …',
  'Venter på <span>råjern</span> fra masovnen ({0} t klart)':'Waiting for <span>hot metal</span> from the blast furnace ({0} t ready)',
- 'Raffinerer … <span>{0} °C</span>':'Refining … <span>{0} °C</span>','Ovnen smelter … <span>{0} °C</span>':'The furnace is melting … <span>{0} °C</span>',
+ 'Raffinerer … <span>{0} °C</span>':'Refining … <span>{0} °C</span>','Ovnen smelter … <span>{0} °C</span>':'The furnace is melting … <span>{0} °C</span>','Holdeovnen venter på stål fra anlegget':'The holding furnace is waiting for steel from the plant','Induksjonsovnen venter på jernplater':'The induction furnace is waiting for iron plates','Holdeovnen fylles … <span>{0} %</span>':'The holding furnace is filling … <span>{0} %</span>',
  'Mål: <span>Nytt verk</span> er klart':'Goal: <span>New Mill</span> is ready','Mål: tjen {0} → <span>Nytt verk</span>':'Goal: earn {0} → <span>New Mill</span>',
  'Mål: bygg <span>{0}</span> – gå på ruta':'Goal: build <span>{0}</span> – step on the pad','Mål: tjen {0} → <span>{1}</span>':'Goal: earn {0} → <span>{1}</span>',
  'Ovnen er klar – gå på TAPP':'The furnace is ready – step on TAP','Slaggpotta er full! {0} først':'The slag pot is full! {0} first','Ovnen står!':'The furnace has stopped!',

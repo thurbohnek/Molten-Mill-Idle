@@ -3,10 +3,90 @@
 
 
 
+## 2026-12-19 – v7.15.3 live: `convfx` merged (shared chat)
+- Merged `convfx` into `main` (effects review eras 0–14, zoomed-out pads, smoke and converter without rings, tap streams, double-it offer after updates). Removed the stray symlink `studio-kit/node_modules` that the branch had committed.
+- package.json 7.15.3. What's new (`WN_ID` 7.15.3): "Bug fixes." / "Better effects: furnaces, sparks and smoke now follow what the plant is doing." / "Smoother smoke and converter."
+- Tests: i18ntest, era10test, era7test, consteeltest, soundtest, carryinfo, inputtest14, savetest14 and harness6 60 pass.
+
+## 19.12 – POINTER: next release waits on branch `convfx`
+- Everything since v7.15.2 (effects review, zoomed-out pads, converter/smoke without rings, tap streams, double-it offer after updates) is on branch `convfx`, tested (i18ntest, era10test, inputtest14, harness6). To release: merge into main, bump package.json to 7.15.3, set WN_ID '7.15.3' in src/6_main.js with a short What's new (suggestion: 'Bug fixes and better effects.'), sh build.sh, push main + live, run Games live.
+
+## 19.12 – double-it offer survives an update (convfx)
+- The offer to double the away earnings is tried every second for 2 min (was 30 s) after start, return and quiet update, and again when any card closes. Before, with What's new open and ads slow to get ready, the offer gave up and never came (checked: live 8edf147 shows no offer in that case, this build does).
+
+## 2026-12-19 – Tap streams start where the steel comes out (branch `convfx`)
+- Ørjan: "the taphole seemed strange – the stream doesn't come out of it. Check the other furnaces too."
+- **LD (eras 2 and 7):** the stream started at the mouth. It now starts at the taphole on the cone; `SK2.convTap()` is shared by the drawn dot and the stream. Bessemer still pours over the mouth, as it really did.
+- **Arc furnace:** the stream started at a fixed F.x+86 even while the furnace tilts to tap (it is drawn with rotate(tilt·.25)). It now starts at the EBT nose (R·1.02), or at the tip of the long spout in 1975 (R·1.46), turned with the tilt.
+- Checked unchanged: the SM spout (F.x+100), the blast-furnace taphole → runner → spout, the ESF taphole box, the hot-metal ladle and teeming. Checked with frozen tapping poses in eras 0–5.
+
+## 2026-12-19 – Smoke without rings (branch `convfx`)
+- Ørjan (marked on a screenshot of the LD blow): round "smoke rings" next to the flame that rise in step. These were the plume puffs: identical round glow sprites at even phases, rising at the same speed.
+- `plume()` (5_draw) now draws from `smokeSpr`: four lumpy cloud shapes per colour with a gaussian falloff. Each puff has its own size, speed, sway, rotation and phase, and there are twice as many at lower alpha, so the column reads as one billowing plume. This applies to every plume in every era (Bessemer brown, open hearth black, LD fume, stacks).
+
+## 2026-12-19 – Converter shell without rings (branch `convfx`)
+- Ørjan (video, LD tilting to tap): "the smoke rings move in time with the flame". These were the 30 separately shaded slices of the converter body; their edges showed as rings that slid over the vessel while it tilted.
+- `SK2.converter` (2_gfx): the shell is now one outline of 60 slices, shaded once across the vessel's axis with light from the upper left, plus the trunnion ring as one band. The dark dot near the mouth is the taphole on the cone; it faces up while charging and the steel runs out of it when tapping, as on a real BOF. Unchanged.
+
+## 2026-12-19 – Eras 4–7: effects only while the process does it (branch `fxb`)
+- Ørjan asked to go through the rest of the game for effects like the converter's (sparks/fume while it waited). Eras 4–7 checked in code and screenshots.
+- **Arc furnace (5_draw `arcVis()`):** the arc light, the burner/lance flames, the arc sparks, the 4th-hole duct fume and the arc crackle/hum (2s_sound) now follow the power, not the sim's .25 "warm bath" value. Off while the roof is swung for a bucket, while the furnace stands (slag pot full) and after 1.5 s waiting for scrap. Before, flames and sparks fired into the open furnace during a bucket charge, and the arc glowed on the swung-away roof. The big furnace plume drops to .35 while the power is off.
+- **Converter sound (era 7 LD, also era 2):** no blow roar while it waits for hot metal (it used F.arc, which is 1 with scrap in it); follows `convBlow()` like the sparks.
+- **Electric smelting furnace (era 7):** the closed roof is steel panels with a dull heat tint, not a uniform orange slab; the electrode-port arcs only show while it melts (not at the idle heat .3).
+- **Endless line:** during a roll change (loop takes the strand) the quench steam, the stand drive marks and the laser gauge stop.
+- **Consteel gas cleaning:** the stack plume follows the off-gas load (`CSB.gasK`).
+- Sim/economy untouched. Before/after: /home/claude/fut_shots/fx/b/ (e4_charge, e4_starve, e5_stop, e5_starve, e7_esf, e5_endless_rollchange; *_before / *_after).
+- Tests: i18n, harness6 60, era10, inputtest14, soundtest, era7test, consteeltest pass.
 
 
 
 
+
+
+
+
+
+
+
+## 2026-12-19 – Zoomed out: the pads look like pads (branch `convfx`)
+- Ørjan: "Can't the buy pads show when you zoom out? Why are they swapped for other yellow icons?"
+- `drawPadDots` (5_draw, below PLAY_ZMIN): every pad you can pay for now is drawn like the real pad (dark tile, dashed yellow frame, up-arrow or build icon, price) at a fixed size on screen (about 30 px), instead of a "$" coin. Pads that would cover each other merge into one tile with "+n" and the lowest price. The name plates still come only when zoomed in.
+## 2026-12-19 – Effects review, eras 0–3: effects only while the process really runs (branch `fxa`)
+- Ørjan: "go through the rest of the game and look for other things like this". Graphics and sound only; no economy or sim change.
+- `emSparks` (5_draw): the converter check did `return` from the whole function, so while the LD/Bessemer stood waiting the tap stream, teeming, blast-furnace taphole, cutter and ladle-furnace sparks vanished too. Now only the converter shower is skipped.
+- `convBlow` no longer counts 'refine' (turned down for a sample: flame and lance already stopped, but sparks and the brown fume went on).
+- New `arcVis()` (5_draw): the arc furnace's arcs (sprite glow, electrode sparks, oxygen-lance flames, duct smoke, blue arc glow, spark shower, flicker, plume, crackle/hum in 2s_sound) only while melting with the roof on and the pot not full, or refining. The sim's standby F.arc = .25 (waiting for scrap, bucket charging with the roof swung off, slag pot full) showed and sounded as power on. Conveyor-fed furnaces (Consteel, era 5+) unchanged.
+- Converter sound: no blow roar/hiss while it stands waiting; steam-age clanks only near a working furnace.
+- Open hearth: no more blue-white arc sparks in the bath (3_sim `spark` call, visual only: now skipped for `sm`).
+- `SK.fan` / `SK.belt` (2_gfx): speed 0 fell back to the default (`sp||6`, `speed||16`), so "stopped" fans spun and belts ran. Fixed (cold-blast fan, by-pass fans, 5g belts). Lime/coke belts now stand while nothing is used; the coke belt stands with the blast furnace stopped or closed.
+- Mothballed open hearth (`smFurnace` `cold`): no glowing checkers, door glow, bath colour or stack smoke.
+- Ore-train shunter: no exhaust and beacon off with the ironworks closed.
+- Caster cooling-bed walking beams and the reheating furnace's walking beams only move with billets on them.
+- Shots: `/home/claude/fut_shots/fx/a/` (before/after). Tests: i18n, harness6 60, era10, inputtest14, soundtest pass.
+## 2026-12-19 – Effects follow what the plant does (eras 8–14 and the whole works) (branch `fxc`)
+- Ørjan, after the converter fix: "go through the rest of the game and look for other things like this". Graphics, sound and texts only; the sim is unchanged (seeded harness run identical to before).
+- Root cause in several plants: the heat value settles at .3 when a plant stands, and the drawing tested `>.3`, so it stayed "hot" for ever.
+- MOE (2040): O₂ bubbles, the spinning rectifier rings, the blinking lamps and the anode changes only while the cells electrolyse. Standing warm, the cells keep their glow and the gantry parks.
+- Plasma reactor (2045): the violet plasma, the torch tips and the dome light only while it reduces. Standing warm it shows a dull ember.
+- Electrowinning (2050+): the stirrer, gas bubbles and rectifier lamps only while plates grow. The harvest gantry lifts plates only while it harvests.
+- Moon base / asteroid refinery: the reactors and the induction module are hot (and glow) only while they melt. The excavators drive only while they dig and otherwise stand still where they are. The separator ring turns only while it separates. The habitat windows no longer blink twice a second.
+- Strip line: the plate robot rests while the line stands. Maglev terminal: the loading arm swings only at the bay whose pod is being filled.
+- Laid-down plants: a steady standby light, no pulsing ring or strip.
+- All eras: the caster's walking-beam cooling bed steps only with billets on it or strands running (old and future look). The reheating furnace's walking beam moves only with stock in it. The Stelmor fans turn only while rod is being laid.
+- Sound: the Stelmor fan hiss only while rod runs. The strip caster's rumble and the laminar-cooling hiss only while the line casts. The asteroid lasers' whine only while they cut. No induction/holding-furnace hum while the furnace stands (full slag pot).
+- Goal line: the holding furnace (2040/45) said "The furnace is melting … 1530 °C" while the status line said 0 % and 0 t/min. It now says "The holding furnace is waiting for steel from the plant" or "… is filling … n %". The induction furnace without plates says "The induction furnace is waiting for iron plates". There are 3 new i18n keys.
+- Toasts: the same message is not queued again while it waits or is on screen.
+- Checked, no change needed:
+  - The goal arrow never pointed at an unreachable spot (3857 samples, eras 0–14, three upgrade levels).
+  - The "darker eras 9 and 12" is the one-time 2040 reveal sweep (S.futRev). It dims the screen ahead of its scan line and plays the first time a save shows the future look, so test saves that jump straight to era 9/12 catch it. It is not a night mode; same-spot screenshots of eras 8–14 have the same brightness.
+- Before/after: /home/claude/fut_shots/fx/c (cmp_*.png idle plants; motion_*.png = two frames 0.45 s apart, red = what moved).
+- Tests: i18ntest, harness6 60, era14test, inputtest14, soundtest and mapviews pass.
+
+## 2026-12-19 – Converter quiet while waiting; softer heat haze (branch `convfx`)
+- Ørjan (screen recording, LD waiting for hot metal): "strange smoke stripes, and that spark on top – was it like that?" No: the effects ran in `F.state==='melt'` even with an empty converter (status "waiting").
+- `convBlow()` (5_draw) is true only while the converter really blows: a charge in it, not charging, not starved. Sparks (`emSparks`) and the big fume (`furnAct` → .12 when waiting) follow it. A real converter waiting for hot metal stands quiet.
+- `shimmer` (5c): seven faint, short wisps that fade as they rise, instead of four solid wavy stripes, and only weak (.35) when the furnace is waiting.
+- Tests: harness6 60, i18n, era10 and inputtest14 pass.
 
 ## 2026-12-18 – v7.15.2: floor dust shows at once when swiping (branch `dustfast`)
 - Ørjan (screen recording): when swiping, the floor dust loaded in too slowly; whole chunks stayed clean, then popped in.
