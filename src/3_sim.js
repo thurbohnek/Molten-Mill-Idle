@@ -1347,4 +1347,4 @@ initRun();
 try{document.fonts&&document.fonts.ready.then(bakeFloor)}catch(e){}
 
 /* offline earnings */
-(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){G.offline=floor(S.rate*min(dt,offCap())*offShare());S.money+=G.offline;earnAway(G.offline);S.offPend={a:G.offline,t:Date.now()}}})();
+(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){{const c=min(dt,offCap());G.offline=floor(S.rate*(c+bxOver(S.t,c))*offShare())}/* the 2× video boost doubles the part of the time away it covered */S.money+=G.offline;earnAway(G.offline);S.offPend={a:G.offline,t:Date.now()}}})();
