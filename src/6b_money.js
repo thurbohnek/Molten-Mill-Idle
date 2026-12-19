@@ -8,13 +8,11 @@
    No forced ads anywhere. */
 const MON={PID:'molten_income2x',BOOST:10*60e3,BMAX:120*60e3,offerDone:false};
 /* (19.12, Ørjan) the 2× boost stacks: every video adds 10 minutes, up to 2 hours ahead. The time is clock time – it keeps
-   running when the game is closed, and the money earned while away is doubled for the part of the time away the boost covered
-   (bxOver). Kept in localStorage 'molten.bx' (the time it ends). Function declarations without outside consts: the offline pay at
-   start-up (3_sim.js) calls them before this file has run. */
+   running when the game is closed – but it only doubles what is earned while playing: the money earned while away is never
+   doubled by it (S.rate leaves it out, adMul in earn()), because coming back already offers a video to double that.
+   Kept in localStorage 'molten.bx' (the time it ends). */
 function bxEnd(){try{return +localStorage.getItem('molten.bx')||0}catch(e){return 0}}
 function bxOwn(){try{return localStorage.getItem('molten.own2x')==='1'}catch(e){return false}}
-/* seconds of [t0, t0+sec] that the ad boost covered (0 when 2× is bought: that is already in S.rate) */
-function bxOver(t0,sec){if(bxOwn())return 0;return Math.max(0,Math.min(sec,(bxEnd()-t0)/1000))}
 /* every ad (this video, the double-it video, the kit's between-rounds ads: adStart/adEnd) pauses the 2× time */
 function bxResume(rem){if(!(rem>0))return;const e=Date.now()+rem;if(bxEnd()<e)try{localStorage.setItem('molten.bx',String(e))}catch(_){}_imT=0}
 var _bxPause=null,_bxUi=0,_bxSess=0,_bxTipT=0,_bxWas=0;
@@ -34,7 +32,7 @@ function monMenu(){
  /* the boost card on the 2× income tab (the boost and the purchase are the same 2×, they don't stack) */
  const bx=$('mBoost');bx.hidden=own2x()||!(ad||left>0);
  if(!bx.hidden)bx.innerHTML='<h3>2× income while you play</h3>'+(left>0?'<div class="bt">'+mmss(left)+' left</div>':'')+
-  '<p>Watch a short video: <b>+10 minutes of 2× income</b>. Watch more to add more time – up to 2 hours.</p><p>The time keeps running when the game is closed – <b>the money earned while you are away is doubled too</b>, as long as the time lasts.</p>'+
+  '<p>Watch a short video: <b>+10 minutes of 2× income</b>. Watch more to add more time – up to 2 hours.</p><p><b>The clock keeps running when the game is closed.</b> It doubles what you earn while playing – not the money earned while you are away (you get a separate video to double that when you come back).</p>'+
   (ad?(left+MON.BOOST<=MON.BMAX+1000?'<button class="mbtn go" id="mAd" type="button">▶ Watch video (+10 min)</button>':'<p><b>Full – 2 hours saved up.</b></p>'):'<p>No video available right now.</p>');
  const ab=$('mAd');if(ab)ab.onclick=()=>{openMenu(false);watchBoost()};
  $('mTabInc').hidden=!(ad||iap||own2x()||left>0);
@@ -49,7 +47,7 @@ function monMenu(){
 async function adRun(s){G.adBusy=(G.adBusy||0)+1;const rem=boostLeft();try{return await s.ads.rewarded()}finally{bxResume(rem);_imT=0;G.hidAt=0;setTimeout(()=>{G.adBusy=Math.max(0,(G.adBusy||1)-1);G.hidAt=0},1500)}}
 function rewardCard(title,html){showModal(title,html,'OK',()=>{},true);$('modal').classList.remove('start')}
 async function watchBoost(){const s=kitAds();if(!s||own2x()||boostLeft()+MON.BOOST>MON.BMAX+1000)return;
- if(await adRun(s)){const L=min(MON.BMAX,boostLeft()+MON.BOOST);try{localStorage.setItem('molten.bx',String(Date.now()+L))}catch(e){}_imT=0;sfx('coin');kitEv('ad',{what:'boost'});bxHud(true);rewardCard('2× income: '+mmss(L),'You have <b>'+mmss(L)+'</b> of 2× income.<br>The time left is shown at the bottom right. It keeps running when you close the game – the money earned while away is doubled too. Watch more videos to add more time (up to 2 hours).')}
+ if(await adRun(s)){const L=min(MON.BMAX,boostLeft()+MON.BOOST);try{localStorage.setItem('molten.bx',String(Date.now()+L))}catch(e){}_imT=0;sfx('coin');kitEv('ad',{what:'boost'});bxHud(true);rewardCard('2× income: '+mmss(L),'You have <b>'+mmss(L)+'</b> of 2× income.<br>The time left is shown at the bottom right. The clock keeps running when the game is closed. It doubles what you earn while playing, not the money earned while you are away – that has its own video when you come back. Watch more videos to add more time (up to 2 hours).')}
  monMenu()}
 /* (18.12, Ørjan) the offer to double what was earned away survives a quiet game update: the app often comes back from the
    background with an update ready and the kit swaps the page at once – the money was already paid, but the offer was lost.
@@ -91,6 +89,6 @@ function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;if(kitAds()
  _bxUi+=dt;if(_bxUi>.25){_bxUi=0;bxHud()}
  /* tips that the boost exists: once a session after a few minutes of play, a card the very first time, a pulse and a toast after */
  _bxSess+=dt;if(!_bxTipT&&_bxSess>240&&!own2x()&&boostLeft()<=0&&kitAds()&&!G.modal&&!G.adBusy&&!menu.classList.contains('on')&&!(typeof ecT!=='undefined'&&ecT>0)){_bxTipT=1;
-  if(!S.bxTip){S.bxTip=1;save();showModal('Tip: 2× income','Watch a short video to get <b>2× income for 10 minutes</b>. Watch more to add more time – up to 2 hours. It keeps running when you close the game.<br><br>Tap <b>▶ 2×</b> at the bottom right any time.','▶ Watch video',()=>{closeModal();watchBoost()});$('mdNo').textContent='Later'}
+  if(!S.bxTip){S.bxTip=1;save();showModal('Tip: 2× income','Watch a short video to get <b>2× income for 10 minutes</b>. Watch more to add more time – up to 2 hours.<br>It doubles what you earn while playing. The clock keeps running when you close the game.<br><br>Tap <b>▶ 2×</b> at the bottom right any time.','▶ Watch video',()=>{closeModal();watchBoost()});$('mdNo').textContent='Later'}
   else{toast('Tip: tap ▶ 2× for double income while you play')}
   $('bxBtn').classList.add('pulse')}}
