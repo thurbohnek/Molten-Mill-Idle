@@ -57,10 +57,10 @@ async function watchBoost(){const s=kitAds();if(!s||own2x()||boostLeft()+MON.BOO
    often opens first after an update, and the offer used to give up after 30 s while it was open) */
 let _offIv=0;function offerSoon(){if(_offIv)return;let n=0;_offIv=setInterval(()=>{offerOffline();if(MON.offerDone&&!(S.offPend)||++n>120){clearInterval(_offIv);_offIv=0}},1000)}
 /* (19.12, Ørjan) the money earned while away comes after 60 s as before, but the offer to double it only after at least
-   10 minutes away – not every time the app is closed and opened again */
-const OFF_MIN=600;
+   10 minutes away – not every time the app is closed and opened again – and at most once every 30 minutes (S.offLast) */
+const OFF_MIN=600,OFF_GAP=30*60e3;
 function offerOffline(){if(!(G.offline>0)&&S.offPend&&Date.now()-S.offPend.t<15*60e3&&S.offPend.a>0){G.offline=S.offPend.a;G.offAway=S.offPend.w;MON.offerDone=false}
- if(MON.offerDone||!(G.offline>0))return;if(!((G.offAway==null?OFF_MIN:G.offAway)>=OFF_MIN)){MON.offerDone=true;S.offPend=null;return}const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;S.offPend=null;save();
+ if(MON.offerDone||!(G.offline>0))return;if(!((G.offAway==null?OFF_MIN:G.offAway)>=OFF_MIN)||Date.now()-(S.offLast||0)<OFF_GAP){MON.offerDone=true;S.offPend=null;return}const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;S.offPend=null;S.offLast=Date.now();save();
  const add=G.offline;
  showModal(t_('Velkommen tilbake'),t_('Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?',kr(add)),t_('▶ Doble'),async()=>{closeModal();
    if(await adRun(s)){S.money+=add;earnAway(add);sfx('coin');save();kitEv('ad',{what:'offline'});G.offline=0;rewardCard(t_('Doblet!'),t_('Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.',kr(add),kr(add*2)))}});}

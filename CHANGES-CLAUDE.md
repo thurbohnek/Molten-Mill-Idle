@@ -5,7 +5,7 @@
 
 ## 19.12 – goal arrow + double-it offer (branch goalarrow, not pushed)
 - Goal arrow see-through (60 %); on a pad the pad's name plate moves up (goalLift) so the arrow sits between plate and pad with its tip on the pad.
-- Offer to double the away money only after at least 10 min away (OFF_MIN); the away money itself still comes after 60 s.
+- Offer to double the away money only after at least 10 min away (OFF_MIN) and at most once every 30 min (OFF_GAP, S.offLast); the away money itself still comes after 60 s.
 
 ## 19.12 – v7.16.2: machines keep their dirt when they move
 - Tilting converter: the dirt used to be skipped whenever it tipped; now the upright overlay is turned/stretched to the axis and clipped to the tipped outline (5k converter wrapper).
