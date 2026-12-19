@@ -3,6 +3,9 @@
 
 
 
+## 19.12 – double-it offer survives an update (convfx)
+- The offer to double the away earnings is tried every second for 2 min (was 30 s) after start, return and quiet update, and again when any card closes. Before, with What's new open and ads slow to get ready, the offer gave up and never came (checked: live 8edf147 shows no offer in that case, this build does).
+
 ## 2026-12-19 – Tap streams start where the steel comes out (branch `convfx`)
 - Ørjan: "the taphole seemed strange – the stream doesn't come out of it. Check the other furnaces too."
 - **LD (eras 2 and 7):** the stream started at the mouth. It now starts at the taphole on the cone; `SK2.convTap()` is shared by the drawn dot and the stream. Bessemer still pours over the mouth, as it really did.

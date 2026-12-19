@@ -310,7 +310,7 @@ function showStart(){const y=ERA[0].yr;showModal(t_('Slik spiller du'),'<b>'+t_(
 $('mHow').addEventListener('click',()=>{openMenu(false);showStart()});
 /* a press outside the box dismisses the card / cancels the question */
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeModal()});
-function closeModal(){G.modal=null;$('modal').classList.remove('on');try{cv.focus({preventScroll:true})}catch(e){}}
+function closeModal(){G.modal=null;$('modal').classList.remove('on');try{cv.focus({preventScroll:true})}catch(e){}/* a waiting offer to double comes right after the card */try{if(typeof offerOffline==='function')setTimeout(offerOffline,400)}catch(e){}}
 $('mdYes').addEventListener('click',()=>{const f=G.modal;closeModal();if(f)f()});
 $('mdNo').addEventListener('click',closeModal);
 function openPresModal(){const g=presGain();if(g<1){showModal(t_('Nytt verk'),t_('Du trenger mer inntekt i dette verket. Tjen <b>{0}</b> totalt for første ekspertisepoeng.',kr(presNeed())),'OK',null);return}
