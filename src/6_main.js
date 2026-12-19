@@ -95,7 +95,7 @@ function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play'||G.adBusy)
 function resize(){const r=stage.getBoundingClientRect(),w=max(200,r.width),h=max(300,r.height),d=min(2,window.devicePixelRatio||1);if(resize.ok&&w===cssW&&h===cssH&&d===dpr)return;resize.ok=1;cssW=w;cssH=h;dpr=d;
  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);BZ=clamp(min(cssW/400,cssH/1000),.6,1.3);zoom=BZ*UZ;if(typeof setUZ==='function'&&G.mode==='play')try{setUZ(UZ)}catch(e){}}
 /* player zoom: pinch, mouse wheel, +/- keys or the menu buttons; remembered per device */
-let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,1.9)}catch(e){}
+let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,2.6)}catch(e){}
 /* zoom out as far as it takes to see the whole works between the top and bottom bars (never less than .45 of the base zoom) */
 /* how far out the player may zoom: not below PLAY_ZMIN on screen, where the pads, prices, labels and status chips are still
    drawn (see draw: below it they are left out as pixel noise). A tester zoomed out to ~0.27 saw no pads or prices at all and
@@ -103,7 +103,7 @@ let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,1.9)}catch(
    zoom out further, as far as the whole works fits. */
 const PLAY_ZMIN=.5;
 function uzMin(){const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return max(min(.45,fit/BZ),.05/BZ)}/* the whole works may be seen at once; below PLAY_ZMIN the pads show as coin markers (drawPadDots) */
-function setUZ(v){UZ=clamp(v,uzMin(),1.9);zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=1.89}
+function setUZ(v){UZ=clamp(v,uzMin(),2.6);/* (19.12, Ørjan) a little closer: 1.9 → 2.6 */zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=2.59}
 /* (18.12, Ørjan) pinch and wheel zoom around the fingers / the mouse: the spot of the works under them stays under them (and two
    fingers moving together pan). The camera then stays where the player put it, as after a swipe; the worker's edge bubble brings it back. */
 {let pin=null;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),M=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
