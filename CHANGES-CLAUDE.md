@@ -3,7 +3,7 @@
 
 
 
-## 19.12 – goal arrow + double-it offer (branch goalarrow, not pushed)
+## 19.12 – v7.16.3: goal arrow, double-it offer after 10 min, sound mixes with other apps
 - Goal arrow see-through (60 %); on a pad the pad's name plate moves up (goalLift) so the arrow sits between plate and pad with its tip on the pad.
 - Sound mixes with other apps' music (a player's Spotify stopped when the game opened): navigator.audioSession.type='ambient' before the AudioContext (WebKit/iOS 16.4+). Not checked on a phone. Android: if WebView takes audio focus, that needs a native fix (shared chat / kit).
 - Offer to double the away money only after at least 10 min away (OFF_MIN); the away money itself still comes after 60 s.
