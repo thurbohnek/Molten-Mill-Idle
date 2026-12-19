@@ -7,6 +7,11 @@
 - Merged `convfx` into `main` (effects review eras 0–14, zoomed-out pads, smoke and converter without rings, tap streams, double-it offer after updates). Removed the stray symlink `studio-kit/node_modules` that the branch had committed.
 - package.json 7.15.3. What's new (`WN_ID` 7.15.3): "Bug fixes." / "Better effects: furnaces, sparks and smoke now follow what the plant is doing." / "Smoother smoke and converter."
 - Tests: i18ntest, era10test, era7test, consteeltest, soundtest, carryinfo, inputtest14, savetest14 and harness6 60 pass.
+## 19.12 – stacking 2× boost, menu in tabs, production route choices (not pushed)
+- 2× income video stacks: +10 min per video, up to 2 h. The time is PLAY time (counts down only while the game is open and played; localStorage molten.bxl, old molten.bx converted). S.rate leaves the ad boost out (adMul in earn), so away money is not doubled.
+- 2× button bottom right (▶ 2× / time left), tap opens the 2× income tab. Tips: a card the first time (after 4 min of play), then a toast + pulse once per session; toast when it runs out.
+- Menu in tabs: Production · 2× income · Stats · Settings (src/4r_route.js, 0_head.html).
+- Production tab: one card per route choice (hot metal, casting, mill program, DRI share, pellets, onward/sale transports) with what the chosen option does. A newly possible choice gets a card ("Show me"), red dot on the menu, NEW on its card and a pulsing ring + NEW on its switch in the works. Not before 5 heats, not within 15 s of a new era, and after the double-it offer.
 
 ## 19.12 – POINTER: next release waits on branch `convfx`
 - Everything since v7.15.2 (effects review, zoomed-out pads, converter/smoke without rings, tap streams, double-it offer after updates) is on branch `convfx`, tested (i18ntest, era10test, inputtest14, harness6). To release: merge into main, bump package.json to 7.15.3, set WN_ID '7.15.3' in src/6_main.js with a short What's new (suggestion: 'Bug fixes and better effects.'), sh build.sh, push main + live, run Games live.

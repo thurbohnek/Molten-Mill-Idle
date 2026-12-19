@@ -591,7 +591,9 @@ function drawDesks(){const au=AUTO();
  if(lv('operator')&&stOn('ovn')){const k=F.state==='tapping'?1:F.state==='ready'&&tapLadle()?clamp((F.opT||0)/tapReact(),0,1):0;desk(TAPDESK.x,TAPDESK.y,t_('TAPPER'),F.state==='ready'||F.state==='tapping',k)}}
 function drawSwitches(){for(const s of SW){if(!s.on()||!inView(s.x,s.y,60))continue;LOBS.push({x:s.x-38,y:s.y-24,w:76,h:44});const t=s.id==='drimix'?Math.round(S.drimix*100)+' %':t_(s.id==='pgrade'?(S.pgrade==='bf'?'sw§Masovn':'sw§DR-grad'):s.id==='cast'?CASTN[S.cast]:s.id==='rjsw'?(S.tg.rj?'Stålverk':'Salg'):MIXN[S.mix]);
  ctx.fillStyle='rgba(0,0,0,.35)';rr(s.x-36,s.y-20,74,44,10);ctx.fill();ctx.fillStyle='#173826';rr(s.x-38,s.y-24,76,44,10);ctx.fill();ctx.strokeStyle=C.good;ctx.lineWidth=2.5;rr(s.x-38,s.y-24,76,44,10);ctx.stroke();
- txt(t_(s.lab).toUpperCase(),s.x,s.y-12,8,C.uidim,800);txt(t,s.x,s.y+5,12,C.good,800)}}
+ txt(t_(s.lab).toUpperCase(),s.x,s.y-12,8,C.uidim,800);txt(t,s.x,s.y+5,12,C.good,800);
+ /* (19.12) a new choice: a pulsing yellow ring and NEW until the player has looked at it */
+ if(S.rtNew&&S.rtNew[s.id]){const k=(T*1.6)%1;ctx.strokeStyle='rgba(245,197,24,'+(1-k)+')';ctx.lineWidth=3;rr(s.x-38-k*14,s.y-24-k*14,76+k*28,44+k*28,10+k*8);ctx.stroke();ctx.fillStyle=C.hazard;rr(s.x+18,s.y-34,30,15,6);ctx.fill();txt('NEW',s.x+33,s.y-26.5,9,'#111',800)}}}
 /* status chips beside every zone name plate: what the station waits for, or FLASKEHALS */
 /* status chip beside a zone plate: never runs past the zone edge or under the furnace gauge — shrink to 9px, drop " (…)", then cut with "…" */
 function chipLayout(z,txt0){const p=zonePlate(z),pw=plateW(p),x=p.x+pw+6,y=p.y;

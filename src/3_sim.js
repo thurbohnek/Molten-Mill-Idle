@@ -173,7 +173,7 @@ const freeFor=(z,k)=>z.sell?1e9:z.free?max(0,z.free(k)):1e9;
 const VEH={bil1:{load:0,off:0,drive:0,cap:12},bil2:{load:0,off:0,drive:0,cap:12},tog:{load:0,off:0,drive:0,cap:24},kai:{load:0,off:0,drive:0,cap:40}};
 const itemVal=it=>it.k==='slag'?PR.slag.p*(it.t||2)*(1+.15*lv('slagcap'))*slagK():val(it);
 function sellVal(it,z){return itemVal(it)*SELLM[z.sell]()*gm()}
-function earn(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF();G.earnWin+=pr}
+function earn(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF();G.earnWin+=pr/adMul()}/* S.rate (offline money) without the ad boost */
 /* money earned while away counts for New Mill, but never feeds the income rate (S.rate): the next offline payout is worked out from
    S.rate, so a lump in the rate would make every absence pay ~65x more than the last */
 function earnAway(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF()}

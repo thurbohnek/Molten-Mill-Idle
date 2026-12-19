@@ -57,7 +57,7 @@ function update(dt){
  updDRI(dt);neUpd(dt);/* Phase 6 (5g): takes plates from the tank house's stacker before the plate wagons */updRJ(dt);updFurnace(dt);updParked(dt);updCar(dt);for(const L of LADLES)updLadle(L,dt);
  for(const c of CRANES)updCrane(c,dt,c===cr?ix:0,c===cr?iy:0);
  updPit(dt);updCaster(dt);updEndless(dt);updFlow(dt);updP3(dt);updRates(dt);ctTick(dt);
- updVeh(VEH.bil1,dt,520);updVeh(VEH.bil2,dt,900);updVeh(VEH.tog,dt,1200);updVeh(VEH.kai,dt,1100);updFeed(dt);if(G.mode==='play')lifeTick(dt);
+ updVeh(VEH.bil1,dt,520);updVeh(VEH.bil2,dt,900);updVeh(VEH.tog,dt,1200);updVeh(VEH.kai,dt,1100);updFeed(dt);if(G.mode==='play'){lifeTick(dt);routeTick(dt);boostTick(dt)}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985}
  for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.t+=dt/f.d;if(f.t>=1)flyers.splice(i,1)}
  for(let i=texts.length-1;i>=0;i--){const t=texts[i];t.a+=dt;t.y-=dt*30;if(t.a>1.2)texts.splice(i,1)}
@@ -275,10 +275,7 @@ function prodOn(k){return{pig:pileOn('pig'),ingot:1,billet:B_('strang'),rebar:B_
 function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'false':'true');$('mSound').textContent=t_(S.mute?'Av':'På');$('mAmb').setAttribute('aria-pressed',S.ambOff?'false':'true');$('mAmb').textContent=t_(S.ambOff?'Av':'På');$('mVib').setAttribute('aria-pressed',S.vib?'true':'false');$('mVib').textContent=t_(S.vib?'På':'Av');
  {const sk=KIT();$('mStatsRow').hidden=$('mFbRow').hidden=!sk;$('mYouRow').hidden=!(sk&&sk.ui&&sk.ui.compare);$('mCloudRow').hidden=!(sk&&sk.ui&&sk.ui.cloud&&sk.cloud&&sk.cloud.on);if(sk){const on=sk.stats.enabled();$('mStats').setAttribute('aria-pressed',on?'true':'false');$('mStats').textContent=t_(on?'På':'Av')}}
  try{monMenu()}catch(e){}
- $('mCastW').hidden=!B_('strang');for(const b of $('mCast').children)b.setAttribute('aria-checked',b.dataset.c===S.cast?'true':'false');
- $('mMixW').hidden=!B_('stel');for(const b of $('mMix').children)b.setAttribute('aria-checked',b.dataset.m===S.mix?'true':'false');
- const tg=Object.keys(TOGN).filter(k=>TOGON[k]());$('mTogW').hidden=!tg.length;
- $('mTog').innerHTML=tg.map(k=>'<div class="mrow"><span>'+t_(TOGN[k])+'</span><button class="mbtn tg" type="button" data-t="'+k+'" aria-pressed="'+(S.tg[k]?'true':'false')+'">'+t_(S.tg[k]?'Videre':'Salg')+'</button></div>').join('');
+ try{if(mTab==='prod')routeMenu();menuDots()}catch(e){}
  const bm=BASEP()*gm();const kt=v=>NO_()?L1(v)+' kr/t':'$'+L1(v)+'/t';
  $('prices').innerHTML=PRK.map(k=>{const on=prodOn(k);return'<span'+(on?'':' class="lk"')+'>'+t_(PR[k].n)+(k==='ingot'&&B_('strang')?' ('+t_('spesialstål')+')':'')+'</span><b'+(on?'':' class="lk"')+'>'+(on?kt(val(refItem(k))*bm):t_('låst'))+'</b>'}).join('')+(slagOn()?'<span>'+t_(PR.slag.n)+'</span><b>'+kt(PR.slag.p*(1+.15*lv('slagcap'))*bm)+'</b>':'');
  const st=S.st,m=floor(st.play/60),pd=st.prod||{},K=(k,v)=>t_(k)+': <b>'+v+'</b>',pc=v=>t_('{0} %',v);
@@ -286,9 +283,6 @@ function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'f
 function openMenu(on){if(on)hideInfo();menu.classList.toggle('on',on);mBtn.setAttribute('aria-expanded',on?'true':'false');$('resetRow').hidden=false;$('resetConf').hidden=true;if(on){openMap(false);syncMenu();/* always open at the top (language, how to play), not where it was left */try{menu.scrollTop=0}catch(e){}}}
 mBtn.addEventListener('click',e=>{initAudio();openMenu(!menu.classList.contains('on'));e.stopPropagation()});
 $('mSound').addEventListener('click',()=>{toggleMute()});$('mAmb').addEventListener('click',()=>{S.ambOff=!S.ambOff;syncMenu();save()});$('mZo').addEventListener('click',()=>setUZ(UZ/1.15));$('mZi').addEventListener('click',()=>setUZ(UZ*1.15));
-for(const b of $('mCast').children)b.addEventListener('click',()=>{S.cast=b.dataset.c;syncMenu();save()});
-for(const b of $('mMix').children)b.addEventListener('click',()=>{S.mix=b.dataset.m;syncMenu();save()});
-$('mTog').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-t]');if(!b)return;flipSw(b.dataset.t,false);syncMenu()});
 const DESTS=['best','dock','tog','kai'];
 function syncDest(){const cur=S.dest||'best';const nm={dock:'Lastebil',tog:'Tog',kai:'Kai'},op={best:1,dock:1,tog:B_('tog'),kai:B_('kai')};
  for(const k of DESTS){const b=$('d_'+k);b.disabled=!op[k];b.setAttribute('aria-checked',k===cur?'true':'false');b.textContent=k==='best'?t_('Beste pris'):t_(nm[k])+(op[k]?k==='dock'?'':' '+xRel(k):' ('+t_('låst')+')')}
@@ -310,7 +304,7 @@ function showStart(){const y=ERA[0].yr;showModal(t_('Slik spiller du'),'<b>'+t_(
 $('mHow').addEventListener('click',()=>{openMenu(false);showStart()});
 /* a press outside the box dismisses the card / cancels the question */
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeModal()});
-function closeModal(){G.modal=null;$('modal').classList.remove('on');try{cv.focus({preventScroll:true})}catch(e){}/* a waiting offer to double comes right after the card */try{if(typeof offerOffline==='function')setTimeout(offerOffline,400)}catch(e){}}
+function closeModal(){G.modal=null;try{$('mdNo').textContent=t_('Avbryt')}catch(e){}$('modal').classList.remove('on');try{cv.focus({preventScroll:true})}catch(e){}/* a waiting offer to double comes right after the card */try{if(typeof offerOffline==='function')setTimeout(offerOffline,400)}catch(e){}}
 $('mdYes').addEventListener('click',()=>{const f=G.modal;closeModal();if(f)f()});
 $('mdNo').addEventListener('click',closeModal);
 function openPresModal(){const g=presGain();if(g<1){showModal(t_('Nytt verk'),t_('Du trenger mer inntekt i dette verket. Tjen <b>{0}</b> totalt for første ekspertisepoeng.',kr(presNeed())),'OK',null);return}
