@@ -483,13 +483,26 @@ function drawCR(){if(!AUTO())return;if(FUT()&&futCR())return;const b=CRB;if(!inV
 /* (the cranes themselves are drawn in 5m_cranes.js: overhead travelling cranes seen from above, per era) */
 function drawCraneBridge(c){if(!c.built())return;const t0=performance.now();crnDraw(c);CRNC.fms+=performance.now()-t0}
 /* ---- vehicles: sale trucks, train, ship, feeder, ore train, ladle car, AGVs and the sweeper are in 5m_vehicles.js ---- */
-/* zoomed far out (below PLAY_ZMIN the pads, prices and labels would be pixel noise): every pad the player can pay for
-   now shows as a pulsing coin marker of fixed screen size, so the overview never looks like there is nothing to do */
-function drawPadDots(){const r=7/zoom,pu=RM?1:.75+.25*Math.sin(T*4);let n=0;
- for(const d of PADS){if(d.x<-9000||!vis(d)||!payable(d))continue;let c;try{c=cost(d)}catch(e){continue}if(!(c<=S.money+.01)||!inView(d.x,d.y,r*3))continue;n++;
-  ctx.fillStyle='rgba(255,214,0,'+(.25*pu)+')';circ(d.x,d.y,r*2.2*pu);ctx.fill();ctx.fillStyle='#ffd600';circ(d.x,d.y,r);ctx.fill();
-  ctx.strokeStyle='#5a4500';ctx.lineWidth=r*.22;ctx.stroke();ctx.fillStyle='#3a2c00';ctx.font='900 '+(r*1.25)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',d.x,d.y+r*.05)}
- G.padDots=n;if(!G.zoHint&&G.mode==='play'){G.zoHint=1;toast(t_('Zoom inn for å se og kjøpe oppgraderinger'))}}
+/* zoomed far out (below PLAY_ZMIN a pad in its real size would be a few pixels): every pad the player can pay for now is drawn
+   like the real pad – dark tile, dashed yellow frame, the up-arrow (or build/hire icon) and its price – at a fixed size on screen,
+   so the overview shows the same thing as close up. (18.12, Ørjan: "why are they swapped for other yellow icons?")
+   Pads that would cover each other on screen merge into one tile with "+n"; the plates with names come back when zooming in. */
+function drawPadDots(){const S2=15/zoom,pu=RM?1:.85+.15*Math.sin(T*4),L=[];
+ for(const d of PADS){if(d.x<-9000||!vis(d)||!payable(d))continue;let c;try{c=cost(d)}catch(e){continue}const paid=S.paid[paidKey(d)]||0;if(!(c<=S.money+paid+.01)||!inView(d.x,d.y,S2*3))continue;
+  let m=null;for(const o of L)if(Math.abs(o.x-d.x)<S2*2.1&&Math.abs(o.y-d.y)<S2*2.1){m=o;break}
+  if(m){m.n++;if(c<m.c){m.c=c;m.k=d.kind}}else L.push({x:d.x,y:d.y,c,k:d.kind,n:1})}
+ const fs='800 '+(S2*.62)+'px system-ui,sans-serif';
+ for(const o of L){const x=o.x,y=o.y,s=S2*pu,bld=o.k==='build';
+  ctx.fillStyle='rgba(0,0,0,.4)';rr(x-s+S2*.12,y-s+S2*.16,2*s,2*s,s*.35);ctx.fill();
+  ctx.fillStyle=bld?'rgba(14,32,52,.96)':'rgba(22,25,32,.96)';rr(x-s,y-s,2*s,2*s,s*.35);ctx.fill();
+  ctx.setLineDash([s*.32,s*.2]);ctx.strokeStyle='#ffd600';ctx.lineWidth=s*.14;rr(x-s,y-s,2*s,2*s,s*.35);ctx.stroke();ctx.setLineDash([]);
+  /* icon: up-arrow for upgrades and hires, a small crane hook outline for builds */
+  ctx.strokeStyle='#ffd600';ctx.lineWidth=s*.16;ctx.lineCap='round';ctx.beginPath();
+  if(bld){ctx.moveTo(x-s*.45,y-s*.1);ctx.lineTo(x,y-s*.55);ctx.lineTo(x+s*.45,y-s*.1);ctx.moveTo(x-s*.3,y-s*.1);ctx.lineTo(x-s*.3,y+s*.05);ctx.lineTo(x+s*.3,y+s*.05);ctx.lineTo(x+s*.3,y-s*.1)}
+  else{ctx.moveTo(x-s*.38,y-s*.12);ctx.lineTo(x,y-s*.5);ctx.lineTo(x+s*.38,y-s*.12)}ctx.stroke();ctx.lineCap='butt';
+  ctx.fillStyle='#fff';ctx.font=fs;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(kr(o.c),x,y+s*.48);
+  if(o.n>1){const bx=x+s*.85,by=y-s*.85,br=S2*.42;ctx.fillStyle='#ffd600';circ(bx,by,br);ctx.fill();ctx.fillStyle='#1a1400';ctx.font='900 '+(S2*.5)+'px system-ui,sans-serif';ctx.fillText('+'+(o.n-1),bx,by+S2*.02)}}
+ G.padDots=L.length;if(L.length&&!G.zoHint&&G.mode==='play'){G.zoHint=1;toast(t_('Zoom inn for å se og kjøpe oppgraderinger'))}}
 function drawCash(z){if(!z.open()||!z.cash||z.cash<1)return;const cp=cashAt(z),x=cp.x,y=cp.y;if(!inView(x,y,60))return;
  const n=clamp(Math.ceil(Math.log2(z.cash+1)*.9),1,14);shadow(x+2,y+8,22,8,.3);
  for(let i=0;i<n;i++){const yy=y+4-i*3.2,r=(i*1.7)%3-1.5;ctx.fillStyle=i%2?'#3f8f5a':'#4fa86b';ctx.fillRect(x-17+r,yy-5,34,8);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x-17+r,yy-5,34,1.5);ctx.fillStyle='#2b6b41';circ(x+r,yy-1,2.4);ctx.fill()}

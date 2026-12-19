@@ -9,6 +9,11 @@
 
 
 
+
+## 2026-12-19 – Zoomed out: the pads look like pads (branch `convfx`)
+- Ørjan: "Can't the buy pads show when you zoom out? Why are they swapped for other yellow icons?"
+- `drawPadDots` (5_draw, below PLAY_ZMIN): every pad you can pay for now is drawn like the real pad (dark tile, dashed yellow frame, up-arrow or build icon, price) at a fixed size on screen (about 30 px), instead of a "$" coin. Pads that would cover each other merge into one tile with "+n" and the lowest price. The name plates still come only when zoomed in.
+
 ## 2026-12-19 – Converter quiet while waiting; softer heat haze (branch `convfx`)
 - Ørjan (screen recording, LD waiting for hot metal): "strange smoke stripes, and that spark on top – was it like that?" No: the effects ran in `F.state==='melt'` even with an empty converter (status "waiting").
 - `convBlow()` (5_draw) is true only while the converter really blows: a charge in it, not charging, not starved. Sparks (`emSparks`) and the big fume (`furnAct` → .12 when waiting) follow it. A real converter waiting for hot metal stands quiet.
