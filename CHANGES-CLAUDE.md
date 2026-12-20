@@ -3,6 +3,10 @@
 
 
 
+## 20.12 – late builds dearer (branch lateprice, not pushed)
+- LATEK in 1_core.js: from h2 each build costs ×1.5 → ×5.5 in design dollars (smir $1.5B → $4.8B shown); the start up to the quay is untouched. Time to save up for each grows by the same factor (DEF follows). Why: Andreas earned 72 % of his money in two breaks and bought the last five builds in two minutes. The away-earnings cap tried first was dropped (Ørjan: keep away earnings, late game has little active play).
+- Not measured with the pacing bot: `SEED=7 PACE=1 node harness6.js 1600 bot` gets stuck in era 0 (ore bottleneck) – also on live 121a7be, so the long bot run is broken from before. contracttest fails the same way before and after.
+
 ## 20.12 – v7.16.4: pig iron left after the ironworks closed is sold
 - From 1975 (AUTO) nobody carries, so pig iron on the ironworks pile could never be sold (a player had 223 pigs lying there). pigSweep() sells any such pile at once at the dock price (also old saves). Cause: closeRJ put the ironworks helpers' pigs on the pile AFTER selling it; now before.
 

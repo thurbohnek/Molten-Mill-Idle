@@ -270,6 +270,11 @@ const BUILDS=[
 const BLD=Object.fromEntries(BUILDS.map(b=>[b.id,b]));
 /* the price level of each phase (DEF, see "ECONOMY SCALE" at BASEP): the tables above and below hold design dollars, the player
    sees and pays them × DEFT[phase]. b.cost becomes a getter: what this build costs when it is the next one (rounded) */
+/* (20.12, Ørjan) the end of the game gets dearer, the start is untouched: from the hydrogen era each build costs more (×1.5 → ×5.5,
+   in design dollars, so the time to save up grows by the same factor). A real player earned 72 % of his money in two breaks and
+   bought the last five builds in two minutes; with this a night is one or two builds, and the Moon and the asteroids get played. */
+const LATEK={h2:1.5,esf:1.7,moe:2,hold:2.2,pls:2.5,ew:2.8,ind:3,strip:3.3,eroll:3.6,mag:4,lpad:4.3,moon:4.6,ast:5,smir:5.5};
+BUILDS.forEach(b=>{if(LATEK[b.id])b.cost*=LATEK[b.id]});
 const DEF_C0=1e4,DEF_E=.3;
 const DEFT=(()=>{let m=0;return BUILDS.map(b=>(m=max(m,b.cost),m<=DEF_C0?1:Math.pow(DEF_C0/m,DEF_E))).concat([0]).map((v,i,a)=>v||a[i-1])})();
 const nice=(v,sig)=>{if(!(v>0))return 0;if(v<1e3)return max(1,Math.round(v/5)*5||Math.round(v));const p=Math.pow(10,floor(Math.log10(v))-(sig||3)+1);return Math.round(v/p)*p};
