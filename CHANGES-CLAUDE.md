@@ -3,6 +3,9 @@
 
 
 
+## 20.12 – pig iron left after the ironworks closed (branch pigfix, not pushed)
+- From 1975 (AUTO) nobody carries, so pig iron on the ironworks pile could never be sold (a player had 223 pigs lying there). pigSweep() sells any such pile at once at the dock price (also old saves). Cause: closeRJ put the ironworks helpers' pigs on the pile AFTER selling it; now before.
+
 ## 19.12 – v7.16.3: goal arrow, double-it offer after 10 min, sound mixes with other apps
 - Goal arrow see-through (60 %); on a pad the pad's name plate moves up (goalLift) so the arrow sits between plate and pad with its tip on the pad.
 - Sound mixes with other apps' music (a player's Spotify stopped when the game opened): navigator.audioSession.type='ambient' before the AudioContext (WebKit/iOS 16.4+). Not checked on a phone. Android: if WebView takes audio focus, that needs a native fix (shared chat / kit).
