@@ -151,7 +151,7 @@ while(t<sim){try{if(MODE!=='idle')botStep();
  if(process.env.DIAGAT&&t>=+process.env.DIAGAT*60){const F=W.F;const ks=['F:'+F.state+(F.state==='melt'?(F.solid>0?'+melt':'+empty')+(F.lim?'(lim '+F.lim+')':''):'')+(F.state==='ready'&&!W.tapLadle()?'+noLadle':''),'crane:'+W.CRm.ose.state,'pit:'+W.PIT.state,'task:'+(task?task.k:'none')];for(const k of ks)DG[k]=(DG[k]||0)+DT}if(!isFinite(S.money)||!isFinite(S.earned)||!isFinite(W.F.bath)||!isFinite(W.F.solid)||!isFinite(S.chg))nanHits++;
  if(firstUp==null&&Object.keys(S.lv).some(k=>S.lv[k]>0))firstUp=t;
  if(global.__presT==null&&W.presGain()>=1&&W.vis(W.PAD.prestige))global.__presT=t;
- if(S.ph!==lastPh){const key=(S.pres.n?'r'+(S.pres.n+1)+':':'')+S.ph;if(phT[key]==null)phT[key]=t;lastPh=S.ph}
+ if(S.ph!==lastPh){const key=(S.pres.n?'r'+(S.pres.n+1)+':':'')+S.ph;if(phT[key]==null){phT[key]=t;if(process.env.STREAM)console.log('PH',key,(t/60).toFixed(1)+' min',W.era())}lastPh=S.ph}
  if(eraT[W.era()]==null&&!S.pres.n)eraT[W.era()]=t;
  if(CHEAT){const m=t/60;
   if(Math.abs(m-4)<DT/60){W.build('kai');for(const st in W.HIRE)W.hire(st,W.HIRE[st].costs.length);for(const id of['rullkob','ktrans','varm','bjelke','stelmor','splitt'])W.setLv(id,1);/* Phase 3: endless line + robot cells so every product is made */for(const[id,n]of[['endless',1],['elspd',8],['loop',2],['robot',1],['robspd',6],['pass',1],['insp',1],['tdheat',2]])W.setLv(id,n);W.rebuildSolids();W.bakeFloor()}
