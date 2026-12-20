@@ -3,7 +3,7 @@
 
 
 
-## 20.12 – pig iron left after the ironworks closed (branch pigfix, not pushed)
+## 20.12 – v7.16.4: pig iron left after the ironworks closed is sold
 - From 1975 (AUTO) nobody carries, so pig iron on the ironworks pile could never be sold (a player had 223 pigs lying there). pigSweep() sells any such pile at once at the dock price (also old saves). Cause: closeRJ put the ironworks helpers' pigs on the pile AFTER selling it; now before.
 
 ## 19.12 – v7.16.3: goal arrow, double-it offer after 10 min, sound mixes with other apps
