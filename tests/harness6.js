@@ -26,7 +26,9 @@ Object.defineProperty(global,'navigator',{value:{vibrate(){}},configurable:true}
 global.AudioContext=undefined;
 let errors=0;const origErr=console.error;console.error=(...a)=>{errors++;if(errors<5)origErr('[console.error]',...a)};
 if(process.env.SEED){let sd=+process.env.SEED;global.__sdGet=()=>sd;global.__sdSet=v=>{sd=v};Math.random=()=>(sd=(sd*16807)%2147483647)/2147483647}
-function boot(){delete global.__smeltOn;els={};new Function(code)();const W=global.__smelt;if(GLANG==='no')W.setLang('no');W.endIntro();return W}
+function boot(){delete global.__smeltOn;els={};new Function(code)();const W=global.__smelt;if(GLANG==='no')W.setLang('no');W.endIntro();
+ /* (21.12) the 'New choice' card (v7.16.0) pauses the game until it is answered; in the tests every choice counts as already seen */
+ W.S.rtSeen=new Proxy({},{get:()=>1});return W}
 module.exports={boot,store,TW,DT,errorsRef:()=>errors};
 if(require.main!==module)return;
 

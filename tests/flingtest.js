@@ -4,7 +4,7 @@
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os');
 const PG=path.join(os.tmpdir(),'fling_page.html');fs.writeFileSync(PG,'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0">'+fs.readFileSync(process.argv[2]||path.join(__dirname,'../game.html'),'utf8')+'</body></html>');
 let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
-(async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['Pixel 7']});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+(async()=>{const br=await chromium.launch();const c=await br.newContext({...devices['Pixel 7']});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+PG);await p.waitForTimeout(4500);
 if(await p.evaluate(()=>document.getElementById('modal').classList.contains('on')))await p.tap('#mdYes');await p.waitForTimeout(400);
 const box=await p.evaluate(()=>{const r=document.getElementById('c').getBoundingClientRect();return{l:r.left,t:r.top,w:r.width,h:r.height}});
@@ -18,9 +18,15 @@ await swipe(-30,8,0);const a0=await st();ok(a0.f>0,'a fast swipe leaves the came
 await p.waitForTimeout(300);const a1=await st();await p.waitForTimeout(3500);const a2=await st();await p.waitForTimeout(800);const a3=await st();
 ok(a1.x>a0.x+20,'it glides on the way it was swiped ('+Math.round(a1.x-a0.x)+')');ok(a2.x>a1.x,'and keeps going for a while ('+Math.round(a2.x-a0.x)+' in total)');
 ok(Math.abs(a3.x-a2.x)<2&&a3.f===0,'then it slows down and stops');
-await centre();await p.waitForTimeout(300);await swipe(-30,8,0);const b1=await st();await p.waitForTimeout(60);await swipe(-30,8,0);const b2=await st();
-ok(b2.f>b1.f*1.3,'a second swipe the same way goes faster ('+Math.round(b1.f)+' -> '+Math.round(b2.f)+')');
-await p.waitForTimeout(80);await swipe(30,8,0);const b3=await st();ok(b3.f<b2.f,'a swipe the other way does not add to the speed ('+Math.round(b3.f)+')');
+/* (21.12) two swipes right after each other, sent inside the page with a clock of their own (16 ms per step): with real mouse
+   moves a slow test machine used more than the 450 ms a follow-up swipe may take, and the result was down to luck */
+await centre();await p.waitForTimeout(300);
+const b=await p.evaluate(([x,y])=>{const W=window.__smelt,cv=document.getElementById('c'),real=performance.now;let T=real.call(performance);performance.now=()=>T;
+ const ev=(n,px)=>cv.dispatchEvent(new PointerEvent(n,{pointerId:1,pointerType:'touch',isPrimary:true,bubbles:true,clientX:px,clientY:y}));
+ const sw=dx=>{ev('pointerdown',x);for(let i=1;i<=8;i++){T+=16;ev('pointermove',x+dx*i)}ev('pointerup',x+dx*8);const f=W.G.fling;return f?Math.hypot(f.vx,f.vy):0};
+ try{const a=sw(-30);T+=60;const c=sw(-30);T+=80;const d=sw(30);return[a,c,d]}finally{performance.now=real;W.G.fling=null}},[sx,sy]);
+ok(b[0]>0&&b[1]>b[0]*1.3,'a second swipe the same way goes faster ('+Math.round(b[0])+' -> '+Math.round(b[1])+')');
+ok(b[2]>0&&b[2]<b[1]&&b[2]<b[0]*1.1,'a swipe the other way does not add to the speed ('+Math.round(b[2])+')');
 await centre();await p.waitForTimeout(300);await swipe(-30,8,0);await p.waitForTimeout(150);const P0=(await st()).P;await p.mouse.click(sx+40,sy+60);await p.waitForTimeout(100);const c1=await st();await p.waitForTimeout(500);const c2=await st();
 ok(c1.f===0&&Math.abs(c2.x-c1.x)<2,'a tap on a gliding camera stops it');ok(!c2.go&&Math.hypot(c2.P[0]-P0[0],c2.P[1]-P0[1])<3,'and does not send the player walking');
 await centre();await p.waitForTimeout(300);await swipe(-20,8,200);const d1=await st();await p.waitForTimeout(500);const d2=await st();ok(d1.f===0&&Math.abs(d2.x-d1.x)<2,'a swipe held still before letting go does not glide');
@@ -40,4 +46,4 @@ await p.evaluate(()=>{const W=window.__smelt;W.setUZ(1);W.G.free=true;W.G.fling=
 const w1=await p.evaluate(()=>{const W=window.__smelt,pin=!!W.G.pin,ok=W.goTo(W.P.x+30,W.P.y);return{pin,ok,free:W.G.free}});
 ok(w1.pin&&w1.ok&&w1.free,'a walk started with the worker off-screen leaves the camera where it was swiped (the edge bubble brings it back) '+JSON.stringify(w1));
 ok(errs.length===0,'no page errors '+errs.slice(0,2).join(' | '));
-await b.close();console.log(fails?'FAIL '+fails:'PASS');process.exitCode=fails?1:0})();
+await br.close();console.log(fails?'FAIL '+fails:'PASS');process.exitCode=fails?1:0})();

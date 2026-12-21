@@ -1,0 +1,15 @@
+{
+  "build": "",
+  "whatsNew": {
+    "en-US": "• New optional one-time purchase: Double income forever\n• Small improvements and bug fixes",
+    "no": "• Nytt valgfritt engangskjøp: Dobbel inntekt for alltid\n• Små forbedringer og feilrettinger",
+    "de-DE": "• Neuer optionaler Einmalkauf: Doppeltes Einkommen für immer\n• Kleine Verbesserungen und Fehlerbehebungen",
+    "fr-FR": "• Nouvel achat unique facultatif : Double revenu pour toujours\n• Petites améliorations et corrections",
+    "es-ES": "• Nueva compra única opcional: Doble de ingresos para siempre\n• Pequeñas mejoras y correcciones",
+    "es-MX": "• Nueva compra única opcional: Doble de ingresos para siempre\n• Pequeñas mejoras y correcciones",
+    "pt-BR": "• Nova compra única opcional: Renda em dobro para sempre\n• Pequenas melhorias e correções"
+  },
+  "iaps": [
+    "molten_income2x"
+  ]
+}

@@ -3,6 +3,12 @@
 
 
 
+## 2026-12-21 – tests repaired, kit 1.4.13, app 1.0.10 (shared chat)
+- The GitHub tests failed since 19.12: the "New choice" card (v7.16.0) pauses the game until it is answered, so the simulated player stood still. `tests/harness6.js` now counts every choice as seen. No bug in the game.
+- `tests/flingtest.js`: the two-swipes check runs with its own clock (it depended on how fast the test machine was, also before 7.16).
+- studio-kit 1.4.13: `Studio.haptic(...)` (works from app 1.0.10), and the release script puts the purchase in the same submission as the version.
+- `molten_income2x` was never approved by Apple (READY_TO_SUBMIT). Goes with 1.0.10. No change in the game itself.
+
 ## 20.12 – v7.16.5: late builds dearer
 - LATEK in 1_core.js: from h2 each build costs ×1.5 → ×5.5 in design dollars (smir $1.5B → $4.8B shown); the start up to the quay is untouched. Time to save up for each grows by the same factor (DEF follows). Why: Andreas earned 72 % of his money in two breaks and bought the last five builds in two minutes. The away-earnings cap tried first was dropped (Ørjan: keep away earnings, late game has little active play).
 - Pacing bot fixed (it stood still behind the route-choice card after 5 heats; it now closes cards like a player). STREAM=1 prints each phase as it is reached. Measured (`STREAM=1 SEED=7 PACE=1 LONGMIN=99999 node harness6.js 2600 bot`, active play only): up to the quay unchanged (8.3 h); end 20.5 h → 34.0 h; wait per build from h2 rises from 1–1½ h to ~3 h for the last ones. contracttest fails the same way before and after.
