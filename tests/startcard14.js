@@ -24,9 +24,9 @@ for(const [lang,w,h] of [['en',390,800],['no',390,800],['en',800,390],['no',800,
  ok(await p.evaluate(()=>window.__smelt.S.introSeen===1),`${lang}: save restored`);
  ok(!(await p.evaluate(()=>document.getElementById('modal').classList.contains('on'))),`${lang}: no card on reload of an existing save`);
  /* menu reopens it; a press outside closes it; Escape closes it */
- await p.click('#menuBtn');await p.click('#mHow');ok(await p.evaluate(()=>document.getElementById('modal').classList.contains('on')&&!document.getElementById('menu').classList.contains('on')),`${lang}: menu "How to play" reopens it (menu closed)`);
+ await p.click('#menuBtn');await p.click('[data-tab="set"]');await p.click('#mHow');ok(await p.evaluate(()=>document.getElementById('modal').classList.contains('on')&&!document.getElementById('menu').classList.contains('on')),`${lang}: menu "How to play" reopens it (menu closed)`);
  await p.mouse.click(30,h-30);ok(!(await p.evaluate(()=>document.getElementById('modal').classList.contains('on'))),`${lang}: a press outside closes it`);
- await p.click('#menuBtn');await p.click('#mHow');await p.keyboard.press('Escape');ok(!(await p.evaluate(()=>document.getElementById('modal').classList.contains('on'))),`${lang}: Escape closes it`);
+ await p.click('#menuBtn');await p.click('[data-tab="set"]');await p.click('#mHow');await p.keyboard.press('Escape');ok(!(await p.evaluate(()=>document.getElementById('modal').classList.contains('on'))),`${lang}: Escape closes it`);
  /* a press that opens the card does not start walking */
  ok(await p.evaluate(()=>!window.__smelt.J.on),`${lang}: joystick off`);
  /* the prestige question still has both buttons */

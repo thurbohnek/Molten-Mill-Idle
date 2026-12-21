@@ -11,7 +11,7 @@ const ctx=await b.newContext({viewport:{width:390,height:800},deviceScaleFactor:
 await p.addInitScript(l=>{try{localStorage.setItem('molten.lang',l)}catch(e){}},LANG);
 fs.writeFileSync(require('path').join(require('os').tmpdir(),'info_page.html'),'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0">'+fs.readFileSync(FILE,'utf8')+'</body></html>');
 await p.goto('file://'+require('path').join(require('os').tmpdir(),'info_page.html'));await p.waitForTimeout(700);
-await p.evaluate(()=>{const W=window.__smelt;W.endIntro();W.S.moved=true;W.S.heats=99;W.build('strang');W.setLv('kanal',1);W.setLv('hette',1);W.setLv('kalk',2);W.setLv('o2',2);W.hire('skrap',1);
+await p.evaluate(()=>{const W=window.__smelt;W.endIntro();W.S.moved=true;W.S.heats=99;W.S.rtSeen=new Proxy({},{get:()=>1});W.build('strang');W.setLv('kanal',1);W.setLv('hette',1);W.setLv('kalk',2);W.setLv('o2',2);W.hire('skrap',1);
  W.addPile({k:'ingot',t:2,q:1});W.S.money=0;for(let i=0;i<600;i++)W.update(1/60)});
 ok(await p.evaluate(()=>window.__smelt.LANG==='en'&&localStorage.getItem('molten.lang')===null),LANG+': English only – a saved language ('+LANG+') is ignored and removed');
 /* place the camera on a world point (player parked nearby, off pads and rings), return page coords of the point */
