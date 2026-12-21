@@ -23,10 +23,17 @@ jobs:
           B='pubsite_prod_4911869765848059249'
           days=int(os.environ.get('DAYS') or 14); since=dt.date.today()-dt.timedelta(days=days)
           months={(since+dt.timedelta(d)).strftime('%Y%m') for d in range(days+1)}
+          PKGS=['app.grane.crusherrun','app.grane.molten','app.grane.dirtshot','app.grane.quackpocalypse','io.github.thurbohnek.twa']
           try:
             blobs=list(cl.list_blobs(B,prefix='stats/installs/'))
           except Exception as e:
-            print('::error::Cannot read bucket: %s'%str(e)[:300]); raise SystemExit(1)
+            print('::notice::listing not allowed (%s) - trying files by name'%str(e)[:80])
+            bk=cl.bucket(B); blobs=[bk.blob('stats/installs/installs_%s_%s_overview.csv'%(pk,m)) for pk in PKGS for m in sorted(months)]
+            okb=[]
+            for b in blobs:
+              try: b.reload(); okb.append(b)
+              except Exception as e2: print('::notice::%s: %s'%(b.name.split('/')[-1],str(e2)[:60]))
+            blobs=okb
           print('::notice::files in stats/installs: %d'%len(blobs))
           rows=collections.defaultdict(dict); tot=collections.Counter(); last=''
           for b in blobs:
