@@ -9,6 +9,7 @@ function t_(s,...a){let o=s==null?'':''+s;
  else{const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}
  return a.length?o.replace(/\{(\d)\}/g,(m,i)=>a[+i]):o}
 const EN={
+ 'Ovnen venter på skrap fra kranen':'The furnace is waiting for scrap from the crane',
  'tab§Produksjon':'Production','tab§2× inntekt':'2× income','tab§Statistikk':'Stats','tab§Innstillinger':'Settings','tab§Kjøpsruter':'Pads',
  'Bærer {0}/{1}: {2}':'Carrying {0}/{1}: {2}','Fiks flaskehalsen: {0} – {1}':'Fix the bottleneck: {0} – {1}','Spar til {0}: {1} igjen':'Save up for {0}: {1} to go','Takk for at du så videoen!':'Thanks for watching!','<b>2× inntekt i 10 minutter</b> er slått på.<br>Tiden som er igjen står i menyen.':'<b>2× income for 10 minutes</b> is on.<br>The time left is shown in the menu.','Doblet!':'Doubled!','Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.':'You got <b>+{0}</b> extra.<br>{1} in total while you were away.','Velkommen tilbake':'Welcome back','Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?':'While you were away the mill earned <b>{0}</b>.<br>Watch a short video to double it?','▶ Doble':'▶ Double it','+{0} · doblet!':'+{0} · doubled!',
  /* --- the ending --- */

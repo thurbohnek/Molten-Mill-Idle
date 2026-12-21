@@ -124,10 +124,12 @@ function tutor(){const L=tapLadle();
  if(ks.indexOf('kokv')>=0)return{x:POS.koklag.x,y:POS.koklag.y,m:t_('Bær varme kokiller til <span>kokillelageret</span>')};
  if(ks.indexOf('ore')>=0&&S.rj.ore<skipCap()-ORE_T)return{x:POS.skip.x,y:POS.skip.y,m:t_('Legg malmen i <span>skipet</span> – den går opp i masovnen')};
  if(ks.indexOf('scrap')>=0&&S.chg<chgCap()-1)return{x:POS.drop.x,y:POS.drop.y,m:t_('Legg skrapet i <span>{0}</span>',t_(ET()==='conv'?'skrapkassa':'chargeringskassene'))};
- if(PILE.ingot.length>0)return{x:PR.ingot.pile.x,y:PR.ingot.pile.y,m:t_('Hent <span>støpeblokkene</span>')};
+ if(!AUTO()&&PILE.ingot.length>0)return{x:PR.ingot.pile.x,y:PR.ingot.pile.y,m:t_('Hent <span>støpeblokkene</span>')};
  if(PIT.state!=='idle')return{m:t_(PIT.state==='pour'?'Stigstøping: stålet stiger i kokillene!':PIT.state==='strip'?'Strippekranen løfter av kokillene':'Blokkene størkner …')};
  if(!rjClosed()&&S.rj.ore<skipCap()*.6&&count(SRCm.ore)>0)return{x:POS.ore.x,y:POS.ore.y,m:t_('Hent malm i <span>malmlageret</span>')};
- if(scrapUse()&&S.chg<chgCap()-1)return{x:POS.y0.x,y:POS.y0.y,m:t_('Hent skrap fra <span>skraphaugen</span>')};
+ /* (21.12) from 1975 nobody carries: do not send the player to a pile he cannot pick up from */
+ if(AUTO()&&scrapUse()&&F.starve>1.5)return{m:t_('Ovnen venter på skrap fra kranen')};
+ if(!AUTO()&&scrapUse()&&S.chg<chgCap()-1)return{x:POS.y0.x,y:POS.y0.y,m:t_('Hent skrap fra <span>skraphaugen</span>')};
  if(F.state==='tapping')return{m:t_('Tapper stål i øsa!')};
  if(ET()==='conv'){if(F.ch)return{m:t_('Konverteren tippes: skrap og <span>råjern</span> chargeres')};if(F.solid>0)return{m:t_('Konverteren blåser luft gjennom råjernet … <span>{0} °C</span>',Math.round(F.temp))};if(F.state==='refine')return{m:t_('Prøvetaking …')};return{m:t_('Venter på <span>råjern</span> fra masovnen ({0} t klart)',tf(S.hm))}}
  if(F.state==='ready')return{m:t_('Venter på tom øse')};

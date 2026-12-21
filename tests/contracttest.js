@@ -5,7 +5,7 @@ const H=require('./harness6.js');const DT=1/30;let bad=0;const ok=(c,m)=>{consol
 const maxAll=W=>{for(let k=0;k<2;k++)for(const u of W.UP)if(W.upOpen(u))W.setLv(u.id,u.max);for(const st in W.HIRE)W.hire(st,W.HIRE[st].costs.length)};
 const fresh=e=>{H.store.clear();document.hidden=false;const W=H.boot();W.S.heats=99;W.S.st.slagT=999;W.S.money=1e14;W.toEra(e==null?4:e);maxAll(W);return W};
 /* run s seconds; active: a tap every 10 s. Returns the time the first offer showed (or -1) */
-const run=(W,s,active,stopAtOffer)=>{let first=-1;for(let i=0;i<s/DT;i++){if(active&&i%300===0)W.ct.input();W.update(DT);if(first<0&&W.ct.CT.offer){first=i*DT;if(stopAtOffer)return first}}return first};
+const run=(W,s,active,stopAtOffer)=>{let first=-1;for(let i=0;i<s/DT;i++){if(active&&i%300===0)W.ct.input();/* an active player taps cards away (the route-choice card after 5 heats held offers back for good) */if(active&&W.G.modal)W.closeModal();W.update(DT);if(first<0&&W.ct.CT.offer){first=i*DT;if(stopAtOffer)return first}}return first};
 const C_=W=>W.ct.CT,CFG=H.boot().ct.CT_CFG;
 /* 1: never while inactive (no touch), never while the app is hidden */
 {const W=fresh();const t=run(W,400,false);ok(t<0&&!W.S.ct,'no offer in 400 s without any input');ok(W.S.ctNext===CFG.first,'the offer timer does not run while inactive ('+W.S.ctNext+')');

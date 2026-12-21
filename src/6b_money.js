@@ -65,7 +65,7 @@ function offerOffline(){if(!(G.offline>0)&&S.offPend&&Date.now()-S.offPend.t<15*
  showModal(t_('Velkommen tilbake'),t_('Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?',kr(add)),t_('▶ Doble'),async()=>{closeModal();
    if(await adRun(s)){S.money+=add;earnAway(add);sfx('coin');save();kitEv('ad',{what:'offline'});G.offline=0;rewardCard(t_('Doblet!'),t_('Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.',kr(add),kr(add*2)))}});}
 {const sk=KIT();if(sk){
- try{if(sk.cloud&&sk.cloud.skip)sk.cloud.skip.push('own2x','bx','grime','uz')}catch(e){}/* purchases come back from the store, not from a restore code; grime (~50 KB dust map) and uz (zoom) stay on this phone (11.12) */
+ try{if(sk.cloud&&sk.cloud.skip)sk.cloud.skip.push('save6b','own2x','bx','grime','uz')}catch(e){}/* purchases come back from the store, not from a restore code; grime (~50 KB dust map) and uz (zoom) stay on this phone (11.12) */
  sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;toast('Double income – thank you!',true);sfx('coin');monMenu();save()}};
  /* (kit 1.4.12, Ørjan 14.12) double income offered now and then on a good moment (kit rules: hooked, once a day, max 5) */
 sk.hooks.offer=()=>own2x()?null:{product:MON.PID,title:'Double income forever',text:'Everything your works earns counts twice, for good – and no more full-screen ads. Bought once.'};

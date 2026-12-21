@@ -8,6 +8,11 @@
 - `tests/flingtest.js`: the two-swipes check runs with its own clock (it depended on how fast the test machine was, also before 7.16).
 - studio-kit 1.4.13: `Studio.haptic(...)` (works from app 1.0.10), and the release script puts the purchase in the same submission as the version.
 - `molten_income2x` was never approved by Apple (READY_TO_SUBMIT). Goes with 1.0.10. No change in the game itself.
+## 21.12 – v7.16.6: review of the game: four fixes
+- Save: a second copy (molten.save6b, stays on the phone) of the last save that loaded well, refreshed every 10 min. A damaged save used to start a new game and be written over; now the copy is used. Not used when there is no save (reset, new phone).
+- Goal text from 1975: no longer sends the player to the scrap pile / ingots he cannot pick up; says "The furnace is waiting for scrap from the crane" when it starves.
+- Toasts were squeezed to half the screen (left:50% shrink-to-fit): width:max-content, max 86 %. "Tap to walk" is not drawn under a toast or card.
+- Tests: the route-choice card (19.12) had broken contracttest, automationtest, endingtest, era14test, future3test and infotest without anybody noticing (off in tests now, ROUTECARD=1 turns it on); startcard14 opens the Settings tab. Still stale: zoomtest6 (the map opens in the simple view now, without the zoom buttons it clicks). padlabel did not finish in 280 s here. pacingtest needs a faster machine (fails on live too).
 
 ## 20.12 – v7.16.5: late builds dearer
 - LATEK in 1_core.js: from h2 each build costs ×1.5 → ×5.5 in design dollars (smir $1.5B → $4.8B shown); the start up to the quay is untouched. Time to save up for each grows by the same factor (DEF follows). Why: Andreas earned 72 % of his money in two breaks and bought the last five builds in two minutes. The away-earnings cap tried first was dropped (Ørjan: keep away earnings, late game has little active play).

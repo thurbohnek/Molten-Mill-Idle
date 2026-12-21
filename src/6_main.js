@@ -70,7 +70,7 @@ function save(){S.t=Date.now();
  let hearth=S.rj.hearth+RJ.pigAcc;for(const c of TORPS)hearth+=c.load;const hc=rjClosed()&&era()<7?0:hearthCap();while(hearth>hc+PIG_T*.5){if(era()>=8){/* Phase 5: liquid steel / plates beyond the outlet: ingots */hearth-=IT();piles.ingot.push(packIt({k:'ingot',t:IT(),q:1}))}else{hearth-=PIG_T;piles.pig.push(packIt({k:'pig',t:PIG_T,q:1}))}}
  const fch=F.ch?(F.ch.hm!=null?F.ch.s+F.ch.hm:F.ch.done?0:F.ch.amt):0;
  const out=Object.assign({},S,{pp:{x:Math.round(P.x),y:Math.round(P.y),stack:P.stack.map(packS)},piles,nodes,store,cash,kok,F:{bath:(F.state==='tapping'?max(0,F.bath-F.tapAmt):F.bath)+(F.hmCh?F.hmCh.amt:0),solid:F.solid+fch,scIn:F.state==='tapping'?0:F.scIn+(F.ch&&F.ch.hm!=null?F.ch.s:0),hmIn:F.state==='tapping'?0:F.hmIn+(F.ch&&F.ch.hm!=null?F.ch.hm:0)+(F.hmCh?F.hmCh.amt:0)}/* a save during tapping stores the bath after the tap, so the new heat starts with nothing charged */,rj:{ore:S.rj.ore,hearth:max(0,hearth)},torp:[]});
- try{localStorage.setItem(KEY,JSON.stringify(out))}catch(e){}grimeSave()}
+ try{const js=JSON.stringify(out);localStorage.setItem(KEY,js);if(Date.now()-_bakT>6e5)backupSave(js)}catch(e){}grimeSave()}
 /* save every 15 s, and always when the app is hidden or closed. The listener runs in the capture phase so it fires before the
    kit's cloud upload on hide, which then carries this save instead of one up to 15 s old. */
 setInterval(save,15000);/* (12.12, 18.12) the app put away or interrupted = silence. A phone call does not always hide the page: on Android the call screen
@@ -150,7 +150,7 @@ window.__smelt={devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedT
  /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard,ct:CTAPI});
 /* ---------- What's new (v7.15.0, 18.12 – short and without spoilers, as Ørjan wants) ---------- */
-const WN_ID='7.16.5',WN_LINES=['Rebalanced late game.']
+const WN_ID='7.16.6',WN_LINES=['Bug fixes.']
 function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
  let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
   S.wn=WN_ID;save();showModal("What's new",'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+l+'</li>').join('')+'</ul>','OK',()=>{},true);$('modal').classList.remove('start')};
