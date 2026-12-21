@@ -1,0 +1,44 @@
+name: Play stats
+on:
+  workflow_dispatch:
+    inputs:
+      days: {description: 'Days back', default: '14'}
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Installs per app per day from Play Console reports (Cloud Storage)
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SA_JSON }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          pip install -q google-cloud-storage >/dev/null 2>&1
+          python3 - <<'PY'
+          import os,json,csv,io,datetime as dt,collections
+          from google.oauth2 import service_account
+          from google.cloud import storage
+          info=json.loads(os.environ['PLAY_SA_JSON'],strict=False)
+          cr=service_account.Credentials.from_service_account_info(info,scopes=['https://www.googleapis.com/auth/devstorage.read_only'])
+          cl=storage.Client(credentials=cr,project=info.get('project_id'))
+          B='pubsite_prod_4911869765848059249'
+          days=int(os.environ.get('DAYS') or 14); since=dt.date.today()-dt.timedelta(days=days)
+          months={(since+dt.timedelta(d)).strftime('%Y%m') for d in range(days+1)}
+          try:
+            blobs=list(cl.list_blobs(B,prefix='stats/installs/'))
+          except Exception as e:
+            print('::error::Cannot read bucket: %s'%str(e)[:300]); raise SystemExit(1)
+          print('::notice::files in stats/installs: %d'%len(blobs))
+          rows=collections.defaultdict(dict); tot=collections.Counter(); last=''
+          for b in blobs:
+            n=b.name.split('/')[-1]
+            if not n.endswith('_overview.csv') or not any(m in n for m in months): continue
+            pkg=n[len('installs_'):].rsplit('_',2)[0]
+            txt=b.download_as_bytes().decode('utf-16')
+            for r in csv.DictReader(io.StringIO(txt)):
+              d=r.get('Date','');
+              if not d or dt.date.fromisoformat(d)<since: continue
+              ui=int(r.get('Daily User Installs') or 0); dev=int(r.get('Daily Device Installs') or 0); act=r.get('Active Device Installs') or r.get('Total User Installs') or ''
+              short=pkg.split('.')[-1]; rows[d][short]='%d (act %s)'%(ui,act); tot[short]+=ui; last=max(last,d)
+          print('::notice::PLAYDAYS '+' | '.join('%s: %s'%(d,', '.join('%s %s'%x for x in sorted(rows[d].items()))) for d in sorted(rows)))
+          print('::notice::PLAYTOTAL last %d days (user installs): %s; newest day in data %s'%(days,', '.join('%s %d'%x for x in tot.most_common()),last))
+          PY
