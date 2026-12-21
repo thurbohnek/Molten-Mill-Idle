@@ -3,6 +3,10 @@
 
 
 
+## 22.12 – late furnaces told apart, bigger signs (branch latefurn, not pushed)
+- 5e_fut_plant.js: holding furnace (eras 8–9) = closed domed vessel with an inspection window and two channel inductors; induction furnace (era 10 →) = open crucible in a bare frame with the copper coil in the open, bus bars and a stirred bath. FACC: one accent colour per era. Floor round the furnace: ring with ticks, lit cable ducts, power cabinet, stencil (HF-1, IF-3 …). Centre, spout, feeder and hit areas unchanged.
+- Signs: desks 7.5 → 10, switches 8 → 9.5, furnace gauge 9 → 10.5 on a taller bar, coke/blast labels 8.5 → 10.
+
 ## 2026-12-21 – tests repaired, kit 1.4.13, app 1.0.10 (shared chat)
 - The GitHub tests failed since 19.12: the "New choice" card (v7.16.0) pauses the game until it is answered, so the simulated player stood still. `tests/harness6.js` now counts every choice as seen. No bug in the game.
 - `tests/flingtest.js`: the two-swipes check runs with its own clock (it depended on how fast the test machine was, also before 7.16).

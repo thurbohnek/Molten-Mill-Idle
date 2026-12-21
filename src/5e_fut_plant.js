@@ -139,35 +139,72 @@ function futRJ(){const el=rjEra();
  const k=fpul(0,1.2);FK.ring(g,POS.rjF.x,POS.rjF.y,84,FPAL.a,.35+.35*k,null,2);FK.strip(g,-200,372,-200,648,FPAL.a,.25+.3*k,1.4);return true}
 
 /* ================= melt shop ================= */
-/* the induction holding / induction furnace in an enclosed white module, the bath seen through the open crucible */
-function futIndF(){const x=F.x,y=F.y,ind=ET()==='ind',fk=clamp(F.bath/fcap(),0,1),hot=clamp(.25+.75*fk,0,1),R=56,on=F.arc>0||fk>.02;
+/* (21.12, Ørjan) the two late furnaces no longer look alike, and each era has its own accent colour (the colour of its iron plant).
+   HOLDING FURNACE (eras 8–9): a closed, insulated drum vessel under a domed lid; the steel shows only in the inspection window and
+   the two channel inductors hang on its north and south sides. INDUCTION FURNACE (era 10 →): an open crucible in a bare frame with
+   the copper coil round it in the open, bus bars from a power cabinet, and the bath stirred by the field. Same centre, spout, feeder
+   and outline as before (hit areas, ladle car, dirt). */
+const FACC={8:'#f2b84b',9:'#c78bff',10:'#4fd8ff',11:'#5fe0a0',12:'#6aa8ff',13:'#ffd76a',14:'#ff8fc7'};
+const facc=()=>FACC[era()]||FPAL.c;
+/* the floor round the furnace: a painted ring with ticks, cable ducts whose light runs while it works, a big stencil */
+function futFurnFloor(ind,on,ac){const x=F.x,y=F.y;
+ g.fillStyle=rgba(ac,.07);SK.circ(g,x,y,118);g.fill();g.strokeStyle=rgba(ac,.5);g.lineWidth=2;SK.circ(g,x,y,118);g.stroke();
+ g.strokeStyle='rgba(90,108,126,.45)';g.lineWidth=1.5;g.beginPath();for(let i=0;i<48;i++){const a=i*TAU/48,r=i%4?112:106;g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a)*116,y+Math.sin(a)*116)}g.stroke();
+ const duct=pts=>{g.lineJoin='round';g.lineCap='round';const path=()=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))};g.strokeStyle='rgba(90,108,126,.4)';g.lineWidth=9;path();g.stroke();g.strokeStyle='#d8e0e7';g.lineWidth=6.5;path();g.stroke();
+  g.save();g.setLineDash([7,11]);g.lineDashOffset=RM||!on?0:-T*46;g.strokeStyle=rgba(ac,on?.95:.4);g.lineWidth=2;path();g.stroke();g.restore();g.lineCap='butt';g.lineJoin='miter'};
+ if(ind){duct([[x-92,y-126],[x-92,y-96],[x-34,y-96],[x-34,y-70]]);duct([[x-76,y-126],[x-76,y-108],[x+34,y-108],[x+34,y-70]])}
+ else{duct([[x-84,y-126],[x-84,y-92],[x,y-92],[x,y-80]]);duct([[x-100,y-126],[x-100,y+104],[x,y+104],[x,y+82]])}
+ g.save();g.globalAlpha=.3;g.font='900 30px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#5b6b7a';g.fillText(ind?'IF-'+(era()-9):'HF-'+(era()-7),x,y+146);g.restore();
+ /* the power cabinet the ducts come from */
+ const cx=x-118,cy=y-152;FK.mod(g,cx,cy,60,30,5,{seam:20,sha:.2});for(let i=0;i<3;i++){g.fillStyle=FPAL.d;SK.rr(g,cx+5+i*18,cy+6,13,9,2);g.fill();const k=on?(RM?.7:.45+.45*Math.sin(T*(5+i)+i*2)):.2;g.fillStyle=rgba(ac,k);g.fillRect(cx+7+i*18,cy+12-6*k,9,6*k)}FK.strip(g,cx+6,cy+24,cx+54,cy+24,ac,on?.9:.4,1.4)}
+function futIndF(){const x=F.x,y=F.y,ind=ET()==='ind',fk=clamp(F.bath/fcap(),0,1),hot=clamp(.25+.75*fk,0,1),R=56,on=F.arc>0||fk>.02,ac=facc();
+ futFurnFloor(ind,on,ac);
  /* the feeder from the transfer line: a white enclosed chute with a window that shows what runs in it */
  {const ax=694,ay=688,bx=x-58,by=y-26,flow=ind?S.hm>1&&F.solid>0:TORPS.some(t=>t.st==='pour'&&t.pouring);
   g.save();g.translate(ax,ay);const a=Math.atan2(by-ay,bx-ax),L=hyp(bx-ax,by-ay);g.rotate(a);FK.mod(g,-4,-12,L+8,24,8,{seam:18,sha:.12});
   g.fillStyle='#a9cfe0';SK.rr(g,2,-6,L-4,12,5);g.fill();
   if(ind){const n=floor(L/12),sh=RM?0:(T*40)%12;for(let i=0;i<n;i++){if(S.hm<1||hsh(i*1.7)>clamp(S.hm/hmCap()*3,0,1))continue;g.fillStyle=i%2?'#c9d1d9':'#a9b3bd';g.fillRect((i*12+(flow?sh:0))%(L-10)+3,-4,8,8)}}
   else if(flow){const gr=g.createLinearGradient(0,0,L,0);gr.addColorStop(0,'#ffb030');gr.addColorStop(1,'#ff7a1a');g.fillStyle=gr;SK.rr(g,3,-3.5,L-6,7,3);g.fill()}
-  FK.strip(g,6,-10,L-6,-10,flow?FPAL.c:FPAL.t,flow?.9:.45,1.2);g.restore()}
+  FK.strip(g,6,-10,L-6,-10,flow?ac:FPAL.t,flow?.9:.45,1.2);g.restore()}
  g.save();g.translate(x,y);g.rotate(F.tilt*.25);
- /* the housing: white panels, teal yoke pads on the four sides, a light strip on the front */
- FK.mod(g,-R-20,-R-18,2*R+40,2*R+36,22,{seam:0,sha:.2});
- g.strokeStyle='rgba(120,138,156,.35)';g.lineWidth=1;SK.rr(g,-R-12,-R-10,2*R+24,2*R+20,16);g.stroke();
- for(const[a,b,w,h]of[[-R-20,-14,8,28],[R+12,-14,8,28],[-14,-R-18,28,8],[-14,R+10,28,8]]){g.fillStyle=FPAL.t;SK.rr(g,a,b,w,h,3);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.fillRect(a+1,b+1,w-2,1.5)}
- FK.strip(g,-R+4,R+13,R-4,R+13,on?FPAL.c:FPAL.t,on?.9:.5,1.6);
- /* the crucible mouth: dark rim, teal coil ring, the bath */
- g.fillStyle='#8d9aa7';SK.circ(g,0,0,R+2);g.fill();
- const ck=ind&&F.arc>0?F.arc:0;g.save();g.setLineDash([5,3]);g.lineDashOffset=RM?0:-T*14*ck;g.lineWidth=4;g.strokeStyle=mix('#1fa39a','#9ff6ff',.2+.6*ck*(RM?.6:.6+.4*Math.sin(T*9)));SK.circ(g,0,0,R-3);g.stroke();g.restore();
- g.fillStyle='#9b857a';SK.circ(g,0,0,R-8);g.fill();
- const gr=g.createRadialGradient(-10,-8,4,0,0,R-12);gr.addColorStop(0,heat(.45+.5*hot));gr.addColorStop(.7,heat(.25+.45*hot));gr.addColorStop(1,heat(.1+.2*hot));g.fillStyle=fk>.02?gr:'#8a7468';SK.circ(g,0,0,R-12);g.fill();if(fk<=.02){g.strokeStyle='rgba(190,160,140,.5)';g.lineWidth=1;for(let k=1;k<4;k++){SK.circ(g,0,0,(R-12)*k/4);g.stroke()}}
- if(ind&&F.solid>.5){const n=min(9,1+floor(F.solid/fcap()*14));for(let i=0;i<n;i++){const a=i*2.1+.4,r=(R-24)*Math.sqrt(hsh(i*3.1));g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r*.8);g.rotate(a);g.fillStyle=mix('#a9b3bd','#ff9a3d',.35);g.fillRect(-9,-3,18,6);g.restore()}}
- /* the spout east toward the ladle car */
- g.fillStyle=FPAL.w;g.beginPath();g.moveTo(R-2,-11);g.lineTo(R+24,-5);g.lineTo(R+24,5);g.lineTo(R-2,11);g.closePath();g.fill();g.strokeStyle='rgba(120,138,156,.7)';g.lineWidth=1;g.stroke();
+ /* the spout east toward the ladle car (under the vessel) */
+ g.fillStyle=ind?'#8f9ba7':FPAL.w;g.beginPath();g.moveTo(R-2,-11);g.lineTo(R+24,-5);g.lineTo(R+24,5);g.lineTo(R-2,11);g.closePath();g.fill();g.strokeStyle='rgba(90,108,126,.8)';g.lineWidth=1;g.stroke();
  g.fillStyle=fk>.02?heat(.3+.4*hot):'#8a7468';g.fillRect(R,-3,24,6);
- /* the lid, swung aside: a white disc with a sensor dome */
- g.fillStyle='rgba(40,55,70,.18)';SK.circ(g,-R+7,-R*.62+6,24);g.fill();FK.mod(g,-R-20,-R*.62-24,48,48,24,{seam:0,noSh:1});FK.dome(g,-R+4,-R*.62,8,on?FPAL.c:FPAL.t);
+ if(ind)futCrucible(R,fk,hot,on,ac);else futHolder(R,fk,hot,on,ac);
  g.restore();
- /* the status ring round the module (turns while it heats) */
- FK.ring(g,x,y,R+40,on?FPAL.c:FPAL.t,on?.55:.3,on&&!RM?T*1.6:null,2);return true}
+ FK.ring(g,x,y,R+40,on?ac:FPAL.t,on?.6:.3,on&&!RM?T*1.6:null,2);return true}
+/* the closed holding vessel */
+function futHolder(R,fk,hot,on,ac){
+ /* channel inductors north and south: finned boxes with a glowing throat into the vessel */
+ for(const s of[-1,1]){FK.mod(g,-24,s>0?R-2:-R-24,48,26,6,{seam:0,sha:.2});g.strokeStyle='rgba(90,108,126,.55)';g.lineWidth=1.2;g.beginPath();for(let i=0;i<6;i++){g.moveTo(-17+i*7,s*(R+7));g.lineTo(-17+i*7,s*(R+20))}g.stroke();const k=on?(RM?.7:.55+.35*Math.sin(T*6+s)):.2;g.fillStyle=rgba(ac,k);SK.rr(g,-14,s>0?R:-R-4,28,4,2);g.fill()}
+ g.fillStyle='rgba(40,55,70,.22)';SK.circ(g,4,7,R+8);g.fill();
+ /* insulated shell: steel ring, clamps, white dome in panels */
+ g.fillStyle='#8d9aa7';SK.circ(g,0,0,R+8);g.fill();g.fillStyle='#6d7a87';for(let i=0;i<12;i++){const a=i*TAU/12+.26;g.save();g.rotate(a);SK.rr(g,R+1,-4,9,8,2);g.fill();g.restore()}
+ const d=g.createRadialGradient(-18,-22,4,0,0,R+3);d.addColorStop(0,'#ffffff');d.addColorStop(.65,'#e9eef3');d.addColorStop(1,'#bcc8d3');g.fillStyle=d;SK.circ(g,0,0,R+2);g.fill();
+ g.strokeStyle='rgba(90,108,126,.38)';g.lineWidth=1.2;g.beginPath();for(let i=0;i<8;i++){const a=i*TAU/8+.39;g.moveTo(Math.cos(a)*25,Math.sin(a)*25);g.lineTo(Math.cos(a)*(R+1),Math.sin(a)*(R+1))}g.stroke();
+ g.strokeStyle=rgba(ac,.95);g.lineWidth=3.5;SK.circ(g,0,0,R-9);g.stroke();
+ /* the inspection window: the bath behind glass, fuller = wider and brighter */
+ g.fillStyle='#4a5662';SK.circ(g,0,0,25);g.fill();const w=g.createRadialGradient(-4,-4,1,0,0,20);w.addColorStop(0,heat(.5+.5*hot));w.addColorStop(1,heat(.2+.45*hot));g.fillStyle='#3a2f2b';SK.circ(g,0,0,20);g.fill();
+ if(fk>.02){g.save();SK.circ(g,0,0,20);g.clip();g.fillStyle=w;const lv=20-40*clamp(.12+fk*.88,0,1);g.beginPath();g.moveTo(-22,24);for(let i=-22;i<=22;i+=4)g.lineTo(i,lv+(RM||fk>.97?0:Math.sin(i*.3+T*2.4)*1.6));g.lineTo(22,24);g.closePath();g.fill();g.restore()}
+ g.strokeStyle='#cfd8e0';g.lineWidth=2.5;SK.circ(g,0,0,21);g.stroke();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(0,0,16,PI*1.1,PI*1.45);g.stroke();
+ /* two burner / sensor domes on the lid */
+ FK.dome(g,-33,-22,6,on?ac:FPAL.t);FK.dome(g,33,22,6,on?ac:FPAL.t)}
+/* the open induction crucible */
+function futCrucible(R,fk,hot,on,ac){const ck=F.arc>0?F.arc:0,pu=RM?.6:.6+.4*Math.sin(T*9);
+ /* the frame: two dark side beams with tie rods, no housing */
+ g.fillStyle='rgba(40,55,70,.22)';SK.rr(g,-R-16,-R-9,2*R+38,2*R+30,12);g.fill();
+ for(const s of[-1,1]){g.fillStyle='#3f4c59';SK.rr(g,-R-18,s>0?R+3:-R-17,2*R+36,14,4);g.fill();g.fillStyle='#5d6c7b';g.fillRect(-R-15,s>0?R+4.5:-R-15.5,2*R+30,3);g.fillStyle=ac;for(const bx of[-R-11,R+7]){SK.rr(g,bx,s>0?R+8:-R-11,5,5,1);g.fill()}}
+ g.fillStyle='#4c5966';for(const bx of[-R-15,R+9])g.fillRect(bx,-R-4,6,2*R+8);
+ /* the coil in the open: three copper turns that light up in the era's colour while the power is on */
+ g.fillStyle='#56636f';SK.circ(g,0,0,R+5);g.fill();
+ for(let i=0;i<3;i++){const r=R+2-i*5.2;g.strokeStyle='#7d4a22';g.lineWidth=5;SK.circ(g,0,0,r);g.stroke();g.strokeStyle=mix('#d98a45',ac,ck*.75*pu);g.lineWidth=3.2;SK.circ(g,0,0,r);g.stroke();g.strokeStyle='rgba(255,235,205,.7)';g.lineWidth=1;g.beginPath();g.arc(0,0,r+.6,PI*1.05,PI*1.6);g.stroke()}
+ /* bus bars into the coil from the north */
+ for(const bx of[-34,34]){g.fillStyle='#c77d3a';SK.rr(g,bx-5,-R-16,10,24,2);g.fill();g.fillStyle='rgba(255,235,205,.55)';g.fillRect(bx-3.5,-R-15,2,21)}
+ g.fillStyle='#a08a7e';SK.circ(g,0,0,R-13);g.fill();g.strokeStyle='rgba(70,50,40,.5)';g.lineWidth=1;g.stroke();
+ const br=R-18,gr=g.createRadialGradient(0,0,2,0,0,br);gr.addColorStop(0,heat(.55+.45*hot));gr.addColorStop(.6,heat(.32+.45*hot));gr.addColorStop(1,heat(.12+.25*hot));g.fillStyle=fk>.02?gr:'#74625a';SK.circ(g,0,0,br);g.fill();
+ if(fk<=.02){g.strokeStyle='rgba(200,175,155,.4)';for(let k=1;k<4;k++){SK.circ(g,0,0,br*k/4);g.stroke()}}
+ else{/* the field stirs the bath: bright swirls */g.save();g.rotate(RM?0:T*(.25+.9*ck));g.lineCap='round';for(let i=0;i<4;i++){g.strokeStyle=`rgba(255,240,200,${.18+.3*hot})`;g.lineWidth=2.4;g.beginPath();for(let k=0;k<=8;k++){const a=i*PI/2+k*.22,r=5+k*(br-9)/8;k?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r)}g.stroke()}g.lineCap='butt';g.restore()}
+ if(F.solid>.5){const n=min(9,1+floor(F.solid/fcap()*14));for(let i=0;i<n;i++){const a=i*2.1+.4,r=(br-9)*Math.sqrt(hsh(i*3.1));g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r*.8);g.rotate(a);g.fillStyle=mix('#a9b3bd','#ff9a3d',.35);g.fillRect(-8,-3,16,6);g.restore()}}}
 /* the ladle furnace: a white roof with teal rings, cyan-collared electrodes, white alloy hoppers and wire feeders */
 function futLF(){const cx=POS.lf.x,cy=POS.lf.y,L=LADLES.find(l=>l.state==='lf'),R=44;
  const bins=['#8a8f99','#c9ced6','#6f747c','#2b2b2e','#dfe3e8','#b8b0a0'],nb=2+min(4,floor(lv('lfq')/3));
@@ -340,7 +377,7 @@ function futDesk(x,y,lab,on,arm,n){if(!inView(x,y,80))return true;const hw=max(1
  for(let i=0;i<ns;i++){const sx=x+(i-(ns-1)/2)*SEAT;g.fillStyle=rgba(FPAL.c,.18+.3*gl);g.beginPath();g.moveTo(sx-9,y-6);g.lineTo(sx+7,y-6);g.lineTo(sx+9,y-17);g.lineTo(sx-7,y-17);g.closePath();g.fill();
   g.strokeStyle=rgba(FPAL.c,.5+.4*gl);g.lineWidth=.8;g.stroke();g.fillStyle=rgba('#ffffff',.5*gl);for(let k=0;k<3;k++)g.fillRect(sx-5+k*.6,y-14+k*3,8-k*2,.8);g.fillStyle=rgba(on?FPAL.g:'#9aa7b3',.8);g.fillRect(sx+3,y-15,3,2)}
  if(arm!=null){g.strokeStyle='#9fb0bf';g.lineWidth=2.5;g.lineCap='round';const a=-PI/2+arm*.9,ax=x+hw-5;g.beginPath();g.moveTo(ax,y-4);g.lineTo(ax+Math.cos(a)*12,y-4+Math.sin(a)*12);g.stroke();g.fillStyle=FPAL.c;circ(ax+Math.cos(a)*12,y-4+Math.sin(a)*12,2.6);g.fill();g.lineCap='butt'}
- txt(lab,x,y+17,7.5,C.uidim,800,'center',2);LOBS.push({x:x-hw-3,y:y-12,w:2*hw+6,h:34});return true}
+ txt(lab,x,y+18,10,C.ui,800,'center',2.5);LOBS.push({x:x-hw-3,y:y-12,w:2*hw+6,h:34});return true}
 /* the control room: a glass room with a holographic plant mimic floating along its north wall */
 function futCR(){const b=CRB;if(!inView((b.x0+b.x1)/2,(b.y0+b.y1)/2,200))return true;
  g.fillStyle='rgba(225,240,248,.55)';rr(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,12);g.fill();
