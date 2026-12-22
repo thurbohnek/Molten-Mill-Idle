@@ -91,7 +91,7 @@ $('bxBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();$('bxBtn
 function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;if(kitAds())toast('2× income has ended – tap ▶ 2× for more');else toast('2× income has ended')}_bxWas=L;
  _bxUi+=dt;if(_bxUi>.25){_bxUi=0;bxHud()}
  /* tips that the boost exists: once a session after a few minutes of play, a card the very first time, a pulse and a toast after */
- _bxSess+=dt;if(!_bxTipT&&!G.moon&&_bxSess>240&&!own2x()&&boostLeft()<=0&&kitAds()&&!G.modal&&!G.adBusy&&!menu.classList.contains('on')&&!(typeof ecT!=='undefined'&&ecT>0)){_bxTipT=1;
+ _bxSess+=dt;if(!_bxTipT&&!G.mars&&_bxSess>240&&!own2x()&&boostLeft()<=0&&kitAds()&&!G.modal&&!G.adBusy&&!menu.classList.contains('on')&&!(typeof ecT!=='undefined'&&ecT>0)){_bxTipT=1;
   if(!S.bxTip){S.bxTip=1;save();showModal('Tip: 2× income','Watch a short video to get <b>2× income for 10 minutes</b>. Watch more to add more time – up to 2 hours.<br>It doubles what you earn while playing. The clock keeps running when you close the game.<br><br>Tap <b>▶ 2×</b> at the bottom right any time.','▶ Watch video',()=>{closeModal();watchBoost()});$('mdNo').textContent='Later'}
   else{toast('Tip: tap ▶ 2× for double income while you play')}
   $('bxBtn').classList.add('pulse')}}

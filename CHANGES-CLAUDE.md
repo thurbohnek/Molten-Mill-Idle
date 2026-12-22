@@ -3,6 +3,10 @@
 
 
 
+## 22.12.2026 – Mars, the chapter after the last build (branch `mars`, NOT pushed)
+- Replaces the walkable Moon prototype. Files: `src/5n_mars.js` (core), `5n_mars_world.js`, `5n_mars_build.js`, `5n_mars_life.js`; all hooks are listed at the top of the core file. Pacing bot: `tests/marsbot.js [hours] [hours away] [session length]`.
+- State in `S.mars`, kept through New Mill. Runs while the player is on Earth and while the app is closed.
+
 ## 22.12.2026 – the walkable Moon, prototype (branch `moon`, NOT pushed, waiting for Ørjan to try it)
 - New file `src/5n_moon.js`: MOON ring at the spaceport (needs `lpad`) → shuttle → own map, own player. Steps: habitat, solar field, smelter (carried crates), then moon dust → iron and 7 upgrades paid in Moon iron. Surplus iron can be sold on Earth.
 - Saved in `S.mn`. Rovers keep working while the player is on Earth, not while the app is closed. The works on Earth keeps running while the player is on the Moon; its toasts and sounds are muted there (`G.mnMute`).

@@ -346,8 +346,8 @@ const scase=s=>s?s.charAt(0)+s.slice(1).toLowerCase():s;
 /* ---- what is at a world point: pads first (buying keeps priority over the bubble in pUp), then switches, rings and stores,
    ladles / torpedo cars / cranes, the two furnaces, plant equipment, and finally the station zone itself ---- */
 const inR=(wx,wy,x,y,w,h)=>wx>=x&&wx<=x+w&&wy>=y&&wy<=y+h;
-function hitInfo(wx,wy){if(G.moon)return MN_.tr?null:mnHit(wx,wy);/* (5n) */
- if(mnOpen()&&hyp(wx-MPORT.x,wy-MPORT.y)<46)return{type:'moonring',key:'moonring',x:MPORT.x,y:MPORT.y};
+function hitInfo(wx,wy){if(G.mars)return MR_.tr?null:mrHit(wx,wy);/* (5n) */
+ if(mrOpen()&&hyp(wx-MRPORT.x,wy-MRPORT.y)<46)return{type:'marsring',key:'marsring',x:MRPORT.x,y:MRPORT.y};
  /* (18.12, Ørjan) hold on the worker or on what he carries: what is in the stack, with an explanation of each kind */
  if(P.stack.length&&G.mode==='play'){const n=P.stack.length,top=P.y-40-n*stackSp(n)-10;if(Math.abs(wx-P.x)<22&&wy<P.y-4&&wy>top)return{type:'carry',key:'carry',x:P.x,y:P.y-30}}
  for(const d of PADS){if(!(vis(d)||padMaks(d)))continue;const row=d.kind==='up'||d.kind==='hire',s=(d.kind==='build'?34:row?24:30)+4;
@@ -422,8 +422,8 @@ function upNums(u){const l=lv(u.id),mx=l>=u.max,lvT=u.person?t_('Hjelpere {0} av
 function furnNums(){const E=E_(),st=status('ovn');return Math.round(F.temp)+' °C · '+tf(F.bath)+'/'+fcap()+' t'+(E.type==='conv'?' · '+tf(blowT())+' s':E.type==='hold'?'':' · '+Math.round(MW())+' '+t_(E.pu))+(st&&st.t?' · '+st.t:'')}
 function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
  switch(h.type){
- case'mn':return G.moon?mnInfo(h):null;
- case'moonring':return{t:'To the Moon',d:'Stand still on the ring and the shuttle flies you to the Moon, where you build a base of your own. The works here keeps running while you are away.',n:''};
+ case'mr':return G.mars?mrInfo(h):null;
+ case'marsring':return{t:'To Mars',d:'Stand still on the ring and the ship takes you to Mars, where you build a city of your own. The works here keeps running while you are away.',n:''};
  case'pad':{const d=h.d;if(!d)return null;
   if(d.kind==='up'){const u=d.u;let n=upNums(u);if(['kalk','o2','kull'].indexOf(u.id)>=0&&lv(u.id))n+=' · '+t_('{0} av {1} t/min',tf(supCap(u.id)*60),tf(F.rp*60));if(['koks','cowper'].indexOf(u.id)>=0&&lv(u.id))n+=' · '+t_('{0} av {1} t/min',tf(rjSupCap(u.id)*60),tf(RJ.rp*60));
    return{t:upName(u),d:ixs(IX.up[u.id]),n}}

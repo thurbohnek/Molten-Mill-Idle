@@ -246,10 +246,11 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 .pk{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 #menu .pk canvas{position:static;inset:auto;display:block;width:64px;height:64px;touch-action:auto}.pk b{display:block;font-size:13px;margin-bottom:2px}.pk span{font-size:11.5px;color:var(--uidim);line-height:1.35}
 .pknote{font-size:11.5px;color:var(--uidim);line-height:1.4;margin:8px 0 4px}
-/* (22.12) on the Moon: the money chip counts iron, the works' own cards and the map are put away */
-#stage.onmoon #money .coin{background:linear-gradient(160deg,#fff,#b9c9dc 45%,#7389a3);border-radius:4px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-#stage.onmoon #menuBtn{margin-left:auto}
-#stage.onmoon #mapBtn,#stage.onmoon #ord,#stage.onmoon #cur,#stage.onmoon #bxBtn{display:none!important}
+/* (22.12) on Mars: the money chip counts steel, the works' own cards and the map are put away */
+#stage.onmars #money .coin{background:linear-gradient(160deg,#fff,#b9c9dc 45%,#7389a3);border-radius:4px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#stage.onmars #menuBtn{margin-left:auto}
+#stage.onmars #mapBtn,#stage.onmars #ord,#stage.onmars #cur,#stage.onmars #bxBtn{display:none!important}
+#mrgo{display:grid;gap:8px;margin:4px 0 10px}#mrgo .mrgo{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--hazard);background:rgba(0,0,0,.25);color:var(--ui);font:inherit;text-align:left;cursor:pointer}#mrgo .mrgo small{color:var(--uidim);font-weight:700}
 </style>
 <div id="app"><div id="stage" class="intro">
   <canvas id="c" tabindex="0" aria-label="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring." data-ia="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring."></canvas>
@@ -1685,7 +1686,7 @@ function initAudio(){
  }catch(e){AU.ac=null}}
 function blip(f0,f1,d,type,v,delay){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(max(20,f1),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noise(d,f,v,q){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=AU.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q||1;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(g);g.connect(AU.m);s.start(t,Math.random());s.stop(t+d+.02)}catch(e){}}
-function sfx(n,k){if(G.mnMute)return;/* (5n) the works on Earth is not heard on the Moon */k=k||0;switch(n){
+function sfx(n,k){if(G.mrMute)return;/* (5n) the works on Earth is not heard on the Moon */k=k||0;switch(n){
  case'pop':blip(380+k*45,760+k*45,.07,'sine',.16);break;
  case'drop':blip(240,130,.08,'square',.05);noise(.06,1200,.08,2);break;
  case'clank':noise(.14,900,.18,3);blip(160,90,.1,'triangle',.08);break;
@@ -1699,9 +1700,9 @@ function sfx(n,k){if(G.mnMute)return;/* (5n) the works on Earth is not heard on 
 /* the tapping / ingot-pouring roar near the player (an event, not ambience); then the machine ambience and footsteps (2s_sound.js) */
 function setLoops(){if(!AU.ac)return;const t=AU.ac.currentTime;let roar=0;
  {const d=hyp(P.x-F.x,P.y-F.y),k=clamp(1.2-d/700,0,1);if(F.state==='tapping'&&F.tapT>.6&&F.tapT<3.4)roar=.32*k;if(PIT.state==='pour'){const d2=hyp(P.x-POS.pit.x,P.y-POS.pit.y);roar=max(roar,.26*clamp(1.2-d2/600,0,1))}}
- if(S.mute||G.moon)roar=0;
+ if(S.mute||G.mars)roar=0;
  AU.roar.gain.setTargetAtTime(roar,t,.15);ambFrame()}
-const buzz=ms=>{if(!S.vib||G.mnMute)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>{if(!S.vib||G.mrMute)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 
 /* ---------- drawing helpers ---------- */
@@ -2277,7 +2278,7 @@ function ambSteps(c){const V=AMB.v;if(!V)return;
   const[a,p]=ambAt(h.x,h.y,.55);if(a<.05)continue;AMB.hT=T;const m=ambMetal(h.x,h.y);ambHit('hstep',p,.016*a*(.8+.3*Math.random()),m?.045:.026,m?2000+Math.random()*600:(c===2?1100:700)+Math.random()*400,m?4:.9);break}}
 /* every frame from setLoops: steps, and the machine layer at most ~14 times a second */
 function ambFrame(){if(!AU.ac||!AMB.v||S.mute)return;const now=performance.now(),dt=AMB.last?min(.25,(now-AMB.last)/1000):0;AMB.last=now;
- const duck=S.ambOff||G.moon?0:(G.modal||G.mapOn||menu.classList.contains('on')||END.on)?.4:1;
+ const duck=S.ambOff||G.mars?0:(G.modal||G.mapOn||menu.classList.contains('on')||END.on)?.4:1;
  if(duck!==AMB.duck){AMB.duck=duck;try{AMB.bus.gain.setTargetAtTime(duck,AU.ac.currentTime,.25)}catch(e){}}
  if(!duck)return;const c=ambEra();ambSteps(c);AMB.acc+=dt;if(AMB.acc<.07)return;const tdt=AMB.acc;AMB.acc=0;ambTick(c,tdt)}
 function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();
@@ -3500,7 +3501,7 @@ const oseLim=()=>G.oseQ>3&&(lv('osekran')<UPm.osekran.max||CRm.ose.busy>.88);
 function bottlenecks(){const o=[];for(const z of ZONES){const s=status(z.id);if(s&&s.lv===2)o.push([z.id,s.t])}return o}
 
 /* ---------- prestige / reset ---------- */
-function doPrestige(){const g=presGain();if(g<1)return;const keep={mute:S.mute,ambOff:S.ambOff,vib:S.vib,moved:true,infoHint:S.infoHint,life:S.life,st:S.st,rep:S.rep|0/* contract reputation stays */,futRev:S.futRev/* the 2040 light sweep plays once per save, not again after New Mill */,pres:{pts:S.pres.pts+g,n:S.pres.n+1}};
+function doPrestige(){const g=presGain();if(g<1)return;const keep={...(S.mars?{mars:S.mars}:{}),/* the city on Mars lives on */mute:S.mute,ambOff:S.ambOff,vib:S.vib,moved:true,infoHint:S.infoHint,life:S.life,st:S.st,rep:S.rep|0/* contract reputation stays */,futRev:S.futRev/* the 2040 light sweep plays once per save, not again after New Mill */,pres:{pts:S.pres.pts+g,n:S.pres.n+1}};
  S=Object.assign(freshS(),keep);initRun();grimeReset();save();kitEv('prestige',{works:S.pres.n+1,gain:g});KIT_ERA=era();toast(t_('Nytt verk! Inntekt ×{0}',L1(gm())),true);confetti(P.x,P.y-30,70);sfx('mile');if(typeof adMoment==='function')adMoment('newworks',3000)}
 function doReset(){const keep={mute:S.mute,ambOff:S.ambOff,vib:S.vib,infoHint:S.infoHint};S=Object.assign(freshS(),keep);initRun();grimeReset();save();kitEv('reset',{});KIT_ERA=era();toast(t_('Nytt spill startet'));/* a reset is a new game: show the start card */showStart()}
 
@@ -3728,7 +3729,7 @@ function confetti(x,y,n){const cols=[C.hazard,C.molten,C.good,C.ui];n=n||30;if(R
 function ftext(t,x,y,c){if(texts.length>40)texts.shift();for(let k=0;k<6;k++){const o=texts.find(q=>q.a<.9&&Math.abs(q.x-x)<70&&Math.abs(q.y-y)<18);if(!o)break;y=o.y-20}texts.push({t,x,y,c:c||C.ui,a:0})}
 function fly(it,x,y,tg,i){if(flyers.length>80)flyers.shift();flyers.push({it,x0:x,y0:y,tg,i,t:0,d:.22})}
 /* (19.12) the same message twice in a row is shown once: not queued again while it waits or is on screen */
-const qT=[];let tOn=0;function toast(m,big){if(G.mnMute)return;if(qT.some(q=>q[0]===m))return;if(tOn>0){const e=$('toast');if(e&&e.textContent===m)return}if(qT.length>4)qT.shift();qT.push([m,!!big])}
+const qT=[];let tOn=0;function toast(m,big){if(G.mrMute)return;if(qT.some(q=>q[0]===m))return;if(tOn>0){const e=$('toast');if(e&&e.textContent===m)return}if(qT.length>4)qT.shift();qT.push([m,!!big])}
 /* standing on TAP with no empty ladle: a 'Ready to tap!' toast (shown or queued) must not say otherwise */
 function noLadleToast(){const rd=t_('Klar for tapping! Gå på TAPP'),nd=t_('Trenger en tom øse under tappen');for(const q of qT)if(q[0]===rd)q[0]=nd;
  const e=$('toast');if(tOn>0&&e.textContent===rd)e.textContent=nd}
@@ -3743,7 +3744,7 @@ function update(dt){
  if(!S.futClr&&FUT()&&G.mode==='play')futClear();/* (5h) the old furnaces go when the future arrives, once per save */
  T+=dt;S.st.play+=dt;endTick(dt);eraCarry();kitTick(dt);
  let ix=0,iy=0;
- if(!G.modal&&!G.mapOn&&!END.on&&!G.moon){/* (5n) on the Moon the input goes to the astronaut */
+ if(!G.modal&&!G.mapOn&&!END.on&&!G.mars){/* (5n) on the Moon the input goes to the astronaut */
   /* hold still on something = explanation bubble */
   if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&G.mode==='play'&&!G.modal&&showInfo(J.hit)){G.go=null;buzz(8)}}
   /* analog stick for scripted input (tests/bots): J.virt */
@@ -3882,7 +3883,7 @@ function rsGoal(){const u=B_('pls')&&era()===8?'dri':B_('esf')&&!ldRun()&&era()<
  return{m:S.money>=left?t_('Mål: <span>{0}</span> – gå på ruta',nm):t_('Mål: tjen {0} → <span>{1}</span>',kr(c),nm),p:goalProg('rs:'+u,c,S.money+paid),b:{id:'_rs',x:d.x,y:d.y,cost:left,d:u==='dri'?'Plasmareaktoren trenger hydrogen: start elektrolysørene i det gamle DRI-anlegget igjen.':'Den elektriske smelteovnen trenger konverteren: grønt råjern går med torpedovogn til LD-konverteren.'}}}
 function phaseGoal(){const b=nextBuild();if(!b){const rg=rsGoal();if(rg)return rg}if(!b)return S.ph>=BUILDS.length?{m:presGain()>0?t_('Mål: <span>Nytt verk</span> er klart'):t_('Mål: tjen {0} → <span>Nytt verk</span>',kr(presNeed())),p:clamp(S.lvE/PRES_NEED,0,1)}:null;
  const left=b.cost-(S.paid['b:'+b.id]||0);return{m:S.money>=left?t_('Mål: bygg <span>{0}</span> – gå på ruta',t_(b.n)):t_('Mål: tjen {0} → <span>{1}</span>',kr(b.cost),t_(b.n)),p:goalProg('b:'+b.id,b.cost,S.money+(S.paid['b:'+b.id]||0)),b}}
-function goal(skipStand){const pg=phaseGoal();if(!skipStand&&S.ph>=BUILDS.length&&mnOpen()&&(!S.mn||S.mn.step<3))return{m:'Goal: build a base on <b>the Moon</b>',p:null,x:MPORT.x,y:MPORT.y,sub:'The shuttle is ready at the spaceport'};let x=null,y=null,sub='';
+function goal(skipStand){const pg=phaseGoal();if(!skipStand&&S.ph>=BUILDS.length&&mrOpen()&&S.endSeen&&!(S.mars&&S.mars.seen))return{m:'Goal: fly to <b>Mars</b>',p:null,x:MRPORT.x,y:MRPORT.y,sub:'The ship is ready at the spaceport'};let x=null,y=null,sub='';
  if(S.heats<2&&!S.pres.n){const t=tutor();return{m:t.m,x:t.x,y:t.y,sub:'',p:null}}
  const L=tapLadle();
  if(!lv('operator')&&F.state==='ready'&&L)return{m:pg?pg.m:'',p:pg&&pg.p,x:POS.tapPad.x,y:POS.tapPad.y,sub:t_('Ovnen er klar – gå på TAPP')};
@@ -3917,7 +3918,7 @@ function goal(skipStand){const pg=phaseGoal();if(!skipStand&&S.ph>=BUILDS.length
 let gCache={},lastHud={},hudT=0;
 function setT(id,v,html){if(lastHud[id]===v)return;lastHud[id]=v;if(html)$(id).innerHTML=v;else $(id).textContent=v}
 const focusName=()=>{const k=S.ph?BUILDS[S.ph-1].sn:'Masovn og Bessemer';return t_(EN['fase§'+k]!=null?'fase§'+k:k)};/* the phase chip may use a shorter English name */
-function hud(){if(G.moon){mnHud();return}const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
+function hud(){if(G.mars){mrHud();return}const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
  /* a long money figure must not squeeze the phase chip into "…": shrink the money chip instead */
  if(hudT<=1){const cvE=$('cv');try{if(cvE.scrollWidth>cvE.clientWidth+1&&!lastHud.tight){lastHud.tight=mvT.length;$('money').classList.add('tight')}else if(lastHud.tight&&mvT.length<lastHud.tight){lastHud.tight=0;$('money').classList.remove('tight')}}catch(e){}}
  const a=S.lvl?LVL_T(S.lvl-1):0,b=LVL_T(S.lvl),pr=clamp((S.lvE-a)/(b-a),0,1);const w=Math.round(pr*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
@@ -4218,7 +4219,7 @@ function endShowCard(){if(END.card)return;END.card=true;try{
  $('enSkip').style.visibility='hidden';$('enCard').classList.add('on');$('ending').classList.add('card')}catch(e){}}
 function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on','card');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
 function endTick(dt){try{$('mEndRow').hidden=!S.endSeen}catch(e){}
- if(!END.on){if(endDone()&&!S.endSeen&&!G.moon&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
+ if(!END.on){if(endDone()&&!S.endSeen&&!G.mars&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
    if(!busy){G.endW=(G.endW||0)+dt;if(G.endW>40)startEnding()}}return}
  END.t+=dt;const i=min(ERA.length-1,floor(END.t/END_ERA));
  if(i!==END.ei&&END.t<END_DUR){END.ei=i;try{const e=ERA[i],el=$('enEra');$('enEy').textContent=e.yr;$('enEn').textContent=t_(e.n);
@@ -4286,7 +4287,7 @@ function menuDots(){const n=rtList().some(id=>rtNew()[id]);mBtn.classList.toggle
 let _rtLook=0;function routeLookTick(dt){if(menu.classList.contains('on')&&mTab==='prod'){_rtLook+=dt;if(_rtLook>2.5){const nw=rtNew();let ch=0;for(const id in nw){delete nw[id];ch=1}if(ch){save();menuDots()}}}else _rtLook=0}
 /* announce a choice that has just become possible (and, once, the ones an old save already has) */
 let _rtT=0,_rtEra=-1,_rtQ=0;
-function routeTick(dt){routeLookTick(dt);_rtQ+=dt;_rtT+=dt;if(_rtT<2)return;_rtT=0;if(G.mode!=='play'||G.moon)return;/* cards about the works wait until the player is back on Earth */S.rtSeen=S.rtSeen||{};menuDots();
+function routeTick(dt){routeLookTick(dt);_rtQ+=dt;_rtT+=dt;if(_rtT<2)return;_rtT=0;if(G.mode!=='play'||G.mars)return;/* cards about the works wait until the player is back on Earth */S.rtSeen=S.rtSeen||{};menuDots();
  /* not in the first minutes of a new game (the player is learning to carry and tap) and not right after a new furnace era (its own card) */
  if(era()!==_rtEra){_rtEra=era();_rtQ=0}if(_rtQ<15||(S.heats||0)<5)return;
  const fresh=rtList().filter(id=>!S.rtSeen[id]);if(!fresh.length){menuDots();return}
@@ -5427,7 +5428,7 @@ function drawTwin(){if(!AUTO()||!lv('twin')||!inView(TWINP.x,TWINP.y,90))return;
  /* furnace with three electrodes and the strands as light lines */g.fillStyle=rgba(C.molten,F.arc>0?.7:.3);circ(x-6,y-2,4.5);g.fill();for(let k=0;k<3;k++){g.fillStyle='#d6ecff';circ(x-6+Math.cos(a*3+k*2.1)*2,y-2+Math.sin(a*3+k*2.1)*2,.9);g.fill()}
  g.strokeStyle=rgba('#ff8a5a',CAST.flow?.85:.3);g.lineWidth=1;for(let k=0;k<3;k++){g.beginPath();g.moveTo(x+2,y-4+k*3);g.lineTo(x+14,y-4+k*3);g.stroke()}
  /* a twin screen on the room's wall */const b=CRB;g.fillStyle='rgba(127,224,255,.16)';g.fillRect(b.x0+14,b.y0+20,b.x1-b.x0-28,6)}
-function draw(){if(G.moon){mnDraw();return}
+function draw(){if(G.mars){mrDraw();return}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH);
  VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
  ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);DIRT_W=1;/* 5k: world pass */
@@ -5453,7 +5454,7 @@ function draw(){if(G.moon){mnDraw();return}
  drawMovers();
  for(const s of SRC){if(s.yard)drawYard(s);else if(s.store)drawStore(s)}
  drawRJ();drawDRI();drawESF();drawMOE();drawPLS();drawEW();if(FUT())futPlantsTop();neDraw();drawTorps();drawMB();drawCR();drawTwin();
- mnPort();drawKok();for(const k of PRK)drawPileK(k);
+ mrPort();drawKok();for(const k of PRK)drawPileK(k);
  for(const z of TG)drawCash(z);
  drawSupply();if(E_().ch!=='belt'&&era()<8)dropRing();drawCharge();if(E_().ch==='belt')dropRing();drawPit();drawCaster();drawEndless();drawGjv();drawVV();drawTC();drawStel();drawNett();drawKob();drawQA();drawByp();drawRob();drawSort();drawOvnSide();
  if(inView(POS.truck1.x,POS.truck1.y,300))drawTruckV(POS.truck1.x,POS.truck1.y,VEH.bil1);if(B_('stel')&&inView(POS.truck2.x+200,POS.truck2.y,400))drawTruckH(POS.truck2.x,POS.truck2.y,VEH.bil2);
@@ -5501,13 +5502,13 @@ function draw(){if(G.moon){mnDraw();return}
  for(const c of coins){const t=ease(min(1,c.t)),x=lerp(c.x0,c.tx,t),y=lerp(c.y0,c.ty,t)-Math.sin(PI*t)*60;ctx.fillStyle=C.coin;circ(x,y,7);ctx.fill();ctx.fillStyle='#fff3b0';circ(x-2,y-2,2.5);ctx.fill();ctx.strokeStyle='#c98a00';ctx.lineWidth=1.5;circ(x,y,7);ctx.stroke()}
  if(G.lvlFx>0&&!RM){ctx.globalAlpha=clamp(G.lvlFx,0,1)*.35;ctx.strokeStyle=C.good;ctx.lineWidth=10;ctx.strokeRect(5,5,cssW-10,cssH-10);ctx.globalAlpha=1}
  if(G.chFx>0&&!RM){ctx.globalAlpha=clamp(G.chFx,0,1)*.4;ctx.strokeStyle=C.hazard;ctx.lineWidth=12;ctx.strokeRect(6,6,cssW-12,cssH-12);ctx.globalAlpha=1}
- mnTrans();futReveal();/* era 7 → 8: the future look's light sweep, once per save (5e) */
+ mrTrans();futReveal();/* era 7 → 8: the future look's light sweep, once per save (5e) */
  if(false){ctx.fillStyle='rgba(255,255,255,.08)';circ(J.ox,J.oy,JR);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.stroke();const dx=J.x-J.ox,dy=J.y-J.oy,m=hyp(dx,dy),k=m>JR?JR/m:1;ctx.fillStyle=G.crane?'rgba(224,176,32,.9)':'rgba(245,197,24,.85)';circ(J.ox+dx*k,J.oy+dy*k,22);ctx.fill()}
  else if(!S.moved&&!END.on&&!G.modal&&!(tOn>0)){const a=.6+.4*Math.sin(T*4);ctx.globalAlpha=a;txt(t_('Trykk for å gå · sveip for å se deg rundt'),cssW/2,cssH-80,15,C.ui,800,'center',4);ctx.globalAlpha=1}}
 /* goal arrow: above pads and their labels, or at the screen edge pointing the way */
 /* where am I: when the player is off screen (after a swipe, or while steering a crane), a small bubble with his
    picture sits at the screen edge and points to him; tap it to bring the camera back */
-function drawPin(){G.pin=null;if(G.mode!=='play')return;const pp=G.moon?MN_.P:P,[sx,sy]=ws(pp.x,pp.y-18),R=22,m=R+8,top=max(124,HUDM.top+10)+R*.4,bot=cssH-max(56,HUDM.bot+6)-R*.4;
+function drawPin(){G.pin=null;if(G.mode!=='play')return;const pp=G.mars?MR_.P:P,[sx,sy]=ws(pp.x,pp.y-18),R=22,m=R+8,top=max(124,HUDM.top+10)+R*.4,bot=cssH-max(56,HUDM.bot+6)-R*.4;
  if(sx>-6&&sx<cssW+6&&sy>top-30&&sy<bot+40)return;
  const cx0=cssW/2,cy0=(top+bot)/2,dx=sx-cx0,dy=sy-cy0;let t=1e9;
  if(dx>0)t=min(t,(cssW-m-cx0)/dx);else if(dx<0)t=min(t,(m-cx0)/dx);if(dy>0)t=min(t,(bot-cy0)/dy);else if(dy<0)t=min(t,(top-cy0)/dy);
@@ -5518,7 +5519,7 @@ function drawPin(){G.pin=null;if(G.mode!=='play')return;const pp=G.moon?MN_.P:P,
  /* bubble with the worker: helmet, face, vest */
  ctx.fillStyle='rgba(0,0,0,.35)';circ(1.5,3,R);ctx.fill();ctx.fillStyle='#1b2029';circ(0,0,R);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#f5c518';circ(0,0,R);ctx.stroke();
  ctx.save();circ(0,0,R-2);ctx.clip();
- if(G.moon){/* the astronaut's helmet */ctx.fillStyle='#c5ced8';circ(0,1,R*.72);ctx.fill();ctx.fillStyle='#f3f6f9';circ(-.8,-.4,R*.68);ctx.fill();ctx.fillStyle='#c9862c';ctx.beginPath();ctx.ellipse(0,.5,R*.5,R*.4,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,246,205,.9)';ctx.beginPath();ctx.ellipse(-4,-3,3.4,1.8,-.5,0,TAU);ctx.fill();ctx.restore();ctx.restore();return}
+ if(G.mars){/* the astronaut's helmet */ctx.fillStyle='#c5ced8';circ(0,1,R*.72);ctx.fill();ctx.fillStyle='#f3f6f9';circ(-.8,-.4,R*.68);ctx.fill();ctx.fillStyle='#c9862c';ctx.beginPath();ctx.ellipse(0,.5,R*.5,R*.4,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,246,205,.9)';ctx.beginPath();ctx.ellipse(-4,-3,3.4,1.8,-.5,0,TAU);ctx.fill();ctx.restore();ctx.restore();return}
  /* dressed for the era like the player on the floor: flat cap and shirt with an apron, helmet and overalls/hi-vis, or the clean suit */
  const pe=era(),po=pe<=1,pf=pe>=8;
  ctx.fillStyle=pf?FPAL.w:po?mix(C.vest,'#efe6d6',.35):C.vest;ctx.beginPath();ctx.ellipse(0,R*.78,R*.78,R*.55,0,0,PI*2);ctx.fill();
@@ -9401,220 +9402,355 @@ NE_ON=1;
 /* the band / space may already be open in a loaded save: size the world, rebuild the solids and the floor once */
 try{for(const k of['mag','cacc','reg','fe','met','lacc','tacc'])S.ne[k]=num(S.ne[k]);S.ne.mag=min(S.ne.mag,MAGCAP);S.ne.reg=min(S.ne.reg,REGCAP);S.ne.fe=min(S.ne.fe,FECAP);S.ne.met=min(S.ne.met,METCAP);
  S.ne.cacc=min(S.ne.cacc,COIL_T);S.ne.lacc=min(S.ne.lacc,LAND_T);S.ne.tacc=min(S.ne.tacc,TUG_T);rebuildSolids();if(bandOn())bakeFloor()}catch(e){}
-/* ======================= 5n_moon – the walkable Moon (22.12, Ørjan: "yes to everything") =======================
-   Chapter 1 of the space part: the player takes the shuttle from the spaceport and walks on the Moon himself.
-   A scene of its own: own map (MNW × MNH), own player (MN_.P), own piles, pads and robots. The works on Earth keeps running and
-   earning (update() goes on; its player stands parked at the spaceport and gets no input while G.moon is on).
-   MONEY MEANS NOTHING UP HERE: everything is built from supply crates and bought with IRON made on the Moon, so the billions from
-   Earth cannot buy the chapter in two minutes. Surplus iron flown home is paid in money at the space-steel price.
-   Steps (S.mn.step): 0 habitat ← 1 solar field ← 2 smelter ← 3 production and upgrades.
-   Saved in S.mn. Robots keep working while the player is on Earth (mnSim runs whenever the base produces).
-   Hooks: update() (no input / no ending while G.moon), frame() (mnFrame around update), draw() (mnDraw), hud() (mnHud),
-   pUp (mnTap), setLoops() (vacuum: the works is silent), neDraw (the MOON pad at the spaceport). */
-const MNW=1900,MNH=1500,MNSKY=230;
-const MP={land:{x:330,y:1010},crate:{x:520,y:900},earth:{x:330,y:1210},hab:{x:420,y:420,r:104},sol:{x:900,y:315},mine:{x:1560,y:980},reg:{x:1300,y:900},sm:{x:1010,y:700,r:82},hop:{x:1150,y:700},fe:{x:868,y:760},store:{x:640,y:660},ship:{x:560,y:1130}};
-/* where the player gets on at the spaceport on Earth */
-const MPORT={x:1200,y:2230};
-const MNST=[{id:'hab',n:'Habitat',need:12,x:MP.hab.x,y:MP.hab.y+150,d:'A pressurised dome: air, beds and a workshop.'},
- {id:'sol',n:'Solar field',need:12,x:MP.sol.x,y:MP.sol.y+120,d:'Power for everything. No clouds up here.'},
- {id:'sm',n:'Regolith smelter',need:18,x:MP.sm.x,y:MP.sm.y+140,d:'Melts moon dust and splits it with electricity: iron and oxygen.'}];
-/* upgrades, paid in iron: [id, name, x, y, first price, growth, max, what one more level gives] */
-const MNUP=[
- {id:'cap',n:'Backpack',x:625,y:470,c:8,g:1.55,max:8,d:'+3 to carry'},
- {id:'spd',n:'Moon boots',x:750,y:500,c:10,g:1.6,max:6,d:'+8 % speed'},
- {id:'dig',n:'Excavator',x:1420,y:760,c:12,g:1.6,max:6,d:'digs more moon dust'},
- {id:'haul',n:'Dust rover',x:1290,y:1080,c:20,g:1.9,max:5,d:'drives dust to the smelter'},
- {id:'cell',n:'Melting cell',x:940,y:900,c:18,g:1.7,max:6,d:'smelts faster'},
- {id:'pow',n:'Solar panels',x:1185,y:410,c:15,g:1.65,max:7,d:'more power'},
- {id:'fer',n:'Iron rover',x:760,y:880,c:25,g:2,max:4,d:'drives iron to the store'}];
-const MNUm={};MNUP.forEach(u=>MNUm[u.id]=u);
-const mnS=()=>S.mn||(S.mn={step:0,put:0,crate:14,reg:10,hop:0,fe:0,bank:0,o2:0,made:0,lv:{},paid:{},seen:0});
-const mlv=id=>mnS().lv[id]||0,mnCost=u=>Math.round(u.c*Math.pow(u.g,mlv(u.id))),mnCap=()=>6+3*mlv('cap'),mnSpd=()=>175*(1+.08*mlv('spd'));
-const mnRegCap=()=>40+20*mlv('dig'),mnDig=()=>1.4+1.5*mlv('dig'),mnCells=()=>1+mlv('cell'),mnPow=()=>1+.9*mlv('pow');
-/* iron per second: the cells or the power, whichever is short */
-const mnRate=()=>.55*min(mnCells(),mnPow());
-/* (22.12, Ørjan) what a piece of iron is worth on Earth: MNSEC seconds of the works' own income, so it follows the player's size.
-   Like the contracts it is paid with earnAway: it never feeds S.rate, or a big sale would raise its own price and the away money */
-const MNSEC=.25,mnPrice=()=>max(neVal('lsteel',4),(S.rate||0)*MNSEC*adMul());
-const mnOpen=()=>B_('lpad'),mnUpOn=()=>mnS().step>=3;
-const MN_={P:{x:430,y:1080,vx:0,vy:0,walk:0,stack:[],moving:false,face:'u'},cam:{x:430,y:1080},go:null,bots:[],fx:[],puff:[],tr:null,act:0,pad:null,bg:null,tq:null,foot:0,lim:'',run:0,rep:0,look:{skin:'#c68a62',k:1},dwell:0,ec:null,exc:0,hop:0};
-const mnTxt=(t,x,y,c)=>{MN_.fx.push({t,x,y,a:0,c:c||'#dff6ff'});if(MN_.fx.length>24)MN_.fx.shift()};
+/* ======================= 5n_mars – the Mars chapter: core (22.12, Ørjan: "finish the whole Mars part") =======================
+   After the last build on Earth the player flies to Mars and builds a city from nothing. An IDLE game like the works: everything
+   starts by hand, then robots do it, then pipes and conveyors. It runs while the player is on Earth and while the app is closed
+   (mrAway). NOTHING CAN BE LOST: people never die or leave, storms and meteorites only give bonuses.
+   Money means nothing here – everything is paid with STEEL made on Mars (and rare metal for the lab).
+
+   FILES (one scope, joined by build.sh)
+     5n_mars.js        this file: data, state, economy, idle, walking, buying, goals, HUD, explanations, hooks
+     5n_mars_world.js  the ground (baked), the sky, the green stages, dust fog, footprints, storm, the flight
+     5n_mars_build.js  pads, piles and every building (grows with its level), pipes and conveyors, the city
+     5n_mars_life.js   the astronaut, settlers, robots, the rover, ships, meteorites
+   HOOKS elsewhere: update()/goal()/hud()/endTick (4_game), mrFrame (6_main frame), draw() (5_draw), hitInfo/infoFor (5b_info),
+     pUp → mrTap (6_main), setLoops/ambFrame silent (2_gfx/2s_sound), mrPort (the MARS ring at the spaceport), doPrestige keeps S.mars. */
+const MRW=3200,MRH=2400,MRSKY=250;
+/* where things stand. r = solid radius */
+const MQ={land:{x:420,y:1560,r:66},crate:{x:640,y:1450},earth:{x:420,y:1770},hab:{x:640,y:900,r:112},sol:{x:1230,y:430,w:460,h:150},
+ mine:{x:2280,y:1370},ore:{x:1960,y:1260},furn:{x:1560,y:1030,r:90},hop:{x:1715,y:1030},fe:{x:1400,y:1100},store:{x:1120,y:1130},
+ field:{x:2260,y:590},ice:{x:1985,y:660},wat:{x:1600,y:600,r:80},icew:{x:1745,y:620},green:{x:1180,y:770,w:300,h:130},food:{x:1180,y:890},eat:{x:850,y:1090},
+ gar:{x:1010,y:1600,r:72},lab:{x:1400,y:1500,r:74},gas:{x:1860,y:1740,r:104},port:{x:760,y:2010,r:0},mir:{x:1500,y:1960,r:70},shl:{x:2350,y:1900,r:80}};
+/* the MARS ring at the spaceport on Earth */
+const MRPORT={x:1200,y:2230};
+/* the buildings, in order. crates = carried by hand from the ship; c = steel */
+const MRB=[
+ {id:'hab',n:'Habitat',crates:10,x:640,y:1070,d:'The first dome: air, beds and a kitchen for four people.'},
+ {id:'sol',n:'Solar field',crates:10,x:1230,y:560,d:'Power for everything. Mars gets less than half the sunlight of the Earth.'},
+ {id:'furn',n:'Steel furnace',crates:16,x:1560,y:1180,d:'Mars is red because it is rusty. The furnace takes the oxygen out of the rust and leaves steel.'},
+ {id:'wat',n:'Water plant',c:60,x:1600,y:740,d:'Melts and cleans the ice from under the sand. Water gives drink and air.'},
+ {id:'green',n:'Greenhouse',c:260,x:1180,y:640,d:'Grows food under glass, with warm lamps and water from the plant.'},
+ {id:'gar',n:'Rover garage',c:900,x:1010,y:1450,d:'A rover that drives out alone and finds new places.'},
+ {id:'lab',n:'Laboratory',c:4500,x:1400,y:1350,d:'Turns rare metal into inventions that last for ever.'},
+ {id:'gas',n:'Air factory',c:4e4,x:1860,y:1580,d:'Makes gases that hold on to the heat. Mars begins to thaw.'},
+ {id:'port',n:'Mars spaceport',c:8e5,x:760,y:1840,d:'Big ships from Earth bring settlers all the time.'},
+ {id:'mir',n:'Sky mirrors',c:2.5e7,x:1500,y:1830,d:'Huge mirrors in orbit that send more sunlight down to Mars.'},
+ {id:'shl',n:'Magnetic shield',c:2e9,x:2350,y:1760,d:'Mars has no magnetic field of its own. The shield keeps the new air from being blown away by the Sun.'}];
+/* upgrades paid in steel: b = needs this building; c first price, g growth; costs = fixed list; max */
+const MRU=[
+ {id:'cap',n:'Backpack',x:880,y:1290,c:10,g:1.75,max:12,b:'furn',d:'+4 to carry'},
+ {id:'spd',n:'Boots',x:1000,y:1290,c:14,g:1.9,max:8,b:'furn',d:'+7 % speed'},
+ {id:'mine',n:'Excavators',x:2090,y:1130,c:8,g:1.16,b:'furn',d:'more ore'},
+ {id:'furn',n:'Furnace',x:1560,y:1180,c:12,g:1.16,b:'furn',d:'more steel'},
+ {id:'pow',n:'Solar panels',x:1520,y:470,c:10,g:1.16,b:'furn',d:'more power'},
+ {id:'drill',n:'Ice drills',x:2110,y:790,c:24,g:1.16,b:'wat',d:'more ice'},
+ {id:'wat',n:'Water plant',x:1600,y:740,c:28,g:1.16,b:'wat',d:'more water'},
+ {id:'dome',n:'Homes',x:460,y:1130,c:50,g:1.17,b:'wat',d:'room for more people'},
+ {id:'green',n:'Greenhouse',x:1400,y:800,c:90,g:1.16,b:'green',d:'more food'},
+ {id:'gas',n:'Air factory',x:1860,y:1900,c:9000,g:1.17,b:'gas',d:'Mars changes faster'},
+ {id:'mir',n:'Sky mirrors',x:1500,y:2090,c:4e6,g:1.3,b:'mir',d:'+25 % on the change of Mars'},
+ {id:'ln_ore',n:'Ore line',x:1850,y:1120,costs:[30,80,180,400,1000],b:'furn',line:1,d:'drives ore to the furnace'},
+ {id:'ln_fe',n:'Steel line',x:1270,y:1230,costs:[40,100,230,520,1300],b:'furn',line:1,d:'drives steel to the store'},
+ {id:'ln_ice',n:'Ice line',x:1860,y:500,costs:[60,150,340,760,1900],b:'wat',line:1,d:'drives ice to the water plant'},
+ {id:'ln_food',n:'Food line',x:1010,y:920,costs:[150,360,800,1800,4500],b:'green',line:1,d:'drives food to the city'}];
+const MRUm={};MRU.forEach(u=>MRUm[u.id]=u);
+/* the last level of a line is not a robot but a pipe / a conveyor: everything flows */
+const MRPIPE=5;
+/* the pads that do something else than upgrade */
+const MRX={rov:{x:1010,y:1450,b:'gar'},lab:{x:1400,y:1350,b:'lab'},ship:{x:760,y:1840,b:'port'}};
+/* places the rover can find: sec = how long the trip takes, k = what gets ×mul for ever, rare = rare metal */
+const MRSITES=[
+ {id:'cliff',n:'Ice cliffs',x:2940,y:430,sec:60,k:'ice',mul:2,d:'Clean blue ice, right at the surface.'},
+ {id:'ridge',n:'Red ridge',x:2960,y:1130,sec:240,k:'ore',mul:2,d:'The richest iron ore on Mars.'},
+ {id:'probe',n:'An old probe',x:2330,y:2180,sec:600,rare:6,d:'It landed here more than a hundred years ago. The metal can still be used.'},
+ {id:'cave',n:'Lava tube',x:200,y:600,sec:1500,k:'house',mul:2,d:'A huge cave made by lava. A whole city district fits inside.'},
+ {id:'spring',n:'Warm ground',x:1230,y:2260,sec:3600,k:'pow',mul:2.5,d:'Heat from deep down that can be turned into power.'},
+ {id:'field',n:'Meteorite field',x:2930,y:1660,sec:7200,rare:25,d:'Hundreds of iron meteorites lie on the sand.'},
+ {id:'salt',n:'Salt flats',x:220,y:2210,sec:10800,k:'food',mul:2.5,d:'Minerals the plants need.'},
+ {id:'polar',n:'Polar ice',x:1900,y:330,sec:18000,k:'ice',mul:4,d:'Ice several kilometres thick.'},
+ {id:'canyon',n:'The great canyon',x:2900,y:2210,sec:28800,k:'steel',mul:3,d:'Ten times longer and four times deeper than any canyon on Earth.'},
+ {id:'river',n:'Old river bed',x:180,y:1200,sec:36000,k:'gas',mul:3,d:'Water ran here billions of years ago. It will again.'}];
+const MRSm={};MRSITES.forEach(s=>MRSm[s.id]=s);
+/* the lab: bought in order with rare metal */
+const MRTECH=[{n:'Better drills',c:4,k:'ore',mul:1.5},{n:'Warm suits',c:6,k:'all',mul:1.2},{n:'Red-light lamps',c:9,k:'food',mul:2},{n:'Double-sided panels',c:13,k:'pow',mul:2},{n:'Printed homes',c:18,k:'house',mul:2},{n:'Hydrogen furnace',c:25,k:'steel',mul:2},
+ {n:'Smart robots',c:34,k:'all',mul:1.5},{n:'Ice melter',c:45,k:'ice',mul:2.5},{n:'Moss that likes the cold',c:60,k:'gas',mul:2},{n:'Fusion power',c:80,k:'pow',mul:4},{n:'Stronger glass',c:105,k:'house',mul:3},{n:'City computer',c:140,k:'all',mul:2},{n:'Trees that grow fast',c:190,k:'gas',mul:3}];
+/* the planet: gas needed for each step (total). Every step: all production ×1.4 for ever */
+const MRSTAGE=[{n:'The red planet',g:0},{n:'The frost melts',g:4e3,t:'It is getting warmer. The frost in the craters turns to water.'},{n:'Thicker air',g:1e5,t:'The sky is getting lighter, and the wind carries clouds.'},{n:'The first lake',g:2e6,t:'Open water on Mars, for the first time in three billion years!'},{n:'Moss',g:3e7,t:'The first plants grow outdoors.'},{n:'Grass',g:4e8,t:'The plains turn green.'},{n:'Forest',g:8e9,t:'Trees. Real trees.'},{n:'Blue sky',g:1.5e11,t:'Take off your helmet. The air is good. Mars is alive!'}];
+const MRGOALP=[10,25,50,100,250,500,1e3,2500,5e3,1e4,2.5e4,5e4,1e5,2.5e5,5e5,1e6,1e7,1e8,1e9];
+/* ---------- state ---------- */
+const mrFresh=()=>({v:1,b:0,put:0,crate:14,ore:8,hop:0,fe:0,bank:0,ice:0,icew:0,food:0,fw:0,ff:0,fs:0,pop:0,lv:{},paid:{},gas:0,stage:0,rare:0,ex:{},rov:null,lab:0,pg:0,boost:0,t:Date.now(),tot:0,play:0,seen:0,here:0,shipT:0,met:null,trips:0});
+const mrS=()=>S.mars||(S.mars=mrFresh());
+const MR_={P:{x:560,y:1700,vx:0,vy:0,walk:0,stack:[],moving:false,face:'u'},cam:{x:560,y:1700},go:null,fx:[],puff:[],tr:null,act:0,pad:null,dw:0,buyN:0,foot:0,dwell:0,ec:null,storm:null,dusty:false,sweep:0,metT:90,stormT:200,run:{},ready:false};
+const mrHas=id=>{const i=MRB.findIndex(b=>b.id===id);return mrS().b>i};
+const mrLv=id=>mrS().lv[id]||0;
+const mrOpen=()=>S.ph>=BUILDS.length;/* Mars opens when the last build on Earth stands */
+/* output of level l: grows evenly, and doubles at every 10th level (the building also gets bigger then) */
+const mrFx=l=>l<=0?0:l*Math.pow(2,floor(l/10));
+const mrTier=id=>min(6,floor(mrLv(id)/10));
+/* the start is quick; from level MRSOFT every level costs MRLATE more again, so the planet takes days, not an hour (tests/marsbot.js) */
+const MRSOFT=15,MRLATE=1.05;
+const mrMax=u=>u.costs?u.costs.length:u.max||1e9;
+const mrCost=u=>u.costs?u.costs[min(u.costs.length-1,mrLv(u.id))]:Math.round(u.c*Math.pow(u.g,mrLv(u.id))*Math.pow(MRLATE,max(0,mrLv(u.id)-MRSOFT)));
+const mrUpOn=u=>mrHas(u.b)&&mrLv(u.id)<mrMax(u);
+const mrCap=()=>8+4*mrLv('cap'),mrSpd=()=>185*(1+.07*mrLv('spd'));
+/* ---------- economy ---------- */
+const mrMul=k=>{const m=mrS();let x=1;for(const s of MRSITES)if(m.ex[s.id]&&s.k===k)x*=s.mul;for(let i=0;i<m.lab&&i<MRTECH.length;i++)if(MRTECH[i].k===k)x*=MRTECH[i].mul;return x};
+const mrPeople=()=>1+.35*Math.log10(1+max(0,mrS().pop));/* more people = everything goes faster */
+const mrAll=()=>mrPeople()*Math.pow(1.4,mrS().stage)*mrMul('all')*(mrS().boost>0?2:1);
+const mrLine=id=>{const l=mrLv(id);return l>=MRPIPE?1e99:l*3*mrAll()};
+/* what everything can do per second right now */
+function mrRates(){const A=mrAll(),f=id=>mrFx(1+mrLv(id)),h=id=>mrHas(id);
+ /* power is one more thing the steel needs, like ore: buying something else can never make the base slower */
+ const ore=1.3*f('mine')*A*mrMul('ore'),fur=.6*f('furn')*A*mrMul('steel'),sup=.7*f('pow')*A*mrMul('pow'),need=min(ore/2,fur),pw=min(1,sup/need);
+ return{pw,sup,need,ore,steel:min(fur,sup),fur,ice:h('wat')?1.1*f('drill')*A*mrMul('ice'):0,water:h('wat')?1*f('wat')*A*mrMul('ice'):0,food:h('green')?.7*f('green')*A*mrMul('food'):0,
+  house:4+6*(mrFx(mrLv('dome')))*mrMul('house')*Math.pow(1.25,mrS().stage),gas:h('gas')?1.4*f('gas')*Math.sqrt(A)*mrMul('gas')*(1+.25*mrLv('mir'))*(h('mir')?2:1)*(h('shl')?4:1):0}}
+/* one step of the whole base. Works for a frame as well as for 10 s at a time (away) */
+function mrStep(dt,R){const m=mrS();if(!mrHas('furn')){m.crate=min(30,m.crate+dt*1.1);return}
+ const cap=r=>max(60,r*40),mv=(from,to,l,room)=>{const k=max(0,min(m[from],mrLine(l)*dt,room));m[from]-=k;return k};
+ m.ore=min(cap(R.ore),m.ore+R.ore*dt);m.hop+=mv('ore','hop','ln_ore',max(60,R.steel*80)-m.hop);
+ const s=max(0,min(R.steel*dt,m.hop/2,cap(R.steel)-m.fe));m.hop-=2*s;m.fe+=s;m.tot+=s;
+ const d=mv('fe','bank','ln_fe',1e99);m.bank+=d;const em=(k,v,T)=>{m[k]+=(v/dt-m[k])*min(1,dt/T)};em('fs',d,20);
+ let w=0,e=0;if(mrHas('wat')){m.ice=min(cap(R.ice),m.ice+R.ice*dt);m.icew+=mv('ice','icew','ln_ice',cap(R.water)-m.icew);w=min(R.water*dt,m.icew);m.icew-=w}em('fw',w,60);
+ if(mrHas('green')){const g=min(R.food*dt,m.fw*.8*dt);m.food=min(cap(R.food),m.food+g);e=mv('food','ff','ln_food',1e99)}em('ff',e+(MR_.ate||0),90);MR_.ate=0;
+ /* people move in as long as there is room, water and food. They never leave */
+ const T=mrPopT(R);if(m.pop<T.t)m.pop=min(T.t,m.pop+(max(.05,(T.t-m.pop)/150)+(mrHas('port')?T.t/900:0))*dt);
+ if(R.gas>0){m.gas+=R.gas*dt}
+ m.boost=max(0,m.boost-dt);if(m.rov)m.rov.t+=dt*(1+.0*0);
+ MR_.run.furn=s>0;MR_.run.wat=w>0;MR_.run.food=m.food>0}
+/* how many can live here, and what is short: homes, water or food */
+function mrPopT(R){const m=mrS(),a=[['dome',R.house],['wat',mrHas('wat')?6+m.fw*9:4],['green',mrHas('green')?10+m.ff*16:mrHas('wat')?10:4]];let b=a[0];for(const q of a)if(q[1]<b[1])b=q;return{t:floor(b[1]),lim:b[0]}}
+/* what holds the steel back */
+function mrLim(R){R=R||mrRates();const o=[['pow',R.sup],['mine',R.ore/2],['ln_ore',mrLine('ln_ore')/2],['furn',R.fur],['ln_fe',mrLine('ln_fe')]];let b=o[0];for(const q of o)if(q[1]<b[1]*.999)b=q;return b[0]}
+/* things that happen when a border is crossed: planet steps, people goals, the rover coming home. quiet = while away */
+function mrCheck(quiet){const m=mrS(),out=[];
+ while(m.stage<MRSTAGE.length-1&&m.gas>=MRSTAGE[m.stage+1].g){m.stage++;const s=MRSTAGE[m.stage];out.push(s.n);m.rare+=5*m.stage;if(typeof mrWorldStage==='function')mrWorldStage(m.stage);if(!quiet){toast('Mars: '+s.n+'!',true);toast(s.t);toast('Everything on Mars is 40 % faster');sfx('mile');buzz(40);shake=6}try{kitEv('mars_stage',{n:m.stage})}catch(e){}save()}
+ while(m.pg<MRGOALP.length&&m.pop>=MRGOALP[m.pg]){const r=2+m.pg;m.rare+=r;const n=MRGOALP[m.pg++];out.push(fmt(n)+' people');if(!quiet){toast(fmt(n)+' people live on Mars! +'+r+' rare metal',true);sfx('level')}}
+ if(m.rov&&m.rov.t>=m.rov.d){const s=MRSm[m.rov.s],back=m.rov;m.rov=null;let msg;if(s){m.ex[s.id]=1;if(s.rare)m.rare+=s.rare;msg='The rover found: '+s.n+' · '+mrGain(s)}else{const r=3+floor(back.d/600);m.rare+=r;m.trips++;msg='The rover is back · +'+r+' rare metal'}
+  out.push(msg);if(typeof mrWorldSite==='function'&&s)mrWorldSite(s);if(!quiet){toast(msg,true);if(s)toast(s.d);sfx('mile')}save()}
+ return out}
+const MRKN={ice:'ice and water',ore:'ore',steel:'steel',food:'food',house:'room for people',pow:'power',gas:'speed for the change of Mars',all:'everything'};
+const mrGain=s=>s.k?dsep(String(s.mul))+'× '+MRKN[s.k]:'+'+s.rare+' rare metal';
+/* time that passed without frames (the app closed or in the background): the same steps, coarser. Paid like the works' away money */
+function mrAway(sec){const m=mrS();if(!mrHas('furn')){m.crate=30;return null}const real=sec,b0=m.bank,p0=m.pop,g0=m.gas;const T=min(sec,offCap())*max(.5,offShare());m.boost=0;const n=min(9000,max(1,Math.ceil(T/6))),dt=T/n;
+ if(m.rov)m.rov.t+=max(0,real-T);/* the rover drives on in real time */for(let i=0;i<n;i++){mrStep(dt,mrRates());if(i%20===0)mrCheckQ()}const ev=(MR_.awayEv||[]).concat(mrCheck(true));MR_.awayEv=[];m.met=null;
+ return{sec:real,steel:m.bank-b0,pop:floor(m.pop)-floor(p0),gas:m.gas-g0,ev}}
+function mrCheckQ(){const e=mrCheck(true);if(e.length)MR_.awayEv=(MR_.awayEv||[]).concat(e)}
+function mrSim(dt){const m=S.mars;if(!m||!m.seen)return;const now=Date.now(),gap=(now-(m.t||now))/1000;m.t=now;
+ if(gap>60){const r=mrAway(gap);if(r&&(r.steel>=1||r.pop>0||r.ev.length))MR_.back=r}
+ let left=min(dt,5);const R=mrRates();MR_.R=R;while(left>1e-6){const k=min(left,.25);mrStep(k,R);left-=k}
+ MR_.ck=(MR_.ck||0)+dt;if(MR_.ck>.5){MR_.ck=0;mrCheck(!G.mars)}
+ if(G.mars)m.play+=dt}
+/* the card with what happened while the player was away */
+function mrBackCard(){const r=MR_.back;if(!r||G.modal||MR_.tr||G.mode!=='play')return;MR_.back=null;const L=[];if(r.steel>=1)L.push('<b>+'+fmt(floor(r.steel))+'</b> steel');if(r.pop>0)L.push('<b>+'+fmt(r.pop)+'</b> people');for(const e of r.ev.slice(0,5))L.push(e);
+ showModal('Back on Mars','While you were away:<br>'+L.join('<br>'),'OK',()=>{closeModal()},true);$('modal').classList.remove('start')}
 /* ---------- travelling ---------- */
-function mnTravel(toMoon){if(MN_.tr)return;G.go=null;G.fling=null;J.on=false;hideInfo();MN_.tr={t:0,to:toMoon,sw:false};sfx('tap');buzz(20)}
-function mnSwap(to){const m=mnS();G.moon=to;stage.classList.toggle('onmoon',to);G.free=false;G.fling=null;qT.length=0;zoom=BZ*UZ;hudT=0;gCache={};G.pin=null;
- if(to){MN_.ec={x:cam.x,y:cam.y};const p=MN_.P;p.x=MP.earth.x+70;p.y=MP.earth.y-10;p.vx=p.vy=0;p.face='u';MN_.cam.x=p.x;MN_.cam.y=p.y;MN_.go=null;MN_.dwell=-1;if(!m.seen){m.seen=1;toast('Welcome to the Moon!',true);toast('Money is no use up here – build with what you find')}try{kitEv('moon',{step:m.step})}catch(e){}}
- else{if(MN_.ec){cam.x=MN_.ec.x;cam.y=MN_.ec.y}P.x=MPORT.x;P.y=MPORT.y+86;P.vx=P.vy=0;MN_.dwell=-1}
+function mrTravel(to){if(MR_.tr)return;G.go=null;G.fling=null;J.on=false;hideInfo();MR_.tr={t:0,to,sw:false};sfx('tap');buzz(20)}
+function mrSwap(to){const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle('onmars',to);G.free=false;G.fling=null;qT.length=0;zoom=BZ*UZ;hudT=0;gCache={};G.pin=null;
+ if(to){MR_.ec={x:cam.x,y:cam.y};const p=MR_.P;p.x=MQ.earth.x+80;p.y=MQ.earth.y-10;p.vx=p.vy=0;p.face='u';p.stack=[];MR_.cam.x=p.x;MR_.cam.y=p.y;MR_.go=null;MR_.dwell=-1;if(!m.seen){m.seen=1;m.t=Date.now();toast('Welcome to Mars!',true);toast('Money is no use here. Build with what you find')}try{kitEv('mars',{b:m.b,stage:m.stage,pop:floor(m.pop)})}catch(e){}}
+ else{if(MR_.ec){cam.x=MR_.ec.x;cam.y=MR_.ec.y}P.x=MRPORT.x;P.y=MRPORT.y+86;P.vx=P.vy=0;MR_.dwell=-1}
  save()}
-/* ---------- production: runs on both worlds ---------- */
-function mnSim(dt){const m=S.mn;if(!m)return;
- m.reg=min(mnRegCap(),m.reg+(m.step>=2?mnDig():.8)*dt);
- if(m.step<3){m.crate=min(24,m.crate+dt*.9);MN_.run=0;return}
- const want=mnRate()*dt,room=60+20*mlv('cell')-m.fe,k=max(0,min(want,m.hop/2,room));m.hop-=k*2;m.fe+=k;m.made+=k;m.o2=(m.o2+k*.03)%1;
- MN_.run=lerp(MN_.run,k>0?1:0,min(1,dt*2));MN_.lim=room<=.01?'fe':m.hop<.1?'hop':mnPow()<mnCells()?'pow':'cell';
- /* the robots: rovers between two points; they only move goods, they never block the player */
- const want1=mlv('haul'),want2=mlv('fer');for(const[k2,n]of[['haul',want1],['fer',want2]]){let c=MN_.bots.filter(b=>b.k===k2).length;while(c<n){const a=k2==='haul'?MP.reg:MP.fe;MN_.bots.push({k:k2,i:c,x:a.x+c*14,y:a.y+30+c*12,n:0,st:0,w:c*.7,a:0});c++}}
- for(const b of MN_.bots){const h=b.k==='haul',A=h?MP.reg:MP.fe,B=h?MP.hop:MP.store,cap=h?8+2*mlv('dig'):6+2*mlv('cell');if(b.w>0){b.w-=dt;continue}
-  const off=(b.i-(h?want1:want2)/2+.5)*26,tx=b.st?B.x+(h?46:44):A.x-(h?52:46),ty=(b.st?B.y+34:A.y+44)+off*(b.st?.6:1),dx=tx-b.x,dy=ty-b.y,d=hyp(dx,dy),v=120;
-  if(d>5){const s=min(d,v*dt);b.x+=dx/d*s;b.y+=dy/d*s;b.a=Math.atan2(dy,dx);b.tr=(b.tr||0)+s;if(b.tr>9){b.tr=0;mnTrack(b.x,b.y,b.a)}continue}
-  if(!b.st){const have=h?m.reg:m.fe,t=min(cap,floor(have));if(t<min(3,cap)){b.w=.5;continue}if(h)m.reg-=t;else m.fe-=t;b.n=t;b.st=1;b.w=.6}
-  else{if(h){const t=min(b.n,max(0,80-m.hop));m.hop+=t;b.n-=t;if(b.n>.5){b.w=.6;continue}}else{m.bank+=b.n;if(G.moon)mnTxt('+'+b.n+' iron',B.x,B.y-46)}b.n=0;b.st=0;b.w=.5}}}
-/* ---------- the player on the Moon ---------- */
-const mnSol=()=>{const s=mnS().step,o=[{x:MP.land.x,y:MP.land.y,r:62}];if(s>0)o.push(MP.hab);if(s>2)o.push(MP.sm);return o};
-function mnTap(wx,wy){const u=MN_.pad;if(u&&hyp(wx-u.x,wy-u.y)<60&&hyp(MN_.P.x-u.x,MN_.P.y-u.y)<48){u.lock=false;return}
- MN_.go={x:clamp(wx,40,MNW-40),y:clamp(wy,MNSKY+50,MNH-50),t:0}/* as on Earth: a walk never takes the camera back after a swipe – only the edge bubble (or the joystick) does */}
-function mnItem(k){return{k,age:0}}
-function mnPick(k,from,o){const p=MN_.P,m=mnS();if(MN_.go&&hyp(MN_.go.x-o.x,MN_.go.y-o.y)>70)return false;/* on the way somewhere else: leave it, as on Earth */if(p.stack.length>=mnCap()||p.stack.length&&p.stack[0].k!==k)return false;if(m[from]<1)return false;m[from]--;p.stack.push(mnItem(k));sfx('pop',min(10,p.stack.length));return true}
-function mnMove(dt){const p=MN_.P;let ix=0,iy=0;
- if(!G.modal&&!MN_.tr){if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&J.hit.type==='mn'&&showInfo(J.hit)){MN_.go=null;buzz(8)}}
+/* ---------- the player ---------- */
+const mrTxt=(t,x,y,c)=>{MR_.fx.push({t,x,y,a:0,c:c||'#fff1de'});if(MR_.fx.length>24)MR_.fx.shift()};
+const mrSol=()=>{const o=[MQ.land];for(const k of['hab','furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k))o.push(MQ[k]);return o};
+function mrTap(wx,wy){MR_.go={x:clamp(wx,40,MRW-40),y:clamp(wy,MRSKY+50,MRH-50),t:0}}
+const mrStackK=()=>{const s=MR_.P.stack;return s.length?s[0].k:null};
+/* one carried piece is worth more the bigger the base is, so carrying helps for a long time */
+const mrUnit=()=>max(1,floor((MR_.R?MR_.R.steel:0)*.35));
+function mrPick(k,from,o){const p=MR_.P,m=mrS(),u=k==='crate'?1:mrUnit();if(MR_.go&&hyp(MR_.go.x-o.x,MR_.go.y-o.y)>70)return false;if(p.stack.length>=mrCap()||p.stack.length&&p.stack[0].k!==k||m[from]<u)return false;m[from]-=u;p.stack.push({k,u,age:0});sfx('pop',min(10,p.stack.length));return true}
+function mrMove(dt){const p=MR_.P;let ix=0,iy=0;
+ if(!G.modal&&!MR_.tr){if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&J.hit.type==='mr'&&showInfo(J.hit)){MR_.go=null;buzz(8)}}
   if(J.on&&J.virt){const dx=J.x-J.ox,dy=J.y-J.oy,q=hyp(dx,dy);if(q>6){ix=dx/q;iy=dy/q}}if(keys.l)ix-=1;if(keys.r)ix+=1;if(keys.u)iy-=1;if(keys.d)iy+=1;
-  if(ix||iy){MN_.go=null;G.free=false}else if(MN_.go){const g2=MN_.go,dx=g2.x-p.x,dy=g2.y-p.y,d=hyp(dx,dy);g2.t+=dt;if(d<6||g2.t>25)MN_.go=null;else{const k=min(1,d/36+.25);ix=dx/d*k;iy=dy/d*k;
+  if(ix||iy){MR_.go=null;G.free=false}else if(MR_.go){const g2=MR_.go,dx=g2.x-p.x,dy=g2.y-p.y,d=hyp(dx,dy);g2.t+=dt;if(d<6||g2.t>40)MR_.go=null;else{const k=min(1,d/36+.25);ix=dx/d*k;iy=dy/d*k;
     /* walk round what stands in the way: keep to the side chosen at the first touch */
-    let hit=null;for(const o of mnSol()){const ox=o.x-p.x,oy=o.y-p.y,od=hyp(ox,oy)||1;if(od>o.r+24||ox*dx+oy*dy<=0)continue;if(hyp(g2.x-o.x,g2.y-o.y)<o.r+16){MN_.go=null;ix=iy=0;break}
-     /* only when the straight line really meets it */const u2=clamp((ox*dx+oy*dy)/(d*d),0,1);if(hyp(p.x+dx*u2-o.x,p.y+dy*u2-o.y)>o.r+15)continue;
-     hit=o;if(g2.o!==o){g2.o=o;g2.s=(-oy*dx+ox*dy)>=0?1:-1}ix=-oy/od*g2.s-ox/od*.04;iy=ox/od*g2.s-oy/od*.04}}}}
- const im=hyp(ix,iy);if(im>1){ix/=im;iy/=im}const sp=mnSpd(),kk=min(1,dt*7);/* softer start and stop: one sixth of the weight */
+    for(const o of mrSol()){const ox=o.x-p.x,oy=o.y-p.y,od=hyp(ox,oy)||1;if(od>o.r+24||ox*dx+oy*dy<=0)continue;if(hyp(g2.x-o.x,g2.y-o.y)<o.r+16){MR_.go=null;ix=iy=0;break}
+     const u2=clamp((ox*dx+oy*dy)/(d*d),0,1);if(hyp(p.x+dx*u2-o.x,p.y+dy*u2-o.y)>o.r+15)continue;
+     if(g2.o!==o){g2.o=o;g2.s=(-oy*dx+ox*dy)>=0?1:-1}ix=-oy/od*g2.s-ox/od*.04;iy=ox/od*g2.s-oy/od*.04}}}}
+ const im=hyp(ix,iy);if(im>1){ix/=im;iy/=im}const sp=mrSpd(),kk=min(1,dt*7);/* the light, floating walk Ørjan liked on the Moon */
  p.vx=lerp(p.vx,ix*sp,kk);p.vy=lerp(p.vy,iy*sp,kk);p.x+=p.vx*dt;p.y+=p.vy*dt;
- for(const o of mnSol()){const dx=p.x-o.x,dy=p.y-o.y,d=hyp(dx,dy)||1;if(d<o.r+16){p.x=o.x+dx/d*(o.r+16);p.y=o.y+dy/d*(o.r+16)}}
- p.x=clamp(p.x,30,MNW-30);p.y=clamp(p.y,MNSKY+44,MNH-40);
- const v=hyp(p.vx,p.vy);p.moving=v>24;if(p.moving){p.walk+=dt*v*.034;MN_.foot+=v*dt;if(MN_.foot>25){MN_.foot=0;p.ft=-(p.ft||1);const a=Math.atan2(p.vy,p.vx);mnPrint(p.x-Math.sin(a)*5*p.ft,p.y+Math.cos(a)*5*p.ft,a);if(!RM)for(let i=0;i<3;i++)MN_.puff.push({x:p.x,y:p.y+3,vx:rnd(-16,16)-p.vx*.12,vy:rnd(-20,-4),l:.7})}}}
-function mnAct(dt){const p=MN_.P,m=mnS(),nr=(o,r)=>hyp(p.x-o.x,p.y-o.y)<r,top=p.stack.length?p.stack[p.stack.length-1].k:null;for(const i of p.stack)i.age+=dt;
- MN_.act-=dt;if(MN_.act<=0){let done=false;
-  if(m.step<3){if(nr(MP.crate,58))done=mnPick('crate','crate',MP.crate);const s=MNST[m.step];if(!done&&top==='crate'&&nr(s,56)){p.stack.pop();m.put++;done=true;sfx('drop');if(m.put>=s.need)mnBuilt(s)}}
-  if(!done&&m.step>=3&&top==='crate'){p.stack.length=0}
-  if(!done&&m.step>=3&&nr(MP.reg,64))done=mnPick('reg','reg',MP.reg);
-  if(!done&&m.step>=3&&top==='reg'&&nr(MP.hop,56)&&m.hop<80){p.stack.pop();m.hop++;done=true;sfx('drop')}
-  if(!done&&m.step>=3&&nr(MP.fe,56))done=mnPick('fe','fe',MP.fe);
-  if(!done&&top==='fe'&&nr(MP.store,56)){p.stack.pop();m.bank++;done=true;sfx('clank')}
-  if(!done&&m.step>=3&&nr(MP.ship,54)&&(top==='fe'||!top&&m.bank>=1&&MN_.shipT>.8)){/* from the store it goes faster and faster (22.12, Ørjan): each load a third bigger, so any amount is gone in a few seconds */let q=1;if(top==='fe')p.stack.pop();else{MN_.shipK=(MN_.shipK||1)*1.35;q=min(floor(m.bank),floor(MN_.shipK));m.bank-=q}const pr=mnPrice()*q;S.money+=pr;earnAway(pr);MN_.sold=(MN_.sold||0)+pr;done=true;sfx('coin');if(!MN_.shipF||T-MN_.shipF>.5){MN_.shipF=T;mnTxt('+'+kr(MN_.sold),MP.ship.x,MP.ship.y-50,C.coin);MN_.sold=0}}
-  if(done)MN_.act=p.stack.length>12?.05:.085}
- MN_.shipT=nr(MP.ship,54)?(MN_.shipT||0)+dt:0;if(!MN_.shipT)MN_.shipK=1;
- /* upgrade pads: stand still to pay, one level per visit (tap the pad for the next) – as on Earth */
- let on=null;if(mnUpOn())for(const u of MNUP)if(nr(u,42)&&mlv(u.id)<u.max)on=u;
- if(on!==MN_.pad){if(MN_.pad)MN_.pad.lock=false;MN_.pad=on;MN_.dw=0}
- if(on&&!on.lock&&!p.moving){MN_.dw+=dt;if(MN_.dw>.35){const c=mnCost(on),left=c-(m.paid[on.id]||0),pay=min(left,m.bank,max(1,c*dt*1.6));if(pay>0){m.bank-=pay;m.paid[on.id]=(m.paid[on.id]||0)+pay;MN_.tk=(MN_.tk||0)+dt;if(MN_.tk>.07){MN_.tk=0;sfx('tick',200*m.paid[on.id]/c)}}
-   if((m.paid[on.id]||0)>=c-.001){m.paid[on.id]=0;m.lv[on.id]=mlv(on.id)+1;on.lock=true;sfx('buy');buzz(14);mnTxt(on.n+' '+m.lv[on.id],on.x,on.y-56,C.good);mnBurst(on.x,on.y);hudT=0;save();if(MNUP.every(u=>mlv(u.id)>=u.max))toast('The Moon base runs at full power!',true)}}}
- /* back to Earth: stand on the ring */
- if(nr(MP.earth,42)&&!p.moving){MN_.dwell=MN_.dwell<0?MN_.dwell:MN_.dwell+dt;if(MN_.dwell>.7){MN_.dwell=-1;mnTravel(false)}}else if(!nr(MP.earth,58))MN_.dwell=0}
-function mnBurst(x,y){if(RM)return;for(let i=0;i<22;i++){const a=i/22*TAU;MN_.puff.push({x,y,vx:Math.cos(a)*rnd(50,120),vy:Math.sin(a)*rnd(30,80),l:1.1,c:i%2?'#9fe8ff':'#ffd76a'})}}
-function mnBuilt(s){const m=mnS();m.step++;m.put=0;MN_.P.stack=m.step>=3?[]:MN_.P.stack;mnBurst(s.x,s.y-60);sfx('mile');buzz(30);shake=5;toast(s.n+' built!',true);
- if(m.step===3){m.hop=12;m.crate=0;toast('Bring moon dust to the smelter – it becomes iron')}hudT=0;save()}
-/* ---------- what to do now (goal bar and arrow) ---------- */
-function mnGoal(){const m=mnS(),p=MN_.P,top=p.stack.length?p.stack[0].k:null,n=p.stack.length;
- if(m.step<3){const s=MNST[m.step],left=s.need-m.put,b='Goal: build <b>'+s.n+'</b>',q=m.put/s.need;if(top==='crate'&&(n>=min(left,mnCap())||m.crate<1||n>0&&hyp(p.x-MP.crate.x,p.y-MP.crate.y)>75))return{m:b,p:q,x:s.x,y:s.y,sub:'Carry the crates here · '+left+' to go'};return{m:b,p:q,x:MP.crate.x,y:MP.crate.y,sub:s.d}}
- let best=null;for(const u of MNUP)if(mlv(u.id)<u.max){const l=mnCost(u)-(m.paid[u.id]||0);if(!best||l<best.l)best={u,l}}
- const b=best?'Goal: '+best.u.n+' '+(mlv(best.u.id)+1):'The Moon base is complete',q=best?clamp(1-(best.l-m.bank)/mnCost(best.u),0,1):null;
- const r=(o,sub)=>({m:b,p:q,x:o.x,y:o.y,sub});
- if(best&&m.bank>=best.l)return r(best.u,best.u.n+': '+best.u.d);
- /* fill the backpack before walking on */const nr=o=>hyp(p.x-o.x,p.y-o.y)<64,cap=mnCap();if(top==='reg'&&n<cap&&nr(MP.reg)&&m.reg>=1)return r(MP.reg,'Fill the backpack');if(top==='fe'&&n<cap&&nr(MP.fe)&&m.fe>=1)return r(MP.fe,'Fill the backpack');
- if(top==='reg')return r(MP.hop,'Tip the moon dust into the smelter');if(top==='fe')return r(best?MP.store:MP.ship,best?'Bring the iron to the store':'Load the iron on the shuttle');
- if(best&&m.bank>=best.l)return r(best.u,best.u.n+': '+best.u.d);
- if(!mlv('fer')&&(m.fe>=cap||m.fe>=1&&(m.hop<2||best&&m.bank+m.fe>=best.l)))return r(MP.fe,'Fetch the iron from the smelter');
- if(m.hop<30&&m.reg>=3&&mlv('haul')<2)return r(MP.reg,'Fetch moon dust at the crater');
- if(m.fe>=1)return r(MP.fe,'Fetch the iron from the smelter');
- return best?{m:b,p:q,x:null,y:null,sub:{hop:'The smelter needs more moon dust',pow:'The smelter needs more power',cell:'The smelter runs flat out',fe:'The iron pile is full'}[MN_.lim]||''}:r(MP.ship,'Ship iron home for money')}
-function mnHud(){const m=mnS();setT('mv',fmt(floor(m.bank)));setT('cv','2085 · The Moon');setT('pv','Moon base');const w=Math.round((m.step+(m.step>=3?MNUP.reduce((a,u)=>a+mlv(u.id)/u.max,0):m.put/MNST[m.step].need))/(3+MNUP.length)*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
- hudT-=1;if(hudT>0&&gCache.m!=null)return;hudT=5;gCache=mnGoal();setT('gm',gCache.m,1);setT('gs',gCache.sub||'');setT('gc','');const gp=gCache.p==null?'':Math.round(gCache.p*100)+'%';if(lastHud.gp!==gp){lastHud.gp=gp;$('gbar').hidden=gp==='';$('gbi').style.width=gp||'0%'}
- const run=m.step>=3;setT('st',run?'SMELTER · '+(MN_.run>.3?'running':m.hop<.1?'needs moon dust':'waiting')+' · '+(mnRate()*60).toFixed(0)+' iron/min · dust '+floor(m.hop)+'/80':'LANDING SITE · supplies '+floor(m.crate)+' crates');const c=!run?C.steel:MN_.run>.3?C.good:C.danger;if(lastHud.sc!==c){lastHud.sc=c;$('sdot').style.background=c}
+ for(const o of mrSol()){const dx=p.x-o.x,dy=p.y-o.y,d=hyp(dx,dy)||1;if(d<o.r+16){p.x=o.x+dx/d*(o.r+16);p.y=o.y+dy/d*(o.r+16)}}
+ p.x=clamp(p.x,30,MRW-30);p.y=clamp(p.y,MRSKY+44,MRH-40);
+ const v=hyp(p.vx,p.vy);p.moving=v>24;if(p.moving){p.walk+=dt*v*.034;MR_.foot+=v*dt;if(MR_.foot>25){MR_.foot=0;p.ft=-(p.ft||1);const a=Math.atan2(p.vy,p.vx);mrPrint(p.x-Math.sin(a)*5*p.ft,p.y+Math.cos(a)*5*p.ft,a);if(!RM)for(let i=0;i<3;i++)MR_.puff.push({x:p.x,y:p.y+3,vx:rnd(-16,16)-p.vx*.12,vy:rnd(-20,-4),l:.7})}}}
+function mrAct(dt){const p=MR_.P,m=mrS(),nr=(o,r)=>hyp(p.x-o.x,p.y-o.y)<r,top=mrStackK();for(const i of p.stack)i.age+=dt;
+ const fl=mrHas('furn');MR_.act-=dt;if(MR_.act<=0){let done=false;const drop=(k,o,fn,sd)=>{if(done||top!==k||!nr(o,58))return;const it=p.stack.pop();fn(it);done=true;sfx(sd||'drop')};
+  if(!fl){const s=MRB[m.b];if(nr(MQ.crate,60))done=mrPick('crate','crate',MQ.crate);if(!done&&top==='crate'&&nr(s,58)){p.stack.pop();m.put++;done=true;sfx('drop');if(m.put>=s.crates)mrBuilt()}}
+  else{if(top==='crate')p.stack.length=0;
+   if(nr(MQ.ore,66)&&mrLv('ln_ore')<MRPIPE)done=mrPick('ore','ore',MQ.ore);drop('ore',MQ.hop,it=>{m.hop+=it.u});
+   if(!done&&nr(MQ.fe,60)&&mrLv('ln_fe')<MRPIPE)done=mrPick('fe','fe',MQ.fe);drop('fe',MQ.store,it=>{m.bank+=it.u;m.fs+=it.u/20;mrTxt('+'+fmt(it.u),MQ.store.x,MQ.store.y-44)},'clank');
+   if(mrHas('wat')){if(!done&&nr(MQ.ice,66)&&mrLv('ln_ice')<MRPIPE)done=mrPick('ice','ice',MQ.ice);drop('ice',MQ.icew,it=>{m.icew+=it.u})}
+   if(mrHas('green')){if(!done&&nr(MQ.food,60)&&mrLv('ln_food')<MRPIPE)done=mrPick('food','food',MQ.food);drop('food',MQ.eat,it=>{MR_.ate=(MR_.ate||0)+it.u})}}
+  if(done)MR_.act=p.stack.length>14?.045:.08}
+ mrPads(dt);
+ /* the meteorite */if(m.met&&m.met.t<=0&&nr(m.met,54)){const r=1+floor(m.stage/2)+min(4,floor(m.b/3)),st=floor(mrRates().steel*90)+10;m.rare+=r;m.bank+=st;mrTxt('+'+r+' rare metal',m.met.x,m.met.y-50,'#ffd76a');mrTxt('+'+fmt(st)+' steel',m.met.x,m.met.y-26);mrBurst(m.met.x,m.met.y);sfx('mile');buzz(20);m.met=null;save()}
+ /* after a storm the panels are dusty: sweep them for double speed */
+ if(MR_.dusty&&mrHas('sol')&&Math.abs(p.x-MQ.sol.x)<MQ.sol.w/2+50&&Math.abs(p.y-MQ.sol.y)<MQ.sol.h/2+70){MR_.sweep+=dt;if(MR_.sweep>2){MR_.dusty=false;MR_.sweep=0;m.boost=90;toast('Clean panels! Everything on Mars runs 2× for 90 seconds',true);sfx('level');mrBurst(MQ.sol.x,MQ.sol.y)}}else MR_.sweep=max(0,MR_.sweep-dt);
+ if(nr(MQ.earth,42)&&!p.moving){MR_.dwell=MR_.dwell<0?MR_.dwell:MR_.dwell+dt;if(MR_.dwell>.7){MR_.dwell=-1;mrTravel(false)}}else if(!nr(MQ.earth,58))MR_.dwell=0}
+/* every pad: what stands on it now */
+function mrPadList(){const m=mrS(),o=[];if(!mrHas('furn'))return o;const nb=MRB[m.b];if(nb)o.push({t:'build',id:'b_'+nb.id,b:nb,x:nb.x,y:nb.y,cost:nb.c,n:nb.n});
+ for(const u of MRU)if(mrHas(u.b)&&!(nb&&nb.x===u.x&&nb.y===u.y))o.push({t:'up',id:u.id,u,x:u.x,y:u.y,cost:mrCost(u),n:u.n,max:mrLv(u.id)>=mrMax(u)});
+ if(mrHas('gar'))o.push({t:'rov',id:'rov',x:MRX.rov.x,y:MRX.rov.y,n:'Rover'});
+ if(mrHas('lab')&&m.lab<MRTECH.length)o.push({t:'lab',id:'lab',x:MRX.lab.x,y:MRX.lab.y,n:MRTECH[m.lab].n,cost:MRTECH[m.lab].c,rare:1});
+ if(mrHas('port'))o.push({t:'ship',id:'ship',x:MRX.ship.x,y:MRX.ship.y,n:'Call a ship',cost:mrShipCost(),money:1,wait:m.shipT});
+ return o}
+/* a big ship from Earth: the one thing money can buy here. Ten minutes of the works' income */
+const mrShipCost=()=>max(1e9,Math.round((S.rate||0)*600));
+function mrPads(dt){const p=MR_.P,m=mrS();m.shipT=max(0,m.shipT-dt);const on=mrPadList().find(d=>hyp(p.x-d.x,p.y-d.y)<42&&!d.max)||null;
+ if(!on||!MR_.pad||on.id!==MR_.pad.id){MR_.pad=on;MR_.dw=0;MR_.buyN=0;MR_.used=false}else MR_.pad=on;if(!on||p.moving||G.modal)return;MR_.dw+=dt;if(MR_.dw<.35)return;
+ if(on.t==='rov'){if(!MR_.used){MR_.used=true;mrRoverCard()}return}
+ if(on.t==='ship'){if(!MR_.used&&m.shipT<=0&&S.money>=on.cost&&MR_.dw>1){MR_.used=true;S.money-=on.cost;m.shipT=600;const T=mrPopT(mrRates()),n=max(4,min(Math.ceil(T.t*.1),max(0,T.t-floor(m.pop))+4));m.pop+=n;m.rare+=4;MR_.shipIn=0;toast('A ship from Earth: +'+fmt(n)+' people and 4 rare metal',true);sfx('mile');save()}return}
+ if(on.rare){if(!MR_.used&&m.rare>=on.cost&&MR_.dw>.8){MR_.used=true;m.rare-=on.cost;const t=MRTECH[m.lab++];toast(t.n+': '+dsep(String(t.mul))+'× '+MRKN[t.k],true);sfx('level');buzz(20);mrBurst(on.x,on.y);save()}return}
+ /* steel: the longer you stand, the faster it goes. A building stops the buying */
+ if(MR_.used)return;const c=on.cost,pd=m.paid[on.id]||0,pay=min(c-pd,m.bank,max(1,c*dt*(1.8+MR_.buyN*.9)));if(pay>0){m.bank-=pay;m.paid[on.id]=pd+pay;MR_.tk=(MR_.tk||0)+dt;if(MR_.tk>.07){MR_.tk=0;sfx('tick',200*(pd+pay)/c)}}
+ if((m.paid[on.id]||0)>=c*(1-1e-9)-.001){m.paid[on.id]=0;if(on.t==='build'){MR_.used=true;mrBuilt();return}const t0=mrTier(on.id);m.lv[on.id]=mrLv(on.id)+1;MR_.buyN=min(24,MR_.buyN+1);hudT=0;sfx('buy');if(MR_.buyN<4)buzz(12);mrTxt(on.n+' '+m.lv[on.id],on.x,on.y-60,C.good);
+  if(on.u.line&&m.lv[on.id]===MRPIPE){toast(on.n+': everything flows by itself now!',true);sfx('level');save()}else if(!on.u.max&&!on.u.costs&&m.lv[on.id]%10===0){toast(on.n+' level '+m.lv[on.id]+': twice as much!',true);sfx('level');mrBurst(on.x,on.y);save()}}}
+function mrBurst(x,y){if(RM)return;for(let i=0;i<22;i++){const a=i/22*TAU;MR_.puff.push({x,y,vx:Math.cos(a)*rnd(50,120),vy:Math.sin(a)*rnd(30,80),l:1.1,c:i%2?'#ffe0b0':'#ffd76a'})}}
+function mrBuilt(){const m=mrS(),b=MRB[m.b];m.b++;m.put=0;if(mrHas('furn'))MR_.P.stack=[];mrBurst(b.x,b.y-70);sfx('mile');buzz(30);shake=5;MR_.newB={id:b.id,t:0};toast(b.n+' built!',true);
+ const T={hab:'The first people are on their way',furn:'Carry red ore to the furnace. It becomes steel',wat:'Carry ice to the plant. More water, more people',green:'Carry food to the city',gar:'Send the rover out to find new places',gas:'Mars is about to change. Watch the ground',port:'Settlers arrive all the time now'}[b.id];if(T)toast(T);if(b.id==='hab')m.pop=max(m.pop,4);if(b.id==='furn'){m.hop=16;m.crate=0}
+ hudT=0;save();try{kitEv('mars_build',{id:b.id})}catch(e){}}
+/* ---------- the rover's card: choose where it goes ---------- */
+const mrDur=s=>s<90?Math.round(s)+' sec':s<5400?Math.round(s/60)+' min':L1(s/3600)+' hours';
+const mrSites=()=>MRSITES.filter(s=>!mrS().ex[s.id]);
+function mrRoverCard(){const m=mrS();if(G.modal)return;if(m.rov){const s=MRSm[m.rov.s];toast('The rover is out'+(s?' looking for something new':'')+' · back in '+mrDur(max(1,m.rov.d-m.rov.t)));return}
+ const L=mrSites().slice(0,3),btn=(id,a,b)=>'<button type="button" class="mrgo" data-s="'+id+'"><b>'+a+'</b><small>'+b+'</small></button>';
+ showModal('Where should the rover go?','<div id="mrgo">'+L.map(s=>btn(s.id,'Signal '+(MRSITES.indexOf(s)+1),mrDur(s.sec)+' · something new')).join('')+btn('','Collect rare metal','20 min · +5 rare metal')+'</div><small>It drives by itself, also when the game is closed.</small>','Not now',()=>{closeModal()},true);$('modal').classList.remove('start');
+ for(const b of document.querySelectorAll('#mrgo .mrgo'))b.addEventListener('click',e=>{e.stopPropagation();mrRoverGo(b.dataset.s);closeModal()})}
+function mrRoverGo(id){const m=mrS(),s=MRSm[id];if(m.rov)return;m.rov={s:id||'',t:0,d:s?s.sec:1200};toast('The rover is on its way',true);sfx('tap');save()}
+/* ---------- what to do now ---------- */
+function mrGoal(){const m=mrS(),p=MR_.P,top=mrStackK(),n=p.stack.length,cap=mrCap(),nr=o=>hyp(p.x-o.x,p.y-o.y)<68;
+ if(!mrHas('furn')){const s=MRB[m.b],left=s.crates-m.put,b='Goal: build <b>'+s.n+'</b>',q=m.put/s.crates;if(top==='crate'&&(n>=min(left,cap)||m.crate<1||!nr(MQ.crate)))return{m:b,p:q,x:s.x,y:s.y,sub:'Carry the crates here · '+left+' to go'};return{m:b,p:q,x:MQ.crate.x,y:MQ.crate.y,sub:s.d}}
+ const R=MR_.R||mrRates(),nb=MRB[m.b];let b,q,to=null,sub='';
+ if(nb){b='Goal: build <b>'+nb.n+'</b>';q=(m.bank+(m.paid['b_'+nb.id]||0))/nb.c}
+ else if(m.stage<MRSTAGE.length-1){const a=MRSTAGE[m.stage],c=MRSTAGE[m.stage+1];b='Mars: <b>'+c.n+'</b>';q=(m.gas-a.g)/(c.g-a.g)}
+ else{const g=MRGOALP[min(m.pg,MRGOALP.length-1)];b='Goal: <b>'+fmt(g)+' people</b>';q=m.pop/g}
+ q=clamp(q,0,1);const r=(o,s)=>({m:b,p:q,x:o.x,y:o.y,sub:s}),left=(id,c)=>c-(m.paid[id]||0);
+ /* carrying: fill the backpack, then deliver */
+ for(const[k,a,z,s]of[['ore',MQ.ore,MQ.hop,'Tip the ore into the furnace'],['fe',MQ.fe,MQ.store,'Bring the steel to the store'],['ice',MQ.ice,MQ.icew,'Tip the ice into the water plant'],['food',MQ.food,MQ.eat,'Bring the food to the city']])if(top===k)return n<cap&&nr(a)&&m[k]>=mrUnit()?r(a,'Fill the backpack'):r(z,s);
+ if(nb&&m.bank>=left('b_'+nb.id,nb.c))return r(nb,nb.d);
+ if(m.met&&m.met.t<=0)return r(m.met,'A meteorite! Fetch the rare metal');
+ if(MR_.dusty)return r({x:MQ.sol.x,y:MQ.sol.y+70},'Sweep the dusty panels: 2× speed');
+ if(mrHas('gar')&&!m.rov)return r(MRX.rov,'Send the rover out');
+ if(mrHas('lab')&&m.lab<MRTECH.length&&m.rare>=MRTECH[m.lab].c)return r(MRX.lab,'New invention: '+MRTECH[m.lab].n);
+ /* the upgrade that helps the most: what holds steel, people or the planet back */
+ /* f = how many seconds of income it may cost now; if it costs more, saving for the building comes first */
+ const I=max(.3,m.fs),want=[],add=(id,f)=>{const u=MRUm[id];if(u&&mrUpOn(u)){const l=left(id,mrCost(u));if(l<=max(16,I*f)||!nb)want.push({u,l,f:l/f})}};add(mrLim(R),150);const T=mrPopT(R);
+ if(mrHas('wat')&&m.pop>=T.t*.9-1){if(T.lim==='wat')add([['drill',R.ice],['ln_ice',mrLine('ln_ice')],['wat',R.water]].sort((a,b)=>a[1]-b[1])[0][0],60);else if(T.lim==='green'){if(mrHas('green'))add(mrLine('ln_food')<R.food?'ln_food':R.food>m.fw*.8?(R.ice<R.water?'drill':'wat'):'green',60)}else add('dome',60)}
+ if(mrHas('gas')){add('gas',nb?60:200);if(mrHas('mir'))add('mir',120)}if(mrLv('cap')<4)add('cap',40);if(mrLv('spd')<4)add('spd',30);
+ for(const u of MRU)if(u.line)add(u.id,mrLv(u.id)<1?120:30);
+ want.sort((a,b)=>a.f-b.f);const w=want[0],cheap=!!w;
+ if(cheap&&m.bank>=w.l)return r(w.u,w.u.n+': '+w.u.d);
+ /* by hand, until robots do it */
+ const hand=[];if(mrLv('ln_fe')<1&&(m.fe>=cap||m.fe>=1&&(m.hop<4||w&&m.bank+m.fe>=w.l)))return r(MQ.fe,'Fetch the steel');if(mrLv('ln_ore')<1&&m.hop<max(30,R.steel*20)&&m.ore>=2)return r(MQ.ore,'Fetch red ore at the mine');
+ if(mrHas('wat')&&mrLv('ln_ice')<1&&m.icew<20&&m.ice>=2)return r(MQ.ice,'Fetch ice');if(mrHas('green')&&mrLv('ln_food')<1&&m.food>=6)return r(MQ.food,'Fetch food for the city');if(mrLv('ln_fe')<1&&m.fe>=1)return r(MQ.fe,'Fetch the steel');
+ return{m:b,p:q,x:null,y:null,sub:cheap?'Saving for '+w.u.n+' · '+fmt(Math.ceil(w.l))+' steel':nb?nb.d:'Mars is changing by itself'}}
+function mrHud(){const m=mrS(),st=MRSTAGE[m.stage],nx=MRSTAGE[m.stage+1];setT('mv',fmt(floor(m.bank)));setT('cv','Mars · '+fmt(floor(m.pop))+' people');setT('pv',st.n);
+ const w=Math.round(clamp(nx?(m.gas-st.g)/(nx.g-st.g):1,0,1)*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
+ hudT-=1;if(hudT>0&&gCache.m!=null)return;hudT=5;gCache=mrGoal();setT('gm',gCache.m,1);setT('gs',gCache.sub||'');setT('gc','');const gp=gCache.p==null?'':Math.round(gCache.p*100)+'%';if(lastHud.gp!==gp){lastHud.gp=gp;$('gbar').hidden=gp==='';$('gbi').style.width=gp||'0%'}
+ const run=mrHas('furn'),R=MR_.R||mrRates();let s=run?fmt(Math.round(m.fs*60))+' steel/min'+(mrHas('gar')?' · '+fmt(m.rare)+' rare metal':'')+(R.pw<.97?' · low power':''):'LANDING SITE · '+floor(m.crate)+' crates';if(m.boost>0)s='2× '+Math.ceil(m.boost)+' s · '+s;setT('st',s);
+ const c=!run?C.steel:R.pw<.97?C.danger:m.fs>.05?C.good:C.steel;if(lastHud.sc!==c){lastHud.sc=c;$('sdot').style.background=c}
  if(lastHud.cb!==''){lastHud.cb='';$('craneBtn').hidden=true}}
-/* ---------- hold on something = what it is (the same bubble as on Earth, 5b_info) ---------- */
-const MNI={
- crate:['Supply crates','Building parts, air and food, flown up from Earth. The shuttle keeps bringing more, so the pile fills up again.'],
- reg:['Moon dust','The grey dust that covers the whole Moon, also called regolith. Nearly half its weight is oxygen, bound to iron, silicon and other metals. The excavators in the crater tip it here.'],
- fe:['Moon iron','Pure iron from the smelter. Carry it to the store to pay for upgrades, or to the shuttle to sell it on Earth.'],
- land:['Lunar shuttle','Flies between the spaceport and the Moon. There is no air here, so it lands on its engines, not on wings or parachutes.'],
- earth:['To Earth','Stand still on the ring to fly home. The base keeps working while you are away, and the works on Earth earns while you are here.'],
- ship:['Ship iron','Iron you put here is flown home and sold as space steel. The better your works on Earth earns, the more it is worth. Come with iron in the backpack, or stand here with empty hands to sell the whole store, faster and faster. Step off the ring to stop.'],
- store:['Iron store','Everything on the Moon is paid for with the iron in this store. Money from Earth is no use up here.'],
- hop:['Dust hopper','Tip moon dust in here. The smelter needs two loads of dust for each piece of iron.'],
- hab:['Habitat','The pressurised dome where the crew lives and works. The walls keep the air in and shield against radiation and small meteorites.'],
- sol:['Solar field','Makes the power for the smelter. No clouds and no air, so the sunlight is stronger than anywhere on Earth.'],
- sm:['Regolith smelter','Melts moon dust and sends a strong current through it. The current splits the melt: iron sinks to the bottom, and oxygen bubbles off and goes to the tanks.'],
- mine:['Dust mine','The excavators drive round in this old crater and dig loose dust. More excavators dig faster.'],
- haul:['Dust rover','Drives moon dust from the mine to the smelter by itself.'],
- fer:['Iron rover','Drives iron from the smelter to the store by itself.'],
- home:['The Earth','Home, about 384,000 km away. From here it hangs in nearly the same spot in the sky all the time.']};
-const MNUI={cap:'A bigger backpack. Things weigh only a sixth of what they do on Earth, so it can be piled high.',spd:'Springy boots with a better grip in the loose dust. You walk faster.',dig:'One more excavator in the crater. More dust, and room for a bigger pile.',haul:'One more rover that drives dust from the mine to the smelter, so you do not have to carry it.',cell:'One more cell in the smelter. Each cell needs power, so build solar panels as well.',pow:'One more row of panels. Without enough power the melting cells cannot run at full speed.',fer:'One more rover that drives iron from the smelter to the store, so you do not have to carry it.'};
-const mnPm=v=>(v*60).toFixed(0)+'/min';
-function mnHit(wx,wy){const m=mnS(),p=MN_.P,h=(id,x,y,o)=>({type:'mn',key:'mn:'+id,id,o,x,y}),nr=(o,r)=>hyp(wx-o.x,wy-o.y)<r,run=m.step>=3,n=p.stack.length;
+/* ---------- hold on something = what it is ---------- */
+const MRI={
+ crate:['Supply crates','Building parts, air and food from the ship. New crates keep coming until the furnace runs.'],ore:['Red ore','Sand and stone full of rust. That is what makes Mars red.'],fe:['Mars steel','Steel from the furnace. Bring it to the store. Everything on Mars is paid for with it.'],
+ ice:['Ice','Old ice from under the sand. Brought to the plant it becomes water and air.'],food:['Food','Potatoes, beans and salad from the greenhouse. More food, more people.'],
+ land:['The ship','It brought you here. The journey took seven months.'],earth:['To Earth','Stand still on the ring to fly home. Mars keeps working while you are away, and the works on Earth earns while you are here.'],
+ store:['Steel store','What you can build with.'],hop:['Ore hopper','Tip red ore in here. Two loads of ore become one load of steel.'],icew:['Ice hopper','Tip ice in here.'],eat:['Kitchen','The food for the whole city is brought here.'],
+ hab:['The city','Homes for everybody who moves here. More people make everything go faster. They need room, water and food – but nobody ever leaves.'],sol:['Solar field','Power for everything on Mars. After a dust storm you can sweep the panels: then everything goes twice as fast for a while.'],
+ furn:['Steel furnace','Takes the oxygen out of the rusty ore. What is left is steel, and the oxygen is good to breathe.'],mine:['Ore mine','Excavators dig the red ground.'],field:['Ice field','Drills reach the ice under the sand.'],wat:['Water plant','Melts and cleans the ice. Water is for drinking, for the plants and for making air.'],
+ green:['Greenhouse','Warm and bright all year round.'],gar:['Rover garage','The rover drives alone, also when the game is closed. It finds places that make you stronger for ever.'],lab:['Laboratory','Rare metal becomes inventions here. You get rare metal from meteorites, from the rover and when the city grows.'],
+ gas:['Air factory','Its gases keep the heat in. Step by step Mars gets warmer, wetter and greener.'],port:['Mars spaceport','Settlers arrive all the time. You can also call a big ship from Earth. That is the one thing you pay for with money.'],mir:['Mirror station','Steers the huge mirrors in the sky.'],shl:['Magnetic shield','Protects the new air from the Sun.'],met:['Meteorite','Fell from the sky just now. It holds rare metal. Fetch it when you like.'],rover:['The rover','On its way back with something.']};
+function mrHit(wx,wy){const m=mrS(),p=MR_.P,h=(id,x,y,o)=>({type:'mr',key:'mr:'+id,id,o,x,y}),nr=(o,r)=>hyp(wx-o.x,wy-o.y)<r,n=p.stack.length;
  if(n&&Math.abs(wx-p.x)<24&&wy<p.y-4&&wy>p.y-60-n*(n>18?max(4,150/n):8))return h('carry',p.x,p.y-30);
- if(run)for(const u of MNUP)if(Math.abs(wx-u.x)<=34&&wy>=u.y-62&&wy<=u.y+30)return h('up',u.x,u.y,u);
- for(const b of MN_.bots)if(hyp(wx-b.x,wy-b.y+4)<26)return h(b.k,b.x,b.y);
- if(!run){const s=MNST[m.step];if(nr(s,50))return h('site',s.x,s.y,s);if(nr(MP.crate,56))return h('crate',MP.crate.x,MP.crate.y)}
- else for(const[k,r]of[['hop',44],['reg',56],['fe',54],['store',48],['ship',48]])if(nr(MP[k],r))return h(k,MP[k].x,MP[k].y);
- if(nr(MP.earth,46))return h('earth',MP.earth.x,MP.earth.y);
- if(Math.abs(wx-MP.land.x)<62&&wy>MP.land.y-130&&wy<MP.land.y+48)return h('land',MP.land.x,MP.land.y-30);
- if(m.step>0&&(nr(MP.hab,MP.hab.r+10)||Math.abs(wy-MP.hab.y-24)<28&&Math.abs(wx-MP.hab.x)<152))return h('hab',MP.hab.x,MP.hab.y);
- if(m.step>1&&Math.abs(wx-MP.sol.x)<215&&wy>MP.sol.y-60&&wy<MP.sol.y+92)return h('sol',MP.sol.x,MP.sol.y);
- if(run&&Math.abs(wx-MP.sm.x)<92&&wy>MP.sm.y-110&&wy<MP.sm.y+68)return h('sm',MP.sm.x,MP.sm.y);
- if(!run){const b=MP[MNST[m.step].id];if(nr(b,95))return h('site',b.x,b.y,MNST[m.step])}
- if(hyp((wx-MP.mine.x)/235,(wy-MP.mine.y)/150)<1)return h('mine',MP.mine.x,MP.mine.y);
- if(hyp(wx-1330,wy-92)<76)return h('home',1330,92);return null}
-function mnInfo(h){const m=mnS(),id=h.id;
- if(id==='up'){const u=h.o,l=mlv(u.id),c=mnCost(u)-(m.paid[u.id]||0);return{t:u.n,d:MNUI[u.id],n:'Level '+l+' of '+u.max+(l<u.max?' · next: '+u.d+' · '+Math.ceil(c)+' iron':' · fully upgraded')}}
- if(id==='site'){const s=h.o;if(m.step>=3||MNST[m.step]!==s)return null;return{t:'Build: '+s.n,d:s.d+' Carry supply crates to the ring to build it.',n:m.put+' of '+s.need+' crates'}}
- if(id==='carry'){const p=MN_.P;if(!p.stack.length)return null;const k=MNI[p.stack[0].k];return{t:'In the backpack: '+k[0],d:k[1],n:p.stack.length+' of '+mnCap()}}
- const e=MNI[id];if(!e)return null;const lim={hop:'needs moon dust',pow:'needs more power',cell:'running flat out',fe:'the iron pile is full'}[MN_.lim]||'';
- const n={crate:()=>floor(m.crate)+' crates',reg:()=>floor(m.reg)+' of '+mnRegCap()+' · digging '+mnPm(mnDig()),fe:()=>floor(m.fe)+' of '+(60+20*mlv('cell')),store:()=>fmt(floor(m.bank))+' iron',ship:()=>kr(mnPrice())+' each · '+(m.bank>=1?'the store: '+kr(mnPrice()*floor(m.bank)):'the store is empty'),hop:()=>floor(m.hop)+' of 80',sol:()=>(3+mlv('pow'))+' panels · power for '+mnPow().toFixed(1)+' of '+mnCells()+' cells',sm:()=>'Up to '+mnPm(mnRate())+' iron'+(lim?' · '+lim:''),mine:()=>(m.step>=3?1+min(4,mlv('dig')):1)+' excavators · '+mnPm(m.step>=2?mnDig():.8),haul:()=>mlv('haul')+' driving',fer:()=>mlv('fer')+' driving'}[id];
+ for(const d of mrPadList())if(Math.abs(wx-d.x)<=36&&wy>=d.y-64&&wy<=d.y+30)return h('pad:'+d.id,d.x,d.y,d);
+ if(m.met&&nr(m.met,46))return h('met',m.met.x,m.met.y);
+ if(!mrHas('furn')){const s=MRB[m.b];if(nr(s,52))return h('site',s.x,s.y,s);if(nr(MQ.crate,58))return h('crate',MQ.crate.x,MQ.crate.y)}
+ const has={ore:'furn',hop:'furn',fe:'furn',store:'furn',ice:'wat',icew:'wat',food:'green',eat:'green'};for(const k in has)if(mrHas(has[k])&&nr(MQ[k],50))return h(k,MQ[k].x,MQ[k].y);
+ if(nr(MQ.earth,46))return h('earth',MQ.earth.x,MQ.earth.y);if(Math.abs(wx-MQ.land.x)<66&&wy>MQ.land.y-150&&wy<MQ.land.y+50)return h('land',MQ.land.x,MQ.land.y-30);
+ for(const k of['furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k)&&Math.abs(wx-MQ[k].x)<MQ[k].r+14&&wy>MQ[k].y-MQ[k].r-50&&wy<MQ[k].y+MQ[k].r+10)return h(k,MQ[k].x,MQ[k].y);
+ for(const k of['sol','green'])if(mrHas(k)&&Math.abs(wx-MQ[k].x)<MQ[k].w/2+20&&Math.abs(wy-MQ[k].y)<MQ[k].h/2+20)return h(k,MQ[k].x,MQ[k].y);
+ if(mrHas('port')&&nr(MQ.port,130))return h('port',MQ.port.x,MQ.port.y);if(mrHas('hab')&&hyp((wx-MQ.hab.x)/430,(wy-MQ.hab.y)/330)<1)return h('hab',MQ.hab.x,MQ.hab.y);
+ for(const s of MRSITES)if(nr(s,95))return h('place:'+s.id,s.x,s.y,s);if(hyp((wx-MQ.mine.x)/250,(wy-MQ.mine.y)/165)<1)return h('mine',MQ.mine.x,MQ.mine.y);if(mrHas('wat')&&hyp((wx-MQ.field.x)/230,(wy-MQ.field.y)/150)<1)return h('field',MQ.field.x,MQ.field.y);return null}
+function mrInfo(h){const m=mrS(),id=h.id,R=MR_.R||mrRates(),pm=v=>fmt(Math.round(v*60))+'/min';
+ if(id==='site'){const s=h.o;if(MRB[m.b]!==s)return null;return{t:'Build: '+s.n,d:s.d+' Carry supply crates to the ring.',n:m.put+' of '+s.crates+' crates'}}
+ if(id==='carry'){const p=MR_.P;if(!p.stack.length)return null;const k=MRI[p.stack[0].k];return{t:'In the backpack: '+k[0],d:k[1],n:p.stack.length+' of '+mrCap()}}
+ if(id.startsWith('place:')){const s=h.o;return m.ex[s.id]?{t:s.n,d:s.d,n:mrGain(s)+' for ever'}:{t:'Unknown signal',d:'Something is hidden in the dust. Send the rover to find out.',n:'The trip takes '+mrDur(s.sec)}}
+ if(id.startsWith('pad:')){const d=h.o;if(d.t==='build')return{t:'Build: '+d.n,d:d.b.d,n:fmt(Math.ceil(d.cost-(m.paid[d.id]||0)))+' steel'};
+  if(d.t==='up'){const u=d.u,l=mrLv(u.id),mx=mrMax(u);if(u.line)return{t:u.n,d:l>=MRPIPE?'Everything flows by itself.':l===MRPIPE-1?'The last step: a line that carries everything by itself.':'Robots that carry for you. The last level is a line that carries everything by itself.',n:l>=mx?'Finished':l+' of '+mx+' · next: '+fmt(mrCost(u))+' steel'};return{t:u.n,d:'Each level: '+u.d+'.'+(u.max?'':' Every 10th level doubles it.')+' Stay on the pad to keep buying.',n:'Level '+l+(u.max?' of '+u.max:'')+(l>=mx?'':' · next: '+fmt(mrCost(u))+' steel')}}
+  if(d.t==='rov')return{t:'Rover',d:MRI.gar[1],n:m.rov?'Back in '+mrDur(max(1,m.rov.d-m.rov.t)):'Ready'};if(d.t==='lab')return{t:d.n,d:MRI.lab[1],n:dsep(String(MRTECH[m.lab].mul))+'× '+MRKN[MRTECH[m.lab].k]+' · costs '+d.cost+' rare metal'};
+  if(d.t==='ship')return{t:'A ship from Earth',d:'Brings more people and 4 rare metal. Paid for with money from the works on Earth.',n:m.shipT>0?'Ready again in '+mrDur(m.shipT):kr(d.cost)}}
+ const e=MRI[id];if(!e)return null;const T=mrPopT(R),lim={dome:'more homes',wat:'more water',green:'more food'}[T.lim];
+ const n={crate:()=>floor(m.crate)+' crates',ore:()=>fmt(floor(m.ore))+' · digging '+pm(R.ore),mine:()=>pm(R.ore),fe:()=>fmt(floor(m.fe)),store:()=>fmt(floor(m.bank))+' steel · '+pm(m.fs),hop:()=>fmt(floor(m.hop)),ice:()=>fmt(floor(m.ice))+' · drilling '+pm(R.ice),field:()=>pm(R.ice),icew:()=>fmt(floor(m.icew)),wat:()=>pm(m.fw)+' water of '+pm(R.water),food:()=>fmt(floor(m.food)),green:()=>'Up to '+pm(R.food)+' food',eat:()=>pm(m.ff)+' food',
+  hab:()=>fmt(floor(m.pop))+' people'+(mrHas('wat')?' · room for '+fmt(T.t)+' · next they need '+lim:''),sol:()=>'Power '+Math.round(min(9.99,R.sup/R.need)*100)+' %'+(R.pw<.97?' · too little':''),furn:()=>'Up to '+pm(R.steel)+' steel',lab:()=>fmt(m.rare)+' rare metal · '+m.lab+' of '+MRTECH.length+' inventions',gas:()=>MRSTAGE[m.stage].n+(MRSTAGE[m.stage+1]&&R.gas>0?' · next step in about '+mrDur((MRSTAGE[m.stage+1].g-m.gas)/R.gas):''),mir:()=>'Level '+mrLv('mir')}[id];
  return{t:e[0],d:e[1],n:n?n():''}}
+/* ---------- events: only good ones ---------- */
+function mrEvents(dt){const m=mrS();if(!mrHas('furn'))return;
+ if(m.met){if(m.met.t>0){m.met.t-=dt;if(m.met.t<=0){shake=RM?0:9;sfx('clank');buzz(30);mrBurst(m.met.x,m.met.y);toast('A meteorite has landed! Fetch the rare metal')}}}
+ else if(mrHas('gar')){MR_.metT-=dt;if(MR_.metT<=0){MR_.metT=rnd(200,340);for(let i=0;i<40;i++){const x=rnd(300,MRW-300),y=rnd(MRSKY+150,MRH-150);if(mrSol().some(o=>hyp(o.x-x,o.y-y)<o.r+70)||mrPadList().some(d=>hyp(d.x-x,d.y-y)<100)||hyp(x-MR_.P.x,y-MR_.P.y)>1100||hyp(x-MR_.P.x,y-MR_.P.y)<220)continue;m.met={x,y,t:2.6};break}}}
+ if(MR_.storm){MR_.storm.t+=dt;if(MR_.storm.t>MR_.storm.d){MR_.storm=null;MR_.dusty=true;toast('The storm is over. Sweep the panels for 2× speed')}}
+ else if(m.stage<5&&mrHas('wat')&&!MR_.dusty){MR_.stormT-=dt;if(MR_.stormT<=0){MR_.stormT=rnd(420,640);MR_.storm={t:0,d:22};toast('A dust storm is coming!')}}}
 /* ---------- frame: wraps update() ---------- */
-function mnFrame(dt){const on=!!G.moon;let mc=null,fl=null,fr=false;
- if(on){mc={x:cam.x,y:cam.y};fl=G.fling;fr=G.free;G.fling=null;if(MN_.ec){cam.x=MN_.ec.x;cam.y=MN_.ec.y}G.go=null}
- const sk=shake;G.mnMute=on;update(dt);G.mnMute=false;if(on)shake=min(shake,sk);if(S.mn)mnSim(dt);
- if(MN_.tr){const t=MN_.tr;t.t+=dt;if(!t.sw&&t.t>1.25){t.sw=true;if(on){cam.x=mc.x;cam.y=mc.y}mnSwap(t.to);if(!t.to)return;mc={x:MN_.cam.x,y:MN_.cam.y};fl=null;fr=false}if(t.t>2.7)MN_.tr=null}
- if(!G.moon){/* the MOON ring at the spaceport */if(mnOpen()&&G.mode==='play'&&!G.modal&&!MN_.tr&&!G.crane){if(!S.mn&&!MN_.told){MN_.told=1;toast('The Moon shuttle is ready: stand on MOON at the spaceport',true)}const d=hyp(P.x-MPORT.x,P.y-MPORT.y);if(d<42&&!P.moving){if(MN_.dwell>=0)MN_.dwell+=dt;if(MN_.dwell>.7){MN_.dwell=-1;mnTravel(true)}}else if(d>62)MN_.dwell=0}return}
- if(on){MN_.ec={x:cam.x,y:cam.y};cam.x=mc.x;cam.y=mc.y;G.fling=fl;G.free=fr}else{cam.x=mc.x;cam.y=mc.y}
- mnMove(dt);if(!MN_.tr)mnAct(dt);
- for(let i=MN_.fx.length-1;i>=0;i--){const f=MN_.fx[i];f.a+=dt;f.y-=dt*26;if(f.a>1.3)MN_.fx.splice(i,1)}
- for(let i=MN_.puff.length-1;i>=0;i--){const q=MN_.puff[i];q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=26*dt;if(q.l<=0)MN_.puff.splice(i,1)}
- zoom=max(BZ*UZ,cssW/MNW,.72*cssH/MNH);/* never further out than the map */
- const p=MN_.P,vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6);
+function mrFrame(dt){const on=!!G.mars;let mc=null,fl=null,fr=false;
+ if(on){mc={x:cam.x,y:cam.y};fl=G.fling;fr=G.free;G.fling=null;if(MR_.ec){cam.x=MR_.ec.x;cam.y=MR_.ec.y}G.go=null}
+ const sk=shake;G.mrMute=on;update(dt);G.mrMute=false;if(on)shake=min(shake,sk);mrSim(dt);
+ if(!MR_.ready&&G.mode==='play'&&!G.modal){MR_.ready=true;if(S.mars&&S.mars.here&&mrOpen()&&!on){cam.x=MRPORT.x;cam.y=MRPORT.y;mrSwap(true);cam.x=MR_.cam.x;cam.y=MR_.cam.y;return}}
+ if(MR_.tr){const t=MR_.tr;t.t+=dt;if(!t.sw&&t.t>1.6){t.sw=true;if(on){cam.x=mc.x;cam.y=mc.y}mrSwap(t.to);if(!t.to)return;mc={x:MR_.cam.x,y:MR_.cam.y};fl=null;fr=false}if(t.t>3.4)MR_.tr=null}
+ if(!G.mars){if(mrOpen()&&G.mode==='play'&&!G.modal&&!MR_.tr&&!G.crane&&!END.on){if(!(S.mars&&S.mars.seen)&&!MR_.told&&S.endSeen){MR_.told=1;toast('A ship to Mars is ready at the spaceport!',true)}const d=hyp(P.x-MRPORT.x,P.y-MRPORT.y);if(d<42&&!P.moving){if(MR_.dwell>=0)MR_.dwell+=dt;if(MR_.dwell>.7){MR_.dwell=-1;mrTravel(true)}}else if(d>62)MR_.dwell=0}return}
+ if(on){MR_.ec={x:cam.x,y:cam.y};cam.x=mc.x;cam.y=mc.y;G.fling=fl;G.free=fr}else{cam.x=mc.x;cam.y=mc.y}
+ mrMove(dt);if(!MR_.tr){mrAct(dt);mrEvents(dt);mrBackCard()}mrLife(dt);mrWorldTick(dt);
+ for(let i=MR_.fx.length-1;i>=0;i--){const f=MR_.fx[i];f.a+=dt;f.y-=dt*26;if(f.a>1.3)MR_.fx.splice(i,1)}
+ for(let i=MR_.puff.length-1;i>=0;i--){const q=MR_.puff[i];q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=30*dt;if(q.l<=0)MR_.puff.splice(i,1)}
+ zoom=max(BZ*UZ,cssW/MRW,.72*cssH/MRH);const p=MR_.P,vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),pt=HUDM.top/zoom,pb=HUDM.bot/zoom,fx0=cam.x,fy0=cam.y;
  if(G.fling){const f=G.fling,k=Math.exp(-dt*(f.k||1.5));cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(hyp(f.vx,f.vy)*zoom<18)G.fling=null}
  if(!G.free){cam.x=lerp(cam.x,p.x+p.vx*.15,lk);cam.y=lerp(cam.y,p.y+p.vy*.15,lk)}
- const pt=HUDM.top/zoom,pb=HUDM.bot/zoom,fx0=cam.x,fy0=cam.y;cam.x=vw>=MNW?MNW/2:clamp(cam.x,vw/2,MNW-vw/2);cam.y=vh-pt-pb>=MNH?MNH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,MNH-vh/2+pb);
- if(G.fling){if(cam.x!==fx0)G.fling.vx=0;if(cam.y!==fy0)G.fling.vy=0}
- MN_.cam.x=cam.x;MN_.cam.y=cam.y}
-/* ---------- drawing ----------
-   The sun stands low on the left: hard white light, long black shadows, no haze (there is no air). The ground is baked once;
-   footprints and rover tracks are stamped into it and stay (no wind ever wipes them out). */
-const MNK=.8,SHX=.95,SHY=.22;
-function mnBg(){if(MN_.bg)return MN_.bg;const c=document.createElement('canvas');c.width=MNW*MNK;c.height=MNH*MNK;MN_.bg=c;const q=c.getContext('2d');if(!q)return c;q.scale(MNK,MNK);const r=seeded(211);
- q.fillStyle='#04060b';q.fillRect(0,0,MNW,MNSKY+40);
- for(let i=0;i<420;i++){const s=r();q.fillStyle=s>.9?'#ffe2b8':s>.75?'#b8d4ff':'#fff';q.globalAlpha=.25+.75*r();q.beginPath();q.arc(r()*MNW,r()*(MNSKY+30),.5+1.4*s*s,0,TAU);q.fill()}q.globalAlpha=1;
- /* distant hills, then the plain */
- const hill=(b,a,col,s)=>{q.fillStyle=col;q.beginPath();q.moveTo(0,MNSKY+80);for(let x=0;x<=MNW+12;x+=12)q.lineTo(x,b-a*(Math.sin(x*.0031+s)+.6*Math.sin(x*.0083+s*2.1)+.25*Math.sin(x*.027+s)));q.lineTo(MNW,MNSKY+80);q.closePath();q.fill()};
- hill(MNSKY-22,26,'#4b5058',1.4);hill(MNSKY+2,18,'#767b83',4.1);
- const G2=q.createLinearGradient(0,MNSKY,0,MNH);G2.addColorStop(0,'#b9bcc0');G2.addColorStop(.18,'#a3a6ab');G2.addColorStop(1,'#8e9197');q.fillStyle=G2;q.beginPath();q.moveTo(0,MNH);for(let x=0;x<=MNW+12;x+=12)q.lineTo(x,MNSKY+26+5*Math.sin(x*.011)+3*Math.sin(x*.031));q.lineTo(MNW,MNH);q.closePath();q.fill();q.save();q.clip();
- for(let i=0;i<90;i++){const x=r()*MNW,y=MNSKY+40+r()*(MNH-MNSKY),R=60+r()*190,k=q.createRadialGradient(x,y,0,x,y,R),d=r()<.5;k.addColorStop(0,d?'rgba(60,63,70,.16)':'rgba(230,232,236,.13)');k.addColorStop(1,'rgba(120,120,120,0)');q.fillStyle=k;q.fillRect(x-R,y-R,2*R,2*R)}
- /* craters: lit rim on the right (it faces the sun on the left), black shadow inside the left wall */
- const cr=(x,y,R)=>{const f=.62;q.fillStyle='rgba(225,228,232,.35)';q.beginPath();q.ellipse(x,y,R*1.13,R*f*1.15,0,0,TAU);q.fill();const k=q.createLinearGradient(x-R,0,x+R,0);k.addColorStop(0,'#25272c');k.addColorStop(.38,'#5a5d64');k.addColorStop(.8,'#a9acb1');k.addColorStop(1,'#d3d5d8');q.fillStyle=k;q.beginPath();q.ellipse(x,y,R,R*f,0,0,TAU);q.fill();q.strokeStyle='rgba(255,255,255,.6)';q.lineWidth=1.5+R*.02;q.beginPath();q.ellipse(x,y,R,R*f,0,-PI*.42,PI*.42);q.stroke()};
- const keep=[[MP.land,170],[MP.crate,90],[MP.earth,90],[MP.hab,190],[MP.sol,260],[MP.sm,200],[MP.store,90],[MP.ship,80],[MP.reg,110],[MP.hop,80],[MP.fe,80]].concat(MNST.map(s=>[s,80]),MNUP.map(u=>[u,64]));
- for(let i=0,n=0;i<900&&n<62;i++){const x=r()*MNW,y=MNSKY+70+r()*(MNH-MNSKY-90),R=7+Math.pow(r(),3)*62;if(keep.some(k=>hyp(k[0].x-x,k[0].y-y)<k[1]*.8+R)||hyp(MP.mine.x-x,MP.mine.y-y)<250+R)continue;cr(x,y,R);n++}
- /* the mine: a big open crater with terraces */
- {const M=MP.mine;for(let i=0;i<4;i++)cr(M.x+i*6,M.y+i*4,225-i*46);q.fillStyle='rgba(30,32,38,.35)';q.beginPath();q.ellipse(M.x+16,M.y+14,70,42,0,0,TAU);q.fill()}
- /* stones with long shadows */
- for(let i=0;i<260;i++){const x=r()*MNW,y=MNSKY+60+r()*(MNH-MNSKY-70),s=1.5+r()*r()*9;q.fillStyle='rgba(16,18,24,.55)';q.beginPath();q.ellipse(x+s*1.8,y+s*.5,s*2.2,s*.55,.12,0,TAU);q.fill();q.fillStyle='#8b8e94';q.beginPath();q.ellipse(x,y,s,s*.8,r(),0,TAU);q.fill();q.fillStyle='#e6e8ea';q.beginPath();q.ellipse(x-s*.3,y-s*.25,s*.5,s*.4,0,0,TAU);q.fill()}
- for(let i=0;i<5200;i++){q.fillStyle=r()<.5?'rgba(255,255,255,.12)':'rgba(0,0,0,.13)';q.fillRect(r()*MNW,MNSKY+30+r()*(MNH-MNSKY),1.6,1.6)}
- /* the scorched, swept landing place */
- {const L=MP.land,k=q.createRadialGradient(L.x,L.y,20,L.x,L.y,165);k.addColorStop(0,'rgba(40,42,48,.55)');k.addColorStop(1,'rgba(40,42,48,0)');q.fillStyle=k;q.fillRect(L.x-170,L.y-170,340,340);q.strokeStyle='rgba(235,238,242,.3)';for(let i=0;i<46;i++){const a=r()*TAU,d=70+r()*40;q.lineWidth=1+r()*2;q.beginPath();q.moveTo(L.x+Math.cos(a)*d,L.y+Math.sin(a)*d*.8);q.lineTo(L.x+Math.cos(a)*(d+30+r()*60),L.y+Math.sin(a)*(d+30+r()*60)*.8);q.stroke()}}
- q.restore();return c}
-function mnEarth(){if(MN_.eb)return MN_.eb;const c=document.createElement('canvas');c.width=c.height=400;MN_.eb=c;const q=c.getContext('2d');if(!q)return c;q.scale(2,2);const r=seeded(77);
- /* the Earth, home */
- {const x=100,y=100,R=62,at=q.createRadialGradient(x,y,R*.9,x,y,R*1.5);at.addColorStop(0,'rgba(110,190,255,.55)');at.addColorStop(1,'rgba(110,190,255,0)');q.fillStyle=at;q.beginPath();q.arc(x,y,R*1.5,0,TAU);q.fill();
-  q.save();q.beginPath();q.arc(x,y,R,0,TAU);q.clip();const o=q.createRadialGradient(x-26,y-26,6,x,y,R);o.addColorStop(0,'#6cc0ff');o.addColorStop(.7,'#2467c0');o.addColorStop(1,'#123a78');q.fillStyle=o;q.fillRect(x-R,y-R,2*R,2*R);
-  for(let i=0;i<9;i++){q.fillStyle=r()<.6?'rgba(98,156,84,.85)':'rgba(180,150,98,.8)';q.beginPath();q.ellipse(x-R+r()*2*R,y-R+r()*2*R,8+r()*22,5+r()*12,r()*PI,0,TAU);q.fill()}
-  q.strokeStyle='rgba(255,255,255,.8)';q.lineCap='round';for(let i=0;i<10;i++){q.lineWidth=2+r()*4;const a=x-R+r()*R*1.6,b=y-R+r()*2*R;q.beginPath();q.moveTo(a,b);q.quadraticCurveTo(a+22,b-9,a+40+r()*40,b+3);q.stroke()}
-  const n=q.createLinearGradient(x-R,0,x+R,0);n.addColorStop(.35,'rgba(2,5,12,0)');n.addColorStop(.8,'rgba(2,5,12,.9)');q.fillStyle=n;q.fillRect(x-R,y-R,2*R,2*R);q.restore()}
- return c}
-const mnQ=()=>{const c=mnBg();return MN_.tq||(MN_.tq=c.getContext('2d'))};
-function mnPrint(x,y,a){const q=mnQ();if(!q)return;q.save();q.translate(x,y);q.rotate(a);q.fillStyle='rgba(88,91,98,.55)';q.beginPath();q.ellipse(0,0,5,2.7,0,0,TAU);q.fill();q.fillStyle='rgba(240,242,245,.3)';q.fillRect(-3,2,6,1);q.restore()}
-function mnTrack(x,y,a){const q=mnQ();if(!q)return;q.save();q.translate(x,y);q.rotate(a);q.fillStyle='rgba(98,101,108,.16)';for(const s of[-9,6]){q.fillRect(-4,s,7,3)}q.restore()}
-const mnSh=(x,y,w,h,a)=>{/* a long shadow to the right of something w wide and h tall */g.fillStyle='rgba(8,10,16,'+(a||.62)+')';g.beginPath();g.ellipse(x,y,w,w*.34,0,PI*.5,PI*1.5);g.lineTo(x+h*SHX,y-w*.26+h*SHY);g.ellipse(x+h*SHX,y+h*SHY,w*.7,w*.26,0,-PI*.5,PI*.5);g.closePath();g.fill()};
-function mnItemDraw(k,x,y){if(k==='crate'){g.fillStyle='#8f9aa5';rr(x-11,y-7,22,13,2.5);g.fill();g.fillStyle='#eef3f7';rr(x-11,y-9,22,11,2.5);g.fill();g.fillStyle='#ff8a3c';g.fillRect(x-2.5,y-9,5,11);g.fillStyle='rgba(30,40,50,.5)';g.fillRect(x-9,y-5,4,1.6)}
+ cam.x=vw>=MRW?MRW/2:clamp(cam.x,vw/2,MRW-vw/2);cam.y=vh-pt-pb>=MRH?MRH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,MRH-vh/2+pb);
+ if(G.fling){if(cam.x===fx0)G.fling.vx=0;if(cam.y===fy0)G.fling.vy=0}
+ MR_.cam.x=cam.x;MR_.cam.y=cam.y}
+/* ---------- drawing order ---------- */
+function mrDraw(){VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;const m=mrS();
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#2a1410';ctx.fillRect(0,0,cssW,cssH);ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);LBL.length=0;LOBS.length=0;
+ mrDrawGround();const E=[];mrDrawBuild(E);mrDrawLife(E);E.push([MR_.P.y,mrMan]);E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();
+ if(MR_.go){g.strokeStyle='rgba(255,240,215,.8)';g.lineWidth=2;circ(MR_.go.x,MR_.go.y,9);g.stroke();g.setLineDash([3,9]);g.beginPath();g.moveTo(MR_.P.x,MR_.P.y);g.lineTo(MR_.go.x,MR_.go.y);g.stroke();g.setLineDash([])}
+ for(const q of MR_.puff){g.globalAlpha=clamp(q.l,0,1)*.7;g.fillStyle=q.c||'#d99a6c';circ(q.x,q.y,q.c?3:2+(1-q.l)*6);g.fill()}g.globalAlpha=1;
+ mrDrawOver();for(const f of MR_.fx){g.globalAlpha=clamp(1.3-f.a,0,1);txt(f.t,f.x,f.y,15,f.c,800,'center',4)}g.globalAlpha=1;
+ ctx.restore();ctx.setTransform(dpr,0,0,dpr,0,0);mrDrawScreen();if(gCache.x!=null&&!MR_.tr)arrow(gCache.x,gCache.y);if(!MR_.tr)drawPin();else G.pin=null;mrTrans()}
+/* the ring at the spaceport on Earth */
+function mrPort(){if(!mrOpen()||!inView(MRPORT.x,MRPORT.y,80))return;const k=RM?.5:.5+.5*Math.sin(T*3);glowC(MRPORT.x,MRPORT.y,70,'#ff9a5c',.18+.14*k);mrRing(MRPORT,42,'MARS','#ff9a5c',max(0,MR_.dwell)/.7);txt('stand here to fly',MRPORT.x,MRPORT.y+56,10.5,C.ui,800,'center',3)}
+/* 5n_mars_world – ground, sky, green stages, dust, storm, flight. See 5n_mars.js. (baseline, to be replaced) */
+const MRK=.7,MRSHX=.8,MRSHY=.2;
+function mrBg(){if(MR_.bg)return MR_.bg;const c=document.createElement('canvas');c.width=MRW*MRK;c.height=MRH*MRK;MR_.bg=c;const q=c.getContext('2d');if(!q)return c;q.scale(MRK,MRK);const k=q.createLinearGradient(0,0,0,MRSKY);k.addColorStop(0,'#7a4a38');k.addColorStop(1,'#d99a6c');q.fillStyle=k;q.fillRect(0,0,MRW,MRSKY+10);q.fillStyle='#b5623a';q.fillRect(0,MRSKY,MRW,MRH);return c}
+const mrQ=()=>{const c=mrBg();return MR_.tq||(MR_.tq=c.getContext('2d'))};
+function mrPrint(x,y,a){const q=mrQ();if(!q)return;q.save();q.translate(x,y);q.rotate(a);q.fillStyle='rgba(92,42,24,.5)';q.beginPath();q.ellipse(0,0,5,2.7,0,0,TAU);q.fill();q.fillStyle='rgba(255,214,176,.3)';q.fillRect(-3,2,6,1);q.restore()}
+function mrTrack(x,y,a){const q=mrQ();if(!q)return;q.save();q.translate(x,y);q.rotate(a);q.fillStyle='rgba(110,52,30,.16)';for(const s of[-9,6])q.fillRect(-4,s,7,3);q.restore()}
+function mrDrawGround(){ctx.drawImage(mrBg(),0,0,MRW,MRH)}
+function mrDrawOver(){}
+function mrDrawScreen(){}
+function mrWorldTick(dt){}
+function mrWorldStage(n){MR_.bg=MR_.tq=null}
+function mrWorldSite(s){}
+function mrTrans(){const t=MR_.tr;if(!t)return;ctx.setTransform(dpr,0,0,dpr,0,0);const k=t.t,a=k<.45?k/.45:k>2.2?clamp((2.7-k)/.5,0,1):1,W=cssW,H=cssH;ctx.globalAlpha=a;ctx.fillStyle='#04060b';ctx.fillRect(0,0,W,H);
+ const f=clamp((k-.3)/2.1,0,1),e=ease(f);for(let i=0;i<70;i++){const x=hsh(i)*W,v=.5+hsh(i*3),y=((hsh(i*7)*H+(RM?0:k*v*900))%H);ctx.strokeStyle='rgba(255,255,255,'+(.25+.5*hsh(i*5))+')';ctx.lineWidth=1+hsh(i*2);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-10-40*v*Math.sin(PI*f));ctx.stroke()}
+ const ball=(x,y,r,moon)=>{const q=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);if(moon){q.addColorStop(0,'#eceef0');q.addColorStop(1,'#70757d')}else{q.addColorStop(0,'#7fcaff');q.addColorStop(.6,'#2a6ec6');q.addColorStop(1,'#0f3068')}ctx.fillStyle=q;circ(x,y,r);ctx.fill()};
+ ball(W/2,H+lerp(-20,240,e),max(1,W*.7*(1-e*.7)),!t.to);ball(W/2,lerp(H*.16,-W*.1,e),lerp(16,W*.75,e*e),t.to);
+ const y=H*.56+(RM?0:Math.sin(k*30)*1.5),x=W/2;ctx.save();ctx.translate(x,y);ctx.scale(1.25,1.25);const fl=26+(RM?0:Math.random()*16);const q=ctx.createLinearGradient(0,36,0,36+fl*1.6);q.addColorStop(0,'#fff6c8');q.addColorStop(.4,'#ffab3c');q.addColorStop(1,'rgba(255,90,20,0)');ctx.fillStyle=q;ctx.beginPath();ctx.moveTo(-12,34);ctx.quadraticCurveTo(0,40+fl*2,12,34);ctx.fill();
+ ctx.fillStyle='#aab5c0';ctx.beginPath();ctx.moveTo(-20,8);ctx.lineTo(-40,36);ctx.lineTo(-16,32);ctx.moveTo(20,8);ctx.lineTo(40,36);ctx.lineTo(16,32);ctx.fill();const b=ctx.createLinearGradient(-20,0,20,0);b.addColorStop(0,'#fff');b.addColorStop(1,'#96a3b0');ctx.fillStyle=b;ctx.beginPath();ctx.moveTo(-19,34);ctx.lineTo(-19,-18);ctx.quadraticCurveTo(0,-66,19,-18);ctx.lineTo(19,34);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8a3c';ctx.fillRect(-19,10,38,5);ctx.fillStyle='#23384a';circ(0,-16,8);ctx.fill();ctx.fillStyle='#6fc6ff';circ(-2,-18,4);ctx.fill();ctx.restore();ctx.globalAlpha=1}
+/* 5n_mars_build – pads, piles, buildings, pipes, the city. See 5n_mars.js. (baseline, to be replaced) */
+const mrSh=(x,y,w,h,a)=>{/* a long shadow to the right of something w wide and h tall */g.fillStyle='rgba(8,10,16,'+(a||.62)+')';g.beginPath();g.ellipse(x,y,w,w*.34,0,PI*.5,PI*1.5);g.lineTo(x+h*MRSHX,y-w*.26+h*MRSHY);g.ellipse(x+h*MRSHX,y+h*MRSHY,w*.7,w*.26,0,-PI*.5,PI*.5);g.closePath();g.fill()};
+function mrItemDraw(k,x,y){if(k==='crate'){g.fillStyle='#8f9aa5';rr(x-11,y-7,22,13,2.5);g.fill();g.fillStyle='#eef3f7';rr(x-11,y-9,22,11,2.5);g.fill();g.fillStyle='#ff8a3c';g.fillRect(x-2.5,y-9,5,11);g.fillStyle='rgba(30,40,50,.5)';g.fillRect(x-9,y-5,4,1.6)}
  else if(k==='reg'){g.fillStyle='#6c7078';g.beginPath();g.ellipse(x,y,10.5,6.5,0,0,TAU);g.fill();g.fillStyle='#a5a9b0';g.beginPath();g.ellipse(x-1,y-2,9,4.6,0,0,TAU);g.fill();g.fillStyle='#d6d9dd';g.beginPath();g.ellipse(x-4,y-3.4,3,1.6,0,0,TAU);g.fill()}
  else{g.fillStyle='#6d7f93';rr(x-11,y-3,22,7,2);g.fill();g.fillStyle='#dfe9f5';g.beginPath();g.moveTo(x-8,y-7);g.lineTo(x+8,y-7);g.lineTo(x+11,y-2);g.lineTo(x-11,y-2);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.8)';g.fillRect(x-6,y-6,7,1.4)}}
-/* the astronaut: white suit, gold visor, life-support pack; long floating strides */
-function mnMan(){const p=MN_.P,f=personFace(p),side=f==='l'||f==='r',dx=f==='l'?-1:1,back=f==='u',st=p.moving?Math.abs(Math.sin(p.walk*2)):0,bob=st*9,sw=p.moving?Math.sin(p.walk*2+.5)*5:0,x=p.x,y=p.y;
- mnSh(x,y+3,11,34+bob*1.5,.6);const Y=y-bob,w='#f3f6f9',s='#c5ced8',o='#ff8a3c';
+function mrRing(o,r,t,col,k){g.fillStyle='rgba(12,16,24,.72)';circ(o.x,o.y,r);g.fill();g.strokeStyle=rgba(col,.35);g.lineWidth=6;circ(o.x,o.y,r);g.stroke();g.strokeStyle=col;g.lineWidth=2.4;circ(o.x,o.y,r);g.stroke();if(k>0){g.lineWidth=5;g.beginPath();g.arc(o.x,o.y,r,-PI/2,-PI/2+TAU*min(1,k));g.stroke()}txt(t,o.x,o.y,11,'#eef6fb',800)}
+function mrLabel(t,x,y,c){txt(t,x,y,10.5,c||'#eef6fb',800,'center',3)}
+function mrPadDraw(d){const m=mrS(),x=d.x,y=d.y,s=24;if(d.max)return;const have=d.money?S.money:d.rare?m.rare:m.bank,pd=(m.paid[d.id]||0)/(d.cost||1),ok=d.cost!=null&&have>=d.cost*(1-pd);
+ g.fillStyle='rgba(28,14,10,.94)';rr(x-s,y-s,2*s,2*s,12);g.fill();if(pd>0){g.save();rr(x-s,y-s,2*s,2*s,12);g.clip();g.fillStyle=rgba(C.good,.7);g.fillRect(x-s,y+s-2*s*pd,2*s,2*s*pd);g.restore()}
+ g.setLineDash([7,5]);g.lineDashOffset=RM?0:-T*9;g.strokeStyle=ok||d.t==='rov'?'#ffd76a':'rgba(255,235,215,.5)';g.lineWidth=2.6;rr(x-s,y-s,2*s,2*s,12);g.stroke();g.setLineDash([]);
+ if(d.cost!=null)txt((d.money?'$':'')+fmt(Math.ceil(d.cost*(1-pd))),x,y+9,12,ok?'#ffd76a':C.ui,800);ctx.font='800 11px '+FONT;const w=max(56,ctx.measureText(d.n).width+16);g.fillStyle='rgba(28,14,10,.92)';rr(x-w/2,y-s-35,w,30,8);g.fill();txt(d.n,x,y-s-25.5,11,C.ui,800);txt(d.t==='up'?'Level '+mrLv(d.id):d.t==='build'?'BUILD':d.t==='lab'?'INVENTION':'',x,y-s-12.5,9.5,'#d9b8a0',700)}
+function mrDrawBuild(E){const m=mrS();mrRing(MQ.earth,40,'EARTH','#6fc6ff',max(0,MR_.dwell)/.7);const box=(k,c)=>{if(mrHas(k))E.push([MQ[k].y+40,()=>{g.fillStyle=c;if(MQ[k].w){rr(MQ[k].x-MQ[k].w/2,MQ[k].y-MQ[k].h/2,MQ[k].w,MQ[k].h,14);g.fill()}else{circ(MQ[k].x,MQ[k].y,MQ[k].r||90);g.fill()}txt(k,MQ[k].x,MQ[k].y,16,'#222',800)}])};
+ for(const[k,c]of[['hab','#eef3f6'],['sol','#2f66b0'],['furn','#c9d2da'],['wat','#7fc4ee'],['green','#7fd18a'],['gar','#c8b8a8'],['lab','#d8c8f0'],['gas','#b8c4cc'],['port','#a8b0b8'],['mir','#f0e2a0'],['shl','#a8e0e8']])box(k,c);
+ const pile=(o,k,n)=>{for(let i=0;i<min(42,floor(n));i++)mrItemDraw(k,o.x-39+(i%7)*13,o.y-4+(floor(i/7)%2)*13-floor(i/14)*9);mrLabel(fmt(floor(n)),o.x,o.y+34)};
+ if(!mrHas('furn')){const s=MRB[m.b];mrRing(s,42,m.put+'/'+s.crates,'#ffd76a',m.put/s.crates);mrLabel(s.n.toUpperCase(),s.x,s.y+58);E.push([MQ.crate.y,()=>pile(MQ.crate,'crate',m.crate)])}
+ else{mrRing(MQ.hop,40,'ORE','#e08a5a',0);mrRing(MQ.store,42,'STORE','#dfe9f5',0);E.push([MQ.ore.y,()=>pile(MQ.ore,'ore',m.ore)],[MQ.fe.y,()=>pile(MQ.fe,'fe',m.fe)]);if(mrHas('wat')){mrRing(MQ.icew,40,'ICE','#9fe0ff',0);E.push([MQ.ice.y,()=>pile(MQ.ice,'ice',m.ice)])}if(mrHas('green')){mrRing(MQ.eat,40,'FOOD','#8fe08a',0);E.push([MQ.food.y,()=>pile(MQ.food,'food',m.food)])}}
+ for(const d of mrPadList())E.push([1,()=>mrPadDraw(d)])}
+/* 5n_mars_life – the astronaut, settlers, robots, rover, ships, meteorites. See 5n_mars.js. (baseline, to be replaced) */
+function mrMan(){const p=MR_.P,f=personFace(p),side=f==='l'||f==='r',dx=f==='l'?-1:1,back=f==='u',st=p.moving?Math.abs(Math.sin(p.walk*2)):0,bob=st*9,sw=p.moving?Math.sin(p.walk*2+.5)*5:0,x=p.x,y=p.y;
+ mrSh(x,y+3,11,34+bob*1.5,.6);const Y=y-bob,w='#f3f6f9',s='#c5ced8',o='#ff8a3c';
  const leg=(ox,oy)=>{g.fillStyle=s;rr(x+ox,Y-9+oy,8,11,3.5);g.fill();g.fillStyle='#5f6a76';rr(x+ox-.7,Y-.5+oy,9.4,5,2.4);g.fill();g.fillStyle=o;g.fillRect(x+ox,Y-4+oy,8,1.6)};
  if(side){leg(-4+sw*.8*dx,0);leg(-4-sw*.8*dx,0)}else{leg(-9,sw*.5);leg(1,-sw*.5)}
  if(!back){g.fillStyle='#8d99a5';if(side)rr(x-dx*4-(dx>0?11:-1),Y-29,10,21,3.5),g.fill()}
@@ -9624,72 +9760,10 @@ function mnMan(){const p=MN_.P,f=personFace(p),side=f==='l'||f==='r',dx=f==='l'?
  const c=p.stack.length>0,arm=(ax,ay)=>{g.fillStyle=w;circ(ax,ay,4.6);g.fill();g.fillStyle='#5f6a76';circ(ax,ay+(c?-4:4.4),3.2);g.fill()};if(side)arm(x+dx*3-(c?0:sw*.6*dx),Y-18-(c?5:0));else{arm(x-13,Y-18+(c?-4:sw*.5));arm(x+13,Y-18-(c?4:sw*.5))}
  g.fillStyle=s;circ(x,Y-35,11);g.fill();g.fillStyle=w;circ(x-.6,Y-36,10.4);g.fill();
  if(!back){const v=g.createLinearGradient(x-8,Y-42,x+8,Y-30);v.addColorStop(0,'#fff1b8');v.addColorStop(.35,'#e9a93a');v.addColorStop(1,'#5a3a14');g.fillStyle=v;g.beginPath();g.ellipse(x+(side?dx*4:0),Y-35.5,side?6:8.2,6.6,0,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(x-3+(side?dx*3:0),Y-38.5,2.4,1.3,-.5,0,TAU);g.fill()}
- const n=p.stack.length,sp=n>18?max(4,150/n):8;for(let i=0;i<n;i++){const it=p.stack[i],e=1+max(0,.16-it.age)*3,lx=-p.vx*.016*i*(sp/8);g.save();g.translate(x+lx,Y-52-i*sp);g.scale(e,e);mnItemDraw(it.k,0,0);g.restore()}
- if(n>=mnCap())txt('MAX',x,Y-64-n*sp,10.5,C.hazard,800,'center',3)}
-/* floor rings and pads in the Moon's own style */
-function mnRing(o,r,t,col,k){g.fillStyle='rgba(12,16,24,.72)';circ(o.x,o.y,r);g.fill();g.strokeStyle=rgba(col,.35);g.lineWidth=6;circ(o.x,o.y,r);g.stroke();g.strokeStyle=col;g.lineWidth=2.4;circ(o.x,o.y,r);g.stroke();if(k>0){g.lineWidth=5;g.beginPath();g.arc(o.x,o.y,r,-PI/2,-PI/2+TAU*min(1,k));g.stroke()}txt(t,o.x,o.y,11,'#eef6fb',800)}
-function mnPad(u){const l=mlv(u.id),mx=l>=u.max,m=mnS(),x=u.x,y=u.y,s=24;if(mx){g.fillStyle='rgba(14,20,28,.85)';rr(x-15,y-15,30,30,8);g.fill();g.strokeStyle=rgba(C.good,.8);g.lineWidth=2;g.beginPath();g.moveTo(x-7,y);g.lineTo(x-2,y+5);g.lineTo(x+8,y-6);g.stroke();return}
- const c=mnCost(u),pd=(m.paid[u.id]||0)/c,ok=m.bank>=c-(m.paid[u.id]||0),lk=u.lock;g.fillStyle='rgba(0,0,0,.4)';rr(x-s+3,y-s+4,2*s,2*s,12);g.fill();g.fillStyle='rgba(14,20,28,.94)';rr(x-s,y-s,2*s,2*s,12);g.fill();
- if(pd>0){g.save();rr(x-s,y-s,2*s,2*s,12);g.clip();g.fillStyle=rgba(C.good,.7);g.fillRect(x-s,y+s-2*s*pd,2*s,2*s*pd);g.restore()}
- if(ok&&!lk){const k=RM?.5:(T*.9)%1;g.strokeStyle=rgba('#7fe6ff',1-k);g.lineWidth=2.5;rr(x-s-3-k*8,y-s-3-k*8,2*s+6+k*16,2*s+6+k*16,14);g.stroke()}
- g.setLineDash([7,5]);g.lineDashOffset=RM?0:-T*9;g.strokeStyle=ok?'#7fe6ff':'rgba(235,242,248,.5)';g.lineWidth=2.6;rr(x-s,y-s,2*s,2*s,12);g.stroke();g.setLineDash([]);
- if(lk&&ok)txt('NEXT',x,y-6,11,C.good,800);else{g.strokeStyle='#7fe6ff';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(x-7,y-4);g.lineTo(x,y-11);g.lineTo(x+7,y-4);g.stroke();g.lineCap='butt'}
- g.fillStyle='#dfe9f5';rr(x-17,y+6,9,5,1.4);g.fill();txt(String(Math.ceil(c-(m.paid[u.id]||0))),x+5,y+9,12,ok?'#7fe6ff':C.ui,800);
- ctx.font='800 11px '+FONT;const w=max(56,ctx.measureText(u.n).width+16);g.fillStyle='rgba(12,16,24,.92)';rr(x-w/2,y-s-35,w,30,8);g.fill();txt(u.n,x,y-s-25.5,11,C.ui,800);txt('Level '+l+'/'+u.max,x,y-s-12.5,9.5,'#a9bccb',700)}
-function mnLabel(t,x,y,c){txt(t,x,y,10.5,c||'#eef6fb',800,'center',3)}
-/* the site of the next building: a glowing outline that fills up */
-function mnSite(s){const m=mnS(),k=m.put/s.need,b={hab:MP.hab,sol:{x:MP.sol.x,y:MP.sol.y,r:96},sm:MP.sm}[s.id];g.save();g.setLineDash([12,9]);g.lineDashOffset=RM?0:-T*14;g.strokeStyle='rgba(127,230,255,.85)';g.lineWidth=3;if(s.id==='sol')rr(b.x-190,b.y-70,380,130,14);else circ(b.x,b.y,b.r);g.stroke();g.setLineDash([]);g.fillStyle='rgba(127,230,255,.1)';g.fill();g.restore();
- for(let i=0;i<m.put;i++){const a=i/s.need*TAU;mnItemDraw('crate',b.x+Math.cos(a)*(b.r||90)*.6,b.y+Math.sin(a)*(b.r||90)*.4)}
- mnRing(s,42,m.put+'/'+s.need,'#7fe6ff',k);mnLabel(s.n.toUpperCase(),s.x,s.y+58)}
-function mnHab(){const h=MP.hab,R=h.r;mnSh(h.x,h.y+20,R*.95,170,.66);g.fillStyle='#6f7a86';g.beginPath();g.ellipse(h.x,h.y+18,R,R*.62,0,0,TAU);g.fill();
- /* two side modules on connecting tubes */for(const s of[-1,1]){g.fillStyle='#aeb9c4';rr(h.x+s*92-14,h.y+18,28,18,4);g.fill();{const k=g.createRadialGradient(h.x+s*124-9,h.y+14,3,h.x+s*124,h.y+24,26);k.addColorStop(0,'#fff');k.addColorStop(1,'#83919e');g.fillStyle=k}circ(h.x+s*124,h.y+24,25);g.fill();g.fillStyle='#ffd98a';circ(h.x+s*124-5,h.y+20,6);g.fill()}
- const d=g.createRadialGradient(h.x-38,h.y-46,8,h.x,h.y-8,R*1.05);d.addColorStop(0,'#ffffff');d.addColorStop(.5,'#dfe7ee');d.addColorStop(1,'#7f8c99');g.fillStyle=d;g.beginPath();g.ellipse(h.x,h.y-4,R*.94,R*.84,0,0,TAU);g.fill();
- g.strokeStyle='rgba(80,95,110,.45)';g.lineWidth=1.6;for(let i=0;i<6;i++){g.beginPath();g.ellipse(h.x,h.y-4,R*.94*Math.abs(Math.cos(i*PI/6)),R*.84,0,0,TAU);g.stroke()}g.beginPath();g.ellipse(h.x,h.y-4,R*.94,R*.3,0,0,TAU);g.stroke();
- /* windows with warm light, the airlock */for(let i=-2;i<=2;i++){if(!i)continue;g.fillStyle='#48525d';circ(h.x+i*31,h.y+6-Math.abs(i)*3,10.5);g.fill();g.fillStyle=i%2?'#ffd98a':'#ffc766';circ(h.x+i*31,h.y+6-Math.abs(i)*3,8);g.fill()}
- g.fillStyle='#56616d';rr(h.x-19,h.y+34,38,44,8);g.fill();g.fillStyle='#ff8a3c';rr(h.x-14,h.y+40,28,38,6);g.fill();g.fillStyle='#2a333d';circ(h.x,h.y+56,6);g.fill();
- g.strokeStyle='#cfd8e0';g.lineWidth=2.4;g.beginPath();g.moveTo(h.x+30,h.y-78);g.lineTo(h.x+30,h.y-126);g.stroke();g.fillStyle='#dfe6ec';g.beginPath();g.ellipse(h.x+30,h.y-128,17,8,-.5,0,TAU);g.fill();if(RM||T%1.6<.8){g.fillStyle='#ff5a4a';circ(h.x+30,h.y-112,2.6);g.fill()}}
-function mnSolar(){const n=3+mlv('pow'),b=MP.sol;for(let i=0;i<n;i++){const x=b.x-170+(i%5)*85,y=b.y-18+floor(i/5)*62;mnSh(x,y+22,16,46,.6);g.strokeStyle='#8b97a3';g.lineWidth=4;g.beginPath();g.moveTo(x,y+22);g.lineTo(x,y);g.stroke();
-  g.save();g.translate(x,y-8);g.transform(1,.05,-.22,1,0,0);const k=g.createLinearGradient(-36,-20,36,20);k.addColorStop(0,'#5fa6f2');k.addColorStop(.45,'#2456a4');k.addColorStop(1,'#142f63');g.fillStyle='#dfe6ec';rr(-38,-21,76,42,3);g.fill();g.fillStyle=k;g.fillRect(-35.5,-18.5,71,37);g.strokeStyle='rgba(190,220,255,.4)';g.lineWidth=1;g.beginPath();for(let a=-24;a<36;a+=12){g.moveTo(a,-18.5);g.lineTo(a,18.5)}g.moveTo(-35.5,0);g.lineTo(35.5,0);g.stroke();const gl=RM?0:((T*.16+i*.13)%1)*130-60;g.save();g.beginPath();g.rect(-35.5,-18.5,71,37);g.clip();g.fillStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(gl,-19);g.lineTo(gl+12,-19);g.lineTo(gl-4,19);g.lineTo(gl-16,19);g.fill();g.restore();g.restore()}
- /* the cable to the smelter, with pulses while it runs */if(mnS().step>=2){const p=[[b.x+60,b.y+60],[b.x+100,b.y+170],[MP.sm.x-20,MP.sm.y-70]];const L=()=>{g.beginPath();g.moveTo(p[0][0],p[0][1]);g.quadraticCurveTo(p[1][0]-40,p[1][1],p[2][0],p[2][1])};g.strokeStyle='#30363e';g.lineWidth=5;L();g.stroke();if(MN_.run>.1){g.save();g.setLineDash([8,22]);g.lineDashOffset=RM?0:-T*70;g.strokeStyle='#ffe27a';g.lineWidth=2.6;L();g.stroke();g.restore()}}}
-function mnSmelt(){const s=MP.sm,m=mnS(),run=MN_.run,n=mnCells();mnSh(s.x,s.y+22,84,150,.66);
- /* oxygen tanks behind */for(let i=0;i<3;i++){const x=s.x-54+i*54,y=s.y-84;g.fillStyle='#8c99a6';circ(x+2,y+3,24);g.fill();const k=g.createRadialGradient(x-8,y-9,2,x,y,24);k.addColorStop(0,'#fff');k.addColorStop(1,'#a8bccd');g.fillStyle=k;circ(x,y,23);g.fill();g.fillStyle='#4fb7ff';g.fillRect(x-15,y+1,30,3.4);txt('O₂',x,y-7,10,'#2b6ea8',800)}
- g.fillStyle='#5b6672';rr(s.x-88,s.y-50,176,112,14);g.fill();g.fillStyle='#e6edf2';rr(s.x-88,s.y-58,176,104,14);g.fill();g.fillStyle='rgba(70,85,100,.35)';rr(s.x+40,s.y-58,48,104,14);g.fill();
- /* the cells: glass over glowing melt */const cw=min(46,150/n);for(let i=0;i<n;i++){const x=s.x+(i-(n-1)/2)*cw,k=run*(RM?.85:.75+.25*Math.sin(T*3+i*1.9));g.fillStyle='#2a323b';rr(x-cw*.42,s.y-42,cw*.84,60,6);g.fill();const q=g.createLinearGradient(0,s.y-38,0,s.y+14);q.addColorStop(0,mix('#3a2a26','#ffb347',k));q.addColorStop(1,mix('#2a201e','#ff5a1a',k));g.fillStyle=q;rr(x-cw*.33,s.y-37,cw*.66,50,4);g.fill();if(k>.2&&!RM)for(let j=0;j<3;j++){const v=(T*.7+j*.33+i*.2)%1;g.fillStyle='rgba(255,240,190,'+(.7*(1-v))+')';circ(x+Math.sin(j*4+i)*cw*.18,s.y+10-v*44,2);g.fill()}g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x-cw*.27,s.y-34,2.4,42)}
- g.fillStyle='#ff8a3c';g.fillRect(s.x-88,s.y+28,176,5);txt('SMELTER',s.x-40,s.y+38.5,8.5,'#4a5763',800);
- /* hopper on the right with its level */const h=MP.hop;g.fillStyle='#7b8794';g.beginPath();g.moveTo(h.x-58,h.y-34);g.lineTo(h.x-14,h.y-40);g.lineTo(h.x-22,h.y+4);g.lineTo(h.x-58,h.y+8);g.closePath();g.fill();const f=clamp(m.hop/80,0,1);g.fillStyle='#2f353d';rr(h.x-20,h.y-86,14,46,4);g.fill();g.fillStyle=f<.08?C.danger:'#c9ced4';rr(h.x-18,h.y-42-42*f,10,42*f,3);g.fill()}
-function mnPile(o,n,k,cap,lab){const c=min(floor(n),42);for(let i=0;i<c;i++){const row=floor(i/7),col=i%7,lay=floor(row/2);mnItemDraw(k,o.x-39+col*13+(lay%2)*6,o.y-4+(row%2)*13-lay*9)}mnLabel(lab+' '+floor(n)+(cap?'/'+cap:''),o.x,o.y+34,n>=cap&&cap&&k==='fe'?C.danger:null)}
-function mnMine(){const M=MP.mine,l=mlv('dig');for(let i=0;i<1+min(4,l);i++){const a=T*(RM?0:.12)+i*1.9,x=M.x-20+Math.cos(a)*(96+i*18),y=M.y+Math.sin(a)*(52+i*10),dx=-Math.sin(a);mnSh(x,y+8,17,30,.5);g.fillStyle='#2c323a';for(const w of[-14,-1,12]){circ(x+w,y+8,6);g.fill()}g.fillStyle='#ffb52e';rr(x-19,y-10,34,15,4);g.fill();g.fillStyle='#fff';rr(x-(dx>0?-2:16),y-20,13,12,3);g.fill();g.fillStyle='#24465f';g.fillRect(x-(dx>0?-6:15),y-17,7,6);const d=dx>0?1:-1;g.strokeStyle='#8a94a0';g.lineWidth=3;g.beginPath();g.moveTo(x+d*13,y-3);g.lineTo(x+d*27,y+6);g.stroke();g.fillStyle='#6b747f';circ(x+d*28,y+7,8);g.fill();g.fillStyle='rgba(255,250,220,.16)';g.beginPath();g.moveTo(x+d*16,y-8);g.lineTo(x+d*86,y-22);g.lineTo(x+d*86,y+26);g.fill()}}
-function mnLander(){const L=MP.land;mnSh(L.x,L.y+22,46,190,.66);g.strokeStyle='#9aa6b2';g.lineWidth=5;g.lineCap='round';for(const s of[-1,1]){g.beginPath();g.moveTo(L.x+s*26,L.y-4);g.lineTo(L.x+s*56,L.y+30);g.stroke();g.fillStyle='#c9d2da';g.beginPath();g.ellipse(L.x+s*57,L.y+32,12,5,0,0,TAU);g.fill()}g.lineCap='butt';
- g.fillStyle='#c98f2a';g.beginPath();g.moveTo(L.x-38,L.y+10);g.lineTo(L.x-32,L.y-22);g.lineTo(L.x+32,L.y-22);g.lineTo(L.x+38,L.y+10);g.closePath();g.fill();g.fillStyle='rgba(255,236,170,.6)';for(let i=0;i<7;i++)g.fillRect(L.x-32+i*9.4,L.y-20+(i%3)*8,6,5);
- const b=g.createLinearGradient(L.x-30,0,L.x+30,0);b.addColorStop(0,'#fff');b.addColorStop(.5,'#dfe6ec');b.addColorStop(1,'#7d8995');g.fillStyle=b;g.beginPath();g.moveTo(L.x-29,L.y-20);g.lineTo(L.x-29,L.y-86);g.quadraticCurveTo(L.x,L.y-150,L.x+29,L.y-86);g.lineTo(L.x+29,L.y-20);g.closePath();g.fill();g.fillStyle='#23384a';circ(L.x-4,L.y-88,10);g.fill();g.fillStyle='#6fc6ff';circ(L.x-6,L.y-90,5);g.fill();g.fillStyle='#ff8a3c';g.fillRect(L.x-29,L.y-62,58,6);g.fillStyle='#56616d';rr(L.x-11,L.y-50,22,32,4);g.fill()}
-function mnBot(b){const h=b.k==='haul',x=b.x,y=b.y,f=Math.cos(b.a)<0?-1:1;mnSh(x,y+7,15,22,.5);g.fillStyle='#262c34';for(const w of[-12,0,12]){circ(x+w,y+6,5.4);g.fill();g.fillStyle='#7a858f';circ(x+w,y+6,2);g.fill();g.fillStyle='#262c34'}g.fillStyle='#e9eff4';rr(x-18,y-7,36,11,4);g.fill();g.fillStyle=h?'#4fd8ff':'#ff8a3c';g.fillRect(x-18,y+1,36,2.6);g.fillStyle='#2b3a48';rr(x+f*9-5,y-15,10,9,3);g.fill();g.fillStyle='#7fe6ff';g.fillRect(x+f*12-2,y-13,4,4);const n=min(5,Math.ceil(b.n/3));for(let i=0;i<n;i++)mnItemDraw(h?'reg':'fe',x-f*6+(i%2?4:-4),y-9-floor(i/2)*6)}
-function mnDraw(){if(!MN_.bg)mnBg();const m=mnS();VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04060b';ctx.fillRect(0,0,cssW,cssH);ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);LBL.length=0;LOBS.length=0;
- /* above the map more stars, below it the same ground mirrored (seen only when zoomed far out on a tall screen) */
- {const B=MN_.bg,x0=clamp(VX0,0,MNW),y0=clamp(VY0,0,MNH),x1=clamp(VX1,0,MNW),y1=clamp(VY1,0,MNH);if(x1>x0&&y1>y0)ctx.drawImage(B,x0*MNK,y0*MNK,(x1-x0)*MNK,(y1-y0)*MNK,x0,y0,x1-x0,y1-y0);
-  for(let y=-150;y>VY0-150;y-=150)ctx.drawImage(B,0,0,B.width,150*MNK,0,y,MNW,150);
-  if(VY1>MNH){const h=min(700,VY1-MNH+10);ctx.save();ctx.translate(0,2*MNH);ctx.scale(1,-1);ctx.drawImage(B,0,(MNH-h)*MNK,B.width,h*MNK,0,MNH-h,MNW,h+1);ctx.restore()}
-  ctx.drawImage(mnEarth(),1230,-8,200,200)}
- /* paths of light studs between the stations */
- mnRing(MP.earth,40,'EARTH','#6fc6ff',max(0,MN_.dwell)/.7);
- if(m.step>=3){mnRing(MP.hop,40,'DUST','#c9ced4',m.hop/80);mnRing(MP.store,42,'STORE','#7fe6ff',0);mnRing(MP.ship,40,'SHIP','#ffd76a',0);mnLabel('sell iron on Earth',MP.ship.x,MP.ship.y+54,'#d9c68c')}
- const E=[];E.push([MP.land.y+20,mnLander]);E.push([MP.mine.y-60,mnMine]);if(m.step>0)E.push([MP.hab.y+60,mnHab]);if(m.step>1)E.push([MP.sol.y+40,mnSolar]);if(m.step>2)E.push([MP.sm.y+40,mnSmelt]);if(m.step<3){E.push([0,()=>mnSite(MNST[m.step])]);E.push([MP.crate.y,()=>mnPile(MP.crate,m.crate,'crate',0,'SUPPLIES')])}
- else{E.push([MP.reg.y,()=>mnPile(MP.reg,m.reg,'reg',mnRegCap(),'MOON DUST')]);E.push([MP.fe.y,()=>mnPile(MP.fe,m.fe,'fe',60+20*mlv('cell'),'IRON')]);for(const u of MNUP)E.push([1,()=>mnPad(u)])}
- for(const b of MN_.bots)E.push([b.y,()=>mnBot(b)]);E.push([MN_.P.y,mnMan]);E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();
- if(MN_.go){g.strokeStyle='rgba(127,230,255,.8)';g.lineWidth=2;circ(MN_.go.x,MN_.go.y,9);g.stroke();g.setLineDash([3,9]);g.beginPath();g.moveTo(MN_.P.x,MN_.P.y);g.lineTo(MN_.go.x,MN_.go.y);g.stroke();g.setLineDash([])}
- for(const q of MN_.puff){g.globalAlpha=clamp(q.l,0,1)*.7;g.fillStyle=q.c||'#d5d8dc';circ(q.x,q.y,q.c?3:2+(1-q.l)*5);g.fill()}g.globalAlpha=1;
- if(MN_.run>.05){g.globalCompositeOperation='lighter';glowC(MP.sm.x,MP.sm.y-10,150,C.molten,.3*MN_.run);g.globalCompositeOperation='source-over'}
- for(const f of MN_.fx){g.globalAlpha=clamp(1.3-f.a,0,1);txt(f.t,f.x,f.y,15,f.c,800,'center',4)}g.globalAlpha=1;
- ctx.restore();ctx.setTransform(dpr,0,0,dpr,0,0);if(gCache.x!=null&&!MN_.tr)arrow(gCache.x,gCache.y);if(!MN_.tr)drawPin();else G.pin=null;mnTrans()}
-/* the flight: engines, stars rushing by, the world you leave shrinking behind and the other one growing */
-function mnTrans(){const t=MN_.tr;if(!t)return;ctx.setTransform(dpr,0,0,dpr,0,0);const k=t.t,a=k<.45?k/.45:k>2.2?clamp((2.7-k)/.5,0,1):1,W=cssW,H=cssH;ctx.globalAlpha=a;ctx.fillStyle='#04060b';ctx.fillRect(0,0,W,H);
- const f=clamp((k-.3)/2.1,0,1),e=ease(f);for(let i=0;i<70;i++){const x=hsh(i)*W,v=.5+hsh(i*3),y=((hsh(i*7)*H+(RM?0:k*v*900))%H);ctx.strokeStyle='rgba(255,255,255,'+(.25+.5*hsh(i*5))+')';ctx.lineWidth=1+hsh(i*2);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-10-40*v*Math.sin(PI*f));ctx.stroke()}
- const ball=(x,y,r,moon)=>{const q=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);if(moon){q.addColorStop(0,'#eceef0');q.addColorStop(1,'#70757d')}else{q.addColorStop(0,'#7fcaff');q.addColorStop(.6,'#2a6ec6');q.addColorStop(1,'#0f3068')}ctx.fillStyle=q;circ(x,y,r);ctx.fill()};
- ball(W/2,H+lerp(-20,240,e),max(1,W*.7*(1-e*.7)),!t.to);ball(W/2,lerp(H*.16,-W*.1,e),lerp(16,W*.75,e*e),t.to);
- const y=H*.56+(RM?0:Math.sin(k*30)*1.5),x=W/2;ctx.save();ctx.translate(x,y);ctx.scale(1.25,1.25);const fl=26+(RM?0:Math.random()*16);const q=ctx.createLinearGradient(0,36,0,36+fl*1.6);q.addColorStop(0,'#fff6c8');q.addColorStop(.4,'#ffab3c');q.addColorStop(1,'rgba(255,90,20,0)');ctx.fillStyle=q;ctx.beginPath();ctx.moveTo(-12,34);ctx.quadraticCurveTo(0,40+fl*2,12,34);ctx.fill();
- ctx.fillStyle='#aab5c0';ctx.beginPath();ctx.moveTo(-20,8);ctx.lineTo(-40,36);ctx.lineTo(-16,32);ctx.moveTo(20,8);ctx.lineTo(40,36);ctx.lineTo(16,32);ctx.fill();const b=ctx.createLinearGradient(-20,0,20,0);b.addColorStop(0,'#fff');b.addColorStop(1,'#96a3b0');ctx.fillStyle=b;ctx.beginPath();ctx.moveTo(-19,34);ctx.lineTo(-19,-18);ctx.quadraticCurveTo(0,-66,19,-18);ctx.lineTo(19,34);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8a3c';ctx.fillRect(-19,10,38,5);ctx.fillStyle='#23384a';circ(0,-16,8);ctx.fill();ctx.fillStyle='#6fc6ff';circ(-2,-18,4);ctx.fill();ctx.restore();ctx.globalAlpha=1}
-/* the ring at the spaceport on Earth */
-function mnPort(){if(!mnOpen()||!inView(MPORT.x,MPORT.y,80))return;const k=RM?.5:.5+.5*Math.sin(T*3);glowC(MPORT.x,MPORT.y,70,'#8fb4ff',.18+.14*k);mnRing(MPORT,42,'MOON','#8fb4ff',max(0,MN_.dwell)/.7);txt('stand here to fly',MPORT.x,MPORT.y+56,10.5,C.ui,800,'center',3)}
+ const n=p.stack.length,sp=n>18?max(4,150/n):8;for(let i=0;i<n;i++){const it=p.stack[i],e=1+max(0,.16-it.age)*3,lx=-p.vx*.016*i*(sp/8);g.save();g.translate(x+lx,Y-52-i*sp);g.scale(e,e);mrItemDraw(it.k,0,0);g.restore()}
+ if(n>=mrCap())txt('MAX',x,Y-64-n*sp,10.5,C.hazard,800,'center',3)}
+function mrLife(dt){}
+function mrDrawLife(E){const m=mrS();if(m.met)E.push([m.met.y,()=>{g.fillStyle='#3a2a28';circ(m.met.x,m.met.y-(m.met.t>0?m.met.t*500:0),14);g.fill()}])}
 
 /* ---------- tap-to-explain: a short tap on anything in the plant opens an explanation bubble ----------
    texts are [Norwegian, English]; titles reuse the game's names where they exist. */
@@ -10038,8 +10112,8 @@ const scase=s=>s?s.charAt(0)+s.slice(1).toLowerCase():s;
 /* ---- what is at a world point: pads first (buying keeps priority over the bubble in pUp), then switches, rings and stores,
    ladles / torpedo cars / cranes, the two furnaces, plant equipment, and finally the station zone itself ---- */
 const inR=(wx,wy,x,y,w,h)=>wx>=x&&wx<=x+w&&wy>=y&&wy<=y+h;
-function hitInfo(wx,wy){if(G.moon)return MN_.tr?null:mnHit(wx,wy);/* (5n) */
- if(mnOpen()&&hyp(wx-MPORT.x,wy-MPORT.y)<46)return{type:'moonring',key:'moonring',x:MPORT.x,y:MPORT.y};
+function hitInfo(wx,wy){if(G.mars)return MR_.tr?null:mrHit(wx,wy);/* (5n) */
+ if(mrOpen()&&hyp(wx-MRPORT.x,wy-MRPORT.y)<46)return{type:'marsring',key:'marsring',x:MRPORT.x,y:MRPORT.y};
  /* (18.12, Ørjan) hold on the worker or on what he carries: what is in the stack, with an explanation of each kind */
  if(P.stack.length&&G.mode==='play'){const n=P.stack.length,top=P.y-40-n*stackSp(n)-10;if(Math.abs(wx-P.x)<22&&wy<P.y-4&&wy>top)return{type:'carry',key:'carry',x:P.x,y:P.y-30}}
  for(const d of PADS){if(!(vis(d)||padMaks(d)))continue;const row=d.kind==='up'||d.kind==='hire',s=(d.kind==='build'?34:row?24:30)+4;
@@ -10114,8 +10188,8 @@ function upNums(u){const l=lv(u.id),mx=l>=u.max,lvT=u.person?t_('Hjelpere {0} av
 function furnNums(){const E=E_(),st=status('ovn');return Math.round(F.temp)+' °C · '+tf(F.bath)+'/'+fcap()+' t'+(E.type==='conv'?' · '+tf(blowT())+' s':E.type==='hold'?'':' · '+Math.round(MW())+' '+t_(E.pu))+(st&&st.t?' · '+st.t:'')}
 function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
  switch(h.type){
- case'mn':return G.moon?mnInfo(h):null;
- case'moonring':return{t:'To the Moon',d:'Stand still on the ring and the shuttle flies you to the Moon, where you build a base of your own. The works here keeps running while you are away.',n:''};
+ case'mr':return G.mars?mrInfo(h):null;
+ case'marsring':return{t:'To Mars',d:'Stand still on the ring and the ship takes you to Mars, where you build a city of your own. The works here keeps running while you are away.',n:''};
  case'pad':{const d=h.d;if(!d)return null;
   if(d.kind==='up'){const u=d.u;let n=upNums(u);if(['kalk','o2','kull'].indexOf(u.id)>=0&&lv(u.id))n+=' · '+t_('{0} av {1} t/min',tf(supCap(u.id)*60),tf(F.rp*60));if(['koks','cowper'].indexOf(u.id)>=0&&lv(u.id))n+=' · '+t_('{0} av {1} t/min',tf(rjSupCap(u.id)*60),tf(RJ.rp*60));
    return{t:upName(u),d:ixs(IX.up[u.id]),n}}
@@ -10417,7 +10491,7 @@ $('bxBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();$('bxBtn
 function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;if(kitAds())toast('2× income has ended – tap ▶ 2× for more');else toast('2× income has ended')}_bxWas=L;
  _bxUi+=dt;if(_bxUi>.25){_bxUi=0;bxHud()}
  /* tips that the boost exists: once a session after a few minutes of play, a card the very first time, a pulse and a toast after */
- _bxSess+=dt;if(!_bxTipT&&!G.moon&&_bxSess>240&&!own2x()&&boostLeft()<=0&&kitAds()&&!G.modal&&!G.adBusy&&!menu.classList.contains('on')&&!(typeof ecT!=='undefined'&&ecT>0)){_bxTipT=1;
+ _bxSess+=dt;if(!_bxTipT&&!G.mars&&_bxSess>240&&!own2x()&&boostLeft()<=0&&kitAds()&&!G.modal&&!G.adBusy&&!menu.classList.contains('on')&&!(typeof ecT!=='undefined'&&ecT>0)){_bxTipT=1;
   if(!S.bxTip){S.bxTip=1;save();showModal('Tip: 2× income','Watch a short video to get <b>2× income for 10 minutes</b>. Watch more to add more time – up to 2 hours.<br>It doubles what you earn while playing. The clock keeps running when you close the game.<br><br>Tap <b>▶ 2×</b> at the bottom right any time.','▶ Watch video',()=>{closeModal();watchBoost()});$('mdNo').textContent='Later'}
   else{toast('Tip: tap ▶ 2× for double income while you play')}
   $('bxBtn').classList.add('pulse')}}
@@ -10467,7 +10541,7 @@ function flingFrom(){const s=J.vs,n=performance.now();if(!s||s.length<2)return;c
 /* tap = walk there (a dotted line shows the way); a tap on a waiting pad next to you buys the next level;
    a tap that only closes an explanation bubble does nothing else */
 const pUp=e=>{if(e.pointerId!==J.id)return;if(J.on&&e.type==='pointerup'&&J.drag&&!G.crane)flingFrom();if(J.on&&e.type==='pointerup'&&!J.drag&&!J.lp&&!J.stop){const wx=cam.x+(J.ox-cssW/2)/zoom,wy=cam.y+(J.oy-cssH/2)/zoom;
-  const pin=G.pin;if(pin&&Math.hypot(J.ox-pin.x,J.oy-pin.y)<pin.r){G.free=false;buzz(6)}else if(G.moon){if(!MN_.tr&&!J.closed)mnTap(wx,wy)}else if(!J.closed&&!padUnlock(wx,wy)&&!deskTap(wx,wy))goTo(wx,wy)}J.on=false;J.drag=false};cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);cv.addEventListener('lostpointercapture',pUp);
+  const pin=G.pin;if(pin&&Math.hypot(J.ox-pin.x,J.oy-pin.y)<pin.r){G.free=false;buzz(6)}else if(G.mars){if(!MR_.tr&&!J.closed)mrTap(wx,wy)}else if(!J.closed&&!padUnlock(wx,wy)&&!deskTap(wx,wy))goTo(wx,wy)}J.on=false;J.drag=false};cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);cv.addEventListener('lostpointercapture',pUp);
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
 addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;/* typing in a text field (restore code, feedback) never moves the worker */initAudio();if(G.mode==='intro'&&(e.key===' '||e.key==='Enter'||KM[e.code])){endIntro()}
  if(e.key==='Escape'){if(INFO.on){hideInfo();if(!G.modal&&!G.mapOn&&!menu.classList.contains('on'))return}if(G.modal)closeModal();else if(G.mapOn){openMap(false);try{$('mapBtn').focus()}catch(_){}}else if(menu.classList.contains('on')){openMenu(false);try{mBtn.focus()}catch(_){}}return}
@@ -10544,7 +10618,7 @@ let last=performance.now(),lastIn=performance.now();
 for(const ev of['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(ev,()=>{lastIn=performance.now()},{capture:true,passive:true});
 const frameGap=now=>(now-lastIn>15000&&!G.fling&&!END.on&&!G.go)?1000/30-2:1000/60-2;
 function frame(now){requestAnimationFrame(frame);if(now-last<frameGap(now))return;const dt=min(.05,max(0,(now-last)/1000));last=now;
- try{if(G.mode==='intro'){if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}}else{if(!G.dbgPause&&dt>0)mnFrame(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}}}catch(err){console.error(err)}}
+ try{if(G.mode==='intro'){if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}}else{if(!G.dbgPause&&dt>0)mrFrame(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}}}catch(err){console.error(err)}}
 requestAnimationFrame(frame);
 /* test hook (harmless in production) */
 grimeLoad();
@@ -10554,7 +10628,7 @@ function devMax(){let tot=0;for(let r=0;r<60;r++){layoutPads();let n=0;
    else if(d.kind==='hire'){const h=d.h,m=h.costs.length;if(stOn(d.st)&&(!h.req||h.req())&&lv(h.id)<m){buy(d);n++}}}
   tot+=n;if(!n)break}qT.length=0;toast('Maxed '+tot+' levels');save();return tot}
 function devBuild(){const b=nextBuild();if(!b)return false;const d=PAD.build;vis(d);/* (sets the pad's x, y: the build's confetti and text appear there, not at NaN) */buy(d);save();return b.id}
-window.__smelt={mnPrice:()=>mnPrice(),zoomNow:()=>zoom,drawNow:()=>draw(),MN_,MP,MNUP,MPORT,mnS,mnSwap,mnTravel,mnGoal,mnFrame,mlv,devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest,WEAR,DU,POL,cleanCost,CLEANP,grimePaint,GR,WALK,DRONE,PUD,gcell,grimeSave,grimeLoad,grimeReset,lifeTick,SELLM,RELP,xRel,sellTag,sellVal,sell,BASEP,VEH,t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,status0,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
+window.__smelt={mrOpen,mrBotStep:dt=>{T+=dt;mrSim(dt);mrMove(dt);mrAct(dt);mrEvents(dt)},closeModal,zoomNow:()=>zoom,drawNow:()=>draw(),hudNow:()=>hud(),MR_,MQ,MRB,MRU,MRX,MRSITES,MRTECH,MRSTAGE,MRPORT,mrS,mrFresh,mrSwap,mrTravel,mrGoal,mrFrame,mrLv,mrHas,mrCost,mrRates,mrStep,mrAway,mrLim,mrPopT,mrRoverGo,mrPadList,mrBuilt,mrCheck,mrHit,mrInfo,devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest,WEAR,DU,POL,cleanCost,CLEANP,grimePaint,GR,WALK,DRONE,PUD,gcell,grimeSave,grimeLoad,grimeReset,lifeTick,SELLM,RELP,xRel,sellTag,sellVal,sell,BASEP,VEH,t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,status0,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
  build:id=>{const i=BUILDS.findIndex(b=>b.id===id);for(let k=S.ph;k<=i;k++){S.b[BUILDS[k].id]=1;S.ph=k+1;onBuild(BUILDS[k])}},
  hire:(st,n)=>{S.lv[HIRE[st].id]=n;syncHelpers()},setLv:(id,n)=>{const k0=lv('kokup');S.lv[id]=n;syncHelpers();syncLadles();if(id==='kokup')S.kok.ready=max(0,S.kok.ready+n-k0);/* as buying: one mould per level */if(id==='yard2'||id==='magkran'||id==='varm')bakeFloor()},
  collide,SOLIDS:()=>SOLIDS,blockedPt,field,rebuildNav,rebuildSolids,bakeFloor,POS,WW,QX,QY,START:POS.start,SUPN,PR,PRK,ROUTES,startTap,tapLadle,potMax,slotsMax,cam,setZoom:z=>{zoom=z},padLab,zonePlate,plateW,B_,lv,CY,cashAt,prodOn,ROLL,get zoom(){return zoom},ws,nextBuild,nodeRoom,yardT,PADPOS,inZone,SY,layoutPads,padShown,padMaks,padUrgent,upOpen,upAvail,routeWork,POSTS,inCab,postCrane,TAPDESK,UPROW,HIREPOS,padTitle,TUR,armPt,setUZ,CSB,CSG,CSN,TROB:()=>TROB,csSum,csLim,csCap,csX,csI,CSI1,csGasT,craneLift,beltRate,kwh,eraLayout,LAY5,TROBP,CS:()=>({chg:+S.chg.toFixed(1),cap:+chgCap().toFixed(1),v:+CSB.v.toFixed(1),vmax:+CSB.vmax.toFixed(1),feed:+CSB.feed.toFixed(2),pre:Math.round(CSB.pre),lim:csLim(),rob:TROB.n,crane:CRm.skrap.state}),pause:v=>{G.dbgPause=!!v},get RM(){return RM},setRM:v=>{RM=!!v}};

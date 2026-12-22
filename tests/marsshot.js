@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const OUT=process.argv[2]||'/tmp';(async()=>{const dir=require('path').resolve(__dirname,'..');const b=await chromium.launch();const er=[];const p=await b.newPage({viewport:{width:390,height:800},deviceScaleFactor:1.5});p.on('pageerror',e=>er.push(e.message));p.on('console',m=>(m.type()==="error"||m.text().startsWith("open"))&&er.push(m.text().slice(0,300)));
+await p.goto('file://'+dir+'/index.html');await p.waitForTimeout(2500);try{await p.getByText('Start',{exact:true}).click({timeout:3000})}catch(e){}
+await p.evaluate(()=>{const W=window.__smelt;W.toEra(14);W.S.moved=true;W.S.endSeen=1;W.G.modal&&W.closeModal();W.devMax&&0});await p.waitForTimeout(500);
+await p.evaluate(()=>{const W=window.__smelt;for(let i=0;i<9&&!W.mrOpen();i++){W.S.money=1e30;W.devBuild();W.G.modal&&W.closeModal()}document.getElementById("eracard").classList.remove("on");console.log("open",W.mrOpen());W.G.modal&&W.closeModal();W.mrTravel(true)});await p.waitForTimeout(1300);await p.screenshot({path:OUT+'/m_fly.png'});await p.waitForTimeout(2600);await p.screenshot({path:OUT+'/m_0.png'});
+await p.evaluate(()=>{const W=window.__smelt,m=W.mrS();m.b=11;m.bank=5e4;m.rare=20;m.lv={mine:12,furn:14,pow:10,dome:12,drill:5,wat:6,green:8,gas:6,ln_ore:2,ln_fe:5,ln_ice:3};m.pop=240;m.ex={cliff:1};W.MR_.P.x=1250;W.MR_.P.y=1330});await p.waitForTimeout(1500);await p.screenshot({path:OUT+'/m_1.png'});
+await p.evaluate(()=>{const W=window.__smelt;W.MR_.P.x=1010;W.MR_.P.y=1450;});await p.waitForTimeout(900);await p.screenshot({path:OUT+'/m_2.png'});
+await p.locator('#mrgo .mrgo').first().click();await p.waitForTimeout(500);console.log('rover',await p.evaluate(()=>[JSON.stringify(window.__smelt.mrS().rov),!!window.__smelt.G.modal]));
+await p.evaluate(()=>{const W=window.__smelt;W.setUZ(.1)});await p.setViewportSize({width:1200,height:900});await p.waitForTimeout(900);await p.screenshot({path:OUT+'/m_all.png'});
+/* away 3 h, then reload: starts on Mars? */
+await p.evaluate(()=>{const W=window.__smelt;W.mrS().t-=3*3600e3});await p.waitForTimeout(1200);console.log('away card',await p.evaluate(()=>document.getElementById('mdP').innerText));
+console.log(er.slice(0,5));await b.close()})()
