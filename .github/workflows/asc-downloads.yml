@@ -29,7 +29,7 @@ jobs:
           # product type: 1F = first download (iPhone, free), 3F = re-download, 7F = update, IA1 = in-app purchase (consumable)
           KIND={'1F':'new','1':'new','1T':'new','3F':'redownload','3':'redownload','7F':'update','7':'update','7T':'update','IA1':'purchase','FI1':'purchase'}
           days=int(os.environ.get('DAYS') or 14); today=datetime.date.today()
-          total=collections.Counter(); countries=collections.Counter(); rows=[]; perapp=collections.defaultdict(collections.Counter); appday=collections.defaultdict(collections.Counter)
+          total=collections.Counter(); countries=collections.Counter(); rows=[]; perapp=collections.defaultdict(collections.Counter); appday=collections.defaultdict(collections.Counter); buys=[]
           for k in range(days,0,-1):
             d=(today-datetime.timedelta(days=k)).isoformat()
             r=requests.get('https://api.appstoreconnect.apple.com/v1/salesReports',headers=H,timeout=60,params={
@@ -45,8 +45,10 @@ jobs:
               c[kind]+=u; total[kind]+=u; perapp[f[ix['Title']]][kind]+=u
               if kind=='new': appday[d[5:]][f[ix['Title']].split(':')[0]]+=u
               if kind=='new': countries[f[ix['Country Code']]]+=u
+              if kind=='purchase': buys.append('%s %s %s: customer %s %s, to us %s %s'%(d[5:],f[ix['Title']][:14],f[ix['Country Code']],f[ix['Customer Price']],f[ix['Customer Currency']],f[ix['Developer Proceeds']],f[ix['Currency of Proceeds']]))
             rows.append((d,c))
           days_txt=' | '.join('%s: %d new%s'%(d[5:],c.get('new',0),(' +%d re'%c['redownload']) if c.get('redownload') else '') for d,c in rows if c)
+          print('::notice::BUYS '+(' | '.join(buys) or 'none'))
           print('::notice::TOTAL %d days: new downloads %d, re-downloads %d, updates %d, purchases %d'%(days,total['new'],total['redownload'],total['update'],total['purchase']))
           for a,cc in sorted(perapp.items(),key=lambda x:-x[1]['new']): print('::notice::%s: new %d, re %d, updates %d, purchases %d'%(a,cc['new'],cc['redownload'],cc['update'],cc['purchase']))
           print('::notice::By country (new): '+(', '.join('%s %d'%x for x in countries.most_common(25)) or '-'))
