@@ -152,7 +152,8 @@ function mrSwap(to){const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle
  save()}
 /* ---------- the player ---------- */
 const mrTxt=(t,x,y,c)=>{MR_.fx.push({t,x,y,a:0,c:c||'#fff1de'});if(MR_.fx.length>24)MR_.fx.shift()};
-const mrSol=()=>{const o=[MQ.land];for(const k of['hab','furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k))o.push(MQ[k]);return o};
+const mrSol=()=>{const o=[MQ.land];for(const k of['hab','furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k))o.push(MQ[k]);/* the greenhouse is long: three circles in a row; the spaceport's tower */if(mrHas('green'))for(const d of[-95,0,95])o.push(MRGLS[d+95]||(MRGLS[d+95]={x:MQ.green.x+d,y:MQ.green.y-4,r:58}));if(mrHas('port'))o.push(MRTOW);return o};
+const MRGLS={},MRTOW={x:944,y:2005,r:36};
 function mrTap(wx,wy){MR_.go={x:clamp(wx,40,MRW-40),y:clamp(wy,MRSKY+50,MRH-50),t:0}}
 const mrStackK=()=>{const s=MR_.P.stack;return s.length?s[0].k:null};
 /* one carried piece is worth more the bigger the base is, so carrying helps for a long time */
@@ -288,7 +289,7 @@ function mrInfo(h){const m=mrS(),id=h.id,R=MR_.R||mrRates(),pm=v=>fmt(Math.round
 /* ---------- events: only good ones ---------- */
 function mrEvents(dt){const m=mrS();if(!mrHas('furn'))return;
  if(m.met){if(m.met.t>0){m.met.t-=dt;if(m.met.t<=0){shake=RM?0:9;sfx('clank');buzz(30);mrBurst(m.met.x,m.met.y);toast('A meteorite has landed! Fetch the rare metal')}}}
- else if(mrHas('gar')){MR_.metT-=dt;if(MR_.metT<=0){MR_.metT=rnd(200,340);for(let i=0;i<40;i++){const x=rnd(300,MRW-300),y=rnd(MRSKY+150,MRH-150);if(mrSol().some(o=>hyp(o.x-x,o.y-y)<o.r+70)||mrPadList().some(d=>hyp(d.x-x,d.y-y)<100)||hyp(x-MR_.P.x,y-MR_.P.y)>1100||hyp(x-MR_.P.x,y-MR_.P.y)<220)continue;m.met={x,y,t:2.6};break}}}
+ else if(mrHas('gar')){MR_.metT-=dt;if(MR_.metT<=0){MR_.metT=rnd(200,340);for(let i=0;i<40;i++){const x=rnd(300,MRW-300),y=rnd(MRSKY+150,MRH-150);if((MR_.water||[]).some(w=>hyp((x-w.x)/(w.rx+70),(y-w.y)/(w.ry+70))<1)||mrSol().some(o=>hyp(o.x-x,o.y-y)<o.r+70)||mrPadList().some(d=>hyp(d.x-x,d.y-y)<100)||hyp(x-MR_.P.x,y-MR_.P.y)>1100||hyp(x-MR_.P.x,y-MR_.P.y)<220)continue;m.met={x,y,t:2.6};break}}}
  if(MR_.storm){MR_.storm.t+=dt;if(MR_.storm.t>MR_.storm.d){MR_.storm=null;MR_.dusty=true;toast('The storm is over. Sweep the panels for 2× speed')}}
  else if(m.stage<5&&mrHas('wat')&&!MR_.dusty){MR_.stormT-=dt;if(MR_.stormT<=0){MR_.stormT=rnd(420,640);MR_.storm={t:0,d:22};toast('A dust storm is coming!')}}}
 /* ---------- frame: wraps update() ---------- */
