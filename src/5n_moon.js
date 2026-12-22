@@ -59,7 +59,8 @@ function mnTap(wx,wy){const u=MN_.pad;if(u&&hyp(wx-u.x,wy-u.y)<60&&hyp(MN_.P.x-u
 function mnItem(k){return{k,age:0}}
 function mnPick(k,from,o){const p=MN_.P,m=mnS();if(MN_.go&&hyp(MN_.go.x-o.x,MN_.go.y-o.y)>70)return false;/* on the way somewhere else: leave it, as on Earth */if(p.stack.length>=mnCap()||p.stack.length&&p.stack[0].k!==k)return false;if(m[from]<1)return false;m[from]--;p.stack.push(mnItem(k));sfx('pop',min(10,p.stack.length));return true}
 function mnMove(dt){const p=MN_.P;let ix=0,iy=0;
- if(!G.modal&&!MN_.tr){if(J.on&&J.virt){const dx=J.x-J.ox,dy=J.y-J.oy,q=hyp(dx,dy);if(q>6){ix=dx/q;iy=dy/q}}if(keys.l)ix-=1;if(keys.r)ix+=1;if(keys.u)iy-=1;if(keys.d)iy+=1;
+ if(!G.modal&&!MN_.tr){if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&J.hit.type==='mn'&&showInfo(J.hit)){MN_.go=null;buzz(8)}}
+  if(J.on&&J.virt){const dx=J.x-J.ox,dy=J.y-J.oy,q=hyp(dx,dy);if(q>6){ix=dx/q;iy=dy/q}}if(keys.l)ix-=1;if(keys.r)ix+=1;if(keys.u)iy-=1;if(keys.d)iy+=1;
   if(ix||iy){MN_.go=null;G.free=false}else if(MN_.go){const g2=MN_.go,dx=g2.x-p.x,dy=g2.y-p.y,d=hyp(dx,dy);g2.t+=dt;if(d<6||g2.t>25)MN_.go=null;else{const k=min(1,d/36+.25);ix=dx/d*k;iy=dy/d*k;
     /* walk round what stands in the way: keep to the side chosen at the first touch */
     let hit=null;for(const o of mnSol()){const ox=o.x-p.x,oy=o.y-p.y,od=hyp(ox,oy)||1;if(od>o.r+24||ox*dx+oy*dy<=0)continue;if(hyp(g2.x-o.x,g2.y-o.y)<o.r+16){MN_.go=null;ix=iy=0;break}
@@ -109,6 +110,46 @@ function mnHud(){const m=mnS();setT('mv',fmt(floor(m.bank)));setT('cv','2085 · 
  hudT-=1;if(hudT>0&&gCache.m!=null)return;hudT=5;gCache=mnGoal();setT('gm',gCache.m,1);setT('gs',gCache.sub||'');setT('gc','');const gp=gCache.p==null?'':Math.round(gCache.p*100)+'%';if(lastHud.gp!==gp){lastHud.gp=gp;$('gbar').hidden=gp==='';$('gbi').style.width=gp||'0%'}
  const run=m.step>=3;setT('st',run?'SMELTER · '+(MN_.run>.3?'running':m.hop<.1?'needs moon dust':'waiting')+' · '+(mnRate()*60).toFixed(0)+' iron/min · dust '+floor(m.hop)+'/80':'LANDING SITE · supplies '+floor(m.crate)+' crates');const c=!run?C.steel:MN_.run>.3?C.good:C.danger;if(lastHud.sc!==c){lastHud.sc=c;$('sdot').style.background=c}
  if(lastHud.cb!==''){lastHud.cb='';$('craneBtn').hidden=true}}
+/* ---------- hold on something = what it is (the same bubble as on Earth, 5b_info) ---------- */
+const MNI={
+ crate:['Supply crates','Building parts, air and food, flown up from Earth. The shuttle keeps bringing more, so the pile fills up again.'],
+ reg:['Moon dust','The grey dust that covers the whole Moon, also called regolith. Nearly half its weight is oxygen, bound to iron, silicon and other metals. The excavators in the crater tip it here.'],
+ fe:['Moon iron','Pure iron from the smelter. Carry it to the store to pay for upgrades, or to the shuttle to sell it on Earth.'],
+ land:['Lunar shuttle','Flies between the spaceport and the Moon. There is no air here, so it lands on its engines, not on wings or parachutes.'],
+ earth:['To Earth','Stand still on the ring to fly home. The base keeps working while you are away, and the works on Earth earns while you are here.'],
+ ship:['Ship iron','Iron you put here is flown home and sold as space steel. Come with iron in the backpack, or stand here with empty hands to sell from the store.'],
+ store:['Iron store','Everything on the Moon is paid for with the iron in this store. Money from Earth is no use up here.'],
+ hop:['Dust hopper','Tip moon dust in here. The smelter needs two loads of dust for each piece of iron.'],
+ hab:['Habitat','The pressurised dome where the crew lives and works. The walls keep the air in and shield against radiation and small meteorites.'],
+ sol:['Solar field','Makes the power for the smelter. No clouds and no air, so the sunlight is stronger than anywhere on Earth.'],
+ sm:['Regolith smelter','Melts moon dust and sends a strong current through it. The current splits the melt: iron sinks to the bottom, and oxygen bubbles off and goes to the tanks.'],
+ mine:['Dust mine','The excavators drive round in this old crater and dig loose dust. More excavators dig faster.'],
+ haul:['Dust rover','Drives moon dust from the mine to the smelter by itself.'],
+ fer:['Iron rover','Drives iron from the smelter to the store by itself.'],
+ home:['The Earth','Home, about 384,000 km away. From here it hangs in nearly the same spot in the sky all the time.']};
+const MNUI={cap:'A bigger backpack. Things weigh only a sixth of what they do on Earth, so it can be piled high.',spd:'Springy boots with a better grip in the loose dust. You walk faster.',dig:'One more excavator in the crater. More dust, and room for a bigger pile.',haul:'One more rover that drives dust from the mine to the smelter, so you do not have to carry it.',cell:'One more cell in the smelter. Each cell needs power, so build solar panels as well.',pow:'One more row of panels. Without enough power the melting cells cannot run at full speed.',fer:'One more rover that drives iron from the smelter to the store, so you do not have to carry it.'};
+const mnPm=v=>(v*60).toFixed(0)+'/min';
+function mnHit(wx,wy){const m=mnS(),p=MN_.P,h=(id,x,y,o)=>({type:'mn',key:'mn:'+id,id,o,x,y}),nr=(o,r)=>hyp(wx-o.x,wy-o.y)<r,run=m.step>=3,n=p.stack.length;
+ if(n&&Math.abs(wx-p.x)<24&&wy<p.y-4&&wy>p.y-60-n*(n>18?max(4,150/n):8))return h('carry',p.x,p.y-30);
+ if(run)for(const u of MNUP)if(Math.abs(wx-u.x)<=34&&wy>=u.y-62&&wy<=u.y+30)return h('up',u.x,u.y,u);
+ for(const b of MN_.bots)if(hyp(wx-b.x,wy-b.y+4)<26)return h(b.k,b.x,b.y);
+ if(!run){const s=MNST[m.step];if(nr(s,50))return h('site',s.x,s.y,s);if(nr(MP.crate,56))return h('crate',MP.crate.x,MP.crate.y)}
+ else for(const[k,r]of[['hop',44],['reg',56],['fe',54],['store',48],['ship',48]])if(nr(MP[k],r))return h(k,MP[k].x,MP[k].y);
+ if(nr(MP.earth,46))return h('earth',MP.earth.x,MP.earth.y);
+ if(Math.abs(wx-MP.land.x)<62&&wy>MP.land.y-130&&wy<MP.land.y+48)return h('land',MP.land.x,MP.land.y-30);
+ if(m.step>0&&(nr(MP.hab,MP.hab.r+10)||Math.abs(wy-MP.hab.y-24)<28&&Math.abs(wx-MP.hab.x)<152))return h('hab',MP.hab.x,MP.hab.y);
+ if(m.step>1&&Math.abs(wx-MP.sol.x)<215&&wy>MP.sol.y-60&&wy<MP.sol.y+92)return h('sol',MP.sol.x,MP.sol.y);
+ if(run&&Math.abs(wx-MP.sm.x)<92&&wy>MP.sm.y-110&&wy<MP.sm.y+68)return h('sm',MP.sm.x,MP.sm.y);
+ if(!run){const b=MP[MNST[m.step].id];if(nr(b,95))return h('site',b.x,b.y,MNST[m.step])}
+ if(hyp((wx-MP.mine.x)/235,(wy-MP.mine.y)/150)<1)return h('mine',MP.mine.x,MP.mine.y);
+ if(hyp(wx-1330,wy-92)<76)return h('home',1330,92);return null}
+function mnInfo(h){const m=mnS(),id=h.id;
+ if(id==='up'){const u=h.o,l=mlv(u.id),c=mnCost(u)-(m.paid[u.id]||0);return{t:u.n,d:MNUI[u.id],n:'Level '+l+' of '+u.max+(l<u.max?' · next: '+u.d+' · '+Math.ceil(c)+' iron':' · fully upgraded')}}
+ if(id==='site'){const s=h.o;if(m.step>=3||MNST[m.step]!==s)return null;return{t:'Build: '+s.n,d:s.d+' Carry supply crates to the ring to build it.',n:m.put+' of '+s.need+' crates'}}
+ if(id==='carry'){const p=MN_.P;if(!p.stack.length)return null;const k=MNI[p.stack[0].k];return{t:'In the backpack: '+k[0],d:k[1],n:p.stack.length+' of '+mnCap()}}
+ const e=MNI[id];if(!e)return null;const lim={hop:'needs moon dust',pow:'needs more power',cell:'running flat out',fe:'the iron pile is full'}[MN_.lim]||'';
+ const n={crate:()=>floor(m.crate)+' crates',reg:()=>floor(m.reg)+' of '+mnRegCap()+' · digging '+mnPm(mnDig()),fe:()=>floor(m.fe)+' of '+(60+20*mlv('cell')),store:()=>fmt(floor(m.bank))+' iron',ship:()=>'About '+kr(neVal('lsteel',4))+' each',hop:()=>floor(m.hop)+' of 80',sol:()=>(3+mlv('pow'))+' panels · power for '+mnPow().toFixed(1)+' of '+mnCells()+' cells',sm:()=>'Up to '+mnPm(mnRate())+' iron'+(lim?' · '+lim:''),mine:()=>(m.step>=3?1+min(4,mlv('dig')):1)+' excavators · '+mnPm(m.step>=2?mnDig():.8),haul:()=>mlv('haul')+' driving',fer:()=>mlv('fer')+' driving'}[id];
+ return{t:e[0],d:e[1],n:n?n():''}}
 /* ---------- frame: wraps update() ---------- */
 function mnFrame(dt){const on=!!G.moon;let mc=null,fl=null,fr=false;
  if(on){mc={x:cam.x,y:cam.y};fl=G.fling;fr=G.free;G.fling=null;if(MN_.ec){cam.x=MN_.ec.x;cam.y=MN_.ec.y}G.go=null}

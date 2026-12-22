@@ -40,7 +40,7 @@ function menuDots(){const n=rtList().some(id=>rtNew()[id]);mBtn.classList.toggle
 let _rtLook=0;function routeLookTick(dt){if(menu.classList.contains('on')&&mTab==='prod'){_rtLook+=dt;if(_rtLook>2.5){const nw=rtNew();let ch=0;for(const id in nw){delete nw[id];ch=1}if(ch){save();menuDots()}}}else _rtLook=0}
 /* announce a choice that has just become possible (and, once, the ones an old save already has) */
 let _rtT=0,_rtEra=-1,_rtQ=0;
-function routeTick(dt){routeLookTick(dt);_rtQ+=dt;_rtT+=dt;if(_rtT<2)return;_rtT=0;if(G.mode!=='play')return;S.rtSeen=S.rtSeen||{};menuDots();
+function routeTick(dt){routeLookTick(dt);_rtQ+=dt;_rtT+=dt;if(_rtT<2)return;_rtT=0;if(G.mode!=='play'||G.moon)return;/* cards about the works wait until the player is back on Earth */S.rtSeen=S.rtSeen||{};menuDots();
  /* not in the first minutes of a new game (the player is learning to carry and tap) and not right after a new furnace era (its own card) */
  if(era()!==_rtEra){_rtEra=era();_rtQ=0}if(_rtQ<15||(S.heats||0)<5)return;
  const fresh=rtList().filter(id=>!S.rtSeen[id]);if(!fresh.length){menuDots();return}
