@@ -55,7 +55,7 @@ function mnSim(dt){const m=S.mn;if(!m)return;
 /* ---------- the player on the Moon ---------- */
 const mnSol=()=>{const s=mnS().step,o=[{x:MP.land.x,y:MP.land.y,r:62}];if(s>0)o.push(MP.hab);if(s>2)o.push(MP.sm);return o};
 function mnTap(wx,wy){const u=MN_.pad;if(u&&hyp(wx-u.x,wy-u.y)<60&&hyp(MN_.P.x-u.x,MN_.P.y-u.y)<48){u.lock=false;return}
- MN_.go={x:clamp(wx,40,MNW-40),y:clamp(wy,MNSKY+50,MNH-50),t:0};G.free=false}
+ MN_.go={x:clamp(wx,40,MNW-40),y:clamp(wy,MNSKY+50,MNH-50),t:0}/* as on Earth: a walk never takes the camera back after a swipe – only the edge bubble (or the joystick) does */}
 function mnItem(k){return{k,age:0}}
 function mnPick(k,from,o){const p=MN_.P,m=mnS();if(MN_.go&&hyp(MN_.go.x-o.x,MN_.go.y-o.y)>70)return false;/* on the way somewhere else: leave it, as on Earth */if(p.stack.length>=mnCap()||p.stack.length&&p.stack[0].k!==k)return false;if(m[from]<1)return false;m[from]--;p.stack.push(mnItem(k));sfx('pop',min(10,p.stack.length));return true}
 function mnMove(dt){const p=MN_.P;let ix=0,iy=0;
@@ -120,10 +120,11 @@ function mnFrame(dt){const on=!!G.moon;let mc=null,fl=null,fr=false;
  for(let i=MN_.fx.length-1;i>=0;i--){const f=MN_.fx[i];f.a+=dt;f.y-=dt*26;if(f.a>1.3)MN_.fx.splice(i,1)}
  for(let i=MN_.puff.length-1;i>=0;i--){const q=MN_.puff[i];q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=26*dt;if(q.l<=0)MN_.puff.splice(i,1)}
  zoom=max(BZ*UZ,cssW/MNW,.72*cssH/MNH);/* never further out than the map */
- const p=MN_.P,vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*5);
+ const p=MN_.P,vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6);
  if(G.fling){const f=G.fling,k=Math.exp(-dt*(f.k||1.5));cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(hyp(f.vx,f.vy)*zoom<18)G.fling=null}
- if(!G.free){cam.x=lerp(cam.x,p.x+p.vx*.2,lk);cam.y=lerp(cam.y,p.y+p.vy*.2,lk)}
- const pt=HUDM.top/zoom,pb=HUDM.bot/zoom;cam.x=vw>=MNW?MNW/2:clamp(cam.x,vw/2,MNW-vw/2);cam.y=vh-pt-pb>=MNH?MNH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,MNH-vh/2+pb);
+ if(!G.free){cam.x=lerp(cam.x,p.x+p.vx*.15,lk);cam.y=lerp(cam.y,p.y+p.vy*.15,lk)}
+ const pt=HUDM.top/zoom,pb=HUDM.bot/zoom,fx0=cam.x,fy0=cam.y;cam.x=vw>=MNW?MNW/2:clamp(cam.x,vw/2,MNW-vw/2);cam.y=vh-pt-pb>=MNH?MNH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,MNH-vh/2+pb);
+ if(G.fling){if(cam.x!==fx0)G.fling.vx=0;if(cam.y!==fy0)G.fling.vy=0}
  MN_.cam.x=cam.x;MN_.cam.y=cam.y}
 /* ---------- drawing ----------
    The sun stands low on the left: hard white light, long black shadows, no haze (there is no air). The ground is baked once;
@@ -232,7 +233,7 @@ function mnDraw(){if(!MN_.bg)mnBg();const m=mnS();VX0=cam.x-cssW/2/zoom-20;VX1=c
  for(const q of MN_.puff){g.globalAlpha=clamp(q.l,0,1)*.7;g.fillStyle=q.c||'#d5d8dc';circ(q.x,q.y,q.c?3:2+(1-q.l)*5);g.fill()}g.globalAlpha=1;
  if(MN_.run>.05){g.globalCompositeOperation='lighter';glowC(MP.sm.x,MP.sm.y-10,150,C.molten,.3*MN_.run);g.globalCompositeOperation='source-over'}
  for(const f of MN_.fx){g.globalAlpha=clamp(1.3-f.a,0,1);txt(f.t,f.x,f.y,15,f.c,800,'center',4)}g.globalAlpha=1;
- ctx.restore();ctx.setTransform(dpr,0,0,dpr,0,0);if(gCache.x!=null&&!MN_.tr)arrow(gCache.x,gCache.y);mnTrans()}
+ ctx.restore();ctx.setTransform(dpr,0,0,dpr,0,0);if(gCache.x!=null&&!MN_.tr)arrow(gCache.x,gCache.y);if(!MN_.tr)drawPin();else G.pin=null;mnTrans()}
 /* the flight: engines, stars rushing by, the world you leave shrinking behind and the other one growing */
 function mnTrans(){const t=MN_.tr;if(!t)return;ctx.setTransform(dpr,0,0,dpr,0,0);const k=t.t,a=k<.45?k/.45:k>2.2?clamp((2.7-k)/.5,0,1):1,W=cssW,H=cssH;ctx.globalAlpha=a;ctx.fillStyle='#04060b';ctx.fillRect(0,0,W,H);
  const f=clamp((k-.3)/2.1,0,1),e=ease(f);for(let i=0;i<70;i++){const x=hsh(i)*W,v=.5+hsh(i*3),y=((hsh(i*7)*H+(RM?0:k*v*900))%H);ctx.strokeStyle='rgba(255,255,255,'+(.25+.5*hsh(i*5))+')';ctx.lineWidth=1+hsh(i*2);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-10-40*v*Math.sin(PI*f));ctx.stroke()}

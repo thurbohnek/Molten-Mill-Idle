@@ -891,7 +891,7 @@ function draw(){if(G.moon){mnDraw();return}
 /* goal arrow: above pads and their labels, or at the screen edge pointing the way */
 /* where am I: when the player is off screen (after a swipe, or while steering a crane), a small bubble with his
    picture sits at the screen edge and points to him; tap it to bring the camera back */
-function drawPin(){G.pin=null;if(G.mode!=='play')return;const[sx,sy]=ws(P.x,P.y-18),R=22,m=R+8,top=max(124,HUDM.top+10)+R*.4,bot=cssH-max(56,HUDM.bot+6)-R*.4;
+function drawPin(){G.pin=null;if(G.mode!=='play')return;const pp=G.moon?MN_.P:P,[sx,sy]=ws(pp.x,pp.y-18),R=22,m=R+8,top=max(124,HUDM.top+10)+R*.4,bot=cssH-max(56,HUDM.bot+6)-R*.4;
  if(sx>-6&&sx<cssW+6&&sy>top-30&&sy<bot+40)return;
  const cx0=cssW/2,cy0=(top+bot)/2,dx=sx-cx0,dy=sy-cy0;let t=1e9;
  if(dx>0)t=min(t,(cssW-m-cx0)/dx);else if(dx<0)t=min(t,(m-cx0)/dx);if(dy>0)t=min(t,(bot-cy0)/dy);else if(dy<0)t=min(t,(top-cy0)/dy);
@@ -902,6 +902,7 @@ function drawPin(){G.pin=null;if(G.mode!=='play')return;const[sx,sy]=ws(P.x,P.y-
  /* bubble with the worker: helmet, face, vest */
  ctx.fillStyle='rgba(0,0,0,.35)';circ(1.5,3,R);ctx.fill();ctx.fillStyle='#1b2029';circ(0,0,R);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#f5c518';circ(0,0,R);ctx.stroke();
  ctx.save();circ(0,0,R-2);ctx.clip();
+ if(G.moon){/* the astronaut's helmet */ctx.fillStyle='#c5ced8';circ(0,1,R*.72);ctx.fill();ctx.fillStyle='#f3f6f9';circ(-.8,-.4,R*.68);ctx.fill();ctx.fillStyle='#c9862c';ctx.beginPath();ctx.ellipse(0,.5,R*.5,R*.4,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,246,205,.9)';ctx.beginPath();ctx.ellipse(-4,-3,3.4,1.8,-.5,0,TAU);ctx.fill();ctx.restore();ctx.restore();return}
  /* dressed for the era like the player on the floor: flat cap and shirt with an apron, helmet and overalls/hi-vis, or the clean suit */
  const pe=era(),po=pe<=1,pf=pe>=8;
  ctx.fillStyle=pf?FPAL.w:po?mix(C.vest,'#efe6d6',.35):C.vest;ctx.beginPath();ctx.ellipse(0,R*.78,R*.78,R*.55,0,0,PI*2);ctx.fill();
