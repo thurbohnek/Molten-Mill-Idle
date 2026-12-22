@@ -169,6 +169,7 @@ function mrMove(dt){const p=MR_.P;let ix=0,iy=0;
  const im=hyp(ix,iy);if(im>1){ix/=im;iy/=im}const sp=mrSpd(),kk=min(1,dt*7);/* the light, floating walk Ørjan liked on the Moon */
  p.vx=lerp(p.vx,ix*sp,kk);p.vy=lerp(p.vy,iy*sp,kk);p.x+=p.vx*dt;p.y+=p.vy*dt;
  for(const o of mrSol()){const dx=p.x-o.x,dy=p.y-o.y,d=hyp(dx,dy)||1;if(d<o.r+16){p.x=o.x+dx/d*(o.r+16);p.y=o.y+dy/d*(o.r+16)}}
+ /* the lakes (set by the world file) */for(const w of MR_.water||[]){const dx=(p.x-w.x)/(w.rx+12),dy=(p.y-w.y)/(w.ry+10),d=hyp(dx,dy);if(d<1&&d>0){p.x=w.x+dx/d*(w.rx+12);p.y=w.y+dy/d*(w.ry+10);if(MR_.go&&hyp((MR_.go.x-w.x)/w.rx,(MR_.go.y-w.y)/w.ry)<1)MR_.go=null}}
  p.x=clamp(p.x,30,MRW-30);p.y=clamp(p.y,MRSKY+44,MRH-40);
  const v=hyp(p.vx,p.vy);p.moving=v>24;if(p.moving){p.walk+=dt*v*.034;MR_.foot+=v*dt;if(MR_.foot>25){MR_.foot=0;p.ft=-(p.ft||1);const a=Math.atan2(p.vy,p.vx);mrPrint(p.x-Math.sin(a)*5*p.ft,p.y+Math.cos(a)*5*p.ft,a);if(!RM)for(let i=0;i<3;i++)MR_.puff.push({x:p.x,y:p.y+3,vx:rnd(-16,16)-p.vx*.12,vy:rnd(-20,-4),l:.7})}}}
 function mrAct(dt){const p=MR_.P,m=mrS(),nr=(o,r)=>hyp(p.x-o.x,p.y-o.y)<r,top=mrStackK();for(const i of p.stack)i.age+=dt;
