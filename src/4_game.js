@@ -7,7 +7,7 @@ function confetti(x,y,n){const cols=[C.hazard,C.molten,C.good,C.ui];n=n||30;if(R
 function ftext(t,x,y,c){if(texts.length>40)texts.shift();for(let k=0;k<6;k++){const o=texts.find(q=>q.a<.9&&Math.abs(q.x-x)<70&&Math.abs(q.y-y)<18);if(!o)break;y=o.y-20}texts.push({t,x,y,c:c||C.ui,a:0})}
 function fly(it,x,y,tg,i){if(flyers.length>80)flyers.shift();flyers.push({it,x0:x,y0:y,tg,i,t:0,d:.22})}
 /* (19.12) the same message twice in a row is shown once: not queued again while it waits or is on screen */
-const qT=[];let tOn=0;function toast(m,big){if(qT.some(q=>q[0]===m))return;if(tOn>0){const e=$('toast');if(e&&e.textContent===m)return}if(qT.length>4)qT.shift();qT.push([m,!!big])}
+const qT=[];let tOn=0;function toast(m,big){if(G.mnMute)return;if(qT.some(q=>q[0]===m))return;if(tOn>0){const e=$('toast');if(e&&e.textContent===m)return}if(qT.length>4)qT.shift();qT.push([m,!!big])}
 /* standing on TAP with no empty ladle: a 'Ready to tap!' toast (shown or queued) must not say otherwise */
 function noLadleToast(){const rd=t_('Klar for tapping! Gå på TAPP'),nd=t_('Trenger en tom øse under tappen');for(const q of qT)if(q[0]===rd)q[0]=nd;
  const e=$('toast');if(tOn>0&&e.textContent===rd)e.textContent=nd}
@@ -22,7 +22,7 @@ function update(dt){
  if(!S.futClr&&FUT()&&G.mode==='play')futClear();/* (5h) the old furnaces go when the future arrives, once per save */
  T+=dt;S.st.play+=dt;endTick(dt);eraCarry();kitTick(dt);
  let ix=0,iy=0;
- if(!G.modal&&!G.mapOn&&!END.on){
+ if(!G.modal&&!G.mapOn&&!END.on&&!G.moon){/* (5n) on the Moon the input goes to the astronaut */
   /* hold still on something = explanation bubble */
   if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&G.mode==='play'&&!G.modal&&showInfo(J.hit)){G.go=null;buzz(8)}}
   /* analog stick for scripted input (tests/bots): J.virt */
@@ -161,7 +161,7 @@ function rsGoal(){const u=B_('pls')&&era()===8?'dri':B_('esf')&&!ldRun()&&era()<
  return{m:S.money>=left?t_('Mål: <span>{0}</span> – gå på ruta',nm):t_('Mål: tjen {0} → <span>{1}</span>',kr(c),nm),p:goalProg('rs:'+u,c,S.money+paid),b:{id:'_rs',x:d.x,y:d.y,cost:left,d:u==='dri'?'Plasmareaktoren trenger hydrogen: start elektrolysørene i det gamle DRI-anlegget igjen.':'Den elektriske smelteovnen trenger konverteren: grønt råjern går med torpedovogn til LD-konverteren.'}}}
 function phaseGoal(){const b=nextBuild();if(!b){const rg=rsGoal();if(rg)return rg}if(!b)return S.ph>=BUILDS.length?{m:presGain()>0?t_('Mål: <span>Nytt verk</span> er klart'):t_('Mål: tjen {0} → <span>Nytt verk</span>',kr(presNeed())),p:clamp(S.lvE/PRES_NEED,0,1)}:null;
  const left=b.cost-(S.paid['b:'+b.id]||0);return{m:S.money>=left?t_('Mål: bygg <span>{0}</span> – gå på ruta',t_(b.n)):t_('Mål: tjen {0} → <span>{1}</span>',kr(b.cost),t_(b.n)),p:goalProg('b:'+b.id,b.cost,S.money+(S.paid['b:'+b.id]||0)),b}}
-function goal(skipStand){const pg=phaseGoal();let x=null,y=null,sub='';
+function goal(skipStand){const pg=phaseGoal();if(!skipStand&&S.ph>=BUILDS.length&&mnOpen()&&(!S.mn||S.mn.step<3))return{m:'Goal: build a base on <b>the Moon</b>',p:null,x:MPORT.x,y:MPORT.y,sub:'The shuttle is ready at the spaceport'};let x=null,y=null,sub='';
  if(S.heats<2&&!S.pres.n){const t=tutor();return{m:t.m,x:t.x,y:t.y,sub:'',p:null}}
  const L=tapLadle();
  if(!lv('operator')&&F.state==='ready'&&L)return{m:pg?pg.m:'',p:pg&&pg.p,x:POS.tapPad.x,y:POS.tapPad.y,sub:t_('Ovnen er klar – gå på TAPP')};
@@ -196,7 +196,7 @@ function goal(skipStand){const pg=phaseGoal();let x=null,y=null,sub='';
 let gCache={},lastHud={},hudT=0;
 function setT(id,v,html){if(lastHud[id]===v)return;lastHud[id]=v;if(html)$(id).innerHTML=v;else $(id).textContent=v}
 const focusName=()=>{const k=S.ph?BUILDS[S.ph-1].sn:'Masovn og Bessemer';return t_(EN['fase§'+k]!=null?'fase§'+k:k)};/* the phase chip may use a shorter English name */
-function hud(){const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
+function hud(){if(G.moon){mnHud();return}const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
  /* a long money figure must not squeeze the phase chip into "…": shrink the money chip instead */
  if(hudT<=1){const cvE=$('cv');try{if(cvE.scrollWidth>cvE.clientWidth+1&&!lastHud.tight){lastHud.tight=mvT.length;$('money').classList.add('tight')}else if(lastHud.tight&&mvT.length<lastHud.tight){lastHud.tight=0;$('money').classList.remove('tight')}}catch(e){}}
  const a=S.lvl?LVL_T(S.lvl-1):0,b=LVL_T(S.lvl),pr=clamp((S.lvE-a)/(b-a),0,1);const w=Math.round(pr*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
@@ -497,7 +497,7 @@ function endShowCard(){if(END.card)return;END.card=true;try{
  $('enSkip').style.visibility='hidden';$('enCard').classList.add('on');$('ending').classList.add('card')}catch(e){}}
 function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on','card');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
 function endTick(dt){try{$('mEndRow').hidden=!S.endSeen}catch(e){}
- if(!END.on){if(endDone()&&!S.endSeen&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
+ if(!END.on){if(endDone()&&!S.endSeen&&!G.moon&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
    if(!busy){G.endW=(G.endW||0)+dt;if(G.endW>40)startEnding()}}return}
  END.t+=dt;const i=min(ERA.length-1,floor(END.t/END_ERA));
  if(i!==END.ei&&END.t<END_DUR){END.ei=i;try{const e=ERA[i],el=$('enEra');$('enEy').textContent=e.yr;$('enEn').textContent=t_(e.n);

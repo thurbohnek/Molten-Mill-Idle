@@ -59,7 +59,7 @@ function ambSteps(c){const V=AMB.v;if(!V)return;
   const[a,p]=ambAt(h.x,h.y,.55);if(a<.05)continue;AMB.hT=T;const m=ambMetal(h.x,h.y);ambHit('hstep',p,.016*a*(.8+.3*Math.random()),m?.045:.026,m?2000+Math.random()*600:(c===2?1100:700)+Math.random()*400,m?4:.9);break}}
 /* every frame from setLoops: steps, and the machine layer at most ~14 times a second */
 function ambFrame(){if(!AU.ac||!AMB.v||S.mute)return;const now=performance.now(),dt=AMB.last?min(.25,(now-AMB.last)/1000):0;AMB.last=now;
- const duck=S.ambOff?0:(G.modal||G.mapOn||menu.classList.contains('on')||END.on)?.4:1;
+ const duck=S.ambOff||G.moon?0:(G.modal||G.mapOn||menu.classList.contains('on')||END.on)?.4:1;
  if(duck!==AMB.duck){AMB.duck=duck;try{AMB.bus.gain.setTargetAtTime(duck,AU.ac.currentTime,.25)}catch(e){}}
  if(!duck)return;const c=ambEra();ambSteps(c);AMB.acc+=dt;if(AMB.acc<.07)return;const tdt=AMB.acc;AMB.acc=0;ambTick(c,tdt)}
 function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();

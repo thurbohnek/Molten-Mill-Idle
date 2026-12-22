@@ -16,7 +16,7 @@ function initAudio(){
  }catch(e){AU.ac=null}}
 function blip(f0,f1,d,type,v,delay){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(max(20,f1),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noise(d,f,v,q){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=AU.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q||1;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(g);g.connect(AU.m);s.start(t,Math.random());s.stop(t+d+.02)}catch(e){}}
-function sfx(n,k){k=k||0;switch(n){
+function sfx(n,k){if(G.mnMute)return;/* (5n) the works on Earth is not heard on the Moon */k=k||0;switch(n){
  case'pop':blip(380+k*45,760+k*45,.07,'sine',.16);break;
  case'drop':blip(240,130,.08,'square',.05);noise(.06,1200,.08,2);break;
  case'clank':noise(.14,900,.18,3);blip(160,90,.1,'triangle',.08);break;
@@ -30,9 +30,9 @@ function sfx(n,k){k=k||0;switch(n){
 /* the tapping / ingot-pouring roar near the player (an event, not ambience); then the machine ambience and footsteps (2s_sound.js) */
 function setLoops(){if(!AU.ac)return;const t=AU.ac.currentTime;let roar=0;
  {const d=hyp(P.x-F.x,P.y-F.y),k=clamp(1.2-d/700,0,1);if(F.state==='tapping'&&F.tapT>.6&&F.tapT<3.4)roar=.32*k;if(PIT.state==='pour'){const d2=hyp(P.x-POS.pit.x,P.y-POS.pit.y);roar=max(roar,.26*clamp(1.2-d2/600,0,1))}}
- if(S.mute)roar=0;
+ if(S.mute||G.moon)roar=0;
  AU.roar.gain.setTargetAtTime(roar,t,.15);ambFrame()}
-const buzz=ms=>{if(!S.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>{if(!S.vib||G.mnMute)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 
 /* ---------- drawing helpers ---------- */

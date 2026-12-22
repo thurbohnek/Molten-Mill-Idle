@@ -3,6 +3,11 @@
 
 
 
+## 22.12.2026 – the walkable Moon, prototype (branch `moon`, NOT pushed, waiting for Ørjan to try it)
+- New file `src/5n_moon.js`: MOON ring at the spaceport (needs `lpad`) → shuttle → own map, own player. Steps: habitat, solar field, smelter (carried crates), then moon dust → iron and 7 upgrades paid in Moon iron. Surplus iron can be sold on Earth.
+- Saved in `S.mn`. Rovers keep working while the player is on Earth, not while the app is closed. The works on Earth keeps running while the player is on the Moon; its toasts and sounds are muted there (`G.mnMute`).
+- Bot following the goal arrow: 27 min to max everything. Not tuned: the price of Moon iron sold on Earth is tiny next to the late-game income.
+
 ## 22.12 – v7.16.7: late furnaces told apart, bigger signs
 - 5e_fut_plant.js: holding furnace (eras 8–9) = closed domed vessel with an inspection window and two channel inductors; induction furnace (era 10 →) = open crucible in a bare frame with the copper coil in the open, bus bars and a stirred bath. FACC: one accent colour per era. Floor round the furnace: ring with ticks, lit cable ducts, power cabinet, stencil (HF-1, IF-3 …). Centre, spout, feeder and hit areas unchanged.
 - Signs: desks 7.5 → 10, switches 8 → 9.5, furnace gauge 9 → 10.5 on a taller bar, coke/blast labels 8.5 → 10.

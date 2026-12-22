@@ -224,6 +224,10 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 .pk{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 #menu .pk canvas{position:static;inset:auto;display:block;width:64px;height:64px;touch-action:auto}.pk b{display:block;font-size:13px;margin-bottom:2px}.pk span{font-size:11.5px;color:var(--uidim);line-height:1.35}
 .pknote{font-size:11.5px;color:var(--uidim);line-height:1.4;margin:8px 0 4px}
+/* (22.12) on the Moon: the money chip counts iron, the works' own cards and the map are put away */
+#stage.onmoon #money .coin{background:linear-gradient(160deg,#fff,#b9c9dc 45%,#7389a3);border-radius:4px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#stage.onmoon #menuBtn{margin-left:auto}
+#stage.onmoon #mapBtn,#stage.onmoon #ord,#stage.onmoon #cur,#stage.onmoon #bxBtn{display:none!important}
 </style>
 <div id="app"><div id="stage" class="intro">
   <canvas id="c" tabindex="0" aria-label="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring." data-ia="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring."></canvas>
