@@ -14,6 +14,7 @@ function fdBody(q,w,h,o){o=o||{};const r=o.r==null?8:o.r;
  const gr=q.createLinearGradient(0,0,0,h);gr.addColorStop(0,o.c0||FD.W0);gr.addColorStop(1,o.c1||FD.W1);q.fillStyle=gr;SK.rr(q,0,0,w,h,r);q.fill();
  q.strokeStyle='rgba(16,26,34,.45)';q.lineWidth=1;SK.rr(q,.5,.5,w-1,h-1,r);q.stroke();
  q.strokeStyle='rgba(255,255,255,.85)';q.lineWidth=1;SK.rr(q,1.6,1.6,w-3.2,h-3.2,Math.max(0,r-1.6));q.stroke();
+ if(DPK)dpEdge(q,0,0,w,h,r,1);
  for(const d of o.win||[]){const wr=o.wr==null?3:o.wr,wg=q.createLinearGradient(d[0],d[1],d[0]+d[2]*.4,d[1]+d[3]);wg.addColorStop(0,'#c4e6f4');wg.addColorStop(.55,'#9fcde2');wg.addColorStop(1,'#b6def0');q.fillStyle=wg;SK.rr(q,d[0],d[1],d[2],d[3],wr);q.fill();
   q.save();SK.rr(q,d[0],d[1],d[2],d[3],wr);q.clip();q.fillStyle='rgba(255,255,255,.28)';const sw=min(d[2],d[3]);q.beginPath();q.moveTo(d[0]+d[2]*.2,d[1]);q.lineTo(d[0]+d[2]*.2+sw*.3,d[1]);q.lineTo(d[0]+d[2]*.2+sw*.3-d[3]*.6,d[1]+d[3]);q.lineTo(d[0]+d[2]*.2-d[3]*.6,d[1]+d[3]);q.closePath();q.fill();q.restore();
   q.strokeStyle='rgba(60,110,140,.45)';q.lineWidth=1;SK.rr(q,d[0]+.5,d[1]+.5,d[2]-1,d[3]-1,wr);q.stroke()}
@@ -31,7 +32,7 @@ function fdGlass(x,y,w,h,r,frame){g.fillStyle='rgba(150,230,240,.09)';SK.rr(g,x,
 const fdAdd=fn=>{g.globalCompositeOperation='lighter';try{fn()}finally{g.globalCompositeOperation='source-over'}};
 
 /* ================= continuous caster: glass enclosure, laser cutting ================= */
-function futCaster(){if(!B_('strang')||!inView(1540,830,320))return true;const n=nStr(),flow=CAST.flow,cx=CUTX(),v=castV(),nOn=flow?min(n,CAST.nOn||n):n,osc=RM?0:Math.sin((CAST.pos||0)*TAU*2.2);
+function futCaster(){if(LOOK&&LK.futCaster&&!LKX.futCaster)return LK.futCaster();if(!B_('strang')||!inView(1540,830,320))return true;const n=nStr(),flow=CAST.flow,cx=CUTX(),v=castV(),nOn=flow?min(n,CAST.nOn||n):n,osc=RM?0:Math.sin((CAST.pos||0)*TAU*2.2);
  const y0=TD.y0,y1=TD.y1;
  /* clean slab under the strand line, cooling bed as a white frame with a dark deck */
  g.fillStyle='#d3dce3';SK.rr(g,1484,y0-12,170,y1-y0+24,8);g.fill();g.strokeStyle='rgba(32,178,166,.5)';g.lineWidth=1;SK.rr(g,1484.5,y0-11.5,169,y1-y0+23,8);g.stroke();
@@ -146,7 +147,7 @@ function fdCastTech(n,nOn){if(!B_('strang')||!AUTO()||!inView(1540,830,340))retu
   ctx.fillStyle='rgba(16,19,26,.9)';rr(x-w/2,y-7,w,14,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.2;rr(x-w/2+.5,y-6.5,w-1,13,7);ctx.stroke();txt(t,x,y+.5,9,col,800);LOBS.push({x:x-w/2,y:y-7,w,h:14})}}
 
 /* ================= rolling mill: reheating tunnel, stands, cooling bed ================= */
-function futGjv(){if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return true;const x0=2035,x1=2275,y0=520,h=160,walk=lv('bjelke')>0,busy=!!NODE.gjv.cur;
+function futGjv(){if(LOOK&&LK.futGjv&&!LKX.futGjv)return LK.futGjv();if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return true;const x0=2035,x1=2275,y0=520,h=160,walk=lv('bjelke')>0,busy=!!NODE.gjv.cur;
  fdMod('gjv',x0-6,y0-6,x1-x0+12,h+12,{r:12,win:[[8,14,x1-x0-4,h-16]]});
  /* induction coil bands across the tunnel glow when it heats */
  for(let i=0;i<10;i++){const bx=x0+12+i*24,k=busy?(RM?.6:.45+.35*Math.sin(T*6-i*.7)):.12;g.fillStyle=rgba('#ff9a3c',k*.35);g.fillRect(bx-1.5,y0+9,3,h-18)}
@@ -157,7 +158,7 @@ function futGjv(){if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return true;con
  fdGlass(x0+2,y0+8,x1-x0-4,h-16,3,false);
  fdStrip(x0+8,y0-3,x1-8,y0-3,busy,0);fdStrip(x0+8,y0+h+3,x1-8,y0+h+3,busy,.5);
  if(busy&&!RM)SK.parts(8,2.5,y0,T,(f,a)=>{g.fillStyle=`rgba(160,255,240,${.7*(1-f)})`;SK.circ(g,x1+8+f*14,y0+h/2+(a-.5)*30*f,1.4);g.fill()});return true}
-function futVV(){if(!B_('vv')||!inView(2600,600,320))return true;const y=600,n=NODE.vv,busy=!!n.cur,loop=RM?12:12+6*Math.sin(T*2.2);
+function futVV(){if(LOOK&&LK.futVV&&!LKX.futVV)return LK.futVV();if(!B_('vv')||!inView(2600,600,320))return true;const y=600,n=NODE.vv,busy=!!n.cur,loop=RM?12:12+6*Math.sin(T*2.2);
  g.fillStyle='#c3cdd6';g.fillRect(2296,y-10,344,20);g.fillStyle=rgba(FD.TE,.3);g.fillRect(2296,y-10,344,1);g.fillRect(2296,y+9,344,1);
  if(busy){g.lineCap='round';const xs=[2296].concat(STANDS.map(a=>a[0])).concat([2640]);for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1],w=max(1.6,7-i*.7);g.beginPath();g.moveTo(a,y);if(a===2484){g.lineTo(2498,y);g.bezierCurveTo(2508,y,2510,y+loop,2512,y+loop);g.bezierCurveTo(2522,y+loop,2526,y,2540,y)}else g.lineTo(b,y);g.strokeStyle=SK.heat(.84-i*.01);g.lineWidth=w;g.stroke()}g.lineCap='butt'}
  STANDS.forEach(([x,k],i)=>{const up=k==='H'?1:-1,my=k==='H'?y+50:y-70;SK.line(g,x,y+up*30,x,y+up*50,'#aeb9c2',2.5);
@@ -173,14 +174,14 @@ function futVV(){if(!B_('vv')||!inView(2600,600,320))return true;const y=600,n=N
  const fl=rate('o:vv'),P=1.2,st=RM||fl<.01?0:T/P,f=st-floor(st),lift=f<.4?ease(f/.4):1,nb=min(18,Math.round(Math.sqrt(fl)*3)+(busy?3:0));
  for(let r=0;r<nb;r++){const yy=770-(r+lift)*19;if(yy<430)continue;g.fillStyle=SK.heat(clamp(.7-r*.04,.1,1));g.fillRect(2658,yy-1.6,222,3.2)}
  fdStrip(2656,417,2880,417,fl>.01||busy,.2);return true}
-function futTC(){if(!B_('tc')||!inView(POS.tc.x,POS.tc.y,160))return true;const y=600,busy=!!NODE.tc.cur;
+function futTC(){if(LOOK&&LK.futTC&&!LKX.futTC)return LK.futTC();if(!B_('tc')||!inView(POS.tc.x,POS.tc.y,160))return true;const y=600,busy=!!NODE.tc.cur;
  if(busy)for(let x=2930;x<3126;x+=2){const k=x<2960?.8:x<3060?lerp(.8,.12,clamp((x-2960)/30,0,1)):lerp(.12,.42,clamp((x-3060)/60,0,1));g.fillStyle=SK.heat(k);g.fillRect(x,y-3,2.4,6)}
  fdMod('tc',2946,y-30,128,60,{r:12,win:[[6,6,116,48]]});g.fillStyle='rgba(58,170,220,.38)';g.fillRect(2953,y-23,114,46);
  if(busy){const k=RM?.6:.5+.3*Math.sin(T*5);g.fillStyle=`rgba(255,170,90,${.5*k})`;g.fillRect(2953,y-2,114,4)}
  for(let i=0;i<8;i++)for(let j=0;j<2;j++){g.fillStyle=busy?'#c8f6ff':'#7fb6cc';SK.circ(g,2962+i*14,y-14+j*28,1.8);g.fill()}
  fdGlass(2952,y-24,116,48,3,false);fdStrip(2956,y-32,3064,y-32,busy,0);fdStrip(2956,y+32,3064,y+32,busy,.5);
  if(busy)SK.parts(14,.35,6,T,(f,a)=>{g.fillStyle=`rgba(230,246,250,${.3*(1-f)})`;SK.circ(g,2960+a*100-f*20,y-34-f*40,5+f*12);g.fill()});return true}
-function futStel(){if(!B_('stel')||!inView(POS.stel.x+150,150,360))return true;const y=150,busy=!!NODE.stel.cur;
+function futStel(){if(LOOK&&LK.futStel&&!LKX.futStel)return LK.futStel();if(!B_('stel')||!inView(POS.stel.x+150,150,360))return true;const y=150,busy=!!NODE.stel.cur;
  g.fillStyle=busy?SK.heat(.8):'#9d8d84';g.fillRect(2622,y-2,60,4);
  SK.box(g,2630,y-16,48,32,'#eef3f6','#6f7e8a',8);g.fillStyle=FD.GL;SK.rr(g,2634,y-11,40,22,3);g.fill();for(let i=0;i<6;i++){g.strokeStyle='#aab6c0';g.lineWidth=2;g.beginPath();g.moveTo(2638+i*6,y-8);g.lineTo(2641+i*6,y+8);g.stroke()}fdLed(2672,y-12,busy);
  g.fillStyle=busy?SK.heat(.7):'#9d8d84';g.fillRect(2678,y-1.5,70,3);
@@ -195,7 +196,7 @@ function futStel(){if(!B_('stel')||!inView(POS.stel.x+150,150,360))return true;c
  const a0=RM?0:T*14*(busy?1:0);g.strokeStyle=busy?SK.heat(.75):'#a08c80';g.lineWidth=2.2;g.beginPath();for(let s=0;s<=1;s+=.04){const a=a0+s*TAU*1.5,r=3+s*13;s?g.lineTo(2772+Math.cos(a)*r,y+Math.sin(a)*r):g.moveTo(2772+Math.cos(a)*r,y+Math.sin(a)*r)}g.stroke();
  /* coil reforming station */
  SK.shadow(g,3042,y+4,23,23,.3);g.fillStyle='#eef3f6';SK.circ(g,3040,y,22);g.fill();g.fillStyle=FD.GL;SK.circ(g,3040,y,15);g.fill();g.strokeStyle=rgba(FD.TE,busy?.85:.35);g.lineWidth=1.6;SK.circ(g,3040,y,18.5);g.stroke();return true}
-function futNett(){if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return true;const busy=!!NODE.nett.cur,P=.9,st=RM?.5:T/P,f=st-floor(st),adv=busy?(f<.35?ease(f/.35):1):0,step=16,off=busy?(floor(st)%1000+adv)*step:0;
+function futNett(){if(LOOK&&LK.futNett&&!LKX.futNett)return LK.futNett();if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return true;const busy=!!NODE.nett.cur,P=.9,st=RM?.5:T/P,f=st-floor(st),adv=busy?(f<.35?ease(f/.35):1):0,step=16,off=busy?(floor(st)%1000+adv)*step:0;
  const ys=[];for(let i=0;i<8;i++)ys.push(120+i*14);
  SK.coilTop(g,3196,140,15,'#8a7a6a');SK.coilTop(g,3196,196,15,'#8a7a6a');
  SK.box(g,3220,108,24,114,'#eef3f6','#6f7e8a',6);for(let i=0;i<8;i++){g.fillStyle='#aab6c0';g.fillRect(3225,ys[i]-2,14,4)}fdStrip(3232,112,3232,218,busy,.2);
@@ -204,7 +205,7 @@ function futNett(){if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return tru
  /* welding gantry: white with a light strip, one electrode head per wire */
  SK.shadow(g,3322,170,13,66,.3);SK.box(g,3309,94,22,154,'#eef3f6','#6f7e8a',6);fdStrip(3320,99,3320,111,busy,0);fdStrip(3320,232,3320,244,busy,.5);
  const fl=busy&&f>.4&&f<.8;ys.forEach(y=>{SK.box(g,3312,y-4.5,16,9,'#d5dee5','#6f7e8a',3);g.fillStyle=FD.GL;g.fillRect(3317,y-2,6,4);if(fl){const gr=g.createRadialGradient(3320,y,0,3320,y,9);gr.addColorStop(0,'rgba(240,255,255,.98)');gr.addColorStop(1,'rgba(80,240,220,0)');g.fillStyle=gr;SK.circ(g,3320,y,9);g.fill()}});return true}
-function futKob(){if(!B_('kob')||!inView(POS.kob.x,POS.kob.y,200))return true;const busy=!!NODE.kob.cur;
+function futKob(){if(LOOK&&LK.futKob&&!LKX.futKob)return LK.futKob();if(!B_('kob')||!inView(POS.kob.x,POS.kob.y,200))return true;const busy=!!NODE.kob.cur;
  g.fillStyle='#c3cdd6';SK.rr(g,3260,878,160,28,6);g.fill();g.fillStyle='#e6ecf0';g.fillRect(3260,878,160,3);g.fillRect(3260,903,160,3);g.fillStyle='rgba(95,115,135,.4)';for(let x=3266;x<3416;x+=9)g.fillRect(x,882,2.5,20);fdStrip(3266,892,3414,892,busy,.1);
  for(let i=0;i<2;i++){const x=3300+i*80,y=960;SK.shadow(g,x+3,y+4,24,22,.3);g.fillStyle='#eef3f6';SK.circ(g,x,y,22);g.fill();g.strokeStyle='#6f7e8a';g.lineWidth=1;SK.circ(g,x,y,22);g.stroke();
   g.strokeStyle=rgba(FD.TE,busy?.9:.35);g.lineWidth=2;SK.circ(g,x,y,18);g.stroke();
@@ -212,7 +213,7 @@ function futKob(){if(!B_('kob')||!inView(POS.kob.x,POS.kob.y,200))return true;co
   if(busy){g.strokeStyle=C.rebar;g.lineWidth=3.5;g.lineCap='round';g.beginPath();g.moveTo(x-40,y);g.lineTo(x,y);g.lineTo(x+Math.cos(a+PI/2)*26,y+Math.sin(a+PI/2)*26);g.stroke();g.lineCap='butt'}}return true}
 
 /* ================= endless casting–rolling line ================= */
-function futEndless(){if(!lv('endless')||!B_('strang'))return true;const E=ELG,y=E.y,on=EL.outE>.02||EL.buf>.05,feed=CAST.flow&&elDiv()<.6;
+function futEndless(){if(LOOK&&LK.futEndless&&!LKX.futEndless)return LK.futEndless();if(!lv('endless')||!B_('strang'))return true;const E=ELG,y=E.y,on=EL.outE>.02||EL.buf>.05,feed=CAST.flow&&elDiv()<.6;
  if(!inView((1652+E.end)/2,(SY(nStr()-1)+y)/2,(E.end-1652)/2+80))return true;
  g.fillStyle='#c3cdd6';g.fillRect(E.bend+10,y-9,E.end-E.bend-10,18);g.fillStyle=rgba(FD.TE,.25);g.fillRect(E.bend+10,y-9,E.end-E.bend-10,1);g.fillRect(E.bend+10,y+8,E.end-E.bend-10,1);
  g.fillStyle='rgba(95,115,135,.4)';for(let x=E.bend+16;x<E.end;x+=12)g.fillRect(x,y-7,3,14);
@@ -250,11 +251,11 @@ function futEndless(){if(!lv('endless')||!B_('strang'))return true;const E=ELG,y
  SK.bundle(g,E.bund0+8,y-8,E.bund1-E.bund0-16,5,[.2,.5,.8],'#4a4f58');if(lv('pass')){SK.box(g,E.bund1-18,y+14,14,12,'#eef3f6','#6f7e8a',2);qrTag(E.bund1-11,y+20,5)}return true}
 
 /* ================= casting-tech room: white server cabinets ================= */
-function futCabinet(x,y,w,h,top){SK.shadow(g,x+w/2+3,y+h/2+4,w*.55,h*.5,.3);fdMod('cab',x,y,w,h,{r:6});g.fillStyle=top||FD.TE;SK.rr(g,x+4,y+4,w-8,6,3);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+6,y+5,w-12,1.5);
+function futCabinet(x,y,w,h,top){if(LOOK&&LK.futCabinet&&!LKX.futCabinet)return LK.futCabinet(x,y,w,h,top);SK.shadow(g,x+w/2+3,y+h/2+4,w*.55,h*.5,.3);fdMod('cab',x,y,w,h,{r:6});g.fillStyle=top||FD.TE;SK.rr(g,x+4,y+4,w-8,6,3);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+6,y+5,w-12,1.5);
  fdStrip(x+6,y+h-4,x+w-6,y+h-4,true,(x%97)/97);return true}
 
 /* ================= by-products: white enclosed plants ================= */
-function futByp(){if(!AUTO()||!inView(2720,1360,440))return true;const B=BYPG,y0=B.y0,y1=B.y1,ym=(y0+y1)/2,arc=F.arc>0?F.arc:0;
+function futByp(){if(LOOK&&LK.futByp&&!LKX.futByp)return LK.futByp();if(!AUTO()||!inView(2720,1360,440))return true;const B=BYPG,y0=B.y0,y1=B.y1,ym=(y0+y1)/2,arc=F.arc>0?F.arc:0;
  {const l=lv('slagmill'),X=B.slag;if(!l)siteBox(X.x0,y0,X.x1-X.x0,y1-y0);else{const run=F.rate>0;
   for(let i=0;i<10;i++){const a=hsh(i)*PI,r=12+hsh(i+5)*22;drawSlag(X.x0+34+Math.cos(a)*r,ym+12-Math.sin(a)*r*.5,7,i)}
   SK.box(g,X.x0+70,ym-26,36,36,'#eef3f6','#6f7e8a',8);g.fillStyle=FD.GL;g.beginPath();g.moveTo(X.x0+77,ym-19);g.lineTo(X.x0+99,ym-19);g.lineTo(X.x0+88,ym+2);g.closePath();g.fill();
@@ -283,7 +284,7 @@ function futByp(){if(!AUTO()||!inView(2720,1360,440))return true;const B=BYPG,y0
  return true}
 
 /* ================= robot cells: glass walls, white robots ================= */
-function futRob(){if(!lv('robot')||!inView(3340,1300,240))return true;const n=NODE.rob,busy=!!n.cur,p=busy?n.p:0,b=ROBG.bend,w=ROBG.weld,RC='#eef3f6';
+function futRob(){if(LOOK&&LK.futRob&&!LKX.futRob)return LK.futRob();if(!lv('robot')||!inView(3340,1300,240))return true;const n=NODE.rob,busy=!!n.cur,p=busy?n.p:0,b=ROBG.bend,w=ROBG.weld,RC='#eef3f6';
  for(const c of[b,w]){g.fillStyle='rgba(120,150,170,.12)';SK.rr(g,c.x,c.y,c.w,c.h,8);g.fill()}
  const ty=1200;g.fillStyle='#c3cdd6';g.fillRect(b.x+4,ty-8,b.w-8,16);g.fillStyle='rgba(95,115,135,.4)';for(let x=b.x+8;x<b.x+b.w-6;x+=10)g.fillRect(x,ty-6,2.5,12);
  SK.box(g,b.x+56,ty-22,40,44,'#eef3f6','#6f7e8a',8);g.fillStyle='#7f8d99';SK.circ(g,b.x+76,ty,8);g.fill();g.strokeStyle=rgba(FD.TE,busy?.9:.35);g.lineWidth=1.5;SK.circ(g,b.x+76,ty,10.5);g.stroke();
@@ -300,7 +301,7 @@ function futRob(){if(!lv('robot')||!inView(3340,1300,240))return true;const n=NO
 
 /* ================= sale and input pads: holographic rings ================= */
 const fdAt=(a,x,y)=>a.some(p=>p&&p.x===x&&p.y===y);
-function futPad(x,y,r,label,glow,fill,col){const sale=fdAt([POS.bil1,POS.bil2,POS.tog,POS.kai],x,y);if(!inView(x,y,r+10))return true;
+function futPad(x,y,r,label,glow,fill,col){if(LOOK&&LK.futPad&&!LKX.futPad)return LK.futPad(x,y,r,label,glow,fill,col);const sale=fdAt([POS.bil1,POS.bil2,POS.tog,POS.kai],x,y);if(!inView(x,y,r+10))return true;
  /* every floor ring is a hologram in the future eras: sale pads teal, inputs blue, the rest in their own colour (the tap ring amber) */
  const inp=fdAt([POS.gjvIn,POS.nettIn,POS.kobIn],x,y)||col==='#3a6ea8',ac=sale?FD.TE:inp?FD.BL:col?mix(col,'#8fe4ff',.55):'#ffb547';
  ctx.fillStyle='rgba(0,0,0,.3)';circ(x+2,y+4,r);ctx.fill();
@@ -340,15 +341,15 @@ function fdChargeBay(x0,y0,w,h,vert){g.fillStyle='#d3dce3';SK.rr(g,x0,y0,w,h,6);
  g.fillStyle=rgba('#20b2a6',.55);if(vert){for(let yy=y0+14;yy<y0+h-8;yy+=26)g.fillRect(x0+w/2-1,yy,2,12)}else{for(let xx=x0+14;xx<x0+w-8;xx+=26)g.fillRect(xx,y0+h/2-1,12,2)}
  /* charging plate */const px=vert?x0+w/2:x0+w-46,py=vert?y0+h-56:y0+h/2;g.strokeStyle=rgba(FD.TE,RM?.6:.4+.25*Math.sin(T*2.5));g.lineWidth=1.5;SK.rr(g,px-18,py-18,36,36,6);g.stroke();
  g.fillStyle=rgba('#20b2a6',.7);g.beginPath();g.moveTo(px+2,py-9);g.lineTo(px-5,py+1);g.lineTo(px,py+1);g.lineTo(px-2,py+9);g.lineTo(px+5,py-1);g.lineTo(px,py-1);g.closePath();g.fill()}
-function futTruckV(cx,cy,v){fdChargeBay(cx-50,cy-116,100,268,true);const o=v.off;g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
+function futTruckV(cx,cy,v){if(LOOK&&LK.futTruckV&&!LKX.futTruckV)return LK.futTruckV(cx,cy,v);fdChargeBay(cx-50,cy-116,100,268,true);const o=v.off;g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
  fdBlit(fdCache('podV',0,0,124,fdPodV),0,0);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/2),c=i%2;SK.billetBar(g,-30+c*32,-96+r*24,28,8,.06)}
  fdPodLights(true,o>1);vFutPodLive(true,v);g.restore();return true}
-function futTruckH(cx,cy,v){fdChargeBay(cx-146,cy-48,306,96,false);const o=v.off;g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
+function futTruckH(cx,cy,v){if(LOOK&&LK.futTruckH&&!LKX.futTruckH)return LK.futTruckH(cx,cy,v);fdChargeBay(cx-146,cy-48,306,96,false);const o=v.off;g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
  fdBlit(fdCache('podH',0,0,160,fdPodH),0,0);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/4),c=i%4;SK.bundle(g,-140+c*56,-28+r*20,50,3,[.2,.5,.8],C.rebar)}
  fdPodLights(false,o>1);vFutPodLive(false,v);g.restore();return true}
-function futFeeder(){if(FEED.t<0)return true;const p=FEEDP[FEED.to];if(!p||!inView(p.x,p.y,500))return true;/* maglev: 5g draws the pods */const t=FEED.t,tOut=feedEnd()-FEED_OUT;
+function futFeeder(){if(LOOK&&LK.futFeeder&&!LKX.futFeeder)return LK.futFeeder();if(FEED.t<0)return true;const p=FEEDP[FEED.to];if(!p||!inView(p.x,p.y,500))return true;/* maglev: 5g draws the pods */const t=FEED.t,tOut=feedEnd()-FEED_OUT;
  const dx=t<FEED_IN?(1-ease(t/FEED_IN))*360:t>tOut?ease((t-tOut)/FEED_OUT)*360:0,left=FEED.cap-FEED.n,out=t>tOut;
  g.save();g.beginPath();g.rect(QX,0,WW-QX,WH);g.clip();g.translate(p.x+dx+(out?60:0),p.y);if(!out)g.scale(-1,1);
  fdBlit(fdCache('podH',0,0,160,fdPodH),0,0);
@@ -374,7 +375,7 @@ function fdWagon(q,lead){/* local: x 0..120, y −24..24 */
  q.strokeStyle='rgba(16,26,34,.5)';q.lineWidth=1;q.stroke();
  q.fillStyle='#cbdde8';SK.rr(q,6,-19,108,38,5);q.fill();q.strokeStyle='rgba(60,110,140,.4)';SK.rr(q,5.5,-19.5,109,39,5);q.stroke();
  if(lead){q.fillStyle='#14202a';SK.circ(q,126,0,6);q.fill();q.strokeStyle='#aab6c0';q.lineWidth=1.2;SK.circ(q,126,0,6);q.stroke()}}
-function futTrain(){const y=POS.railY;
+function futTrain(){if(LOOK&&LK.futTrain&&!LKX.futTrain)return LK.futTrain();const y=POS.railY;
  if(zoneShown(ZN.utlast)){const rx=ZN.utlast.x0+10;if(inView((rx+WW)/2,y,(WW-rx)/2+20)){fdBlit(fdCache('guide',WW-rx,52,2,q=>fdGuideway(q,WW-rx)),rx,y-26);
   /* inset guide lights */const ph=RM?0:(T*1.2)%1;for(let x=rx+30;x<WW-10;x+=60){const k=.35+.5*Math.max(0,Math.sin((x/240-ph)*TAU));g.fillStyle=rgba(FD.TE,k);g.fillRect(x-5,y-1.5,10,3)}}}
  if(!B_('tog')||!inView(QX+300,y,700))return true;const v=VEH.tog,mv=v.off>1;g.save();g.beginPath();g.rect(0,y-80,WW,160);g.clip();g.translate(v.off,0);g.globalAlpha=1-clamp(v.off/1400,0,.6);
@@ -408,7 +409,7 @@ function fdSail(x,y,a,L){const th=L*.16;g.save();g.translate(x,y);g.rotate(a);
  g.strokeStyle=rgba(FD.TE,.9);g.lineWidth=2;g.beginPath();g.moveTo(-L/2+3,-th*.55);g.quadraticCurveTo(-L/2-1,0,-L/2+3,th*.55);g.stroke();
  g.strokeStyle='rgba(16,26,34,.2)';g.lineWidth=1;for(const k of[-.15,.15]){g.beginPath();g.moveTo(L*k,-th*.75);g.lineTo(L*k,th*.75);g.stroke()}
  g.fillStyle='#7f8d99';SK.circ(g,-L*.22,0,3.5);g.fill();g.fillStyle=FD.TE;SK.circ(g,-L*.22,0,1.6);g.fill();g.restore()}
-function futShip(){if(inView((QX+WW)/2,QY-12,(WW-QX)/2+20))fdBlit(fdCache('quay',WW-QX,24,2,q=>fdQuay(q,WW-QX)),QX,QY-22);
+function futShip(){if(LOOK&&LK.futShip&&!LKX.futShip)return LK.futShip();if(inView((QX+WW)/2,QY-12,(WW-QX)/2+20))fdBlit(fdCache('quay',WW-QX,24,2,q=>fdQuay(q,WW-QX)),QX,QY-22);
  if(inView((QX+WW)/2,QY-3,(WW-QX)/2))fdStrip(QX+6,QY-3,WW-14,QY-3,true,0);
  if(!B_('kai')||!inView(QX+400,QY+150,500))return true;const v=VEH.kai,bob=RM?0:Math.sin(T*.9)*1.2,mv=v.off>2;g.save();g.beginPath();g.rect(QX,QY,WW-QX,WH-QY);g.clip();g.translate(QX+60+v.off,QY+120+bob);
  if(mv&&!RM){g.strokeStyle='rgba(235,248,250,.35)';g.lineWidth=2;for(let k=0;k<4;k++){const d=((T*40+k*30)%120);g.beginPath();g.moveTo(-d-10,60-14-d*.35);g.lineTo(-10,60-8);g.moveTo(-d-10,60+14+d*.35);g.lineTo(-10,60+8);g.stroke()}}

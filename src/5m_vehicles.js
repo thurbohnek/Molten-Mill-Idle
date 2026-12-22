@@ -128,13 +128,13 @@ function truckLive(L,s,ph,st){const{b0,b1,bw,c0,c1,cw}=L,mv=st.mv,t=RM?0:T;
  /* front: head lamps, indicators */if(s>0)for(const sd of[-1,1]){vLamp(c1-.2,sd*(cw-5),1.5,'#fff3c8',st.head,.8);vLamp(c1-.6,sd*(cw-1.8),1,'#ffa020',st.ind&&sd<0&&blink,1)}
  if(s>=2){const on=st.beacon&&(RM||Math.sin(t*9)>0);vLamp(c0+(c1-c0)*.4,0,2,'#ffb020',on,1.2)}}
 function truckState(v){const d=v.drive,mv=d>0&&(d<1.2||d>1.8);return{mv,tail:d>0,brake:d>2.5||(d>0&&d<.25),rev:d>1.8,ind:d>0&&d<1.2,head:d>0,beacon:d===0&&v.load>0}}
-function drawTruckV(cx,cy,v){if(FUT()&&futTruckV(cx,cy,v))return;const o=v.off,s=vSty();g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
+function drawTruckV(cx,cy,v){if(LOOK&&LK.drawTruckV&&!LKX.drawTruckV)return LK.drawTruckV(cx,cy,v);if(v.off<400)dpB(cx-37,cy-112+v.off,74,216,34);if(FUT()&&futTruckV(cx,cy,v))return;const o=v.off,s=vSty();g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
  vBlit(truckSpr(TRK_V,1,'v'),0,0);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/2),c=i%2;SK.billetBar(g,-30+c*32,-96+r*24,28,8,.06)}
  g.save();g.rotate(PI/2);truckLive(TRK_V,s,o,truckState(v));g.restore();
  if(s===0)vPuffs(0,TRK_V.c1-13,'#d9d6cf',4,2.6,46,5,15,.55,6);else if(s<3&&v.drive>0&&v.drive<1.4)vPuffs(TRK_V.bw-6,TRK_V.c0-4,'#8e8a84',3,1.2,24,3,9,.35,-4);
  g.restore()}
-function drawTruckH(cx,cy,v){if(FUT()&&futTruckH(cx,cy,v))return;const o=v.off,s=vSty();g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
+function drawTruckH(cx,cy,v){if(LOOK&&LK.drawTruckH&&!LKX.drawTruckH)return LK.drawTruckH(cx,cy,v);if(v.off<500)dpB(cx-148+v.off,cy-36,290,72,34);if(FUT()&&futTruckH(cx,cy,v))return;const o=v.off,s=vSty();g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
  vBlit(truckSpr(TRK_H,0,'h'),0,0);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/4),c=i%4;SK.bundle(g,-140+c*56,-28+r*20,50,3,[.2,.5,.8],C.rebar)}
  truckLive(TRK_H,s,o,truckState(v));
@@ -142,7 +142,7 @@ function drawTruckH(cx,cy,v){if(FUT()&&futTruckH(cx,cy,v))return;const o=v.off,s
  g.restore()}
 /* the feeder truck at the shipping yard: in from the east edge, parks beside the train (or above the quay), lifts the bundles over, drives out */
 const FEEDP={tog:{x:4090,y:404,tx:3828,ty:300},kai:{x:4090,y:786,tx:3900,ty:1010}};
-function drawFeeder(){if(FUT()&&futFeeder())return;if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!p||!inView(p.x,p.y,500))return;const t=FEED.t,tOut=feedEnd()-FEED_OUT,s=vSty();
+function drawFeeder(){if(LOOK&&LK.drawFeeder&&!LKX.drawFeeder)return LK.drawFeeder();if(FUT()&&futFeeder())return;if(FEED.t<0)return;const p=FEEDP[FEED.to];if(!p||!inView(p.x,p.y,500))return;const t=FEED.t,tOut=feedEnd()-FEED_OUT,s=vSty();
  const dx=t<FEED_IN?(1-ease(t/FEED_IN))*360:t>tOut?ease((t-tOut)/FEED_OUT)*360:0,left=FEED.cap-FEED.n;
  g.save();g.beginPath();g.rect(QX,0,WW-QX,WH);g.clip();const out=t>tOut;g.translate(p.x+dx+(out?60:0),p.y);if(!out)g.scale(-1,1);/* cab first: west in, turned round and east out */
  vBlit(truckSpr(TRK_H,0,'f'),0,0);
@@ -224,7 +224,7 @@ function wagonBake(q,s,A,seed){const W=120;vShadow(q,3,-18,W,40,4,.8);
   vLight(q,-4,-26,W+8,52);vGrime(q,-4,-26,W+8,52,A,seed,{rust:.3,dust:.7,film:[[2,-19,W-4,38]]})}}
 function trainSpr(kind,i){const s=vSty(),A=vWear(kind+i),k='trn|'+kind+'|'+i+'|'+s+'|'+A+'|'+(S.dirtSeed|0);let c=VCC.get(k);if(c)return c;const seed=vSeed(kind+i);
  return kind==='L'?vCache(k,-8,-30,126,60,q=>locoBake(q,s,A,seed)):vCache(k,-8,-30,136,60,q=>wagonBake(q,s,A,seed))}
-function drawTrain(){if(FUT()&&futTrain())return;if(!B_('tog')||!inView(QX+300,POS.railY,700))return;const v=VEH.tog,y=POS.railY,s=vSty(),d=v.drive,mv=d>0&&(d<1.2||d>1.8),t=RM?0:T;
+function drawTrain(){if(LOOK&&LK.drawTrain&&!LKX.drawTrain)return LK.drawTrain();if(FUT()&&futTrain())return;if(!B_('tog')||!inView(QX+300,POS.railY,700))return;const v=VEH.tog,y=POS.railY,s=vSty(),d=v.drive,mv=d>0&&(d<1.2||d>1.8),t=RM?0:T;
  g.save();g.beginPath();g.rect(0,y-80,WW,160);g.clip();g.translate(v.off,0);g.globalAlpha=1-clamp(v.off/1400,0,.6);
  const lx=3900,ld=v.drive?v.cap:v.load;
  for(let w=0;w<3;w++){const wx=lx-132-w*132;vBlit(trainSpr('W',w),wx,y);for(let i=0;i<8;i++){if(w*8+i>=ld)break;SK.bundle(g,wx+8,y-18+i*4.6,104,1,[.2,.5,.8],C.rebar)}
@@ -280,7 +280,7 @@ function shipBake(q,s,A,seed){const HC=s===0?'#1e1f23':C.ship||'#8c2f2a',DK=s===
  vLight(q,-10,-6,650,140);
  vGrime(q,-6,0,640,124,A,seed,{rust:s===0?.6:1.2,dust:.35,soot:s===0?[[26,60,18]]:[[22,60,12]],film:[[0,6,620,108]],box:[[0,0,620,120]],dc:[124,110,96]})}
 function shipSpr(){const s=min(2,vSty()),A=vWear('ship'),k='ship|'+s+'|'+A+'|'+(S.dirtSeed|0);let c=VCC.get(k);if(c)return c;const seed=vSeed('ship');return vCache(k,-12,-6,660,146,q=>shipBake(q,s,A,seed))}
-function drawShip(){if(FUT()&&futShip())return;if(!B_('kai')||!inView(QX+400,QY+150,500))return;const v=VEH.kai,bob=RM?0:Math.sin(T*.9)*1.2,s=min(2,vSty()),d=v.drive,mv=d>0&&(d<1.2||d>1.8),t=RM?0:T;
+function drawShip(){if(LOOK&&LK.drawShip&&!LKX.drawShip)return LK.drawShip();if(FUT()&&futShip())return;if(!B_('kai')||!inView(QX+400,QY+150,500))return;const v=VEH.kai,bob=RM?0:Math.sin(T*.9)*1.2,s=min(2,vSty()),d=v.drive,mv=d>0&&(d<1.2||d>1.8),t=RM?0:T;
  g.save();g.beginPath();g.rect(QX,QY,WW-QX,WH-QY);g.clip();g.translate(QX+60+v.off,QY+120+bob);
  /* water against the hull: a lapping foam line, a wake and bow wave when under way */
  g.strokeStyle=`rgba(220,236,245,${RM?.14:.1+.06*Math.sin(t*1.7)})`;g.lineWidth=2.2;g.beginPath();g.moveTo(30,-2.5);g.lineTo(500,-2.5);g.moveTo(30,122.5);g.lineTo(500,122.5);g.stroke();
@@ -320,7 +320,7 @@ function shunterBake(q,s,A,seed){/* local −37..37 × −17..17, front at +x */
   vPanel(q,8,-14,20,28,3,mix('#d9a21b','#ffffff',.08));q.fillStyle='rgba(255,255,255,.2)';SK.rr(q,11,-10,12,20,3);q.fill();vGlass(q,26,-11,2.4,22,1);
   SK.hazardBar(q,-37,-15,3,30);SK.hazardBar(q,33,-15,3,30);
   vLight(q,-40,-22,80,44);vGrime(q,-40,-22,80,44,A,seed,{rust:.5,dc:[150,78,46],film:[[-33,-10,40,20]],box:[[-33,-10,40,20],[8,-14,20,28]]})}}
-function drawOreTrain(){const y=POS.oreTrainY,cl=rjClosed(),full=yardT(SRCm.ore)>=oreYardCap()-1,cyc=RJ.trainT%12,w=cl||full?-1:floor(cyc/2.4),tipK=cl||full?0:Math.sin(PI*clamp((cyc%2.4)/2,0,1)),s=min(1,vSty()),sd0=S.dirtSeed|0;
+function drawOreTrain(){if(LOOK&&LK.drawOreTrain&&!LKX.drawOreTrain)return LK.drawOreTrain();const y=POS.oreTrainY,cl=rjClosed(),full=yardT(SRCm.ore)>=oreYardCap()-1,cyc=RJ.trainT%12,w=cl||full?-1:floor(cyc/2.4),tipK=cl||full?0:Math.sin(PI*clamp((cyc%2.4)/2,0,1)),s=min(1,vSty()),sd0=S.dirtSeed|0;
  const heap=vCache('oreheap',-38,-12,76,24,q=>oreHeapBake(q,vSeed('ore')));
  for(let i=0;i<5;i++){const x=-700+i*96,tip=i===w?tipK:0,empty=cl||(i<w&&!full);if(!inView(x,y,80))continue;const A=vWear('orew'+i);
   const spr=vCache('orew|'+i+'|'+s+'|'+A+'|'+sd0,-46,-22,96,48,q=>oreWagonBake(q,s,A,vSeed('orew'+i)));
@@ -343,7 +343,7 @@ function lcarBake(q,A,seed){vShadow(q,-42,-14,88,40,5,.8);
  q.fillStyle='#22252b';SK.circ(q,-37,10,6.5);q.fill();q.strokeStyle='#5a6068';q.lineWidth=.8;SK.circ(q,-37,10,6.5);q.stroke();q.fillStyle='#22252b';SK.rr(q,35,-14,5,8,1.5);q.fill();
  vLight(q,-48,-28,96,56);vGrime(q,-48,-28,96,56,A,seed,{rust:.4,dust:.8,dc:[120,112,100],box:[[-42,-17,84,34]],film:[[-33,-14,66,28]]});
  {const R=dbRng(seed+9);q.save();q.globalCompositeOperation='source-atop';for(let i=0;i<28*(.3+A);i++){const a=R()*TAU,r=22+R()*12,x=Math.cos(a)*r*1.3,y=Math.sin(a)*r*.55;q.fillStyle=R()<.5?'rgba(150,150,145,.5)':'rgba(40,30,26,.55)';SK.circ(q,x,y,.5+R()*1.4);q.fill()}q.restore()}}
-function drawLadleCar(){if(!carOn())return;if(FUT()&&futLadleCar())return;const x=CAR.x,y=POS.tap.y,mv=Math.abs(CAR.v)>4,rot=CAR.rot/7,on=mv&&(RM||Math.sin(T*14)>0);
+function drawLadleCar(){if(LOOK&&LK.drawLadleCar&&!LKX.drawLadleCar)return LK.drawLadleCar();if(!carOn())return;if(FUT()&&futLadleCar())return;const x=CAR.x,y=POS.tap.y,mv=Math.abs(CAR.v)>4,rot=CAR.rot/7,on=mv&&(RM||Math.sin(T*14)>0);
  /* warning lights at the walkway crossing flash while the car moves */
  if(inView(POS.rail.w1,y,60))for(const wy of[y-36,y+36]){const wx=POS.rail.w1+6;g.fillStyle='#22252b';SK.circ(g,wx,wy,5);g.fill();g.fillStyle=on?'#ff4a2a':'#5a2018';SK.circ(g,wx,wy,3.2);g.fill();if(on&&!RM){g.fillStyle='rgba(255,74,42,.22)';SK.circ(g,wx,wy,9);g.fill()}}
  if(!inView(x,y,90))return;
@@ -365,7 +365,7 @@ function agvBake(q,A,seed){/* local −21..21 × −12..12, front at +x */
  for(const[x,y]of[[18,-9],[-18,9]]){q.fillStyle='#1a1c20';SK.circ(q,x,y,2.6);q.fill();q.fillStyle='#d83a2a';SK.circ(q,x+(x>0?.6:-.6),y,1);q.fill()}
  SK.hazardBar(q,-20,-11,3,22);
  vLight(q,-24,-14,48,28);vGrime(q,-24,-14,48,28,A,seed,{rust:.15,dust:.6,box:[[-20,-11,40,22]]})}
-function drawAGV(h){if(FUT()&&futAGV(h))return;const x=h.x,y=h.y,mv=hyp(h.vx,h.vy)>8,a=mv?Math.atan2(h.vy,h.vx):(h.ang||0);h.ang=a;
+function drawAGV(h){if(LOOK&&LK.drawAGV&&!LKX.drawAGV)return LK.drawAGV(h);if(FUT()&&futAGV(h))return;const x=h.x,y=h.y,mv=hyp(h.vx,h.vy)>8,a=mv?Math.atan2(h.vy,h.vx):(h.ang||0);h.ang=a;
  shadow(x+2,y+6,22,9,.3);const A=vWear('agv');const spr=vCache('agv|'+A+'|'+(S.dirtSeed|0),-24,-14,48,28,q=>agvBake(q,A,vSeed('agv')));
  ctx.save();ctx.translate(x,y-4);ctx.rotate(a);vBlit(spr,0,0);
  /* status light bar at the front: green under way, amber waiting; tread on the wheels */
@@ -386,7 +386,7 @@ function sweepBake(q,A,seed){/* local −36..30 × −22..22, front (cab, brushe
  for(const sd of[-1,1]){q.fillStyle='#16181b';SK.rr(q,15,sd>0?20:-24,4,4,1);q.fill()}
  q.fillStyle='#3a3d42';q.fillRect(26,-24,4,48);SK.hazardBar(q,-36,-14,3,28);
  vLight(q,-40,-26,74,52);vGrime(q,-40,-26,74,52,A*.6,seed,{dust:.5,box:[[-36,-18,44,36]]})}
-function drawSweeper(){if(!SWEEP.on||SWEEP.fade<=0||!inView(SWEEP.x,SWEEP.y,80))return;if(FUT()&&futSweeper())return;const x=SWEEP.x,y=SWEEP.y,t=RM?0:T;ctx.save();ctx.globalAlpha=SWEEP.fade;ctx.translate(x,y);ctx.rotate(SWEEP.a);
+function drawSweeper(){if(LOOK&&LK.drawSweeper&&!LKX.drawSweeper)return LK.drawSweeper();if(!SWEEP.on||SWEEP.fade<=0||!inView(SWEEP.x,SWEEP.y,80))return;if(FUT()&&futSweeper())return;const x=SWEEP.x,y=SWEEP.y,t=RM?0:T;ctx.save();ctx.globalAlpha=SWEEP.fade;ctx.translate(x,y);ctx.rotate(SWEEP.a);
  SK.shadow(g,0,6,40,18,.3);const A=vWear('swp');vBlit(vCache('swp|'+A+'|'+(S.dirtSeed|0),-42,-28,78,56,q=>sweepBake(q,A,vSeed('swp'))),0,0);
  /* side brushes, turning */for(const s of[-1,1]){g.save();g.translate(30,s*18);g.rotate(t*14*s);g.fillStyle='rgba(58,47,34,.35)';circ(0,0,12.5);g.fill();g.strokeStyle='#6a5a40';g.lineWidth=1.3;g.beginPath();for(let k=0;k<12;k++){const a=k*PI/6;g.moveTo(Math.cos(a)*3,Math.sin(a)*3);g.lineTo(Math.cos(a+.25)*12.5,Math.sin(a+.25)*12.5)}g.stroke();g.fillStyle='#3a2f22';circ(0,0,4);g.fill();g.restore()}
  /* roof light bar */{const on=RM||Math.sin(t*10)>0;vLamp(13,-8,1.8,'#ffb020',on,1);vLamp(13,8,1.8,'#ffb020',!on||RM,1)}

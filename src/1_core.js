@@ -1,3 +1,7 @@
+/* (22.12, Ørjan: "the way things were done on the Moon must be done in the whole game") THE LOOK. LK.<name> takes over the draw function
+   <name> (the hook is the first thing in every draw…/fut… function); lkOld(name,…) draws the old one. LOOK=0 = the old look everywhere.
+   The new drawings live in 5p_*.js and are visual only: no positions, hit areas, solids, saves or economy. */
+var LOOK=1,LK={},LKX={};function lkOld(n,f,...a){const w=LKX[n];LKX[n]=1;try{return f(...a)}finally{LKX[n]=w}}
 /* Molten Mill Idle: Steel Tycoon — Copyright (c) 2026 Studio.grane. All rights reserved. */
 function start(){
 'use strict';

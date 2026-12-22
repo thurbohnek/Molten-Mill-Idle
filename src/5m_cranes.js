@@ -18,10 +18,10 @@
    wheels and the drum, dust on the girder tops, soot on the cranes over the furnace, rust on the old riveted cranes.
    Graphics only: positions, hit areas and the crane logic (3_sim) are untouched. ================= */
 /* the runway rails (baked into the floor by 2_gfx / 5e): rail centre lines per crane, used by the floor and the end carriages alike */
-function crnRails(id,d){return id==='ose'?[d.y0-7.5,d.y1+6.5]:id==='mag'?[d.y0-3.5,d.y1+4.5]:[d.y0-5,d.y1+5]}
+function crnRails(id,d){if(LOOK&&LK.crnRails&&!LKX.crnRails)return LK.crnRails(id,d);return id==='ose'?[d.y0-7.5,d.y1+6.5]:id==='mag'?[d.y0-3.5,d.y1+4.5]:[d.y0-5,d.y1+5]}
 /* the look of an era: e0 = 1880 (riveted lattice, rope drive), e1 = 1910 (riveted plate, early electric), mid = 1960 (riveted box),
    mod = 1975–1995 (welded yellow box, cab), auto = 2030+ (radio control, no cab), fut = the future plant (era 8+) */
-function crnStyle(){const e=era();return e>=8?'fut':e<=0?'e0':e===1?'e1':e===2?'mid':e<=5?'mod':'auto'}
+function crnStyle(){if(LOOK&&LK.crnStyle&&!LKX.crnStyle)return LK.crnStyle();const e=era();return e>=8?'fut':e<=0?'e0':e===1?'e1':e===2?'mid':e<=5?'mod':'auto'}
 const CRP={/* paint: girder top, girder light edge, dark edge, walkway, rail, end carriage, trim */
  e0:{g:'#3a332d',gl:'#5a5047',gd:'#1a1714',wk:'#5b4630',wl:'#3c2c1c',ec:'#332d28',ecl:'#4e463e',rv:'#776b5e',hr:'#2a2420',tr:'#7d756a',cab:'#4a3826'},
  e1:{g:'#38413d',gl:'#55615b',gd:'#181d1b',wk:'#5a4932',wl:'#3a2e1f',ec:'#2f3633',ecl:'#4a5450',rv:'#7c8780',hr:'#22282a',tr:'#8a8f8c',cab:'#3c4542'},
@@ -30,15 +30,15 @@ const CRP={/* paint: girder top, girder light edge, dark edge, walkway, rail, en
  auto:{g:'#e2b126',gl:'#f7d258',gd:'#82640f',wk:'#565c64',wl:'#363a40',ec:'#d4a31e',ecl:'#f0c440',rv:'#ac8616',hr:'#f5c518',tr:'#c4cad1',cab:'#c8ccd0'},
  fut:{g:'#f3f6f8',gl:'#ffffff',gd:'#a9b6c2',wk:'#dde4ea',wl:'#b9c4ce',ec:'#eef2f5',ecl:'#ffffff',rv:'#cfd8e0',hr:'#20b2a6',tr:'#d4dce3',cab:'#e7ecf1'}};
 /* geometry of a crane (x relative to the bridge centre line) */
-function crnGeo(c){const id=c.id,ose=id==='ose',d=c.d,R=crnRails(id,d);
+function crnGeo(c){if(LOOK&&LK.crnGeo&&!LKX.crnGeo)return LK.crnGeo(c);const id=c.id,ose=id==='ose',d=c.d,R=crnRails(id,d);
  return{ose,g0:ose?5:4,g1:ose?12:9,wk:ose?4.5:4,EW:ose?22:18,rt:R[0],rb:R[1],TW:ose?16:12,TT:ose?-14:-11,TB:ose?12:9}}
 const CRV={};/* per crane: motion state (velocities, wheel / drum phases, swing) and the cached canvases */
 const CRNC={n:0,ms:0,fms:0};/* bakes, bake ms, frame ms of crane drawing (perf test) */
 /* the save's dirt seed → a small deterministic rng per crane and part */
 const crnRng=k=>dbRng((drand(k)*4294967296)|0);
-function crnCv(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c}
+function crnCv(w,h){if(LOOK&&LK.crnCv&&!LKX.crnCv)return LK.crnCv(w,h);const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c}
 /* how dirty the cranes of this era / zone are (0–3, quantised so the bake is redone only now and then) */
-function crnDirtLvl(c){if(FUT())return 0;let zk=0;try{zk=zoneDirtK({skrap:'skrap',malm:'rj',ose:'ovn',mag:'strang'}[c.id])}catch(e){}
+function crnDirtLvl(c){if(LOOK&&LK.crnDirtLvl&&!LKX.crnDirtLvl)return LK.crnDirtLvl(c);if(FUT())return 0;let zk=0;try{zk=zoneDirtK({skrap:'skrap',malm:'rj',ose:'ovn',mag:'strang'}[c.id])}catch(e){}
  return Math.round(clamp(dirt()*(.75+.6*zk),0,1)*3)}
 
 /* ---------- small painting kit for the bakes ---------- */
@@ -64,7 +64,7 @@ const CK={
  beaconBase(q,x,y,st){q.fillStyle='#1d1f23';SK.circ(q,x,y,2.4);q.fill();q.fillStyle=st==='fut'?'#bfeaf7':'#7a4a10';SK.circ(q,x,y,1.6);q.fill()}};
 
 /* ---------- the bridge bake: girders, walkways, trolley power, end carriages, cab ---------- */
-function crnBakeBridge(c,st,lvl,s){const d=c.d,G=crnGeo(c),P=CRP[st],fut=st==='fut',old=st==='e0'||st==='e1';
+function crnBakeBridge(c,st,lvl,s){if(LOOK&&LK.crnBakeBridge&&!LKX.crnBakeBridge)return LK.crnBakeBridge(c,st,lvl,s);const d=c.d,G=crnGeo(c),P=CRP[st],fut=st==='fut',old=st==='e0'||st==='e1';
  const XL=-(G.EW+4),XR=G.EW+9,Y0=G.rt-16,Y1=G.rb+16,cv=crnCv((XR-XL)*s,(Y1-Y0)*s),q=cv.getContext('2d');if(!q)return null;
  q.scale(s,s);q.translate(-XL,-Y0);const{g0,g1,wk,EW,rt,rb}=G,L=rb-rt;
  const R=crnRng('crnB'+c.id+st);
@@ -178,7 +178,7 @@ function crnBakeBridge(c,st,lvl,s){const d=c.d,G=crnGeo(c),P=CRP[st],fut=st==='f
  const top=piece(Y0,A,'t'),bot=piece(Bm,Y1,'b'),mids=[];for(let k=0;k<nV;k++){const m=piece(A+k*PP,A+(k+1)*PP,'m'+k);if(m)mids.push(m)}
  cv.width=cv.height=1;return{top,bot,mids,A,Bm,PP,XL,Y0,s,W}}
 /* wear on one piece of the bridge (world coordinates; nothing crosses the piece's top or bottom edge, so the pieces join cleanly) */
-function crnWear(q,c,st,G,lvl,ya,yb,key){const old=st==='e0'||st==='e1',{g0,g1,wk,EW,rt,rb}=G,L=yb-ya;
+function crnWear(q,c,st,G,lvl,ya,yb,key){if(LOOK&&LK.crnWear&&!LKX.crnWear)return LK.crnWear(q,c,st,G,lvl,ya,yb,key);const old=st==='e0'||st==='e1',{g0,g1,wk,EW,rt,rb}=G,L=yb-ya;
  const A=lvl/3,Rw=crnRng('crnW'+c.id+st+key),inY=r=>ya+r+Rw()*max(0,L-2*r);
  /* dust settles on the girder tops and the walkway: specks thinning out in patches */
  for(let i=0,n=Math.round(L*.9*A);i<n;i++){const sg=Rw()<.5?-1:1,a=sg<0?-g1:g0,yy=inY(1),x=Rw()<.18?g1+Rw()*wk:a+Rw()*(g1-g0);
@@ -197,7 +197,7 @@ function crnWear(q,c,st,G,lvl,ya,yb,key){const old=st==='e0'||st==='e1',{g0,g1,w
  if(st==='mod'||st==='auto'){for(let i=0;i<L/22*A;i++){const sg=Rw()<.5?-1:1,a=sg<0?-g1:g0,x=a+(Rw()<.5?.6:g1-g0-1.4),yy=inY(2);q.fillStyle=rgba('#4a3a20',.35+.3*Rw());q.fillRect(x,yy,.8,.6+Rw()*1.6)}}}
 
 /* ---------- the trolley bake (crab): frame, wheels, hoist drum(s), gearbox, motor and brake, travel drive, beacon ---------- */
-function crnBakeTrolley(c,st,lvl,s){const G=crnGeo(c),P=CRP[st],fut=st==='fut',old=st==='e0'||st==='e1',TW=G.TW,TT=G.TT,TB=G.TB,rx=(G.g0+G.g1)/2;
+function crnBakeTrolley(c,st,lvl,s){if(LOOK&&LK.crnBakeTrolley&&!LKX.crnBakeTrolley)return LK.crnBakeTrolley(c,st,lvl,s);const G=crnGeo(c),P=CRP[st],fut=st==='fut',old=st==='e0'||st==='e1',TW=G.TW,TT=G.TT,TB=G.TB,rx=(G.g0+G.g1)/2;
  const XL=-TW-3,YT=TT-3,W=2*TW+6,H=TB-TT+6,cv=crnCv(W*s,H*s),q=cv.getContext('2d');if(!q)return null;q.scale(s,s);q.translate(-XL,-YT);
  const id=c.id,ose=G.ose,grab=id==='malm';
  /* shadow */q.fillStyle=fut?'rgba(40,55,70,.12)':'rgba(0,0,0,.25)';SK.rr(q,-TW+3,TT+3,TW*2,TB-TT,2);q.fill();
@@ -242,7 +242,7 @@ function crnBakeTrolley(c,st,lvl,s){const G=crnGeo(c),P=CRP[st],fut=st==='fut',o
  return{cv,XL,YT,s}}
 
 /* ---------- caches ---------- */
-function crnCache(c){const st=crnStyle(),V=CRV[c.id]||(CRV[c.id]={});
+function crnCache(c){if(LOOK&&LK.crnCache&&!LKX.crnCache)return LK.crnCache(c);const st=crnStyle(),V=CRV[c.id]||(CRV[c.id]={});
  /* resolution: one cache pixel per screen pixel (rounded to ½), never more: drawing a cache that is scaled down costs far more
     than its size suggests (measured: s=2 at zoom 0.8 added ~10 ms a frame, s=3 ~20 ms) */
  const need=clamp(Math.round(dpr*zoom*2)/2,1,4);if(V.s!==need)V.s=need;
@@ -251,11 +251,11 @@ function crnCache(c){const st=crnStyle(),V=CRV[c.id]||(CRV[c.id]={});
  if(V.key!==key){const t0=performance.now();V.key=key;V.B=crnBakeBridge(c,st,V.lvl,V.s);V.Tr=crnBakeTrolley(c,st,V.lvl,V.s);CRNC.n++;CRNC.ms+=performance.now()-t0}
  return V}
 /* one reusable matrix for the pattern transforms (null where DOMMatrix is missing: then the caches are drawn as images) */
-function crnM(){if(CRNC.M===undefined)try{CRNC.M=typeof DOMMatrix==='function'?new DOMMatrix():null}catch(e){CRNC.M=null}return CRNC.M}
-function crnCacheClear(){for(const k in CRV){CRV[k].key=null}}
+function crnM(){if(LOOK&&LK.crnM&&!LKX.crnM)return LK.crnM();if(CRNC.M===undefined)try{CRNC.M=typeof DOMMatrix==='function'?new DOMMatrix():null}catch(e){CRNC.M=null}return CRNC.M}
+function crnCacheClear(){if(LOOK&&LK.crnCacheClear&&!LKX.crnCacheClear)return LK.crnCacheClear();for(const k in CRV){CRV[k].key=null}}
 
 /* ---------- motion state: velocities from the positions (graphics only), wheel / drum phases, the swing of the hook ---------- */
-function crnMotion(c,V){const now=performance.now()/1000,dt=V.t==null?0:clamp(now-V.t,0,.1);V.t=now;
+function crnMotion(c,V){if(LOOK&&LK.crnMotion&&!LKX.crnMotion)return LK.crnMotion(c,V);const now=performance.now()/1000,dt=V.t==null?0:clamp(now-V.t,0,.1);V.t=now;
  if(V.px==null){V.px=c.x;V.py=c.y;V.ph=c.h;V.vx=0;V.vy=0;V.vh=0;V.wx=0;V.wy=0;V.dr=0;V.sx=0;V.sy=0;V.svx=0;V.svy=0;V.mv=0}
  const dx=c.x-V.px,dy=c.y-V.py,dh=c.h-V.ph;V.px=c.x;V.py=c.y;V.ph=c.h;
  if(Math.abs(dx)>60||Math.abs(dy)>60){V.vx=V.vy=0;V.sx=V.sy=0;V.svx=V.svy=0;return}/* a jump (era change, reset): no swing */
@@ -265,7 +265,7 @@ function crnMotion(c,V){const now=performance.now()/1000,dt=V.t==null?0:clamp(no
  V.wx+=dx;V.wy+=dy;V.dr+=dh;V.mv=Math.abs(V.vx)>3?1:0;V.mt=Math.abs(V.vy)>3?1:0}
 
 /* ---------- per frame ---------- */
-function crnDraw(c){const d=c.d,x=c.x,y=c.y;if(!inView(x,(d.y0+d.y1)/2,(d.y1-d.y0)/2+40))return;const st=crnStyle(),fut=st==='fut',P=CRP[st],man=G.crane===c.id,busy=c.state&&c.state!=='idle';
+function crnDraw(c){if(LOOK&&LK.crnDraw&&!LKX.crnDraw)return LK.crnDraw(c);const d=c.d,x=c.x,y=c.y;if(!inView(x,(d.y0+d.y1)/2,(d.y1-d.y0)/2+40))return;const st=crnStyle(),fut=st==='fut',P=CRP[st],man=G.crane===c.id,busy=c.state&&c.state!=='idle';
  const V=crnCache(c);crnMotion(c,V);const Gm=crnGeo(c),{g0,g1,EW,rt,rb,TW,TT,TB}=Gm,id=c.id,ose=Gm.ose,big=id==='skrap'&&CS(),hl=1-c.h,lod=dpr*zoom>=1.25;
  /* the bridge: one cropped image of the baked bridge */
  const B=V.B;if(B){const M=crnM(),dp=(t,y,h)=>{if(!t)return;const a=max(y,VY0),b=min(y+h,VY1);if(b<=a)return;
@@ -311,22 +311,22 @@ function crnDraw(c){const d=c.d,x=c.x,y=c.y;if(!inView(x,(d.y0+d.y1)/2,(d.y1-d.y
  /* while you steer it (kept for the old manual mode) */
  if(man){g.strokeStyle=C.hazard;g.lineWidth=2;g.setLineDash([5,4]);g.lineDashOffset=-T*20;SK.circ(g,x,y,34);g.stroke();g.setLineDash([]);const j=c.job;if(j){const t=c.state==='toPick'||c.state==='idle'?j.from:j.to;if(t){g.strokeStyle='rgba(245,197,24,.8)';g.lineWidth=2;SK.circ(g,t.x,t.y,26+Math.sin(T*6)*3);g.stroke()}}}}
 /* where the trolley beacon sits (for the glow pass) */
-function crnBeaconPt(c){const G=crnGeo(c),TW=G.TW;return{x:c.x+(c.id==='skrap'||c.id==='mag'?-TW+3:TW-3),y:c.y+G.TT+2.5}}
+function crnBeaconPt(c){if(LOOK&&LK.crnBeaconPt&&!LKX.crnBeaconPt)return LK.crnBeaconPt(c);const G=crnGeo(c),TW=G.TW;return{x:c.x+(c.id==='skrap'||c.id==='mag'?-TW+3:TW-3),y:c.y+G.TT+2.5}}
 /* the cab driver: where an operator sits in the cab (null: no cab – from 2030 on he walks with the radio remote on the end walkway) */
-function crnCabPt(c){const st=crnStyle(),G=crnGeo(c);if(st==='fut')return null;if(st==='auto')return{x:c.x+G.g1+2,y:G.rb-16,remote:1};
+function crnCabPt(c){if(LOOK&&LK.crnCabPt&&!LKX.crnCabPt)return LK.crnCabPt(c);const st=crnStyle(),G=crnGeo(c);if(st==='fut')return null;if(st==='auto')return{x:c.x+G.g1+2,y:G.rb-16,remote:1};
  return{x:c.x-G.g1-8+(G.g1-G.g0+9)*.3,y:G.rb-40+22*.65}}
-function crnDriver(c,col){const p=crnCabPt(c);if(!p||!inView(p.x,p.y,30))return;
+function crnDriver(c,col){if(LOOK&&LK.crnDriver&&!LKX.crnDriver)return LK.crnDriver(c,col);const p=crnCabPt(c);if(!p||!inView(p.x,p.y,30))return;
  if(p.remote){/* standing on the walkway with the belly box of the radio remote */g.fillStyle='rgba(0,0,0,.25)';SK.circ(g,p.x+1.5,p.y+2,4);g.fill();g.fillStyle=col;SK.circ(g,p.x,p.y,3.6);g.fill();g.fillStyle='#f8f6ee';SK.circ(g,p.x,p.y-.6,2.6);g.fill();
   g.fillStyle='#2b2f35';g.fillRect(p.x-2,p.y+2.6,4,2.2);g.fillStyle='#ff5a3c';g.fillRect(p.x-.5,p.y+3,1,1);return}
  /* seen through the roof window of the cab */g.fillStyle=col;SK.circ(g,p.x,p.y,2.6);g.fill();g.fillStyle='#f8f6ee';SK.circ(g,p.x,p.y-.8,1.9);g.fill()}
 
 /* ---------- hook gear ---------- */
 /* hook block with two sheaves */
-function crnBlock(st,x,y,w){const fut=st==='fut';g.fillStyle=fut?'#e7ecf1':st==='mod'||st==='auto'?'#d8a71e':'#3a3d42';SK.rr(g,x-w/2,y-2.6,w,5.2,1.2);g.fill();g.strokeStyle=fut?'rgba(120,138,156,.7)':'rgba(0,0,0,.55)';g.lineWidth=.5;SK.rr(g,x-w/2,y-2.6,w,5.2,1.2);g.stroke();
+function crnBlock(st,x,y,w){if(LOOK&&LK.crnBlock&&!LKX.crnBlock)return LK.crnBlock(st,x,y,w);const fut=st==='fut';g.fillStyle=fut?'#e7ecf1':st==='mod'||st==='auto'?'#d8a71e':'#3a3d42';SK.rr(g,x-w/2,y-2.6,w,5.2,1.2);g.fill();g.strokeStyle=fut?'rgba(120,138,156,.7)':'rgba(0,0,0,.55)';g.lineWidth=.5;SK.rr(g,x-w/2,y-2.6,w,5.2,1.2);g.stroke();
  g.fillStyle=fut?'#9fb0bf':'#1b1c1f';g.fillRect(x-w/2+1.4,y-1.4,1.2,2.8);g.fillRect(x+w/2-2.6,y-1.4,1.2,2.8)}
 /* lifting magnet: ribbed disc, junction box, chains to the hook block, the power cable from the trolley's cable reel; a lamp lights
    while the magnet is energised (as before: the charging crane carries the big one) */
-function crnMagnet(c,st,tx,ty,x,my,mr,big,TB){const fut=st==='fut',on=c.load>0;
+function crnMagnet(c,st,tx,ty,x,my,mr,big,TB){if(LOOK&&LK.crnMagnet&&!LKX.crnMagnet)return LK.crnMagnet(c,st,tx,ty,x,my,mr,big,TB);const fut=st==='fut',on=c.load>0;
  /* power cable: a slack curve from the reel to the magnet's junction box */
  const cr=crnGeo(c);g.strokeStyle=fut?'#8796a3':'#0d0e10';g.lineWidth=1.1;g.beginPath();g.moveTo(tx+cr.TW-3.4,ty+cr.TT+5);g.quadraticCurveTo(tx+cr.TW+2+(x-tx),(ty+my)/2+3,x+3,my-1.5);g.stroke();
  if(fut){const gr=g.createRadialGradient(x-mr*.4,my-mr*.4,1,x,my,mr);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#cbd4dc');g.fillStyle=gr;SK.circ(g,x,my,mr);g.fill();
@@ -343,13 +343,13 @@ function crnMagnet(c,st,tx,ty,x,my,mr,big,TB){const fut=st==='fut',on=c.load>0;
  /* junction box and the lamp */g.fillStyle='#55595f';g.fillRect(x+1.5,my+mr*.2,5,3.4);g.fillStyle=on?'#ff5a3c':'#5a2a24';SK.circ(g,x+4,my+mr*.2+1.7,1.2);g.fill();
  if(on&&!RM){g.strokeStyle=`rgba(140,200,255,${.35+.25*Math.sin(T*9)})`;g.lineWidth=2;SK.circ(g,x,my,mr+3);g.stroke()}}
 /* 1880: no lifting magnets yet – a ramshorn hook and a chain-slung scrap box */
-function crnHookTub(c,x,my,mr){const w=mr*2.1,h=mr*1.6,full=c.load>0;g.fillStyle='#2e2924';g.fillRect(x-w/2,my-h/2,w,h);g.fillStyle='#1b1714';g.fillRect(x-w/2+1.5,my-h/2+1.5,w-3,h-3);
+function crnHookTub(c,x,my,mr){if(LOOK&&LK.crnHookTub&&!LKX.crnHookTub)return LK.crnHookTub(c,x,my,mr);const w=mr*2.1,h=mr*1.6,full=c.load>0;g.fillStyle='#2e2924';g.fillRect(x-w/2,my-h/2,w,h);g.fillStyle='#1b1714';g.fillRect(x-w/2+1.5,my-h/2+1.5,w-3,h-3);
  if(full)for(let q=0;q<9;q++)SK.chunk(g,x+(hsh(q)-.5)*(w-6),my+(hsh(q*3)-.5)*(h-6),2.2+hsh(q*2)*1.6,hsh(q*5),SK.SCRAPC[q%4]);
  g.strokeStyle='#4a443d';g.lineWidth=1;g.strokeRect(x-w/2+.5,my-h/2+.5,w-1,h-1);CK.rivets(g,x-w/2+1,my-h/2+1,x+w/2-1,my-h/2+1,2.5,'#6b6158',.6);
  g.strokeStyle='#5d564e';g.lineWidth=.8;g.setLineDash([1.2,.8]);g.beginPath();for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){g.moveTo(x+a*(w/2-1),my+b*(h/2-1));g.lineTo(x,my-2)}g.stroke();g.setLineDash([]);
  crnBlock('e0',x,my-4,7);g.strokeStyle='#3a3d42';g.lineWidth=1.6;g.beginPath();g.arc(x+1.2,my-1,2.2,-PI*.7,PI*.6);g.stroke()}
 /* the ore grab (clamshell): open while it is lowered to bite and while it dumps, closed when it lifts */
-function crnGrab(c,st,x,my,mr){const fut=st==='fut',full=c.load>0,s0=c.state;let open=full?(s0==='lower'?1-c.h:0):(s0==='toPick'||s0==='down'||s0==='idle'?1:s0==='up2'?.5:0);open=clamp(open,0,1);
+function crnGrab(c,st,x,my,mr){if(LOOK&&LK.crnGrab&&!LKX.crnGrab)return LK.crnGrab(c,st,x,my,mr);const fut=st==='fut',full=c.load>0,s0=c.state;let open=full?(s0==='lower'?1-c.h:0):(s0==='toPick'||s0==='down'||s0==='idle'?1:s0==='up2'?.5:0);open=clamp(open,0,1);
  const w=mr*2.1,h=mr*1.6,gap=open*4.5,col=fut?'#eef2f5':st==='e0'||st==='e1'?'#3a3530':st==='mid'?'#5d6a61':'#d8a71e',dk=mix(col,'#000000',.45);
  for(const sg of[-1,1]){const x0=sg<0?x-w/2-gap:x+gap,ww=w/2;g.fillStyle=dk;SK.rr(g,x0,my-h/2,ww,h,2);g.fill();g.fillStyle=col;SK.rr(g,x0+.6,my-h/2+.6,ww-1.2,h-1.8,2);g.fill();
   /* the shell's stiffening ribs and the teeth along the cutting lip */g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=.6;g.beginPath();for(let k=1;k<4;k++){const yy=my-h/2+k*h/4;g.moveTo(x0+1,yy);g.lineTo(x0+ww-1,yy)}g.stroke();
@@ -358,13 +358,13 @@ function crnGrab(c,st,x,my,mr){const fut=st==='fut',full=c.load>0,s0=c.state;let
  /* the head with the closing sheaves and the rods to the shells */g.strokeStyle=fut?'#9fb0bf':'#2a2d31';g.lineWidth=1;g.beginPath();g.moveTo(x-3,my-2);g.lineTo(x-w/2-gap+2,my-h/2+1);g.moveTo(x+3,my-2);g.lineTo(x+w/2+gap-2,my-h/2+1);g.stroke();
  crnBlock(st,x,my-3,8)}
 /* the billet magnet beam: a spreader with three rectangular magnets, the cable to its junction box */
-function crnBeamMag(c,st,x,my){const fut=st==='fut',on=c.pay&&c.pay.length;g.fillStyle=fut?'#dfe6ec':'#2a2c31';SK.rr(g,x-17,my-3,34,5,1.2);g.fill();
+function crnBeamMag(c,st,x,my){if(LOOK&&LK.crnBeamMag&&!LKX.crnBeamMag)return LK.crnBeamMag(c,st,x,my);const fut=st==='fut',on=c.pay&&c.pay.length;g.fillStyle=fut?'#dfe6ec':'#2a2c31';SK.rr(g,x-17,my-3,34,5,1.2);g.fill();
  for(const o of[-12,0,12]){g.fillStyle=fut?'#f5f8fa':'#34373d';SK.rr(g,x+o-4,my-5,8,9,1.2);g.fill();g.strokeStyle=fut?(on?FPAL.c:FPAL.t):st==='mod'||st==='auto'?'#e0b020':'#5a5f58';g.lineWidth=1;SK.rr(g,x+o-4,my-5,8,9,1.2);g.stroke();
   g.fillStyle=on?(fut?'#4fd8ff':'#ff5a3c'):(fut?'#9fb0bf':'#5a2a24');g.fillRect(x+o-.8,my-1.2,1.6,1.6)}
  g.strokeStyle=fut?'#8796a3':'#0d0e10';g.lineWidth=.9;g.beginPath();g.moveTo(x+12,my-5);g.quadraticCurveTo(x+16,my-12,x+8,my-16);g.stroke();crnBlock(st,x,my-5,9)}
 /* the ladle crane's lifting beam (traverse): a block on the main hoist ropes, the beam, two hanger plates with laminated hooks that
    take the ladle's trunnions. Over a carried ladle the beam sits at the trunnions; empty it hangs lower with the hooks open. */
-function crnLadleHook(c,V,st,x,y,hl,sx,sy){const fut=st==='fut',L=c.pay,carry=!!L&&L.state==='carried',r=26*1.12,tr=r*1.07;
+function crnLadleHook(c,V,st,x,y,hl,sx,sy){if(LOOK&&LK.crnLadleHook&&!LKX.crnLadleHook)return LK.crnLadleHook(c,V,st,x,y,hl,sx,sy);const fut=st==='fut',L=c.pay,carry=!!L&&L.state==='carried',r=26*1.12,tr=r*1.07;
  const bx=carry?L.x:x+sx,by=carry?L.y+1:y+6+10*hl+sy,G=crnGeo(c);
  if(!carry)SK.shadow(g,bx+3+5*c.h,by+4+6*c.h,tr*.9,5,fut?.12:.3);
  const rc=fut?'#8796a3':'#141518';for(const o of[-6,-3,3,6])SK.line(g,x+o,y+G.TB-6,bx+o*.9,by-1,rc,1);
@@ -379,7 +379,7 @@ function crnLadleHook(c,V,st,x,y,hl,sx,sy){const fut=st==='fut',L=c.pay,carry=!!
 /* ---------- the runways (baked into the floor by 2_gfx / 5e): runway beam, rail with clips, hall columns with crane brackets,
    the conductor along the top runway (bare copper wires on insulators until 1960, an enclosed conductor bar from 1975), the drive rope
    of the 1880 crane along the bottom runway. No module state here: the floor may be baked before this file has run. ---------- */
-function crnRunway(f,id,stF){const c=CRN[id];if(!c)return;const st=stF||crnStyle(),fut=st==='fut',old=st==='e0'||st==='e1',R=crnRails(id,c),x0=c.x0-6,w=c.x1-c.x0+12;
+function crnRunway(f,id,stF){if(LOOK&&LK.crnRunway&&!LKX.crnRunway)return LK.crnRunway(f,id,stF);const c=CRN[id];if(!c)return;const st=stF||crnStyle(),fut=st==='fut',old=st==='e0'||st==='e1',R=crnRails(id,c),x0=c.x0-6,w=c.x1-c.x0+12;
  for(const[y,top]of[[R[0],1],[R[1],0]]){
   if(fut){f.fillStyle='#c3ccd4';f.fillRect(x0,y-4.5,w,9);f.fillStyle='#b4c0cb';f.fillRect(x0,y-3,w,6);f.fillStyle='#e7ecf1';f.fillRect(x0,y-1,w,2);f.fillStyle='rgba(60,205,240,.7)';f.fillRect(x0,top?y-3.6:y+2.4,w,1.2);
    for(let x=x0+40;x<x0+w-10;x+=120){f.fillStyle='#dfe6eb';f.fillRect(x-4,top?y-13:y+4.5,8,8.5);f.strokeStyle='rgba(120,138,156,.5)';f.lineWidth=.6;f.strokeRect(x-4,top?y-13:y+4.5,8,8.5)}continue}

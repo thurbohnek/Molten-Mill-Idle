@@ -255,7 +255,7 @@ function neLight(x0,y0,x1,y1,a,w){ctx.lineCap='round';ctx.strokeStyle=rgba(NC_.t
 const neHot=k=>k>.66?mix('#ff9a3c','#fff1b0',(k-.66)/.34):k>.33?mix('#c8361a','#ff9a3c',(k-.33)/.33):mix('#6f7882','#c8361a',k/.33);
 
 /* ---------- under the world: the band floor, the sea beside it, Earth's edge, the space area ---------- */
-function neDrawUnder(){if(!NE_ON||!bandOn())return;const g=ctx;
+function neDrawUnder(){if(LOOK&&LK.neDrawUnder&&!LKX.neDrawUnder)return LK.neDrawUnder();if(!NE_ON||!bandOn())return;const g=ctx;
  /* the band floor (a light, clean tile) and the sea east of it */
  {const x0=max(VX0,OUTX),x1=min(VX1,QX),y0=max(VY0,WHM),y1=min(VY1,WHMAX);if(x1>x0&&y1>y0){g.fillStyle=nePat();g.fillRect(x0,y0,x1-x0,y1-y0)}
   const sx0=max(VX0,QX),sx1=min(VX1,WW);if(sx1>sx0&&y1>y0){const wg=g.createLinearGradient(0,WHM,0,WHMAX);wg.addColorStop(0,C.water);wg.addColorStop(1,C.water2);g.fillStyle=wg;g.fillRect(sx0,y0,sx1-sx0,y1-y0);
@@ -285,7 +285,7 @@ const ceil48=x=>Math.ceil(x/48)*48;
 
 /* ---------- the machines ---------- */
 function neDraw(){if(!NE_ON||!bandOn())return;neDrawStrip();neDrawPort();neDrawHolo();neDrawMag();neDrawTrack();if(spaceOn())neDrawSpace()}
-function neDrawStrip(){if(!B_('strip')||!inView(150,NEG.L.y,980))return;const g=ctx,L=NEG.L,y=L.y,o=NE.strip,run=o.heat,on=o.r>.05,v=on?(RM?0:o.pos*4):0,nSt=2+(B_('eroll')?4:0),nC=1+lv('coiler');
+function neDrawStrip(){if(LOOK&&LK.neDrawStrip&&!LKX.neDrawStrip)return LK.neDrawStrip();if(!B_('strip')||!inView(150,NEG.L.y,980))return;const g=ctx,L=NEG.L,y=L.y,o=NE.strip,run=o.heat,on=o.r>.05,v=on?(RM?0:o.pos*4):0,nSt=2+(B_('eroll')?4:0),nC=1+lv('coiler');
  /* the line's control room: a glass pod with three desks and a hologram of the coil being wound */
  {const c=NEG.ctl,w=c.x1-c.x0,h=c.y1-c.y0;if(inView((c.x0+c.x1)/2,(c.y0+c.y1)/2,260)){neShell(c.x0,c.y0,w,h,18);g.fillStyle='#d3e3ec';SK.rr(g,c.x0+10,c.y0+10,w-20,h-20,12);g.fill();
   for(let i=0;i<3;i++){const dx=c.x0+40+i*64;g.fillStyle='#dfe7ec';SK.rr(g,dx,c.y1-52,48,18,5);g.fill();g.fillStyle='#10161c';g.fillRect(dx+4,c.y1-66,40,14);g.strokeStyle=NC_.teal;g.lineWidth=1.2;g.beginPath();for(let k=0;k<8;k++){const yy=c.y1-60+Math.sin((RM?0:T*2)+k+i)*3*run;k?g.lineTo(dx+6+k*5,yy):g.moveTo(dx+6,yy)}g.stroke()}
@@ -325,14 +325,14 @@ function neDrawStrip(){if(!B_('strip')||!inView(150,NEG.L.y,980))return;const g=
  for(const c of o.coils){const p=nePath(c);if(p.y>=NEG.edge-1&&p.x>L.chute+10)continue;neCoil(p.x,p.y,1)}}
 function neCoil(x,y,s){const g=ctx;g.fillStyle='#7d8892';SK.circ(g,x,y,11*s);g.fill();g.strokeStyle='#c9d1d8';g.lineWidth=1;SK.circ(g,x,y,7*s);g.stroke();g.fillStyle='#2b333b';SK.circ(g,x,y,3*s);g.fill()}
 /* Earth's edge: the coil rail (era 11) or the maglev feeder tube (era 12+), coils / pods on it */
-function neDrawTrack(){if(!B_('strip'))return;const g=ctx,e=NEG.edge,x0=NEG.L.chute-20,mg=B_('mag'),x1=mg?NEG.hall.x0+40:WW;if(!inView((x0+x1)/2,e,(x1-x0)/2+40))return;
+function neDrawTrack(){if(LOOK&&LK.neDrawTrack&&!LKX.neDrawTrack)return LK.neDrawTrack();if(!B_('strip'))return;const g=ctx,e=NEG.edge,x0=NEG.L.chute-20,mg=B_('mag'),x1=mg?NEG.hall.x0+40:WW;if(!inView((x0+x1)/2,e,(x1-x0)/2+40))return;
  const vx0=max(VX0,x0),vx1=min(VX1,x1);if(vx1<=vx0)return;
  if(!mg){g.fillStyle='#b4c0cb';for(let x=Math.ceil(vx0/16)*16;x<vx1;x+=16)g.fillRect(x,e-9,5,18);g.fillStyle='#c9d1d8';g.fillRect(vx0,e-6,vx1-vx0,2.5);g.fillRect(vx0,e+4,vx1-vx0,2.5)}
  else{g.fillStyle='rgba(200,240,250,.35)';g.fillRect(vx0,e-10,vx1-vx0,20);g.fillStyle=rgba(NC_.teal,.7);g.fillRect(vx0,e-1,vx1-vx0,2)}
  for(const c of NE.strip.coils){const p=nePath(c);if(p.y<e-1||p.x<=NEG.L.chute+10||!inView(p.x,e,40))continue;
   if(mg){g.fillStyle=NC_.white;SK.rr(g,p.x-26,e-8,52,16,8);g.fill();g.strokeStyle=NC_.teal;g.lineWidth=1.5;g.stroke();neCoil(p.x,e,.55)}else{g.fillStyle='#c3ccd5';g.fillRect(p.x-18,e-7,36,14);neCoil(p.x,e-1,.75)}}
  if(mg){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.5;g.beginPath();g.moveTo(vx0,e-10);g.lineTo(vx1,e-10);g.moveTo(vx0,e+10);g.lineTo(vx1,e+10);g.stroke()}}
-function neDrawPort(){if(!B_('lpad')||!inView(NEG.pad.x,NEG.pad.y,260))return;const g=ctx,p=NEG.pad,t=NEG.tower,ev=NE.port.ev;
+function neDrawPort(){if(LOOK&&LK.neDrawPort&&!LKX.neDrawPort)return LK.neDrawPort();if(!B_('lpad')||!inView(NEG.pad.x,NEG.pad.y,260))return;const g=ctx,p=NEG.pad,t=NEG.tower,ev=NE.port.ev;
  /* the pad: a white ring with landing lights, the flame trench, the tower */
  SK.shadow(g,p.x+6,p.y+10,p.r+6,p.r*.9,.15);g.fillStyle='#e9eef2';SK.circ(g,p.x,p.y,p.r);g.fill();g.strokeStyle='#b8c4cc';g.lineWidth=2;g.stroke();
  g.fillStyle='#d3dbe1';SK.circ(g,p.x,p.y,p.r-26);g.fill();g.fillStyle='#aab6c1';g.fillRect(p.x-18,p.y-p.r+30,36,2*p.r-60);g.fillStyle=rgba(NC_.teal,.7);g.fillRect(p.x-18,p.y-p.r+30,2,2*p.r-60);g.fillRect(p.x+16,p.y-p.r+30,2,2*p.r-60);
@@ -345,7 +345,7 @@ function neDrawPort(){if(!B_('lpad')||!inView(NEG.pad.x,NEG.pad.y,260))return;co
   g.fillStyle=NC_.white;g.beginPath();g.moveTo(0,-46);g.quadraticCurveTo(14,-30,14,10);g.lineTo(34,30);g.lineTo(14,30);g.lineTo(10,40);g.lineTo(-10,40);g.lineTo(-14,30);g.lineTo(-34,30);g.lineTo(-14,10);g.quadraticCurveTo(-14,-30,0,-46);g.closePath();g.fill();
   g.strokeStyle='#9fb0bb';g.lineWidth=1.2;g.stroke();g.fillStyle=NC_.teal;g.fillRect(-14,-2,28,3);g.fillStyle='#2b333b';SK.rr(g,-6,-34,12,10,4);g.fill();g.restore()}}
 /* hologram tables in the control plots: the Moon base and the asteroid as live light */
-function neDrawHolo(){const g=ctx;for(const[id,h]of[['moon',NEG.holoM],['ast',NEG.holoA]]){if(!B_(id)||!inView(h.x,h.y,h.r+120))continue;
+function neDrawHolo(){if(LOOK&&LK.neDrawHolo&&!LKX.neDrawHolo)return LK.neDrawHolo();const g=ctx;for(const[id,h]of[['moon',NEG.holoM],['ast',NEG.holoA]]){if(!B_(id)||!inView(h.x,h.y,h.r+120))continue;
  SK.shadow(g,h.x+5,h.y+8,h.r+4,h.r*.8,.16);g.fillStyle=NC_.white;SK.circ(g,h.x,h.y,h.r);g.fill();g.strokeStyle='#b8c4cc';g.lineWidth=2;g.stroke();g.fillStyle='#1e2a34';SK.circ(g,h.x,h.y,h.r-12);g.fill();
  g.strokeStyle=rgba(NC_.teal,.8);g.lineWidth=2;SK.circ(g,h.x,h.y,h.r-12);g.stroke();
  /* two consoles with wall screens beside the table */for(const s2 of[-1,1]){const cx=s2<0?h.x-h.r-74:h.x+h.r+30;neShell(cx,h.y-34,44,68,8);g.fillStyle='#10161c';g.fillRect(cx+6,h.y-28,32,40);g.strokeStyle=NC_.teal;g.lineWidth=1.2;g.beginPath();
@@ -355,7 +355,7 @@ function neDrawHolo(){const g=ctx;for(const[id,h]of[['moon',NEG.holoM],['ast',NE
   g.fillStyle='#ffcf6b';for(let i=0;i<2+lv('mcell');i++){const b=a+i*.45;if(Math.cos(b)<0)continue;SK.circ(g,h.x+Math.sin(b)*50,hy+18,3);g.fill()}}
  else{g.beginPath();for(let i=0;i<24;i++){const b=i/24*TAU,d=52*(.9+.1*Math.sin(2*b+1+a)+.07*Math.sin(3*b+2));g.lineTo(h.x+Math.cos(b)*d*1.1,hy+Math.sin(b)*d*.8)}g.closePath();g.stroke();
   for(let i=0;i<2+floor(lv('alas')/7);i++){const b=a*1.6+i*TAU/3,dx=Math.cos(b)*76,dy=Math.sin(b)*52;g.fillStyle='#e6ecf0';SK.circ(g,h.x+dx,hy+dy,3);g.fill();if(NE.ast.r>.05){g.strokeStyle='rgba(255,110,90,.9)';g.beginPath();g.moveTo(h.x+dx,hy+dy);g.lineTo(h.x+dx*.55,hy+dy*.55);g.stroke();g.strokeStyle=rgba('#9ffcf0',.85)}}}}}
-function neDrawMag(){if(!B_('mag'))return;const g=ctx,h=NEG.hall,e=NEG.etube;
+function neDrawMag(){if(LOOK&&LK.neDrawMag&&!LKX.neDrawMag)return LK.neDrawMag();if(!B_('mag'))return;const g=ctx,h=NEG.hall,e=NEG.etube;
  /* the export tube over the sea (pods streak east) */
  if(inView((h.x1+WW)/2,e,(WW-h.x1)/2+40)){const x0=max(VX0,h.x1),x1=min(VX1,WW);if(x1>x0){for(let x=Math.ceil(x0/120)*120;x<x1;x+=120){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x-4,e+16,10,26);g.fillStyle='#dfe7ec';g.fillRect(x-5,e+10,10,24)}
    g.fillStyle='rgba(200,240,250,.35)';g.fillRect(x0,e-15,x1-x0,30);g.fillStyle=rgba(NC_.teal,.7);g.fillRect(x0,e-1,x1-x0,2);
@@ -376,7 +376,7 @@ function neDrawMag(){if(!B_('mag'))return;const g=ctx,h=NEG.hall,e=NEG.etube;
  for(let i=0;i<7;i++){const x=h.x0+40+i*70;g.fillStyle=NC_.teal;g.fillRect(x,h.y0+5,34,3);g.fillRect(x,h.y1-8,34,3)}
  g.fillStyle='rgba(214,244,250,.16)';SK.rr(g,h.x0+12,h.y0+12,W2-24,H2-24,12);g.fill();g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;for(let k=0;k<5;k++){g.beginPath();g.moveTo(h.x0+80+k*110,h.y0+14);g.lineTo(h.x0+20+k*110,h.y1-14);g.stroke()}}
 /* ---------- the space area: Moon base, asteroid refinery, transfer arcs ---------- */
-function neDrawSpace(){const g=ctx,M=NEG.moon,A=NEG.ast;
+function neDrawSpace(){if(LOOK&&LK.neDrawSpace&&!LKX.neDrawSpace)return LK.neDrawSpace();const g=ctx,M=NEG.moon,A=NEG.ast;
  /* transfer arcs from the spaceport */
  if(B_('moon')){g.save();g.setLineDash([10,12]);g.lineDashOffset=RM?0:-T*30;g.strokeStyle='rgba(159,252,240,.35)';g.lineWidth=3;
   const arc=(x1,y1,cx,cy)=>{g.beginPath();g.moveTo(NEG.pad.x,WHMAX+10);g.quadraticCurveTo(cx,cy,x1,y1);g.stroke()};arc(M.lpad.x,M.lpad.y-40,1300,2700);if(B_('ast'))arc(A.st.x+60,A.st.y-60,1900,2560);g.restore()}
@@ -435,7 +435,7 @@ function neGlow(){if(!NE_ON||!bandOn())return;const L=NEG.L;
  if(B_('ast')&&NE.ast.r>.01&&NE.ast.heat>.45){glowC(A.st.x,A.st.y,80,C.molten,.3*NE.ast.heat);if(NE.ast.r>.05)glowC(A.x,A.y,A.r+60,'#ff7a5a',.06)}
  glowC(M.earth.x,M.earth.y,M.earth.r*1.6,'#6fc0ff',.12)}
 /* ---------- name plates in the space area (over everything; the plots on Earth have theirs on the floor) ---------- */
-function neDrawOver(){if(!NE_ON||!spaceOn())return;const tag=(x,y,t,col,sub)=>{if(!inView(x+120,y,300))return;ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+18;SK.box(ctx,x,y,w,20,col,null,10);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111';ctx.fillText(t,x+w/2,y+10.5);
+function neDrawOver(){if(LOOK&&LK.neDrawOver&&!LKX.neDrawOver)return LK.neDrawOver();if(!NE_ON||!spaceOn())return;const tag=(x,y,t,col,sub)=>{if(!inView(x+120,y,300))return;ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+18;SK.box(ctx,x,y,w,20,col,null,10);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111';ctx.fillText(t,x+w/2,y+10.5);
   if(sub){ctx.font=`700 11px ${FONT}`;const w2=ctx.measureText(sub).width+14;ctx.fillStyle='rgba(16,19,26,.9)';SK.rr(ctx,x+w+6,y,w2,20,7);ctx.fill();ctx.fillStyle=C.ui;ctx.fillText(sub,x+w+6+w2/2,y+10.5)}LOBS.push({x,y,w:w+300,h:20})};
  const nb=nextBuild(),M=NEG.moon,A=NEG.ast;
  tag(M.x0+40,NEG.sy0+30,B_('moon')?t_('MÅNEBASE')+' · '+(NO_()?'384 000':'384,000')+' km':t_('TOMT')+' · '+t_('MÅNEBASE'),B_('moon')?'#dfe5f0':'#7d8590',B_('moon')?neStatus('moon').t:nb&&nb.id==='moon'?t_('neste · {0}',kr(nb.cost)):'');

@@ -141,7 +141,7 @@ const DRONE=[];
 function droneTick(dt){const n=era()>=7?3:0;while(DRONE.length<n)DRONE.push({x:1200+DRONE.length*500,y:600,tx:0,ty:0,w:0});DRONE.length=n;
  for(const d of DRONE){if(d.w>0){d.w-=dt;continue}const dx=d.tx-d.x,dy=d.ty-d.y,l=hyp(dx,dy);if(l<6||!d.tx){const zs=ZONES.filter(z=>zoneBuilt(z)&&!z.mbp);const z=zs[floor(Math.random()*zs.length)];if(z){d.tx=lerp(z.x0+40,z.x1-40,Math.random());d.ty=lerp(z.y0+40,z.y1-40,Math.random())}d.w=1+Math.random()*3;continue}
   const st=min(l,110*dt);d.x+=dx/l*st;d.y+=dy/l*st}}
-function drawDrones(){if(FUT()&&futDrones())return;for(const d of DRONE){if(!inView(d.x,d.y,60))continue;const h=34,x=d.x,y=d.y-h;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(d.x,d.y+4,14,6,0,0,TAU);ctx.fill();
+function drawDrones(){if(LOOK&&LK.drawDrones&&!LKX.drawDrones)return LK.drawDrones();if(FUT()&&futDrones())return;for(const d of DRONE){if(!inView(d.x,d.y,60))continue;const h=34,x=d.x,y=d.y-h;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(d.x,d.y+4,14,6,0,0,TAU);ctx.fill();
  ctx.strokeStyle='#2a2f36';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-12,y-12);ctx.lineTo(x+12,y+12);ctx.moveTo(x+12,y-12);ctx.lineTo(x-12,y+12);ctx.stroke();
  for(const[a,b]of[[-12,-12],[12,-12],[-12,12],[12,12]]){ctx.fillStyle='rgba(200,210,220,.35)';circ(x+a,y+b,7);ctx.fill()}ctx.fillStyle='#e8ecf0';circ(x,y,6);ctx.fill();
  ctx.fillStyle=(T*2+d.x)%1<.5?'#ff4d3a':'#3ad17a';circ(x,y+6,2);ctx.fill()}}
