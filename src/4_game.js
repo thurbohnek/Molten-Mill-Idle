@@ -477,7 +477,7 @@ function endCam(){const k=END.k;if(!k)return;let i=0;while(i<k.length-2&&END.t>=
 const tons=v=>v>=1e6?dsep((v/1e6).toFixed(1))+' Mt':v>=1e4?Math.round(v/1e3)+' kt':Math.round(v)+' t';
 const dec2=v=>dsep(v.toFixed(2));
 function durTxt(s){const h=floor(s/3600),m=floor(s%3600/60);return h?t_('{0} t {1} min',h,m):t_('{0} min',m)}
-function startEnding(){if(END.on)return;try{openMenu(false)}catch(e){}if(G.mapOn)try{openMap(false)}catch(e){}
+function startEnding(){if(G.mars)mrSwap(false);if(END.on)return;try{openMenu(false)}catch(e){}if(G.mapOn)try{openMap(false)}catch(e){}
  G.go=null;S.endSeen=1;END.on=true;END.t=0;END.ei=-1;END.card=false;END.k=endKeys();G.endW=0;
  try{kitEv('ending',{min:Math.round((S.st.play||0)/60),works:(S.pres&&S.pres.n||0)+1})}catch(e){}
  try{const d=$('enDots');d.innerHTML='';for(let i=0;i<ERA.length;i++)d.appendChild(document.createElement('i'));

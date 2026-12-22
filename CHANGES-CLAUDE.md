@@ -5,6 +5,9 @@
 
 ## 22.12.2026 – Mars, the chapter after the last build (branch `mars`, NOT pushed)
 - Replaces the walkable Moon prototype. Files: `src/5n_mars.js` (core), `5n_mars_world.js`, `5n_mars_build.js`, `5n_mars_life.js`; all hooks are listed at the top of the core file. Pacing bot: `tests/marsbot.js [hours] [hours away] [session length]`.
+- Pacing: about 20 min to the laboratory, blue sky after roughly three days of normal play; endless after that. Tests: `tests/marstest.js`, `tests/marswalk.js` (every walk between stations), `tests/marsbot.js`.
+- After the first trip a planet button switches between Earth and Mars from anywhere.
+- Known: Stats, Production and How to play in the menu still only cover the works on Earth.
 - State in `S.mars`, kept through New Mill. Runs while the player is on Earth and while the app is closed.
 
 ## 22.12.2026 – the walkable Moon, prototype (branch `moon`, NOT pushed, waiting for Ørjan to try it)
