@@ -226,8 +226,11 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 .pknote{font-size:11.5px;color:var(--uidim);line-height:1.4;margin:8px 0 4px}
 /* (22.12) on Mars: the money chip counts steel, the works' own cards and the map are put away */
 #stage.onmars #money .coin{background:linear-gradient(160deg,#fff,#b9c9dc 45%,#7389a3);border-radius:4px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#marsBtn{z-index:2;position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:var(--panel2,#151a23);color:var(--ui);font:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 18px rgba(0,0,0,.4)}#marsBtn[hidden]{display:none}#marsBtn small{font-size:9.5px;font-weight:800;line-height:1}
+#marsBtn i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#ffb98a,#c4582c 55%,#6d2712)}#marsBtn.earth i{background:radial-gradient(circle at 32% 30%,#a8e0ff,#2f78cf 55%,#123a78)}
+#stage.intro #marsBtn,#stage.cine #marsBtn{opacity:0;pointer-events:none}
 #stage.onmars #menuBtn{margin-left:auto}
-#stage.onmars #mapBtn,#stage.onmars #ord,#stage.onmars #cur,#stage.onmars #bxBtn{display:none!important}
+#stage.onmars #mapBtn,#stage.onmars #ord,#stage.onmars #cur{display:none!important}
 #mrgo{display:grid;gap:8px;margin:4px 0 10px}#mrgo .mrgo{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--hazard);background:rgba(0,0,0,.25);color:var(--ui);font:inherit;text-align:left;cursor:pointer}#mrgo .mrgo small{color:var(--uidim);font-weight:700}
 </style>
 <div id="app"><div id="stage" class="intro">
@@ -244,6 +247,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <button id="craneBtn" type="button" hidden>Styr kranen</button>
   <div id="stat" class="chip"><i id="sdot"></i><span id="st"></span></div>
   <div id="ord" role="status" aria-live="polite"></div>
+  <button id="marsBtn" type="button" hidden><i></i><small>MARS</small></button>
   <button id="bxBtn" type="button" aria-label="2× income"><b>▶ 2×</b><small>income</small></button>
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
     <div class="mtabs" role="tablist"><button type="button" role="tab" data-tab="prod" data-i="tab§Produksjon">Produksjon</button><button type="button" role="tab" data-tab="inc" id="mTabInc" data-i="tab§2× inntekt">2× inntekt</button><button type="button" role="tab" data-tab="stat" data-i="tab§Statistikk">Statistikk</button><button type="button" role="tab" data-tab="pads" data-i="tab§Kjøpsruter">Kjøpsruter</button><button type="button" role="tab" data-tab="set" data-i="tab§Innstillinger">Innstillinger</button></div>
