@@ -152,19 +152,22 @@ function mrSwap(to){const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle
  save()}
 /* ---------- the player ---------- */
 const mrTxt=(t,x,y,c)=>{MR_.fx.push({t,x,y,a:0,c:c||'#fff1de'});if(MR_.fx.length>24)MR_.fx.shift()};
-const mrSol=()=>{const o=[MQ.land];for(const k of['hab','furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k))o.push(MQ[k]);/* the greenhouse is long: three circles in a row; the spaceport's tower */if(mrHas('green'))for(const d of[-95,0,95])o.push(MRGLS[d+95]||(MRGLS[d+95]={x:MQ.green.x+d,y:MQ.green.y-4,r:58}));if(mrHas('port'))o.push(MRTOW);return o};
+const mrSol=()=>{const o=[MQ.land];for(const k of['hab','furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k))o.push(MQ[k]);/* the greenhouse is long: three circles in a row; the spaceport's tower */if(mrHas('green'))for(const d of[-95,0,95])o.push(MRGLS[d+95]||(MRGLS[d+95]={x:MQ.green.x+d,y:MQ.green.y-4,r:58,gh:1}));if(mrHas('port'))o.push(MRTOW);return o};
 const MRGLS={},MRTOW={x:944,y:2005,r:36};
 function mrTap(wx,wy){MR_.go={x:clamp(wx,40,MRW-40),y:clamp(wy,MRSKY+50,MRH-50),t:0}}
 const mrStackK=()=>{const s=MR_.P.stack;return s.length?s[0].k:null};
 /* one carried piece is worth more the bigger the base is, so carrying helps for a long time */
 const mrUnit=k=>max(1,floor(MR_.R?MR_.R[k==='fe'?'steel':k]*.35:0));
 function mrPick(k,from,o){const p=MR_.P,m=mrS(),u=k==='crate'?1:mrUnit(k);if(MR_.go&&hyp(MR_.go.x-o.x,MR_.go.y-o.y)>70)return false;if(p.stack.length>=mrCap()||p.stack.length&&p.stack[0].k!==k||m[from]<u)return false;m[from]-=u;p.stack.push({k,u,age:0});sfx('pop',min(10,p.stack.length));return true}
+/* the long greenhouse: when the straight way crosses it, walk by the best corner */
+function mrCut(a,b,X,Y){const c=MQ.green;let t0=0,t1=1;for(const[p,d,h]of[[a.x-c.x,b.x-a.x,X],[a.y-c.y+4,b.y-a.y,Y]]){if(Math.abs(d)<1e-6){if(Math.abs(p)>=h)return false;continue}let u=(-h-p)/d,v=(h-p)/d;if(u>v)[u,v]=[v,u];t0=max(t0,u);t1=min(t1,v)}return t1-t0>.001}
+function mrVia(p,go){if(!mrHas('green')||!mrCut(p,go,160,72))return go;let b=go,bd=1e9;for(const sx of[-1,1])for(const sy of[-1,1]){const c={x:MQ.green.x+sx*184,y:MQ.green.y-4+sy*92};if(hyp(c.x-p.x,c.y-p.y)<4||mrCut(p,c,160,72))continue;const d=hyp(c.x-p.x,c.y-p.y)+hyp(go.x-c.x,go.y-c.y)+(mrCut(c,go,160,72)?250:0);if(d<bd){bd=d;b=c}}return b}
 function mrMove(dt){const p=MR_.P;let ix=0,iy=0;
  if(!G.modal&&!MR_.tr){if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&J.hit.type==='mr'&&showInfo(J.hit)){MR_.go=null;buzz(8)}}
   if(J.on&&J.virt){const dx=J.x-J.ox,dy=J.y-J.oy,q=hyp(dx,dy);if(q>6){ix=dx/q;iy=dy/q}}if(keys.l)ix-=1;if(keys.r)ix+=1;if(keys.u)iy-=1;if(keys.d)iy+=1;
-  if(ix||iy){MR_.go=null;G.free=false}else if(MR_.go){const g2=MR_.go,dx=g2.x-p.x,dy=g2.y-p.y,d=hyp(dx,dy);g2.t+=dt;if(d<6||g2.t>40)MR_.go=null;else{const k=min(1,d/36+.25);ix=dx/d*k;iy=dy/d*k;
+  if(ix||iy){MR_.go=null;G.free=false}else if(MR_.go){const g2=MR_.go,v2=mrVia(p,g2),dx=v2.x-p.x,dy=v2.y-p.y,d=hyp(dx,dy);g2.t+=dt;if(hyp(g2.x-p.x,g2.y-p.y)<6||g2.t>40)MR_.go=null;else{const k=min(1,d/36+.25);ix=dx/d*k;iy=dy/d*k;
     /* walk round what stands in the way: keep to the side chosen at the first touch */
-    for(const o of mrSol()){const ox=o.x-p.x,oy=o.y-p.y,od=hyp(ox,oy)||1;if(od>o.r+24||ox*dx+oy*dy<=0)continue;if(hyp(g2.x-o.x,g2.y-o.y)<o.r+16){MR_.go=null;ix=iy=0;break}
+    for(const o of mrSol()){if(o.gh)continue;const ox=o.x-p.x,oy=o.y-p.y,od=hyp(ox,oy)||1;if(od>o.r+24||ox*dx+oy*dy<=0)continue;if(hyp(g2.x-o.x,g2.y-o.y)<o.r+16){MR_.go=null;ix=iy=0;break}
      const u2=clamp((ox*dx+oy*dy)/(d*d),0,1);if(hyp(p.x+dx*u2-o.x,p.y+dy*u2-o.y)>o.r+15)continue;
      if(g2.o!==o){g2.o=o;g2.s=(-oy*dx+ox*dy)>=0?1:-1}ix=-oy/od*g2.s-ox/od*.04;iy=ox/od*g2.s-oy/od*.04}}}}
  const im=hyp(ix,iy);if(im>1){ix/=im;iy/=im}const sp=mrSpd(),kk=min(1,dt*7);/* the light, floating walk Ørjan liked on the Moon */
