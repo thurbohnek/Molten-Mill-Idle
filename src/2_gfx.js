@@ -39,7 +39,7 @@ const buzz=ms=>{if(!S.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}ca
 function rr(x,y,w,h,r,c){c=c||ctx;r=min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function circ(x,y,r,c){c=c||ctx;c.beginPath();c.arc(x,y,r,0,TAU)}
 function ell(x,y,a,b,c){c=c||ctx;c.beginPath();c.ellipse(x,y,a,b,0,0,TAU)}
-function shadow(x,y,a,b,al){ctx.fillStyle=`rgba(0,0,0,${al||.3})`;ell(x,y,a,b);ctx.fill()}
+function shadow(x,y,a,b,al){ctx.fillStyle=`rgba(0,0,0,${(al||.3)*(DPK?dpCt(a):1)})`;ell(x,y,a,b);ctx.fill()}
 function block(x,y,w,h,d,top,side,r){r=r==null?6:r;ctx.fillStyle='rgba(0,0,0,.3)';rr(x+5,y+7,w,h,r);ctx.fill();ctx.fillStyle=side;rr(x,y,w,h,r);ctx.fill();ctx.fillStyle=top;rr(x,y-d,w,h,r);ctx.fill()}
 function txt(t,x,y,s,c,w,al,stroke){ctx.font=`${w||800} ${s}px ${FONT}`;ctx.textAlign=al||'center';ctx.textBaseline='middle';if(stroke){ctx.lineWidth=stroke;ctx.strokeStyle='rgba(10,12,16,.85)';ctx.lineJoin='round';ctx.strokeText(t,x,y)}ctx.fillStyle=c;ctx.fillText(t,x,y)}
 function hazPat(c){const h=document.createElement('canvas');h.width=h.height=16;const g=h.getContext('2d');g.fillStyle=C.hazard;g.fillRect(0,0,16,16);g.fillStyle=C.ink;g.beginPath();g.moveTo(0,0);g.lineTo(8,0);g.lineTo(0,8);g.fill();g.beginPath();g.moveTo(16,0);g.lineTo(16,8);g.lineTo(8,16);g.lineTo(0,16);g.fill();return c.createPattern(h,'repeat')}
@@ -104,8 +104,8 @@ let HEATLUT=null;function heat(k){if(!HEATLUT){HEATLUT=[];for(let j=0;j<256;j++)
 function rr(g,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function circ(g,x,y,r){g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU)}
 function ell(g,x,y,rx,ry,a){g.beginPath();g.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),a||0,0,TAU)}
-function shadow(g,x,y,rx,ry,a){g.fillStyle=`rgba(0,0,0,${a==null?.3:a})`;ell(g,x,y,rx,ry);g.fill()}
-function box(g,x,y,w,h,fill,edge,r){g.fillStyle=fill;rr(g,x,y,w,h,r==null?2:r);g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=1;rr(g,x+.5,y+.5,w-1,h-1,r==null?2:r);g.stroke()}if(DIRT_ON&&g===ctx)dirtBox(g,x,y,w,h,r==null?2:r,fill)/* 5k: dirt on machines */}
+function shadow(g,x,y,rx,ry,a){g.fillStyle=`rgba(0,0,0,${(a==null?.3:a)*(DPK?dpCt(rx):1)})`;ell(g,x,y,rx,ry);g.fill()}
+function box(g,x,y,w,h,fill,edge,r){g.fillStyle=fill;rr(g,x,y,w,h,r==null?2:r);g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=1;rr(g,x+.5,y+.5,w-1,h-1,r==null?2:r);g.stroke()}if(DIRT_ON&&g===ctx)dirtBox(g,x,y,w,h,r==null?2:r,fill)/* 5k: dirt on machines */;if(DPK&&edge&&fill[0]==='#'&&(g!==ctx||DIRT_W))dpEdge(g,x,y,w,h,r==null?2:r,FUT())/* 5o: lit and shaded edges */}
 function txt(g,s,x,y,size,col,w,al){g.font=F(w||700,size);g.textAlign=al||'center';g.textBaseline='middle';g.fillStyle=col;g.fillText(s,x,y)}
 function line(g,x1,y1,x2,y2,col,w){g.strokeStyle=col;g.lineWidth=w||1;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
 function hazardBar(g,x,y,w,h){g.save();rr(g,x,y,w,h,2);g.clip();g.fillStyle='#15171c';g.fillRect(x,y,w,h);g.fillStyle='#f5c518';for(let s=-h;s<w+h;s+=10){g.beginPath();g.moveTo(x+s,y+h);g.lineTo(x+s+5,y+h);g.lineTo(x+s+5+h,y);g.lineTo(x+s+h,y);g.closePath();g.fill()}g.restore()}
@@ -304,7 +304,7 @@ const heat=SK.heat;
 const OK=.62;
 const SK2=(()=>{const{box,circ,ell,shadow,line,parts,chunk,SCRAPC,rr}=SK;
 /* one horizontal slice of a round body: circle with a left-lit gradient */
-function slice(g,x,y,r,c0,c1){const gr=g.createLinearGradient(x-r,0,x+r,0);gr.addColorStop(0,c1);gr.addColorStop(.45,c0);gr.addColorStop(1,mix(c0,'#000000',.45));g.fillStyle=gr;circ(g,x,y,r);g.fill()}
+function slice(g,x,y,r,c0,c1){const gr=g.createLinearGradient(x-r,0,x+r,0);if(DPK&&!FUT()){/* 5o: the same light as the cast shadows */gr.addColorStop(0,mix(c1,'#ffe2b8',.22));gr.addColorStop(.38,mix(c0,c1,.25));gr.addColorStop(1,mix(c0,'#000000',.68))}else{gr.addColorStop(0,c1);gr.addColorStop(.45,c0);gr.addColorStop(1,mix(c0,'#000000',.45))}g.fillStyle=gr;circ(g,x,y,r);g.fill()}
 /* vertical cylinder from z0 to z1 (drawn as stacked slices so it reads as a solid) */
 function cyl(g,x,y,r,z0,z1,c0,c1,hoops){const st=max(3,r*.35);for(let z=z0;z<=z1;z+=st)slice(g,x,y-z*OK,r,c0,c1);slice(g,x,y-z1*OK,r,c0,c1);
  if(hoops){g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1.2;for(let z=z0+hoops;z<z1;z+=hoops){g.beginPath();g.ellipse(x,y-z*OK,r,r*.32,0,0,PI);g.stroke()}}}

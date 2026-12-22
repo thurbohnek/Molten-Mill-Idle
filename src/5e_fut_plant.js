@@ -21,7 +21,7 @@ const FK={
   if(w*h<2600)q.fillStyle=o.top||'#eef2f5';else{const gr=q.createLinearGradient(x,y,x+w*.3,y+h);gr.addColorStop(0,o.top||FPAL.w);gr.addColorStop(1,o.bot||FPAL.p);q.fillStyle=gr}SK.rr(q,x,y,w,h,r);q.fill();
   if(o.seam!==0){q.save();SK.rr(q,x,y,w,h,r);q.clip();q.strokeStyle='rgba(120,140,160,.18)';q.lineWidth=1;const s=o.seam||22;q.beginPath();if(w>=h)for(let xx=x+s;xx<x+w-4;xx+=s){q.moveTo(xx+.5,y);q.lineTo(xx+.5,y+h)}else for(let yy=y+s;yy<y+h-4;yy+=s){q.moveTo(x,yy+.5);q.lineTo(x+w,yy+.5)}q.stroke();q.restore()}
   q.strokeStyle=o.edge||'rgba(120,138,156,.75)';q.lineWidth=1.2;SK.rr(q,x+.6,y+.6,w-1.2,h-1.2,r);q.stroke();
-  q.strokeStyle='rgba(255,255,255,.9)';q.lineWidth=1;q.beginPath();q.moveTo(x+r,y+1.6);q.lineTo(x+w-r,y+1.6);q.stroke()},
+  q.strokeStyle='rgba(255,255,255,.9)';q.lineWidth=1;q.beginPath();q.moveTo(x+r,y+1.6);q.lineTo(x+w-r,y+1.6);q.stroke();if(DPK)dpEdge(q,x,y,w,h,r,1)},
  /* a glass skylight / window strip */
  glass(q,x,y,w,h,r){const gr=q.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,'rgba(140,215,245,.75)');gr.addColorStop(.5,'rgba(90,170,215,.6)');gr.addColorStop(1,'rgba(150,225,250,.75)');
   q.fillStyle=gr;SK.rr(q,x,y,w,h,r||2);q.fill();q.strokeStyle='rgba(255,255,255,.55)';q.lineWidth=1;q.beginPath();q.moveTo(x+2,y+h-2);q.lineTo(x+min(w,h)*.9,y+2);q.stroke();

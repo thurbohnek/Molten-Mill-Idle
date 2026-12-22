@@ -1,5 +1,9 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 22.12 – branch `depth` (proof, not pushed): light and cast shadows for the works
+- New `src/5o_depth.js`: one light from the left; static shadows as one path in a view-sized canvas (redrawn only when the camera leaves it or something is built), moving shadows per frame, lit/shaded edges on boxes, window light in the dark halls. Small hooks in 2_gfx, 5_draw, 5e, 5f, 5m_vehicles, 6_main (test hook `depth(0|1)`).
+- Tuned for eras 0 and 9. Other eras get the same tables but are not reviewed. No logic, positions, hit areas or saves changed.
+
 
 
 

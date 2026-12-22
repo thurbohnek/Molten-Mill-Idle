@@ -14,6 +14,7 @@ function fdBody(q,w,h,o){o=o||{};const r=o.r==null?8:o.r;
  const gr=q.createLinearGradient(0,0,0,h);gr.addColorStop(0,o.c0||FD.W0);gr.addColorStop(1,o.c1||FD.W1);q.fillStyle=gr;SK.rr(q,0,0,w,h,r);q.fill();
  q.strokeStyle='rgba(16,26,34,.45)';q.lineWidth=1;SK.rr(q,.5,.5,w-1,h-1,r);q.stroke();
  q.strokeStyle='rgba(255,255,255,.85)';q.lineWidth=1;SK.rr(q,1.6,1.6,w-3.2,h-3.2,Math.max(0,r-1.6));q.stroke();
+ if(DPK)dpEdge(q,0,0,w,h,r,1);
  for(const d of o.win||[]){const wr=o.wr==null?3:o.wr,wg=q.createLinearGradient(d[0],d[1],d[0]+d[2]*.4,d[1]+d[3]);wg.addColorStop(0,'#c4e6f4');wg.addColorStop(.55,'#9fcde2');wg.addColorStop(1,'#b6def0');q.fillStyle=wg;SK.rr(q,d[0],d[1],d[2],d[3],wr);q.fill();
   q.save();SK.rr(q,d[0],d[1],d[2],d[3],wr);q.clip();q.fillStyle='rgba(255,255,255,.28)';const sw=min(d[2],d[3]);q.beginPath();q.moveTo(d[0]+d[2]*.2,d[1]);q.lineTo(d[0]+d[2]*.2+sw*.3,d[1]);q.lineTo(d[0]+d[2]*.2+sw*.3-d[3]*.6,d[1]+d[3]);q.lineTo(d[0]+d[2]*.2-d[3]*.6,d[1]+d[3]);q.closePath();q.fill();q.restore();
   q.strokeStyle='rgba(60,110,140,.45)';q.lineWidth=1;SK.rr(q,d[0]+.5,d[1]+.5,d[2]-1,d[3]-1,wr);q.stroke()}

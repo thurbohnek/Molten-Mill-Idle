@@ -128,13 +128,13 @@ function truckLive(L,s,ph,st){const{b0,b1,bw,c0,c1,cw}=L,mv=st.mv,t=RM?0:T;
  /* front: head lamps, indicators */if(s>0)for(const sd of[-1,1]){vLamp(c1-.2,sd*(cw-5),1.5,'#fff3c8',st.head,.8);vLamp(c1-.6,sd*(cw-1.8),1,'#ffa020',st.ind&&sd<0&&blink,1)}
  if(s>=2){const on=st.beacon&&(RM||Math.sin(t*9)>0);vLamp(c0+(c1-c0)*.4,0,2,'#ffb020',on,1.2)}}
 function truckState(v){const d=v.drive,mv=d>0&&(d<1.2||d>1.8);return{mv,tail:d>0,brake:d>2.5||(d>0&&d<.25),rev:d>1.8,ind:d>0&&d<1.2,head:d>0,beacon:d===0&&v.load>0}}
-function drawTruckV(cx,cy,v){if(FUT()&&futTruckV(cx,cy,v))return;const o=v.off,s=vSty();g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
+function drawTruckV(cx,cy,v){if(v.off<400)dpB(cx-37,cy-112+v.off,74,216,34);if(FUT()&&futTruckV(cx,cy,v))return;const o=v.off,s=vSty();g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha=1-clamp(o/500,0,.9);
  vBlit(truckSpr(TRK_V,1,'v'),0,0);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/2),c=i%2;SK.billetBar(g,-30+c*32,-96+r*24,28,8,.06)}
  g.save();g.rotate(PI/2);truckLive(TRK_V,s,o,truckState(v));g.restore();
  if(s===0)vPuffs(0,TRK_V.c1-13,'#d9d6cf',4,2.6,46,5,15,.55,6);else if(s<3&&v.drive>0&&v.drive<1.4)vPuffs(TRK_V.bw-6,TRK_V.c0-4,'#8e8a84',3,1.2,24,3,9,.35,-4);
  g.restore()}
-function drawTruckH(cx,cy,v){if(FUT()&&futTruckH(cx,cy,v))return;const o=v.off,s=vSty();g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
+function drawTruckH(cx,cy,v){if(v.off<500)dpB(cx-148+v.off,cy-36,290,72,34);if(FUT()&&futTruckH(cx,cy,v))return;const o=v.off,s=vSty();g.save();g.beginPath();g.rect(cx-160,cy-80,WW,160);g.clip();g.translate(cx+o,cy);g.globalAlpha=1-clamp(o/700,0,.9);
  vBlit(truckSpr(TRK_H,0,'h'),0,0);
  const n=v.drive?v.cap:v.load;for(let i=0;i<n;i++){const r=floor(i/4),c=i%4;SK.bundle(g,-140+c*56,-28+r*20,50,3,[.2,.5,.8],C.rebar)}
  truckLive(TRK_H,s,o,truckState(v));

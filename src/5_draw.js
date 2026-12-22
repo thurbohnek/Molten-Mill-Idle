@@ -84,7 +84,7 @@ function padRing(x,y,r,label,glow,fill,col){if(FUT()&&futPad(x,y,r,label,glow,fi
 const YC={};
 function drawYard(s){if(FUT()&&s.kind!=='ore'&&futYard(s))return;if(!s.open()||!inView(s.x,s.y,170))return;const n=min(170,Math.round(yardT(s)*(s.kind==='ore'?1.6:2.2))),q=n<20?n:Math.round(n/6)*6;
  let c=YC[s.id];if(!c){c=YC[s.id]={cv:document.createElement('canvas'),n:-1};c.cv.width=440;c.cv.height=520}
- if(c.n!==q){c.n=q;const f=c.cv.getContext('2d');f.setTransform(2,0,0,2,0,0);f.clearRect(0,0,220,260);const ox=110,oy=130;SK.shadow(f,ox+4,oy+6,82*min(1,.35+q/170),104*min(1,.35+q/170),.25);
+ if(c.n!==q){c.n=q;const f=c.cv.getContext('2d');f.setTransform(2,0,0,2,0,0);f.clearRect(0,0,220,260);const ox=110,oy=130;if(DPK&&q>4){const k=min(1,.4+q/150);dpHeap(f,ox,oy,80*k,104*k,s.kind==='ore')}else SK.shadow(f,ox+4,oy+6,82*min(1,.35+q/170),104*min(1,.35+q/170),.25);
   for(let i=0;i<q;i++){const a=hsh(i*2.1+s.x)*TAU,r=Math.sqrt(hsh(i*5.3+s.y))*min(1,.4+q/150),px=ox+Math.cos(a)*80*r,py=oy+Math.sin(a)*106*r,cc=hsh(i*1.7);if(s.kind==='ore'){f.fillStyle=cc>.6?'#4a3a36':cc>.3?'#6b3d33':'#5a4440';SK.circ(f,px,py,3+cc*2.5);f.fill();f.fillStyle='rgba(255,210,190,.18)';SK.circ(f,px-1,py-1,1.2);f.fill()}else SK.chunk(f,px,py,4+cc*6,hsh(i*3.1),SK.SCRAPC[floor(cc*4.99)%5])}}
  g.drawImage(c.cv,s.x-110,s.y-130,220,260);
  txt(tf(yardT(s))+' t',s.x,s.y+112,10,C.ui,800,'center',3);LOBS.push({x:s.x-26,y:s.y+105,w:52,h:14})}
@@ -182,11 +182,11 @@ function drawOvnSide(){if(!inView(780,900,320))return;
  if(isEAF()){const x=POS.rack.x,y=POS.rack.y;g.setLineDash([5,4]);g.strokeStyle='#5b8fd0';g.lineWidth=2;SK.rr(g,x-42,y-28,84,56,8);g.stroke();g.setLineDash([]);SK.box(g,x-34,y-20,68,40,'#2b3038','#141619',4);for(let i=0;i<12;i++){const cx=x-26+(i%6)*10.4,cy=y-8+floor(i/6)*16;g.fillStyle=i<S.elek?'#2a2c31':'rgba(255,255,255,.06)';circ(cx,cy,4.4);g.fill();if(i<S.elek){g.fillStyle='#5a5f68';circ(cx-1,cy-1,1.6);g.fill()}}
   txt(t_('ELEKTRODER')+' '+Math.round(S.elek)+'/12',x,y-30,9.5,S.elek<2?C.danger:C.ui,800,'center',3);LOBS.push({x:x-46,y:y-37,w:92,h:14})}}
 function drawStore(s){if(!s.open()||!inView(s.x,s.y,100))return;const x=s.x,y=s.y;
- const W2=s.store==='elek'?116:96;SK.box(g,x-W2/2,y-30,W2,58,'#5a4a36','#2a2016',5);g.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<4;i++)g.fillRect(x-W2/2+4+i*(W2-8)/4,y-26,(W2-8)/4-4,50);
+ const W2=s.store==='elek'?116:96;dpB(x-W2/2,y-30,W2,58,14);SK.box(g,x-W2/2,y-30,W2,58,'#5a4a36','#2a2016',5);g.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<4;i++)g.fillRect(x-W2/2+4+i*(W2-8)/4,y-26,(W2-8)/4-4,50);
  const n=ST[s.store]|0;for(let i=0;i<min(n,16);i++){const lay=floor(i/8),c=i%8,cx=x-W2/2+16+(c%4)*((W2-32)/3),cy=y-14+floor(c/4)*22-lay*5;drawItem({k:s.kind,kk:i%2},cx,cy,1.05)}
  labFix('st'+s.id,t_(({elek:'ELEKTRODER',kanal:'KANALSTEIN',hette:'HETTEPULVER'})[s.store])+' · '+n,x,y-40,9.5,C.ui)}
 /* ---- ladles on the ladle car / under the crane ---- */
-function drawLadle(L){if(!inView(L.x,L.y,60))return;const f=L.sm>0?clamp(L.steel/L.sm,0,1):0,car=!carOn()&&(L.state==='park'||L.state==='filling'||(L.state==='await'&&hyp(L.x-POS.tap.x,L.y-POS.tap.y)<30));
+function drawLadle(L){if(!inView(L.x,L.y,60))return;if(L.state==='carried')dpC(L.x+44,L.y+24,27,2);else dpC(L.x,L.y,26,44);const f=L.sm>0?clamp(L.steel/L.sm,0,1):0,car=!carOn()&&(L.state==='park'||L.state==='filling'||(L.state==='await'&&hyp(L.x-POS.tap.x,L.y-POS.tap.y)<30));
  if(car)SK.car(g,L.x,L.y,66,52);
  const sc=L.state==='carried'?1.12:1;SK.ladle(g,L.x,L.y,26*sc,T,{r0:26,fill:L.steel>.01?max(.15,f):0,eye:L.state==='lf'||L.state==='cast',rot:L.arm!=null&&L.state!=='carried'?armA(L.arm)-PI/2:0});
  if(L.steel>.05&&L.state!=='filling'){const t=tf(L.steel)+' t';ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+8;LBL.push({k:'L'+L.i,x:L.x-w/2,y:L.y-50,w,h:16,pr:0,f:(lx,ly)=>txt(t,lx+w/2,ly+8,11,C.moltenhi,800,'center',3)})}}
@@ -398,7 +398,7 @@ function hmLadlePos(){const c=F.ch,hp=POS.hmL;
  if(ET()==='sm'&&F.hmCh){const h=F.hmCh,k=h.t/h.dur,f=k<.2?ease(k/.2):k>.85?1-ease((k-.85)/.15):1,dx=F.x-85-34,dy=F.y+60;return{x:lerp(hp.x,dx,f),y:lerp(hp.y,dy,f),lift:f,pour:k>.2&&k<.85?1:0,to:[F.x-85-6,F.y+60]}}
  return{x:hp.x,y:hp.y,lift:0,pour:0}}
 function drawHMStation(){if(!usesHM()||!inView(POS.hmL.x,POS.hmL.y,200))return;const p=hmLadlePos(),hp=POS.hmL,f=clamp(S.hm/hmCap(),0,1);
- SK.car(g,hp.x,hp.y,62,50);
+ SK.car(g,hp.x,hp.y,62,50);dpB(hp.x-31,hp.y-25,62,50,14);if(p.lift>.05)dpC(p.x+40*p.lift,p.y+20*p.lift,25,4);else dpC(p.x,p.y,24,42);
  if(p.lift>0){SK.line(g,p.x-8,p.y-70,p.x-8,p.y-20,'#15161a',1.5);SK.line(g,p.x+8,p.y-70,p.x+8,p.y-20,'#15161a',1.5);SK.box(g,p.x-16,p.y-80,32,12,'#c79a1e','#5a4510',3)}
  SK.ladle(g,p.x,p.y,24*(1+.12*p.lift),T,{r0:24,fill:S.hm>.05||p.pour?max(.25,f):0,eye:false});
  const t=t_('RÅJERN')+' '+tf(S.hm)+'/'+Math.round(hmCap())+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(t).width+10;
@@ -457,7 +457,7 @@ function drawRJ(){if(rjGone()||!inView(-368,570,560))return;if(FUT()&&futRJ())re
  if(!cl){const t=t_('SKIP')+' '+tf(S.rj.ore)+'/'+skipCap()+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(t).width+10;LBL.push({k:'skip',x:POS.skip.x-w/2,y:POS.skip.y+44,w,h:15,pr:1,ax:POS.skip.x,f:(lx,ly)=>txt(t,lx+w/2,ly+7,10,RJ.starve>1.5?C.danger:C.ui,800,'center',3)})}}
 function drawTorps(){G.torpPour=null;if(era()>=8){drawP5Cars();return}const e7=era()===7;if(rjClosed()&&!e7||!inView(e7?-200:220,700,e7?900:700))return;const cl=false;
  for(const t of TORPS){if(cl&&t.i>0)continue;const onA=t.st==='go'||t.st==='pour'||(t.st==='fill'&&fillQ()[0]===t&&Math.abs(t.x-POS.torpX0)<3),y=onA?POS.torpA:POS.torpB;if(!inView(t.x,y,90))continue;
-  const k=t.load/max(1,torpCap()),pour=t.st==='pour'&&t.pouring;SK2.torpedo(g,t.x,y,130,k,T,{tilt:pour?.9:0});
+  const k=t.load/max(1,torpCap()),pour=t.st==='pour'&&t.pouring;SK2.torpedo(g,t.x,y,130,k,T,{tilt:pour?.9:0});dpB(t.x-62,y-12,124,22,30);
   if(pour){/* (19.12) from the tilted mouth (same formula as SK2.torpedo), drawn after the ladle station (drawHMPour) */const ro=.9;G.torpPour=[t.x+9,y-16*OK-17*.55*Math.cos(ro)+17*.7*Math.sin(ro)]}
   if(t.load>.5){const s=tf(t.load)+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(s).width+8;LBL.push({k:'tp'+t.i,x:t.x-w/2,y:y-48,w,h:15,pr:0,ax:t.x,f:(lx,ly)=>txt(s,lx+w/2,ly+7,10,C.moltenhi,800,'center',3)})}}
  /* tap stream into the car at the cast house */
@@ -580,7 +580,7 @@ function icon(d,x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle=C.hazard;ctx.st
   default:ctx.beginPath();ctx.moveTo(-8,4);ctx.lineTo(0,-6);ctx.lineTo(8,4);ctx.stroke()}}ctx.restore()}
 /* operator desks: idle helpers whose route is covered by a crane / conveyor work here; the tapper has his own desk by TAPP */
 const TAPPER={x:TAPDESK.x,y:TAPDESK.y-24,vx:0,stack:[],moving:false,walk:0};
-function desk(x,y,lab,on,arm,n){if(FUT()&&futDesk(x,y,lab,on,arm,n))return;if(!inView(x,y,80))return;const hw=max(19,((n||1)*SEAT+12)/2);shadow(x+2,y+9,hw+3,6,.3);ctx.fillStyle='#2b2f37';rr(x-hw,y-8,2*hw,18,4);ctx.fill();ctx.fillStyle='#454b55';rr(x-hw,y-10,2*hw,6,3);ctx.fill();
+function desk(x,y,lab,on,arm,n){if(inView(x,y,80)){const w=max(19,((n||1)*SEAT+12)/2);dpB(x-w,y-10,2*w,18,15)}if(FUT()&&futDesk(x,y,lab,on,arm,n))return;if(!inView(x,y,80))return;const hw=max(19,((n||1)*SEAT+12)/2);shadow(x+2,y+9,hw+3,6,.3);ctx.fillStyle='#2b2f37';rr(x-hw,y-8,2*hw,18,4);ctx.fill();ctx.fillStyle='#454b55';rr(x-hw,y-10,2*hw,6,3);ctx.fill();
  const gl=on?(RM?.8:.6+.25*Math.sin(T*3.1+x)):.25,ns=max(1,n||1);
  /* one screen per seat */for(let i=0;i<ns;i++){const sx=x+(i-(ns-1)/2)*SEAT;ctx.fillStyle=rgba('#7fe0ff',gl);ctx.fillRect(sx-8,y-6,11,8);ctx.fillStyle=rgba(on?'#5fd38d':'#7d8590',on?.9:.5);ctx.fillRect(sx+4,y-6,5,3)}
  ctx.fillStyle=rgba('#ffcf33',on&&!RM&&Math.sin(T*7+x)>0?.95:.35);circ(x+hw-5,y+3,2);ctx.fill();
@@ -821,7 +821,7 @@ function draw(){
  ctx.lineCap='butt';ctx.lineJoin='miter';
  neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
  flowPulse();/* (5h) light pulses along the flow line (future eras), under machines, pads and labels */
- drawGrimeFloor();drawSweeper();
+ drawGrimeFloor();if(DPK)dpDraw();/* 5o: light and cast shadows, under everything that stands on the floor */drawSweeper();
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
  if(!rjClosed())padRing(POS.skip.x,POS.skip.y,40,t_('MALM'),0,S.rj.ore/skipCap(),'#7a4a3a');
