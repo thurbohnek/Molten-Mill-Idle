@@ -9482,9 +9482,9 @@ function mnAct(dt){const p=MN_.P,m=mnS(),nr=(o,r)=>hyp(p.x-o.x,p.y-o.y)<r,top=p.
   if(!done&&m.step>=3&&top==='reg'&&nr(MP.hop,56)&&m.hop<80){p.stack.pop();m.hop++;done=true;sfx('drop')}
   if(!done&&m.step>=3&&nr(MP.fe,56))done=mnPick('fe','fe',MP.fe);
   if(!done&&top==='fe'&&nr(MP.store,56)){p.stack.pop();m.bank++;done=true;sfx('clank')}
-  if(!done&&m.step>=3&&nr(MP.ship,54)&&(top==='fe'||!top&&m.bank>=10&&MN_.shipT>.8)){if(top==='fe')p.stack.pop();else m.bank-=1;const pr=neVal('lsteel',4);S.money+=pr;earn(pr);MN_.sold=(MN_.sold||0)+pr;done=true;sfx('coin');if(!MN_.shipF||T-MN_.shipF>.5){MN_.shipF=T;mnTxt('+'+kr(MN_.sold),MP.ship.x,MP.ship.y-50,C.coin);MN_.sold=0}}
+  if(!done&&m.step>=3&&nr(MP.ship,54)&&(top==='fe'||!top&&m.bank>=1&&MN_.shipT>.8)){/* from the store it goes faster and faster (22.12, Ørjan): each load a third bigger, so any amount is gone in a few seconds */let q=1;if(top==='fe')p.stack.pop();else{MN_.shipK=(MN_.shipK||1)*1.35;q=min(floor(m.bank),floor(MN_.shipK));m.bank-=q}const pr=neVal('lsteel',4)*q;S.money+=pr;earn(pr);MN_.sold=(MN_.sold||0)+pr;done=true;sfx('coin');if(!MN_.shipF||T-MN_.shipF>.5){MN_.shipF=T;mnTxt('+'+kr(MN_.sold),MP.ship.x,MP.ship.y-50,C.coin);MN_.sold=0}}
   if(done)MN_.act=p.stack.length>12?.05:.085}
- MN_.shipT=nr(MP.ship,54)?(MN_.shipT||0)+dt:0;
+ MN_.shipT=nr(MP.ship,54)?(MN_.shipT||0)+dt:0;if(!MN_.shipT)MN_.shipK=1;
  /* upgrade pads: stand still to pay, one level per visit (tap the pad for the next) – as on Earth */
  let on=null;if(mnUpOn())for(const u of MNUP)if(nr(u,42)&&mlv(u.id)<u.max)on=u;
  if(on!==MN_.pad){if(MN_.pad)MN_.pad.lock=false;MN_.pad=on;MN_.dw=0}
@@ -9520,7 +9520,7 @@ const MNI={
  fe:['Moon iron','Pure iron from the smelter. Carry it to the store to pay for upgrades, or to the shuttle to sell it on Earth.'],
  land:['Lunar shuttle','Flies between the spaceport and the Moon. There is no air here, so it lands on its engines, not on wings or parachutes.'],
  earth:['To Earth','Stand still on the ring to fly home. The base keeps working while you are away, and the works on Earth earns while you are here.'],
- ship:['Ship iron','Iron you put here is flown home and sold as space steel. Come with iron in the backpack, or stand here with empty hands to sell from the store.'],
+ ship:['Ship iron','Iron you put here is flown home and sold as space steel. Come with iron in the backpack, or stand here with empty hands to sell the whole store, faster and faster. Step off the ring to stop.'],
  store:['Iron store','Everything on the Moon is paid for with the iron in this store. Money from Earth is no use up here.'],
  hop:['Dust hopper','Tip moon dust in here. The smelter needs two loads of dust for each piece of iron.'],
  hab:['Habitat','The pressurised dome where the crew lives and works. The walls keep the air in and shield against radiation and small meteorites.'],
