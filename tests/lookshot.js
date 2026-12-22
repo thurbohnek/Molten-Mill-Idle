@@ -1,0 +1,7 @@
+// before/after pictures of the look: node tests/lookshot.js outdir era,era… [0|1 only new]
+const {chromium}=require('playwright');(async()=>{const OUT=process.argv[2]||'/tmp',ER=(process.argv[3]||'0,3,5,8,11').split(',').map(Number);const b=await chromium.launch();const er=[];const p=await b.newPage({viewport:{width:390,height:800},deviceScaleFactor:1.5});p.on('pageerror',e=>er.push(e.message+' '+(e.stack||'').slice(0,160)));p.on('console',m=>m.type()==='error'&&!/vibrate/.test(m.text())&&er.push(m.text().slice(0,300)));
+await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForTimeout(2500);try{await p.getByText('Start',{exact:true}).click({timeout:3000})}catch(e){}
+await p.addStyleTag({content:'#eracard,#toast,#modal{display:none!important}'});
+const V=[['furn',(W)=>{W.G.free=false;W.setUZ(1)}],['wide',(W)=>{W.setUZ(.3);W.G.free=true;W.cam.x=900;W.cam.y=700}]];
+for(const e of ER){await p.evaluate(e=>{const W=window.__smelt;W.toEra(e);W.S.moved=true;W.S.rtSeen=new Proxy({},{get:()=>1,ownKeys:()=>[]});W.G.modal&&W.closeModal()},e);await p.waitForTimeout(3500);await p.evaluate(()=>{const W=window.__smelt;W.G.modal&&W.closeModal();const F=W.F;W.G.free=true;W.setUZ(1);W.cam.x=F.x;W.cam.y=F.y+60});await p.waitForTimeout(900);await p.screenshot({path:OUT+'/e'+e+'_a.png'});await p.evaluate(()=>{const W=window.__smelt;W.setUZ(.45);W.cam.x+=250;W.cam.y+=60});await p.waitForTimeout(900);await p.screenshot({path:OUT+'/e'+e+'_b.png'})}
+console.log('errors',er.slice(0,6));await b.close()})();

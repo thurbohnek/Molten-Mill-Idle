@@ -186,7 +186,7 @@ function drawStore(s){if(LOOK&&LK.drawStore&&!LKX.drawStore)return LK.drawStore(
  const n=ST[s.store]|0;for(let i=0;i<min(n,16);i++){const lay=floor(i/8),c=i%8,cx=x-W2/2+16+(c%4)*((W2-32)/3),cy=y-14+floor(c/4)*22-lay*5;drawItem({k:s.kind,kk:i%2},cx,cy,1.05)}
  labFix('st'+s.id,t_(({elek:'ELEKTRODER',kanal:'KANALSTEIN',hette:'HETTEPULVER'})[s.store])+' · '+n,x,y-40,9.5,C.ui)}
 /* ---- ladles on the ladle car / under the crane ---- */
-function drawLadle(L){if(LOOK&&LK.drawLadle&&!LKX.drawLadle)return LK.drawLadle(L);if(!inView(L.x,L.y,60))return;if(L.state==='carried')dpC(L.x+44,L.y+24,27,2);else dpC(L.x,L.y,26,44);const f=L.sm>0?clamp(L.steel/L.sm,0,1):0,car=!carOn()&&(L.state==='park'||L.state==='filling'||(L.state==='await'&&hyp(L.x-POS.tap.x,L.y-POS.tap.y)<30));
+function drawLadle(L){if(LOOK&&LK.drawLadle&&!LKX.drawLadle)return LK.drawLadle(L);if(!inView(L.x,L.y,60))return;if(L.state==='carried')dpC(L.x+44,L.y+24,27,2);else dpC(L.x,L.y,26,LOOK&&FUT()?26:44);const f=L.sm>0?clamp(L.steel/L.sm,0,1):0,car=!carOn()&&(L.state==='park'||L.state==='filling'||(L.state==='await'&&hyp(L.x-POS.tap.x,L.y-POS.tap.y)<30));
  if(car)SK.car(g,L.x,L.y,66,52);
  const sc=L.state==='carried'?1.12:1;SK.ladle(g,L.x,L.y,26*sc,T,{r0:26,fill:L.steel>.01?max(.15,f):0,eye:L.state==='lf'||L.state==='cast',rot:L.arm!=null&&L.state!=='carried'?armA(L.arm)-PI/2:0});
  if(L.steel>.05&&L.state!=='filling'){const t=tf(L.steel)+' t';ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+8;LBL.push({k:'L'+L.i,x:L.x-w/2,y:L.y-50,w,h:16,pr:0,f:(lx,ly)=>txt(t,lx+w/2,ly+8,11,C.moltenhi,800,'center',3)})}}
@@ -866,7 +866,7 @@ function draw(){if(G.mars){mrDraw();return}
  for(const L of LADLES)if(L.steel>0)glowC(L.x,L.y,90,C.molten,(L.state==='lf'?.1:.26)*(L.steel/max(1,L.sm))+.05);
  if(inView(POS.pit.x,POS.pit.y,200)){const st=PIT.state;if(st==='pour'){const L=PIT.L;if(L){const w=PIT.fill<.08?PIT.fill/.08:PIT.fill>.94?(1-PIT.fill)/.06:1;stream(L.x,L.y+12,POS.pit.x,POS.pit.y-4,w)}glowC(POS.pit.x,POS.pit.y,160,C.molten,.35)}else if(st==='solid'||st==='strip'){glowC(POS.pit.x,POS.pit.y,140,C.molten,.2)}}
  if(B_('strang')&&inView(1500,830,260)){const k=CAST.tlev;if(k>.02)glowC(1450,830,150,C.molten,.14*k);if(CAST.pour)glowC(PBX,TUR.y,46,C.molten,.32);if(CAST.flow)glowC(1520,830,110,C.molten,.08)}
- if(LADLES.some(l=>l.state==='lf')&&inView(POS.lf.x,POS.lf.y,120)){const x=POS.lf.x,y=POS.lf.y;glowC(x,y,70,C.arc,.14);if(!RM){ctx.strokeStyle=rgba(C.arc,.9);ctx.lineWidth=2;for(let i=0;i<3;i++){const a=-PI/2+i*TAU/3;if(Math.random()<.6)bolt(x+Math.cos(a)*8,y+Math.sin(a)*8,rnd(6,14))}}}
+ if(LADLES.some(l=>l.state==='lf')&&inView(POS.lf.x,POS.lf.y,120)){const x=POS.lf.x,y=POS.lf.y-(LOOK?12:0);glowC(x,y,70,C.arc,.14);if(!RM){ctx.strokeStyle=rgba(C.arc,.9);ctx.lineWidth=2;for(let i=0;i<3;i++){const a=-PI/2+i*TAU/3;if(Math.random()<.6)bolt(x+Math.cos(a)*8,y+Math.sin(a)*8,rnd(6,14))}}}
  glowP4();glowP5();neGlow();emSparks();if(NODE.gjv.cur)glowC(POS.gjv.x,POS.gjv.y,130,C.molten,.16);if(NODE.vv.cur)glowC(2470,600,110,C.molten,.14);
  for(const p of parts){if(!inView(p.x,p.y,10))continue;const a=clamp(p.l/p.m,0,1);if(p.sq){ctx.globalCompositeOperation='source-over';ctx.fillStyle=p.c;ctx.globalAlpha=a;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter'}else{ctx.strokeStyle=rgba(p.c.startsWith('#')?p.c:C.moltenhi,a);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke()}}
  ctx.globalCompositeOperation='source-over';
@@ -903,6 +903,7 @@ function drawPin(){G.pin=null;if(G.mode!=='play')return;const pp=G.mars?MR_.P:P,
  ctx.fillStyle='rgba(0,0,0,.35)';circ(1.5,3,R);ctx.fill();ctx.fillStyle='#1b2029';circ(0,0,R);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#f5c518';circ(0,0,R);ctx.stroke();
  ctx.save();circ(0,0,R-2);ctx.clip();
  if(G.mars){/* the astronaut's helmet */ctx.fillStyle='#c5ced8';circ(0,1,R*.72);ctx.fill();ctx.fillStyle='#f3f6f9';circ(-.8,-.4,R*.68);ctx.fill();ctx.fillStyle='#c9862c';ctx.beginPath();ctx.ellipse(0,.5,R*.5,R*.4,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,246,205,.9)';ctx.beginPath();ctx.ellipse(-4,-3,3.4,1.8,-.5,0,TAU);ctx.fill();ctx.restore();ctx.restore();return}
+ if(LOOK&&LK.drawPerson){/* the player himself, as on the floor */ctx.scale(1.15,1.15);const o={face:P.face,stack:P.stack,moving:P.moving,vx:P.vx,vy:P.vy};Object.assign(P,{face:'d',stack:[],moving:false,vx:0,vy:0});try{LK.drawPerson(P,0,30,0,0,C.vest,C.helmet)}catch(e){}Object.assign(P,o);try{}catch(e){}ctx.restore();ctx.restore();return}
  /* dressed for the era like the player on the floor: flat cap and shirt with an apron, helmet and overalls/hi-vis, or the clean suit */
  const pe=era(),po=pe<=1,pf=pe>=8;
  ctx.fillStyle=pf?FPAL.w:po?mix(C.vest,'#efe6d6',.35):C.vest;ctx.beginPath();ctx.ellipse(0,R*.78,R*.78,R*.55,0,0,PI*2);ctx.fill();

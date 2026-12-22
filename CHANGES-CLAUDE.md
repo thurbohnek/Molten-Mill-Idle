@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – the look of the Moon in the whole works (branch `look`, contains `mars`, NOT pushed)
+- Every draw… / fut… / crn… / neDraw… function can be taken over by `LK.<name>`; `LOOK=0` (`__smelt.setLook(0)`) gives the old drawings. Kit and style guide: `src/5p_look.js`. New drawings: `5p_floor`, `5p_people`, `5p_iron` (eras 0–2), `5p_arc` (3–7), `5p_late` (8–14). Shadows: `5o_depth.js`. Visual only: no positions, saves or economy changed.
+- Tall parts stand between the people (`lkTall`) and turn half see-through when the player is behind them.
+- Left in the old look: rolling mills and finishing, trains, lorries, ship, cranes, mothballed furnaces, by-products, the view of space. Pictures: `node tests/lookshot.js outdir 0,3,5,8`.
+
 ## 22.12 – branch `depth` (proof, not pushed): light and cast shadows for the works
 - New `src/5o_depth.js`: one light from the left; static shadows as one path in a view-sized canvas (redrawn only when the camera leaves it or something is built), moving shadows per frame, lit/shaded edges on boxes, window light in the dark halls. Small hooks in 2_gfx, 5_draw, 5e, 5f, 5m_vehicles, 6_main (test hook `depth(0|1)`).
 - Tuned for eras 0 and 9. Other eras get the same tables but are not reviewed. No logic, positions, hit areas or saves changed.
