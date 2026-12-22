@@ -9,7 +9,8 @@
 - Camera as on Earth: stays where it was swiped, also when tapping to walk; edge bubble (astronaut) brings it back.
 - Selling from the store on the SHIP ring speeds up (any amount in a few seconds).
 - Hold on anything on the Moon = explanation bubble (`mnHit`/`mnInfo`, called from 5b_info). Cards about the works (production route, 2× tip) wait until the player is back on Earth.
-- Bot following the goal arrow: 27 min to max everything. Not tuned: the price of Moon iron sold on Earth is tiny next to the late-game income.
+- Bot following the goal arrow: 27 min to max everything.
+- Price of Moon iron (`mnPrice`): 0.25 s of the works' income each (S.rate, like the contracts), at least the space-steel price. Paid with earnAway, so it never feeds S.rate / the away money.
 
 ## 22.12 – v7.16.7: late furnaces told apart, bigger signs
 - 5e_fut_plant.js: holding furnace (eras 8–9) = closed domed vessel with an inspection window and two channel inductors; induction furnace (era 10 →) = open crucible in a bare frame with the copper coil in the open, bus bars and a stirred bath. FACC: one accent colour per era. Floor round the furnace: ring with ticks, lit cable ducts, power cabinet, stencil (HF-1, IF-3 …). Centre, spout, feeder and hit areas unchanged.

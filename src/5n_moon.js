@@ -30,6 +30,9 @@ const mlv=id=>mnS().lv[id]||0,mnCost=u=>Math.round(u.c*Math.pow(u.g,mlv(u.id))),
 const mnRegCap=()=>40+20*mlv('dig'),mnDig=()=>1.4+1.5*mlv('dig'),mnCells=()=>1+mlv('cell'),mnPow=()=>1+.9*mlv('pow');
 /* iron per second: the cells or the power, whichever is short */
 const mnRate=()=>.55*min(mnCells(),mnPow());
+/* (22.12, Ørjan) what a piece of iron is worth on Earth: MNSEC seconds of the works' own income, so it follows the player's size.
+   Like the contracts it is paid with earnAway: it never feeds S.rate, or a big sale would raise its own price and the away money */
+const MNSEC=.25,mnPrice=()=>max(neVal('lsteel',4),(S.rate||0)*MNSEC*adMul());
 const mnOpen=()=>B_('lpad'),mnUpOn=()=>mnS().step>=3;
 const MN_={P:{x:430,y:1080,vx:0,vy:0,walk:0,stack:[],moving:false,face:'u'},cam:{x:430,y:1080},go:null,bots:[],fx:[],puff:[],tr:null,act:0,pad:null,bg:null,tq:null,foot:0,lim:'',run:0,rep:0,look:{skin:'#c68a62',k:1},dwell:0,ec:null,exc:0,hop:0};
 const mnTxt=(t,x,y,c)=>{MN_.fx.push({t,x,y,a:0,c:c||'#dff6ff'});if(MN_.fx.length>24)MN_.fx.shift()};
@@ -79,7 +82,7 @@ function mnAct(dt){const p=MN_.P,m=mnS(),nr=(o,r)=>hyp(p.x-o.x,p.y-o.y)<r,top=p.
   if(!done&&m.step>=3&&top==='reg'&&nr(MP.hop,56)&&m.hop<80){p.stack.pop();m.hop++;done=true;sfx('drop')}
   if(!done&&m.step>=3&&nr(MP.fe,56))done=mnPick('fe','fe',MP.fe);
   if(!done&&top==='fe'&&nr(MP.store,56)){p.stack.pop();m.bank++;done=true;sfx('clank')}
-  if(!done&&m.step>=3&&nr(MP.ship,54)&&(top==='fe'||!top&&m.bank>=1&&MN_.shipT>.8)){/* from the store it goes faster and faster (22.12, Ørjan): each load a third bigger, so any amount is gone in a few seconds */let q=1;if(top==='fe')p.stack.pop();else{MN_.shipK=(MN_.shipK||1)*1.35;q=min(floor(m.bank),floor(MN_.shipK));m.bank-=q}const pr=neVal('lsteel',4)*q;S.money+=pr;earn(pr);MN_.sold=(MN_.sold||0)+pr;done=true;sfx('coin');if(!MN_.shipF||T-MN_.shipF>.5){MN_.shipF=T;mnTxt('+'+kr(MN_.sold),MP.ship.x,MP.ship.y-50,C.coin);MN_.sold=0}}
+  if(!done&&m.step>=3&&nr(MP.ship,54)&&(top==='fe'||!top&&m.bank>=1&&MN_.shipT>.8)){/* from the store it goes faster and faster (22.12, Ørjan): each load a third bigger, so any amount is gone in a few seconds */let q=1;if(top==='fe')p.stack.pop();else{MN_.shipK=(MN_.shipK||1)*1.35;q=min(floor(m.bank),floor(MN_.shipK));m.bank-=q}const pr=mnPrice()*q;S.money+=pr;earnAway(pr);MN_.sold=(MN_.sold||0)+pr;done=true;sfx('coin');if(!MN_.shipF||T-MN_.shipF>.5){MN_.shipF=T;mnTxt('+'+kr(MN_.sold),MP.ship.x,MP.ship.y-50,C.coin);MN_.sold=0}}
   if(done)MN_.act=p.stack.length>12?.05:.085}
  MN_.shipT=nr(MP.ship,54)?(MN_.shipT||0)+dt:0;if(!MN_.shipT)MN_.shipK=1;
  /* upgrade pads: stand still to pay, one level per visit (tap the pad for the next) – as on Earth */
@@ -117,7 +120,7 @@ const MNI={
  fe:['Moon iron','Pure iron from the smelter. Carry it to the store to pay for upgrades, or to the shuttle to sell it on Earth.'],
  land:['Lunar shuttle','Flies between the spaceport and the Moon. There is no air here, so it lands on its engines, not on wings or parachutes.'],
  earth:['To Earth','Stand still on the ring to fly home. The base keeps working while you are away, and the works on Earth earns while you are here.'],
- ship:['Ship iron','Iron you put here is flown home and sold as space steel. Come with iron in the backpack, or stand here with empty hands to sell the whole store, faster and faster. Step off the ring to stop.'],
+ ship:['Ship iron','Iron you put here is flown home and sold as space steel. The better your works on Earth earns, the more it is worth. Come with iron in the backpack, or stand here with empty hands to sell the whole store, faster and faster. Step off the ring to stop.'],
  store:['Iron store','Everything on the Moon is paid for with the iron in this store. Money from Earth is no use up here.'],
  hop:['Dust hopper','Tip moon dust in here. The smelter needs two loads of dust for each piece of iron.'],
  hab:['Habitat','The pressurised dome where the crew lives and works. The walls keep the air in and shield against radiation and small meteorites.'],
@@ -148,7 +151,7 @@ function mnInfo(h){const m=mnS(),id=h.id;
  if(id==='site'){const s=h.o;if(m.step>=3||MNST[m.step]!==s)return null;return{t:'Build: '+s.n,d:s.d+' Carry supply crates to the ring to build it.',n:m.put+' of '+s.need+' crates'}}
  if(id==='carry'){const p=MN_.P;if(!p.stack.length)return null;const k=MNI[p.stack[0].k];return{t:'In the backpack: '+k[0],d:k[1],n:p.stack.length+' of '+mnCap()}}
  const e=MNI[id];if(!e)return null;const lim={hop:'needs moon dust',pow:'needs more power',cell:'running flat out',fe:'the iron pile is full'}[MN_.lim]||'';
- const n={crate:()=>floor(m.crate)+' crates',reg:()=>floor(m.reg)+' of '+mnRegCap()+' · digging '+mnPm(mnDig()),fe:()=>floor(m.fe)+' of '+(60+20*mlv('cell')),store:()=>fmt(floor(m.bank))+' iron',ship:()=>'About '+kr(neVal('lsteel',4))+' each',hop:()=>floor(m.hop)+' of 80',sol:()=>(3+mlv('pow'))+' panels · power for '+mnPow().toFixed(1)+' of '+mnCells()+' cells',sm:()=>'Up to '+mnPm(mnRate())+' iron'+(lim?' · '+lim:''),mine:()=>(m.step>=3?1+min(4,mlv('dig')):1)+' excavators · '+mnPm(m.step>=2?mnDig():.8),haul:()=>mlv('haul')+' driving',fer:()=>mlv('fer')+' driving'}[id];
+ const n={crate:()=>floor(m.crate)+' crates',reg:()=>floor(m.reg)+' of '+mnRegCap()+' · digging '+mnPm(mnDig()),fe:()=>floor(m.fe)+' of '+(60+20*mlv('cell')),store:()=>fmt(floor(m.bank))+' iron',ship:()=>kr(mnPrice())+' each · '+(m.bank>=1?'the store: '+kr(mnPrice()*floor(m.bank)):'the store is empty'),hop:()=>floor(m.hop)+' of 80',sol:()=>(3+mlv('pow'))+' panels · power for '+mnPow().toFixed(1)+' of '+mnCells()+' cells',sm:()=>'Up to '+mnPm(mnRate())+' iron'+(lim?' · '+lim:''),mine:()=>(m.step>=3?1+min(4,mlv('dig')):1)+' excavators · '+mnPm(m.step>=2?mnDig():.8),haul:()=>mlv('haul')+' driving',fer:()=>mlv('fer')+' driving'}[id];
  return{t:e[0],d:e[1],n:n?n():''}}
 /* ---------- frame: wraps update() ---------- */
 function mnFrame(dt){const on=!!G.moon;let mc=null,fl=null,fr=false;
