@@ -73,13 +73,13 @@ const MRTECH=[{n:'Better drills',c:4,k:'ore',mul:1.5},{n:'Warm suits',c:6,k:'all
 const mrTech=i=>MRTECH[i]||{n:'Better everything '+(i-MRTECH.length+1),c:Math.round(260*Math.pow(1.35,i-MRTECH.length)),k:'all',mul:1.25};
 /* the planet: gas needed for each step (total). Every step: all production ×1.4 for ever */
 const MRSTAGE=[{n:'The red planet',g:0},{n:'The frost melts',g:4e3,t:'It is getting warmer. The frost in the craters turns to water.'},{n:'Thicker air',g:1e5,t:'The sky is getting lighter, and the wind carries clouds.'},{n:'The first lake',g:2e6,t:'Open water on Mars, for the first time in three billion years!'},{n:'Moss',g:3e7,t:'The first plants grow outdoors.'},{n:'Grass',g:4e8,t:'The plains turn green.'},{n:'Forest',g:8e9,t:'Trees. Real trees.'},{n:'Blue sky',g:1.5e11,t:'Take off your helmet. The air is good. Mars is alive!'}];
-const MRGOALP=[10,25,50,100,250,500,1e3,2500,5e3,1e4,2.5e4,5e4,1e5,2.5e5,5e5,1e6,1e7,1e8,1e9];
+const MRGOALP=[10,25,50,100,250,500,1e3,2500,5e3,1e4,2.5e4,5e4,1e5,2.5e5,5e5,1e6,1e7,1e8,1e9];for(let i=10;i<=80;i++)MRGOALP.push(+('1e'+i));/* (23.12) there is always a next goal */
 /* ---------- state ---------- */
-const mrFresh=()=>({v:1,b:0,put:0,crate:14,ore:8,hop:0,fe:0,bank:0,ice:0,icew:0,food:0,fw:0,ff:0,fs:0,pop:0,lv:{},paid:{},gas:0,stage:0,rare:0,ex:{},rov:null,lab:0,pg:0,boost:0,t:Date.now(),tot:0,play:0,seen:0,here:0,shipT:0,met:null,trips:0,car:null});
+const mrFresh=()=>({v:1,b:0,put:0,crate:14,ore:8,hop:0,fe:0,bank:0,ice:0,icew:0,food:0,fw:0,ff:0,fs:0,pop:0,lv:{},paid:{},gas:0,stage:0,rare:0,ex:{},rov:null,lab:0,pg:0,boost:0,t:Date.now(),tot:0,play:0,seen:0,here:0,shipT:0,met:null,trips:0,car:null,ark:null});
 /* the state, repaired once after loading: a damaged save must never stop the game */
 function mrFix(o){const f=mrFresh();if(!o||typeof o!=='object')return f;for(const k in f){const v=o[k],w=f[k];if(typeof w==='number')f[k]=Number.isFinite(v)&&v>=0?v:w;else if(w&&typeof w==='object')f[k]=v&&typeof v==='object'&&!Array.isArray(v)?v:w}
- f.b=min(MRB.length,floor(f.b));f.stage=min(MRSTAGE.length-1,floor(f.stage));f.pg=min(MRGOALP.length,floor(f.pg));f.lab=min(300,floor(f.lab));f.pop=min(f.pop,1e15);if(f.t>Date.now()+6e4)f.t=Date.now();const lv={};for(const u of MRU){const v=f.lv[u.id];if(Number.isFinite(v)&&v>0)lv[u.id]=min(u.costs?u.costs.length:u.max||400,floor(v))}f.lv=lv;for(const k in f.paid)if(!Number.isFinite(f.paid[k]))delete f.paid[k];
- const r=o.rov;f.rov=r&&Number.isFinite(r.t)&&Number.isFinite(r.d)&&r.d>0?{s:MRSm[r.s]?r.s:'',t:r.t,d:r.d}:null;const q=o.met;f.met=q&&Number.isFinite(q.x)&&Number.isFinite(q.y)?{x:clamp(q.x,200,MRW-200),y:clamp(q.y,MRSKY+100,MRH-100),t:0}:null;/* what was in the backpack when the app closed goes back to its pile */const c=o.car;f.car=null;if(c&&['crate','ore','fe','ice','food'].includes(c.k)&&Number.isFinite(c.u)&&c.u>0)f[c.k]+=c.u;return f}
+ f.b=min(MRB.length,floor(f.b));f.stage=min(MRSTAGE.length-1,floor(f.stage));f.pg=min(MRGOALP.length,floor(f.pg));f.lab=min(300,floor(f.lab));f.pop=min(f.pop,1e90);if(f.t>Date.now()+6e4)f.t=Date.now();const lv={};for(const u of MRU){const v=f.lv[u.id];if(Number.isFinite(v)&&v>0)lv[u.id]=min(u.costs?u.costs.length:u.max||400,floor(v))}f.lv=lv;for(const k in f.paid)if(!Number.isFinite(f.paid[k]))delete f.paid[k];
+ const r=o.rov;f.rov=r&&Number.isFinite(r.t)&&Number.isFinite(r.d)&&r.d>0?{s:MRSm[r.s]?r.s:'',t:r.t,d:r.d}:null;const q=o.met;f.met=q&&Number.isFinite(q.x)&&Number.isFinite(q.y)?{x:clamp(q.x,200,MRW-200),y:clamp(q.y,MRSKY+100,MRH-100),t:0}:null;/* what was in the backpack when the app closed goes back to its pile */const c=o.car;f.car=null;if(c&&['crate','ore','fe','ice','food'].includes(c.k)&&Number.isFinite(c.u)&&c.u>0)f[c.k]+=c.u;/* the city ship and the voyage (5r_ark) */f.ark=o.ark?avFix(o.ark):null;return f}
 let MR_OK=null;const mrS=()=>{if(S.mars&&S.mars===MR_OK)return MR_OK;return MR_OK=S.mars=S.mars?mrFix(S.mars):mrFresh()};
 const MR_={P:{x:560,y:1700,vx:0,vy:0,walk:0,stack:[],moving:false,face:'u'},cam:{x:560,y:1700},go:null,fx:[],puff:[],tr:null,act:0,pad:null,dw:0,buyN:0,foot:0,dwell:0,ec:null,storm:null,dusty:false,sweep:0,metT:90,stormT:200,run:{},ready:false};
 const mrHas=id=>{const i=MRB.findIndex(b=>b.id===id);return mrS().b>i};
@@ -97,7 +97,7 @@ const mrCap=()=>8+4*mrLv('cap'),mrSpd=()=>185*(1+.07*mrLv('spd'));
 /* ---------- economy ---------- */
 const mrMul=k=>{const m=mrS();let x=1;for(const s of MRSITES)if(m.ex[s.id]&&s.k===k)x*=s.mul;for(let i=0;i<m.lab&&i<MRTECH.length;i++)if(MRTECH[i].k===k)x*=MRTECH[i].mul;if(k==='all'&&m.lab>MRTECH.length)x*=Math.pow(1.25,m.lab-MRTECH.length);return x};
 const mrPeople=()=>1+.35*Math.log10(1+max(0,mrS().pop));/* more people = everything goes faster */
-const mrAll=()=>mrPeople()*Math.pow(1.4,mrS().stage)*mrMul('all')*(mrS().boost>0?2:1)*(MR_.aw?1:adMul());/* the 2× video counts here too, but not for the time away */
+const mrAll=()=>mrPeople()*Math.pow(1.4,mrS().stage)*mrMul('all')*(mrS().boost>0?2:1)*(MR_.aw?1:adMul())*avMars();/* the 2× video counts here too, but not for the time away */
 const mrLine=id=>{const l=mrLv(id);return l>=MRPIPE?1e99:l*3*mrAll()};
 /* what everything can do per second right now */
 function mrRates(){const A=mrAll(),f=id=>mrFx(1+mrLv(id)),h=id=>mrHas(id);
@@ -128,59 +128,59 @@ function mrCheck(quiet){const m=mrS(),out=[];
  while(m.pg<MRGOALP.length&&m.pop>=MRGOALP[m.pg]){const r=2+m.pg;m.rare+=r;const n=MRGOALP[m.pg++];out.push('Goal reached: '+fmt(n)+' people');if(!quiet){toast(fmt(n)+' people live on Mars! +'+r+' rare metal',true);sfx('level')}}
  if(m.rov&&m.rov.t>=m.rov.d){const s=MRSm[m.rov.s],back=m.rov;m.rov=null;let msg;if(s){m.ex[s.id]=1;if(s.rare)m.rare+=s.rare;msg='The rover found: '+s.n+' · '+mrGain(s)}else{const r=3+floor(back.d/600);m.rare+=r;m.trips++;msg='The rover is back · +'+r+' rare metal'}
   out.push(msg);if(typeof mrWorldSite==='function'&&s)mrWorldSite(s);if(!quiet){toast(msg,true);if(s)toast(s.d);sfx('mile')}save()}
- return out}
+ avCheck(quiet,out);return out}
 const MRKN={ice:'ice and water',ore:'ore',steel:'steel',food:'food',house:'room for people',pow:'power',gas:'speed for the change of Mars',all:'everything'};
 const mrGain=s=>s.k?dsep(String(s.mul))+'× '+MRKN[s.k]:'+'+s.rare+' rare metal';
 /* time that passed without frames (the app closed or in the background): the same steps, coarser. Paid like the works' away money */
 function mrAway(sec){const m=mrS();if(!mrHas('furn')){m.crate=30;return null}const real=sec,b0=m.bank,p0=m.pop,g0=m.gas;const T=min(sec,offCap())*max(.5,offShare());m.boost=0;m.shipT=max(0,m.shipT-real);MR_.aw=true;const n=min(9000,max(1,Math.ceil(T/6))),dt=T/n;
- if(m.rov)m.rov.t+=max(0,real-T);/* the rover drives on in real time */for(let i=0;i<n;i++){mrStep(dt,mrRates());if(i%20===0)mrCheckQ()}const ev=(MR_.awayEv||[]).concat(mrCheck(true));MR_.awayEv=[];if(m.met)m.met.t=0;MR_.aw=false;
- return{sec:real,steel:m.bank-b0,pop:floor(m.pop)-floor(p0),gas:m.gas-g0,ev}}
+ if(m.rov)m.rov.t+=max(0,real-T);/* the rover drives on in real time */for(let i=0;i<n;i++){mrStep(dt,mrRates());if(i%20===0)mrCheckQ()}const av=avAway(real);const ev=(MR_.awayEv||[]).concat(mrCheck(true));MR_.awayEv=[];if(m.met)m.met.t=0;MR_.aw=false;
+ return{sec:real,steel:m.bank-b0,pop:floor(m.pop)-floor(p0),gas:m.gas-g0,av,ev}}
 function mrCheckQ(){const e=mrCheck(true);if(e.length)MR_.awayEv=(MR_.awayEv||[]).concat(e)}
 function mrSim(dt){if(!S.mars||!S.mars.seen)return;const m=mrS();const now=Date.now(),gap=(now-(m.t||now))/1000;m.t=now;
- if(gap>60){const r=mrAway(gap);if(r&&gap>600&&(!mrLv('ln_ore')||!mrLv('ln_fe'))||r&&(r.steel>=1||r.pop>0||r.ev.length)){if(!mrLv('ln_ore')||!mrLv('ln_fe'))r.ev.push('Robots work while you are away. Get the Ore line and the Steel line');if(G.mars||m.here)MR_.back=r;else MR_.homeEv=(MR_.homeEv||[]).concat(r.ev)}}
- m.shipT=max(0,m.shipT-dt);/* 'Ready again in 10 min' counts everywhere (23.12: it stood still on Earth and while the app was closed) */let left=min(dt,5);const R=mrRates();MR_.R=R;while(left>1e-6){const k=min(left,.25);mrStep(k,R);left-=k}
+ if(gap>60){const r=mrAway(gap);if(r&&gap>600&&(!mrLv('ln_ore')||!mrLv('ln_fe'))||r&&(r.steel>=1||r.pop>0||r.av>=1||r.ev.length)){if(!mrLv('ln_ore')||!mrLv('ln_fe'))r.ev.push('Robots work while you are away. Get the Ore line and the Steel line');if(G.mars||m.here)MR_.back=r;else MR_.homeEv=(MR_.homeEv||[]).concat(r.ev)}}
+ m.shipT=max(0,m.shipT-dt);/* 'Ready again in 10 min' counts everywhere (23.12: it stood still on Earth and while the app was closed) */let left=min(dt,5);const R=mrRates();MR_.R=R;while(left>1e-6){const k=min(left,.25);mrStep(k,R);left-=k}avTick(dt);
  MR_.ck=(MR_.ck||0)+dt;if(MR_.ck>.5){MR_.ck=0;{const s=MR_.P.stack;m.car=G.mars&&s.length?{k:s[0].k,u:s.reduce((a,i)=>a+i.u,0)}:null}const e=mrCheck(!G.mars);if(!G.mars&&e.length)MR_.homeEv=(MR_.homeEv||[]).concat(e)}
  if(G.mars)m.play+=dt}
 /* the card with what happened while the player was away */
-function mrBackCard(){const r=MR_.back;if(!r||G.modal||MR_.tr||G.mode!=='play')return;MR_.back=null;const L=[];if(r.steel>=1)L.push('<b>+'+fmt(floor(r.steel))+'</b> steel');if(r.pop>0)L.push('<b>+'+fmt(r.pop)+'</b> people');for(const e of r.ev.slice(0,5))L.push(e);
- showModal('Back on Mars',(r.sec>offCap()+60?'Mars worked for '+mrDur(offCap())+' while you were away:':'While you were away:')+'<br>'+L.join('<br>'),'OK',()=>{closeModal()},true);$('modal').classList.remove('start')}
+function mrBackCard(){const r=MR_.back;if(!r||G.modal||MR_.tr||G.mode!=='play')return;MR_.back=null;const L=[];if(r.av>=1&&avS()&&avS().pl)L.push('<b>+'+fmt(floor(r.av))+'</b> '+avPl(avS().n).form.toLowerCase());if(r.steel>=1)L.push('<b>+'+fmt(floor(r.steel))+'</b> '+(G.av?'steel on Mars':'steel'));if(r.pop>0)L.push('<b>+'+fmt(r.pop)+'</b> people');for(const e of r.ev.slice(0,5))L.push(e);
+ showModal(G.av?'Welcome back':'Back on Mars',(r.sec>offCap()+60&&!G.av?'Mars worked for '+mrDur(offCap())+' while you were away:':'While you were away:')+'<br>'+L.join('<br>'),'OK',()=>{closeModal()},true);$('modal').classList.remove('start')}
 /* ---------- travelling ---------- */
 function mrTravel(to){if(MR_.tr)return;G.go=null;G.fling=null;J.on=false;hideInfo();MR_.tr={t:0,to,sw:false};sfx('tap');buzz(20)}
 /* how far out Mars may be zoomed */
-const mrZmin=()=>max(cssW/MRW,.72*cssH/MRH);
-function mrSwap(to){const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle('onmars',to);G.free=false;G.fling=null;qT.length=0;tOn=0;$('toast').classList.remove('on');zoom=BZ*UZ;hudT=0;gCache={};G.pin=null;
+const mrZmin=()=>G.av==='ship'?avZmin():G.av?max(cssW/AVW,.72*cssH/AVH):max(cssW/MRW,.72*cssH/MRH);
+function mrSwap(to){if(G.av)avLeave();const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle('onmars',to);G.free=false;G.fling=null;qT.length=0;tOn=0;$('toast').classList.remove('on');zoom=BZ*UZ;hudT=0;gCache={};G.pin=null;
  /* zoomed out further on Earth than Mars allows: the zoom of Earth comes back on the way home unless the player zoomed here */
  if(to){const u=UZ;if(u<uzMin()){setUZ(u);MR_.euz=[u,UZ]}else MR_.euz=null}else if(MR_.euz){if(Math.abs(UZ-MR_.euz[1])<.002)setUZ(MR_.euz[0]);MR_.euz=null}
- if(to){MR_.ec={x:cam.x,y:cam.y};MR_.ep={x:P.x,y:P.y};if(MR_.left&&Date.now()-MR_.left.t>60e3){const q=MR_.left,b=MR_.back;MR_.back={sec:0,steel:m.bank-q.b,pop:floor(m.pop)-floor(q.p),gas:0,ev:[...new Set((MR_.homeEv||[]).concat(b?b.ev:[]))]}}MR_.homeEv=[];const p=MR_.P;p.x=MQ.earth.x+80;p.y=MQ.earth.y-10;p.vx=p.vy=0;p.face='u';p.stack=[];MR_.cam.x=p.x;MR_.cam.y=p.y;MR_.go=null;MR_.dwell=-1;if(!m.seen){m.seen=1;m.t=Date.now();toast('Welcome to Mars!',true);toast('Money is no use here. Build with what you find')}try{kitEv('mars',{b:m.b,stage:m.stage,pop:floor(m.pop)})}catch(e){}}
- else{for(const i of MR_.P.stack)m[i.k]+=i.u;MR_.P.stack=[];m.car=null;MR_.left={t:Date.now(),b:m.bank,p:m.pop};if(MR_.ec){cam.x=MR_.ec.x;cam.y=MR_.ec.y}const e=MR_.ep;if(e&&hyp(e.x-MRPORT.x,e.y-MRPORT.y)>70){P.x=e.x;P.y=e.y}else if(mrOpen()){P.x=MRPORT.x;P.y=MRPORT.y+86}P.vx=P.vy=0;MR_.dwell=-1}
+ if(to){MR_.ec={x:cam.x,y:cam.y};MR_.ep={x:P.x,y:P.y};if(MR_.left&&Date.now()-MR_.left.t>60e3){const q=MR_.left,b=MR_.back;MR_.back={sec:0,steel:m.bank-q.b,pop:floor(m.pop)-floor(q.p),gas:0,av:avMade()-(q.a||0),ev:[...new Set((MR_.homeEv||[]).concat(b?b.ev:[]))]}}MR_.homeEv=[];const p=MR_.P;p.x=MQ.earth.x+80;p.y=MQ.earth.y-10;p.vx=p.vy=0;p.face='u';p.stack=[];MR_.cam.x=p.x;MR_.cam.y=p.y;MR_.go=null;MR_.dwell=-1;if(!m.seen){m.seen=1;m.t=Date.now();toast('Welcome to Mars!',true);toast('Money is no use here. Build with what you find')}try{kitEv('mars',{b:m.b,stage:m.stage,pop:floor(m.pop)})}catch(e){}}
+ else{for(const i of MR_.P.stack)m[i.k]+=i.u;MR_.P.stack=[];m.car=null;MR_.left={t:Date.now(),b:m.bank,p:m.pop,a:avMade()};if(MR_.ec){cam.x=MR_.ec.x;cam.y=MR_.ec.y}const e=MR_.ep;if(e&&hyp(e.x-MRPORT.x,e.y-MRPORT.y)>70){P.x=e.x;P.y=e.y}else if(mrOpen()){P.x=MRPORT.x;P.y=MRPORT.y+86}P.vx=P.vy=0;MR_.dwell=-1}
  save()}
 /* ---------- the player ---------- */
 const mrTxt=(t,x,y,c)=>{MR_.fx.push({t,x,y,a:0,c:c||'#fff1de'});if(MR_.fx.length>24)MR_.fx.shift()};
-const mrSol=()=>{const o=[MQ.land];for(const k of['hab','furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k))o.push(MQ[k]);/* the greenhouse is long: three circles in a row; the spaceport's tower */if(mrHas('green'))for(const d of[-95,0,95])o.push(MRGLS[d+95]||(MRGLS[d+95]={x:MQ.green.x+d,y:MQ.green.y-4,r:58,gh:1}));if(mrHas('port'))o.push(MRTOW);return o};
+const mrSol=()=>{const o=[MQ.land];for(const k of['hab','furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k))o.push(MQ[k]);/* the greenhouse is long: three circles in a row; the spaceport's tower */if(mrHas('green'))for(const d of[-95,0,95])o.push(MRGLS[d+95]||(MRGLS[d+95]={x:MQ.green.x+d,y:MQ.green.y-4,r:58,gh:1}));if(mrHas('port'))o.push(MRTOW);if(avS())o.push(AVYS);return o};
 const MRGLS={},MRTOW={x:944,y:2005,r:36};
-function mrTap(wx,wy,only){const pd=MR_.pad;if(pd&&MR_.used&&pd.t!=='build'/* also the lab and the ship: the goal may point at the pad he stands on */&&hyp(wx-pd.x,wy-pd.y)<50&&hyp(MR_.P.x-pd.x,MR_.P.y-pd.y)<42){MR_.used=false;MR_.dw=.3;return true}/* a tap on the pad you stand on (or the E key: only): go on */if(only)return false;
- MR_.go={x:clamp(wx,40,MRW-40),y:clamp(wy,MRSKY+50,MRH-50),t:0}}
+function mrTap(wx,wy,only){if(G.av==='ship'){if(!only)avShipTap(wx,wy);return true}const pd=MR_.pad;if(pd&&MR_.used&&pd.t!=='build'/* also the lab and the ship: the goal may point at the pad he stands on */&&hyp(wx-pd.x,wy-pd.y)<50&&hyp(MR_.P.x-pd.x,MR_.P.y-pd.y)<42){MR_.used=false;MR_.dw=.3;return true}/* a tap on the pad you stand on (or the E key: only): go on */if(only)return false;const av=G.av;
+ MR_.go={x:clamp(wx,40,(av?AVW:MRW)-40),y:clamp(wy,(av?AVSKY:MRSKY)+50,(av?AVH:MRH)-50),t:0}}
 const mrStackK=()=>{const s=MR_.P.stack;return s.length?s[0].k:null};
 /* one carried piece is worth more the bigger the base is, so carrying helps for a long time */
 const mrUnit=k=>max(1,floor(MR_.R?MR_.R[k==='fe'?'steel':k]*.35:0));
 function mrPick(k,from,o){const p=MR_.P,m=mrS(),u=k==='crate'?1:mrUnit(k);if(MR_.go&&hyp(MR_.go.x-o.x,MR_.go.y-o.y)>70)return false;if(p.stack.length>=mrCap()||p.stack.length&&p.stack[0].k!==k||m[from]<u)return false;m[from]-=u;p.stack.push({k,u,age:0});sfx('pop',min(10,p.stack.length));return true}
 /* the long greenhouse: when the straight way crosses it, walk by the best corner */
 function mrCut(a,b,X,Y){const c=MQ.green;let t0=0,t1=1;for(const[p,d,h]of[[a.x-c.x,b.x-a.x,X],[a.y-c.y+4,b.y-a.y,Y]]){if(Math.abs(d)<1e-6){if(Math.abs(p)>=h)return false;continue}let u=(-h-p)/d,v=(h-p)/d;if(u>v)[u,v]=[v,u];t0=max(t0,u);t1=min(t1,v)}return t1-t0>.001}
-function mrVia(p,go){if(!mrHas('green')||!mrCut(p,go,160,72))return go;let b=go,bd=1e9;for(const sx of[-1,1])for(const sy of[-1,1]){const c={x:MQ.green.x+sx*184,y:MQ.green.y-4+sy*92};if(hyp(c.x-p.x,c.y-p.y)<4||mrCut(p,c,160,72))continue;const d=hyp(c.x-p.x,c.y-p.y)+hyp(go.x-c.x,go.y-c.y)+(mrCut(c,go,160,72)?250:0);if(d<bd){bd=d;b=c}}return b}
-function mrMove(dt){const p=MR_.P;let ix=0,iy=0;
+function mrVia(p,go){if(G.av||!mrHas('green')||!mrCut(p,go,160,72))return go;let b=go,bd=1e9;for(const sx of[-1,1])for(const sy of[-1,1]){const c={x:MQ.green.x+sx*184,y:MQ.green.y-4+sy*92};if(hyp(c.x-p.x,c.y-p.y)<4||mrCut(p,c,160,72))continue;const d=hyp(c.x-p.x,c.y-p.y)+hyp(go.x-c.x,go.y-c.y)+(mrCut(c,go,160,72)?250:0);if(d<bd){bd=d;b=c}}return b}
+function mrMove(dt){const p=MR_.P,av=G.av,SOL=av?avSol():mrSol();let ix=0,iy=0;/* also on the planets of the voyage (5r_ark) */
  if(!G.modal&&!MR_.tr){if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&J.hit.type==='mr'&&showInfo(J.hit)){MR_.go=null;buzz(8)}}
   if(J.on&&J.virt){const dx=J.x-J.ox,dy=J.y-J.oy,q=hyp(dx,dy);if(q>6){ix=dx/q;iy=dy/q}}if(keys.l)ix-=1;if(keys.r)ix+=1;if(keys.u)iy-=1;if(keys.d)iy+=1;
   if(ix||iy){MR_.go=null;G.free=false}else if(MR_.go){const g2=MR_.go,v2=mrVia(p,g2),dx=v2.x-p.x,dy=v2.y-p.y,d=hyp(dx,dy);g2.t+=dt;if(hyp(g2.x-p.x,g2.y-p.y)<6||g2.t>40)MR_.go=null;else{const k=min(1,d/36+.25);ix=dx/d*k;iy=dy/d*k;
     /* walk round what stands in the way: keep to the side chosen at the first touch */
-    for(const o of mrSol()){if(o.gh)continue;const ox=o.x-p.x,oy=o.y-p.y,od=hyp(ox,oy)||1;if(od>o.r+24||ox*dx+oy*dy<=0)continue;if(hyp(g2.x-o.x,g2.y-o.y)<o.r+16){MR_.go=null;ix=iy=0;break}
+    for(const o of SOL){if(o.gh)continue;const ox=o.x-p.x,oy=o.y-p.y,od=hyp(ox,oy)||1;if(od>o.r+24||ox*dx+oy*dy<=0)continue;if(hyp(g2.x-o.x,g2.y-o.y)<o.r+16){MR_.go=null;ix=iy=0;break}
      const u2=clamp((ox*dx+oy*dy)/(d*d),0,1);if(hyp(p.x+dx*u2-o.x,p.y+dy*u2-o.y)>o.r+15)continue;
      if(g2.o!==o){g2.o=o;g2.s=(-oy*dx+ox*dy)>=0?1:-1}ix=-oy/od*g2.s-ox/od*.04;iy=ox/od*g2.s-oy/od*.04}}}}
- const im=hyp(ix,iy);if(im>1){ix/=im;iy/=im}const sp=mrSpd(),kk=min(1,dt*7);/* the light, floating walk Ørjan liked on the Moon */
+ const im=hyp(ix,iy);if(im>1){ix/=im;iy/=im}const sp=mrSpd()*(av?avSpd():1),kk=min(1,dt*7);/* the light, floating walk Ørjan liked on the Moon */
  p.vx=lerp(p.vx,ix*sp,kk);p.vy=lerp(p.vy,iy*sp,kk);p.x+=p.vx*dt;p.y+=p.vy*dt;
- for(const o of mrSol()){const dx=p.x-o.x,dy=p.y-o.y,d=hyp(dx,dy)||1;if(d<o.r+16){p.x=o.x+dx/d*(o.r+16);p.y=o.y+dy/d*(o.r+16)}}
- /* the lakes (set by the world file) */for(const w of MR_.water||[]){const dx=(p.x-w.x)/(w.rx+12),dy=(p.y-w.y)/(w.ry+10),d=hyp(dx,dy);if(d<1&&d>0){p.x=w.x+dx/d*(w.rx+12);p.y=w.y+dy/d*(w.ry+10);if(MR_.go&&hyp((MR_.go.x-w.x)/w.rx,(MR_.go.y-w.y)/w.ry)<1)MR_.go=null}}
- p.x=clamp(p.x,30,MRW-30);p.y=clamp(p.y,MRSKY+44,MRH-40);
- const v=hyp(p.vx,p.vy);p.moving=v>24;if(p.moving){p.walk+=dt*v*.034;MR_.foot+=v*dt;if(MR_.foot>25){MR_.foot=0;p.ft=-(p.ft||1);const a=Math.atan2(p.vy,p.vx);mrPrint(p.x-Math.sin(a)*5*p.ft,p.y+Math.cos(a)*5*p.ft,a);if(!RM)for(let i=0;i<3;i++)MR_.puff.push({x:p.x,y:p.y+3,vx:rnd(-16,16)-p.vx*.12,vy:rnd(-20,-4),l:.7})}}}
+ for(const o of SOL){const dx=p.x-o.x,dy=p.y-o.y,d=hyp(dx,dy)||1;if(d<o.r+16){p.x=o.x+dx/d*(o.r+16);p.y=o.y+dy/d*(o.r+16)}}
+ /* the lakes (set by the world file) */for(const w of av?[]:MR_.water||[]){const dx=(p.x-w.x)/(w.rx+12),dy=(p.y-w.y)/(w.ry+10),d=hyp(dx,dy);if(d<1&&d>0){p.x=w.x+dx/d*(w.rx+12);p.y=w.y+dy/d*(w.ry+10);if(MR_.go&&hyp((MR_.go.x-w.x)/w.rx,(MR_.go.y-w.y)/w.ry)<1)MR_.go=null}}
+ p.x=clamp(p.x,30,(av?AVW:MRW)-30);p.y=clamp(p.y,(av?AVSKY:MRSKY)+44,(av?AVH:MRH)-40);
+ const v=hyp(p.vx,p.vy);p.moving=v>24;if(p.moving){p.walk+=dt*v*.034;MR_.foot+=v*dt;if(MR_.foot>25){MR_.foot=0;p.ft=-(p.ft||1);const a=Math.atan2(p.vy,p.vx);(av?avPrint:mrPrint)(p.x-Math.sin(a)*5*p.ft,p.y+Math.cos(a)*5*p.ft,a);if(!RM)for(let i=0;i<3;i++)MR_.puff.push({x:p.x,y:p.y+3,vx:rnd(-16,16)-p.vx*.12,vy:rnd(-20,-4),l:.7,...(av?{c:AV_.dust,d:1}:{})})}}}
 function mrAct(dt){const p=MR_.P,m=mrS(),nr=(o,r)=>hyp(p.x-o.x,p.y-o.y)<r,top=mrStackK();for(const i of p.stack)i.age+=dt;
  const fl=mrHas('furn');MR_.act-=dt;if(MR_.act<=0){let done=false;const drop=(k,o,fn,sd)=>{if(done||top!==k||!nr(o,58))return;const it=p.stack.pop();fn(it);done=true;sfx(sd||'drop')};
   if(!fl){const s=MRB[m.b];if(nr(MQ.crate,60))done=mrPick('crate','crate',MQ.crate);if(!done&&top==='crate'&&nr(s,58)){p.stack.pop();m.put++;done=true;sfx('drop');if(m.put>=s.crates)mrBuilt()}}
@@ -201,11 +201,12 @@ function mrPadList(){const m=mrS(),o=[];if(!mrHas('furn'))return o;const nb=MRB[
  if(mrHas('gar'))o.push({t:'rov',id:'rov',x:MRX.rov.x,y:MRX.rov.y,n:'Rover'});
  if(mrHas('lab'))o.push({t:'lab',id:'lab',x:MRX.lab.x,y:MRX.lab.y,n:mrTech(m.lab).n,cost:mrTech(m.lab).c,rare:1});
  if(mrHas('port'))o.push({t:'ship',id:'ship',x:MRX.ship.x,y:MRX.ship.y,n:'Call a ship',cost:mrShipCost(),money:1,wait:m.shipT});
- return o}
+ const y=avYardPad();if(y)o.push(y);return o}
 /* a big ship from Earth: the one thing money can buy here. Ten minutes of the works' income */
 const mrShipCost=()=>max(1e9,Math.round((S.rate||0)*600));
 function mrPads(dt){const p=MR_.P,m=mrS();const on=mrPadList().find(d=>hyp(p.x-d.x,p.y-d.y)<42&&!d.max)||null;
  if(!on||!MR_.pad||on.id!==MR_.pad.id){MR_.pad=on;MR_.dw=0;MR_.buyN=0;MR_.used=false}else MR_.pad=on;if(!on||p.moving||G.modal)return;MR_.dw+=dt;if(MR_.dw<.35)return;
+ if(on.t==='yard'){avYardPay(on,dt);return}
  if(on.t==='rov'){if(!MR_.used){MR_.used=true;mrRoverCard()}return}
  if(on.t==='ship'){if(!MR_.used&&m.shipT<=0&&S.money>=on.cost&&MR_.dw>1){MR_.used=true;S.money-=on.cost;m.shipT=600;const T=mrPopT(mrRates()),n=max(4,Math.ceil(T.t*(m.pop<T.t?.1:.03))),q=4+4*m.stage;m.pop+=n;m.rare+=q;MR_.shipIn=0;toast('A ship from Earth: +'+fmt(n)+' people and '+q+' rare metal',true);sfx('mile');save()}return}
  if(on.rare){if(!MR_.used&&m.rare>=on.cost&&MR_.dw>.8){MR_.used=true;m.rare-=on.cost;const t=mrTech(m.lab++);toast(t.n+': '+dsep(String(t.mul))+'× '+MRKN[t.k],true);sfx('level');buzz(20);mrBurst(on.x,on.y);save()}return}
@@ -227,23 +228,25 @@ function mrRoverCard(){const m=mrS();if(G.modal)return;if(m.rov){const s=MRSm[m.
  for(const b of document.querySelectorAll('#mrgo .mrgo'))b.addEventListener('click',e=>{e.stopPropagation();mrRoverGo(b.dataset.s);closeModal()})}
 function mrRoverGo(id){const m=mrS(),s=MRSm[id];if(m.rov)return;m.rov={s:id||'',t:0,d:s?s.sec:1200};toast('The rover is on its way',true);sfx('tap');save()}
 /* ---------- what to do now ---------- */
-function mrGoal(){const m=mrS(),p=MR_.P,top=mrStackK(),n=p.stack.length,cap=mrCap(),nr=o=>hyp(p.x-o.x,p.y-o.y)<68;
+function mrGoal(){if(G.av)return avGoal();const m=mrS(),p=MR_.P,top=mrStackK(),n=p.stack.length,cap=mrCap(),nr=o=>hyp(p.x-o.x,p.y-o.y)<68;
  if(!mrHas('furn')){const s=MRB[m.b],left=s.crates-m.put,b='Goal: build <b>'+s.n+'</b>',q=m.put/s.crates;if(top==='crate'&&(n>=min(left,cap)||m.crate<1||!nr(MQ.crate)))return{m:b,p:q,x:s.x,y:s.y,sub:'Carry the crates here · '+left+' to go'};return{m:b,p:q,x:MQ.crate.x,y:MQ.crate.y,sub:'Fetch crates at the ship'}}
- const R=MR_.R||mrRates(),nb=MRB[m.b];let b,q,to=null,sub='';
+ const R=MR_.R||mrRates(),nb=MRB[m.b],yg=nb||m.stage<MRSTAGE.length-1?null:avMarsGoal();let b,q,to=null,sub='';
  if(nb){b='Goal: build <b>'+nb.n+'</b>';q=(m.bank+(m.paid['b_'+nb.id]||0))/nb.c}
  else if(m.stage<MRSTAGE.length-1){const a=MRSTAGE[m.stage],c=MRSTAGE[m.stage+1];b='Mars: <b>'+c.n+'</b>';q=(m.gas-a.g)/(c.g-a.g)}
+ else if(yg){b=yg.m;q=yg.p}
  else{const g=MRGOALP[min(m.pg,MRGOALP.length-1)];b='Goal: <b>'+fmt(g)+' people</b>';q=m.pop/g}
  q=clamp(q,0,1);const r=(o,s)=>({m:b,p:q,x:o.x,y:o.y,sub:s}),left=(id,c)=>c-(m.paid[id]||0);
  /* carrying: fill the backpack, then deliver */
  for(const[k,a,z,s]of[['ore',MQ.ore,MQ.hop,'Tip the ore into the furnace'],['fe',MQ.fe,MQ.store,'Bring the steel to the store'],['ice',MQ.ice,MQ.icew,'Tip the ice into the water plant'],['food',MQ.food,MQ.eat,'Bring the food to the city']])if(top===k)return n<cap&&nr(a)&&m[k]>=mrUnit(k)?r(a,'Fill the backpack'):r(z,s);
  if(nb&&m.bank>=left('b_'+nb.id,nb.c))return r(nb,nb.d);
+ if(yg&&yg.x!=null)return r(yg,yg.sub);
  if(m.met&&m.met.t<=0)return r(m.met,'A meteorite! Fetch the rare metal');
  if(MR_.dusty)return r({x:MQ.sol.x,y:MQ.sol.y+70},'Sweep the dusty panels: 2× speed');
  if(mrHas('gar')&&!m.rov)return r(MRX.rov,'Send the rover out');
- if(mrHas('lab')&&m.rare>=mrTech(m.lab).c)return r(MRX.lab,'New invention: '+mrTech(m.lab).n);
+ if(mrHas('lab')&&m.rare>=mrTech(m.lab).c+(yg?yg.rare:0))return r(MRX.lab,'New invention: '+mrTech(m.lab).n);
  /* the upgrade that helps the most: what holds steel, people or the planet back */
  /* f = how many seconds of income it may cost now; if it costs more, saving for the building comes first */
- const I=max(.3,m.fs),want=[],add=(id,f)=>{const u=MRUm[id];if(u&&mrUpOn(u)){const l=left(id,mrCost(u));if(l<=max(16,I*f)||!nb)want.push({u,l,f:l/f})}};add(mrLim(R),150);const T=mrPopT(R);
+ const I=max(.3,m.fs),want=[],add=(id,f)=>{const u=MRUm[id];if(u&&mrUpOn(u)){const l=left(id,mrCost(u));if(l<=max(16,I*f)||!nb&&!(yg&&yg.save))want.push({u,l,f:l/f})}};add(mrLim(R),150);const T=mrPopT(R);
  if(mrHas('wat')&&m.pop>=T.t*.9-1){if(T.lim==='wat')add([['drill',R.ice],['ln_ice',mrLine('ln_ice')],['wat',R.water]].sort((a,b)=>a[1]-b[1])[0][0],60);else if(T.lim==='green'){if(mrHas('green'))add(mrLine('ln_food')<R.food?'ln_food':R.food>m.fw*.8?(R.ice<R.water?'drill':'wat'):'green',60)}else add('dome',60)}
  if(mrHas('gas')){add('gas',nb?60:200);if(mrHas('mir'))add('mir',120)}if(mrLv('cap')<4&&MRU.some(u=>u.line&&mrHas(u.b)&&mrLv(u.id)<MRPIPE))add('cap',40);if(mrLv('spd')<4)add('spd',30);
  for(const u of MRU)if(u.line)add(u.id,mrLv(u.id)<1?120:30);
@@ -252,16 +255,16 @@ function mrGoal(){const m=mrS(),p=MR_.P,top=mrStackK(),n=p.stack.length,cap=mrCa
  /* by hand, until robots do it */
  const hand=[];if(mrLv('ln_fe')<1&&(m.fe>=cap||m.fe>=1&&(m.hop<4||w&&m.bank+m.fe>=w.l)))return r(MQ.fe,'Fetch the steel');if(mrLv('ln_ore')<1&&m.hop<max(30,R.steel*20)&&m.ore>=2)return r(MQ.ore,'Fetch red ore at the mine');
  if(mrHas('wat')&&mrLv('ln_ice')<1&&m.icew<20&&m.ice>=2)return r(MQ.ice,'Fetch ice');if(mrHas('green')&&mrLv('ln_food')<1&&m.food>=6)return r(MQ.food,'Fetch food for the city');if(mrLv('ln_fe')<1&&m.fe>=1)return r(MQ.fe,'Fetch the steel');
- return{m:b,p:q,x:null,y:null,sub:cheap?'Saving for '+w.u.n+' · '+fmt(Math.ceil(w.l))+' steel':nb?nb.d:'Mars is changing by itself'}}
-function mrHud(){const m=mrS(),st=MRSTAGE[m.stage],nx=MRSTAGE[m.stage+1];setT('mv',fmt(floor(m.bank)));setT('cv','Mars · '+fmt(floor(m.pop))+' people');setT('pv',st.n);
+ return{m:b,p:q,x:null,y:null,sub:yg&&!cheap?yg.wait:cheap?'Saving for '+w.u.n+' · '+fmt(Math.ceil(w.l))+' steel':nb?nb.d:'Mars is changing by itself'}}
+function mrHud(){if(G.av){avHud();return}const m=mrS(),st=MRSTAGE[m.stage],nx=MRSTAGE[m.stage+1];setT('mv',fmt(floor(m.bank)));setT('cv','Mars · '+fmt(floor(m.pop))+' people');setT('pv',st.n);
  const w=Math.round(clamp(nx?(m.gas-st.g)/(nx.g-st.g):1,0,1)*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
  hudT-=1;if(hudT>0&&gCache.m!=null)return;hudT=5;gCache=mrGoal();setT('gm',gCache.m,1);setT('gs',gCache.sub||'');setT('gc','');const gp=gCache.p==null?'':Math.round(gCache.p*100)+'%';if(lastHud.gp!==gp){lastHud.gp=gp;$('gbar').hidden=gp==='';$('gbi').style.width=gp||'0%'}
  const run=mrHas('furn'),R=MR_.R||mrRates();let s=run?fmt(Math.round(m.fs*60))+' steel/min'+(mrHas('gar')?' · '+fmt(m.rare)+' rare metal':'')+(mrHas('wat')?'':''):'LANDING SITE · '+floor(m.crate)+' crates';if(m.boost>0)s='2× '+Math.ceil(m.boost)+' s · '+s;setT('st',s);
  const c=!run?C.steel:m.fs>.05?C.good:C.steel;if(lastHud.sc!==c){lastHud.sc=c;$('sdot').style.background=c}
  if(lastHud.cb!==''){lastHud.cb='';$('craneBtn').hidden=true}}
 /* the planet button: from Earth to Mars and back without the walk to the spaceport (after the first trip) */
-function mrBtn(){if(G.modal)MR_.modT=performance.now();const b=$('marsBtn'),on=!!(S.mars&&S.mars.seen)&&G.mode==='play'&&!G.crane&&!END.on&&!MR_.tr;if(b.hidden===on)b.hidden=!on;const t=G.mars?'EARTH':'MARS';if(on&&MR_.bt!==t){MR_.bt=t;b.className=t.toLowerCase();b.querySelector('small').textContent=t;b.setAttribute('aria-label',G.mars?'Fly to Earth':'Fly to Mars')}}
-$('marsBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();if(!G.modal&&!G.mapOn&&performance.now()-(MR_.modT||-1e9)>450)mrTravel(!G.mars)});
+function mrBtn(){if(G.modal)MR_.modT=performance.now();const b=$('marsBtn'),on=!!(S.mars&&S.mars.seen)&&G.mode==='play'&&!G.crane&&!END.on&&!MR_.tr;if(b.hidden===on)b.hidden=!on;const tv=!!avS(),t=tv?'TRAVEL':G.mars?'EARTH':'MARS';if(on&&MR_.bt!==t){MR_.bt=t;b.className=t.toLowerCase();b.querySelector('small').textContent=t;b.setAttribute('aria-label',tv?'Travel':G.mars?'Fly to Earth':'Fly to Mars')}if(!on&&AV_.goOn)avChoose(false)}
+$('marsBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();if(!G.modal&&!G.mapOn&&performance.now()-(MR_.modT||-1e9)>450){if(avS())avChoose(!AV_.goOn);else mrTravel(!G.mars)}});
 /* ---------- hold on something = what it is ---------- */
 const MRI={
  crate:['Supply crates','Building parts, air and food from the ship. New crates keep coming until the furnace runs.'],ore:['Red ore','Sand and stone full of rust. That is what makes Mars red.'],fe:['Mars steel','Steel from the furnace. Bring it to the store. Everything on Mars is paid for with it.'],
@@ -272,7 +275,7 @@ const MRI={
  furn:['Steel furnace','Takes the oxygen out of the rusty ore. What is left is steel, and the oxygen is good to breathe.'],mine:['Ore mine','Excavators dig the red ground.'],field:['Ice field','Drills reach the ice under the sand.'],wat:['Water plant','Melts and cleans the ice. Water is for drinking, for the plants and for making air.'],
  green:['Greenhouse','Warm and bright all year round.'],gar:['Rover garage','The rover drives alone, also when the game is closed. It finds places that make you stronger for ever.'],lab:['Laboratory','Rare metal becomes inventions here. You get rare metal from meteorites, from the rover and when the city grows.'],
  gas:['Air factory','Its gases keep the heat in. Step by step Mars gets warmer, wetter and greener.'],port:['Mars spaceport','Settlers arrive all the time. You can also call a big ship from Earth. That is the one thing you pay for with money.'],mir:['Mirror station','Steers the huge mirrors in the sky.'],shl:['Magnetic shield','Protects the new air from the Sun.'],met:['Meteorite','Fell from the sky just now. It holds rare metal. Fetch it when you like.'],rover:['The rover','On its way back with something.']};
-function mrHit(wx,wy){const m=mrS(),p=MR_.P,h=(id,x,y,o)=>({type:'mr',key:'mr:'+id,id,o,x,y}),nr=(o,r)=>hyp(wx-o.x,wy-o.y)<r,n=p.stack.length;
+function mrHit(wx,wy){if(G.av)return avHit(wx,wy);const m=mrS(),p=MR_.P,h=(id,x,y,o)=>({type:'mr',key:'mr:'+id,id,o,x,y}),nr=(o,r)=>hyp(wx-o.x,wy-o.y)<r,n=p.stack.length;
  if(n&&Math.abs(wx-p.x)<24&&wy<p.y-4&&wy>p.y-60-n*(n>18?max(4,150/n):8))return h('carry',p.x,p.y-30);
  for(const d of mrPadList())if(Math.abs(wx-d.x)<=36&&wy>=d.y-64&&wy<=d.y+30)return h('pad:'+d.id,d.x,d.y,d);
  if(m.met&&nr(m.met,46))return h('met',m.met.x,m.met.y);
@@ -282,8 +285,8 @@ function mrHit(wx,wy){const m=mrS(),p=MR_.P,h=(id,x,y,o)=>({type:'mr',key:'mr:'+
  for(const k of['furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k)&&Math.abs(wx-MQ[k].x)<MQ[k].r+14&&wy>MQ[k].y-MQ[k].r-50&&wy<MQ[k].y+MQ[k].r+10)return h(k,MQ[k].x,MQ[k].y);
  for(const k of['sol','green'])if(mrHas(k)&&Math.abs(wx-MQ[k].x)<MQ[k].w/2+20&&Math.abs(wy-MQ[k].y)<MQ[k].h/2+20)return h(k,MQ[k].x,MQ[k].y);
  if(mrHas('port')&&nr(MQ.port,130))return h('port',MQ.port.x,MQ.port.y);if(mrHas('hab')&&hyp((wx-MQ.hab.x)/430,(wy-MQ.hab.y)/330)<1)return h('hab',MQ.hab.x,MQ.hab.y);
- for(const s of MRSITES)if(nr(s,95))return h('place:'+s.id,s.x,s.y,s);if(hyp((wx-MQ.mine.x)/250,(wy-MQ.mine.y)/165)<1)return h('mine',MQ.mine.x,MQ.mine.y);if(mrHas('wat')&&hyp((wx-MQ.field.x)/230,(wy-MQ.field.y)/150)<1)return h('field',MQ.field.x,MQ.field.y);return null}
-function mrInfo(h){const m=mrS(),id=h.id,R=MR_.R||mrRates(),pm=v=>fmt(Math.round(v*60))+'/min';
+ if(avS()&&hyp((wx-AVY.x)/AVY.r,(wy-AVY.y+20)/150)<1)return h('yard',AVY.x,AVY.y-40);for(const s of MRSITES)if(nr(s,95))return h('place:'+s.id,s.x,s.y,s);if(hyp((wx-MQ.mine.x)/250,(wy-MQ.mine.y)/165)<1)return h('mine',MQ.mine.x,MQ.mine.y);if(mrHas('wat')&&hyp((wx-MQ.field.x)/230,(wy-MQ.field.y)/150)<1)return h('field',MQ.field.x,MQ.field.y);return null}
+function mrInfo(h){if(G.av||h.id==='pad:yard'||h.id==='yard')return avInfo(h);const m=mrS(),id=h.id,R=MR_.R||mrRates(),pm=v=>fmt(Math.round(v*60))+'/min';
  if(id==='site'){const s=h.o;if(MRB[m.b]!==s)return null;return{t:'Build: '+s.n,d:s.d+' Carry supply crates to the ring.',n:m.put+' of '+s.crates+' crates'}}
  if(id==='carry'){const p=MR_.P;if(!p.stack.length)return null;const k=MRI[p.stack[0].k];return{t:'In the backpack: '+k[0],d:k[1],n:p.stack.length+' of '+mrCap()}}
  if(id.startsWith('place:')){const s=h.o;return m.ex[s.id]?{t:s.n,d:s.d,n:mrGain(s)+' for ever'}:{t:'Unknown signal',d:'Something is hidden in the dust. Send the rover to find out.',n:'The trip takes '+mrDur(s.sec)}}
@@ -305,13 +308,17 @@ function mrEvents(dt){const m=mrS();if(!mrHas('furn'))return;
 function mrFrame(dt){const on=!!G.mars;let mc=null,fl=null,fr=false;
  if(on){mc={x:cam.x,y:cam.y};fl=G.fling;fr=G.free;G.fling=null;if(MR_.ec){cam.x=MR_.ec.x;cam.y=MR_.ec.y}G.go=null}
  const sk=shake;G.mrMute=on;update(dt);G.mrMute=false;if(on)shake=min(shake,sk);mrSim(dt);mrBtn();
- if(!MR_.ready&&G.mode==='play'&&!G.modal){MR_.ready=true;if(S.mars&&S.mars.here&&mrGo2()&&!on){cam.x=MRPORT.x;cam.y=MRPORT.y;mrSwap(true);cam.x=MR_.cam.x;cam.y=MR_.cam.y;return}}
- if(MR_.tr){const t=MR_.tr;t.t+=dt;if(!t.sw&&t.t>1.6){t.sw=true;if(on){cam.x=mc.x;cam.y=mc.y}mrSwap(t.to);if(!t.to)return;mc={x:MR_.cam.x,y:MR_.cam.y};fl=null;fr=false}if(t.t>3.4)MR_.tr=null}
+ if(!MR_.ready&&G.mode==='play'&&!G.modal){MR_.ready=true;if(S.mars&&S.mars.here&&mrGo2()&&!on){cam.x=MRPORT.x;cam.y=MRPORT.y;mrSwap(true);const w=avS()&&avS().here;if(w)avEnter(w);cam.x=MR_.cam.x;cam.y=MR_.cam.y;return}}
+ if(MR_.tr&&MR_.tr.av){const t=MR_.tr;t.t+=dt;if(!t.sw&&t.t>.55){t.sw=true;if(on){cam.x=mc.x;cam.y=mc.y}avEnter(t.av);if(!G.mars)return;mc={x:MR_.cam.x,y:MR_.cam.y};fl=null;fr=false}if(t.sw&&t.t>1.35&&(t.av!=='mars'||MR_.bg||t.t>6))MR_.tr=null}
+ else if(MR_.tr){const t=MR_.tr;t.t+=dt;if(!t.sw&&t.t>1.6){t.sw=true;if(on){cam.x=mc.x;cam.y=mc.y}mrSwap(t.to);if(!t.to)return;mc={x:MR_.cam.x,y:MR_.cam.y};fl=null;fr=false}if(t.t>3.4)MR_.tr=null}
  if(!G.mars){if(mrOpen()&&G.mode==='play'&&!G.modal&&!MR_.tr&&!G.crane&&!END.on){if(!(S.mars&&S.mars.seen)&&!MR_.told&&S.endSeen){MR_.told=1;toast('A ship to Mars is ready at the spaceport!',true)}const d=hyp(P.x-MRPORT.x,P.y-MRPORT.y);if(d<42&&!P.moving){if(MR_.dwell>=0)MR_.dwell+=dt;if(MR_.dwell>.7){MR_.dwell=-1;mrTravel(true)}}else if(d>62)MR_.dwell=0}return}
  if(on){MR_.ec={x:cam.x,y:cam.y};cam.x=mc.x;cam.y=mc.y;G.fling=fl;G.free=fr}else{cam.x=mc.x;cam.y=mc.y}
- mrMove(dt);if(!MR_.tr){mrAct(dt);mrEvents(dt);mrBackCard()}mrLife(dt);mrWorldTick(dt);
+ if(G.av){avFrame(dt);return}
+ mrMove(dt);if(!MR_.tr){mrAct(dt);mrEvents(dt);mrBackCard()}mrLife(dt);mrWorldTick(dt);mrFxTick(dt);mrCamTick(dt,MRW,MRH)}
+function mrFxTick(dt){
  for(let i=MR_.fx.length-1;i>=0;i--){const f=MR_.fx[i];f.a+=dt;f.y-=dt*26;if(f.a>1.3)MR_.fx.splice(i,1)}
- for(let i=MR_.puff.length-1;i>=0;i--){const q=MR_.puff[i];q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=30*dt;if(q.l<=0)MR_.puff.splice(i,1)}
+ for(let i=MR_.puff.length-1;i>=0;i--){const q=MR_.puff[i];q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=30*dt;if(q.l<=0)MR_.puff.splice(i,1)}}
+function mrCamTick(dt,MRW,MRH){/* follow the player, glide, stay inside the world */
  zoom=max(BZ*UZ,mrZmin());const p=MR_.P,vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),pt=HUDM.top/zoom,pb=HUDM.bot/zoom,fx0=cam.x,fy0=cam.y;
  if(G.fling){const f=G.fling,k=Math.exp(-dt*(f.k||1.5));cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(hyp(f.vx,f.vy)*zoom<18)G.fling=null}
  if(!G.free){cam.x=lerp(cam.x,p.x+p.vx*.15,lk);cam.y=lerp(cam.y,p.y+p.vy*.15,lk)}
@@ -319,9 +326,9 @@ function mrFrame(dt){const on=!!G.mars;let mc=null,fl=null,fr=false;
  if(G.fling){if(cam.x===fx0)G.fling.vx=0;if(cam.y===fy0)G.fling.vy=0}
  MR_.cam.x=cam.x;MR_.cam.y=cam.y}
 /* ---------- drawing order ---------- */
-function mrDraw(){VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;const m=mrS();
+function mrDraw(){if(G.av){avDraw();return}VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;const m=mrS();
  ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the ground does not cover the whole screen */if(!MR_.bg||VX0<0||VX1>MRW||VY0<0&&!MR_.bg){ctx.fillStyle='#2a1410';ctx.fillRect(0,0,cssW,cssH)}ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);LBL.length=0;LOBS.length=0;
- mrDrawGround();const E=[];mrDrawBuild(E);mrDrawLife(E);E.push([MR_.P.y,mrMan]);E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();
+ mrDrawGround();const E=[];mrDrawBuild(E);mrDrawLife(E);avMarsDraw(E);E.push([MR_.P.y,mrMan]);E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();
  if(MR_.go){g.strokeStyle='rgba(255,240,215,.8)';g.lineWidth=2;circ(MR_.go.x,MR_.go.y,9);g.stroke();g.setLineDash([3,9]);g.beginPath();g.moveTo(MR_.P.x,MR_.P.y);g.lineTo(MR_.go.x,MR_.go.y);g.stroke();g.setLineDash([])}
  for(const q of MR_.puff){g.globalAlpha=clamp(q.l,0,1)*.7;g.fillStyle=q.c||'#d99a6c';circ(q.x,q.y,q.c?3:2+(1-q.l)*6);g.fill()}g.globalAlpha=1;
  mrDrawOver();for(const f of MR_.fx){g.globalAlpha=clamp(1.3-f.a,0,1);txt(f.t,f.x,f.y,15,f.c,800,'center',4)}g.globalAlpha=1;

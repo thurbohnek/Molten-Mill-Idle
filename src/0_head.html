@@ -230,6 +230,18 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 #marsBtn i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#ffb98a,#c4582c 55%,#6d2712)}#marsBtn.earth i{background:radial-gradient(circle at 32% 30%,#a8e0ff,#2f78cf 55%,#123a78)}
 #stage.intro #marsBtn,#stage.cine #marsBtn{opacity:0;pointer-events:none}
 #stage.onmars #menuBtn{margin-left:auto}
+/* the city ship and the voyage (5r_ark): the travel button, its list, and the panel under the ship */
+#marsBtn.travel i{background:radial-gradient(circle at 34% 34%,#fff 0 9%,transparent 10%),radial-gradient(circle at 70% 62%,#ffb98a 0 12%,transparent 13%),radial-gradient(circle at 32% 30%,#7f8cff,#3b3f9c 55%,#141742)}
+#marsBtn.travel.new::after{content:'';position:absolute;right:0;top:0;width:13px;height:13px;border-radius:50%;background:#ffcf4a;border:2px solid #111}
+#avgo{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 126px);width:min(270px,calc(100% - 24px));background:#10131a;border:2px solid var(--hazard);border-radius:16px;padding:8px;z-index:5;display:grid;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.55)}#avgo[hidden],#avp[hidden]{display:none}
+#avgo button{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:#1b2029;color:var(--ui);font:inherit;font-weight:800;font-size:14px;text-align:left;cursor:pointer}#avgo button:disabled{opacity:.55;cursor:default}#avgo small{display:block;font-size:11.5px;font-weight:600;color:var(--uidim)}#avgo i{flex:none;width:24px;height:24px;border-radius:50%}#avgo i.sh{border-radius:12px 60% 60% 12px;height:12px}
+#avp{position:absolute;left:12px;right:12px;margin:0 auto;max-width:460px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-height:47%;overflow-y:auto;box-sizing:border-box;background:rgba(14,17,24,.95);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 12px;z-index:3;color:var(--ui);font-size:13px;line-height:1.4}
+#avp .h{display:flex;align-items:center;gap:8px}#avp .h b{flex:1;font-size:16px;color:var(--hazard)}#avp p{margin:3px 0 0;color:var(--uidim);font-weight:600}#avp p b{color:var(--ui)}#avp .bar{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.12);margin:7px 0 2px;overflow:hidden}#avp .bar i{display:block;height:100%;width:0;background:var(--hazard)}
+#avp .big{width:100%;min-height:46px;margin-top:8px;font-size:15px}#avp .row{display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.09);padding:6px 0;margin-top:4px}#avp .row div{flex:1;min-width:0;font-weight:800}#avp .row small{display:block;font-weight:600;color:var(--uidim);font-size:11.5px;line-height:1.3}#avp .row .mbtn{min-height:44px;min-width:92px;font-size:12px;line-height:1.2;padding:4px 8px}#avp .mbtn:disabled{opacity:.5}
+#stage.onship #goal,#stage.onship #stat,#stage.onship #bxBtn{display:none!important}#stage.onship #marsBtn{bottom:calc(env(safe-area-inset-bottom,0px) + var(--avph,200px) + 22px)}#stage.onship #avgo{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}
+#stage.onplanet #money .coin{background:var(--avmet,#c9d2dc)}#stage.onship.voy #money .coin{background:radial-gradient(circle at 50% 34%,#ffe2c4 0 26%,transparent 27%),radial-gradient(ellipse at 50% 100%,#6fc6ff 0 48%,transparent 49%)}
+#stage.avsc .hud,#stage.avsc #goal,#stage.avsc #stat,#stage.avsc #marsBtn,#stage.avsc #bxBtn,#stage.avsc #avp,#stage.avsc #avgo,#stage.avsc #toast{opacity:0!important;pointer-events:none!important}
+.avrows{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:8px 0 10px;color:var(--uidim)}.avrows b{text-align:right}
 #stage.onmars #mapBtn,#stage.onmars #ord,#stage.onmars #cur{display:none!important}
 #mrgo{display:grid;gap:8px;margin:4px 0 10px}#mrgo .mrgo{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--hazard);background:rgba(0,0,0,.25);color:var(--ui);font:inherit;text-align:left;cursor:pointer}#mrgo .mrgo small{color:var(--uidim);font-weight:700}
 </style>
@@ -248,6 +260,8 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <div id="stat" class="chip"><i id="sdot"></i><span id="st"></span></div>
   <div id="ord" role="status" aria-live="polite"></div>
   <button id="marsBtn" type="button" hidden><i></i><small>MARS</small></button>
+  <div id="avgo" role="menu" aria-label="Travel" hidden></div>
+  <div id="avp" role="region" aria-label="City ship" hidden></div>
   <button id="bxBtn" type="button" aria-label="2× income"><b>▶ 2×</b><small>income</small></button>
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
     <div class="mtabs" role="tablist"><button type="button" role="tab" data-tab="prod" data-i="tab§Produksjon">Produksjon</button><button type="button" role="tab" data-tab="inc" id="mTabInc" data-i="tab§2× inntekt">2× inntekt</button><button type="button" role="tab" data-tab="stat" data-i="tab§Statistikk">Statistikk</button><button type="button" role="tab" data-tab="pads" data-i="tab§Kjøpsruter">Kjøpsruter</button><button type="button" role="tab" data-tab="set" data-i="tab§Innstillinger">Innstillinger</button></div>
