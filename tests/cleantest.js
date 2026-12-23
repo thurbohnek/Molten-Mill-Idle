@@ -1,0 +1,11 @@
+// the wash sees spills as well as dust, and the floor is clean when it says so: node tests/cleantest.js [outdir]
+const {chromium}=require('playwright');(async()=>{const OUT=process.argv[2],b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
+for(const e of[0,2,5,7]){const p=await b.newPage({viewport:{width:390,height:760}});const er=[];p.on('pageerror',x=>er.push(x.message));await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForTimeout(2300);try{await p.getByText('Start',{exact:true}).click({timeout:3000})}catch(x){}
+await p.addStyleTag({content:'#eracard,#toast,#modal{display:none!important}'});await p.evaluate(e=>{const W=window.__smelt;W.toEra(e);W.S.moved=true;W.G.modal&&W.closeModal();W.G.free=true;W.cam.x=W.F.x;W.cam.y=W.F.y+60;W.setUZ(1)},e);await p.waitForTimeout(2500);
+const st=()=>p.evaluate(()=>{const W=window.__smelt,D=W.DBX;return{dirty:W.dirtiest(99).map(z=>z.id),heaps:D.cl.filter(c=>c.nl>2&&c.L>=.3).length}});
+const out=await p.evaluate(()=>{const W=window.__smelt,D=W.DBX;W.grimeReset();const Z=W.GZL().map(l=>l.z).filter(W.zoneBuilt);return D.cl.filter(c=>{let on=0;try{on=c.site.on()}catch(x){}return on&&!Z.some(z=>c.x>=z.x0-40&&c.x<=z.x1+40&&c.y>=z.y0-40&&c.y<=z.y1+40)}).map(c=>c.key+'@'+(c.x|0)+','+(c.y|0))});
+await p.waitForTimeout(900);const a=await st();ok(a.heaps===0&&a.dirty.length===0,'era '+e+' reset: clean '+JSON.stringify(a));if(OUT)await p.screenshot({path:OUT+'/cl'+e+'_0.png'});
+await p.evaluate(()=>{const W=window.__smelt;for(const c of W.DBX.cl){c.L=.9;c.P=.6}W.DBX.force=1});await p.waitForTimeout(900);const d=await st();ok(d.heaps>0&&d.dirty.length>0,'era '+e+' only spills, no dust: the wash finds halls '+JSON.stringify(d));if(OUT)await p.screenshot({path:OUT+'/cl'+e+'_1.png'});
+await p.evaluate(()=>{const W=window.__smelt;W.G.dbgPause=true;W.startSweep(W.dirtiest(99),true);for(let i=0;i<60000&&W.SWEEP.on;i++){W.SWEEPT(1/30)}W.DBX.force=1;W.G.dbgPause=false});await p.waitForTimeout(900);const f=await st();ok(f.dirty.length===0,'era '+e+' after the wash: clean '+JSON.stringify(f));if(OUT)await p.screenshot({path:OUT+'/cl'+e+'_2.png'});
+console.log('     outside every hall:',out.length,out.slice(0,8).join(' '),er.slice(0,2));if(er.length)bad++;await p.close()}
+console.log(bad?'FAIL':'PASS');await b.close()})()

@@ -1,5 +1,9 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – the wash sees spills (branch `battery`, NOT pushed; the bug is in v7.17.0 and older)
+- "The works is clean" came while slag, spatter and scrap bits lay all over: `dirtiest` only looked at dust. `dbZone` (5l) adds the worst visible heap of a hall. More halls can count as dirty, so a wash can cost more than before.
+- `grimeReset` also clears the spills. Test: `tests/cleantest.js`.
+
 ## 23.12.2026 – battery (branch `battery`, NOT pushed)
 Players complain about battery use. Whole browser's processor time per picture (software renderer, 390x800@2x), v7.17.0 -> now: era 0 42 -> 15 ms, era 5 37 -> 17, era 9 21 -> 12, era 14 23 -> 12. Not measured: real battery use, real graphics chips.
 - Drawing: ground, dirt, debris and still shadows are one picture while the camera is still (`GB`, 5_draw.js); smoke in a small canvas (`SM`); the dirt cache no longer bakes for ever (a bug, also in older versions). Off switches for comparing: `__ground.off=1`, `__smoke.off=1`. `gbFloor` copies the cell rule of `flDraw`: change both together.

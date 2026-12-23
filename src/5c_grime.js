@@ -100,7 +100,7 @@ const SWEEP={on:false,q:[],z:null,path:null,i:0,s:0,x:0,y:0,a:0,fade:0,v:0};
 const WET=[];
 const zoneGrime=L=>{let s=0;const n=L.idx.length;if(!n)return 0;for(const c of L.idx)s+=min(1,DU[0][c]+DU[1][c]+DU[2][c]+DU[3][c])+.4*WEAR[c];return s/n};
 function dirtiest(n){grimeInit();const seen=new Set();return GZ.filter(L=>zoneBuilt(L.z)&&!L.z.mbp).filter(L=>{if(seen.has(L.z.id))return false;seen.add(L.z.id);return true})
- .map(L=>({L,g:zoneGrime(L)})).filter(o=>o.g>.08).sort((a,b)=>b.g-a.g).slice(0,n).map(o=>o.L.z)}
+ .map(L=>({L,g:max(zoneGrime(L),dbZone(L.z))})).filter(o=>o.g>.08).sort((a,b)=>b.g-a.g).slice(0,n).map(o=>o.L.z)}
 function sweepPath(z){const pts=[],m=40,step=86;let k=0;for(let y=z.y0+m;y<=z.y1-m+1;y+=step,k++){const a=k%2?z.x1-m:z.x0+m,b=k%2?z.x0+m:z.x1-m;pts.push([a,y],[b,y])}return pts}
 function startSweep(zs,paid){if(!zs.length)return false;SWEEP.q.push(...zs.filter(z=>!SWEEP.q.includes(z)&&SWEEP.z!==z));if(!SWEEP.on)nextSweep();
  S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(zs.length>3?t_('Vaskelaget vasker {0} haller',zs.length):t_('Vaskelaget rydder: {0}',zs.map(z=>t_(z.n).toLowerCase()).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}

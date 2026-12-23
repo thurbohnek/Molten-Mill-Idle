@@ -179,6 +179,11 @@ function dbDecals(c){if(c.dec)return c.dec;const rc=DBR[c.site.kind],R=dxRng(flo
  if(c.site.kind==='pellet'&&era()>=7)for(const d of c.dec.l)if(d.t==='pellet'&&drand(d.v)<.5)d.p='dri';
  return c.dec}
 /* ---------- amounts ---------- */
+/* (23.12, Ørjan: "it says clean, it does not look clean") the wash only looked at the dust. Spills count too: how dirty a hall is by the
+   worst heap that shows in it (0 = nothing worth a wash; from about a third of a full heap it counts, .08 is the wash's limit) */
+function dbZone(z){let m=0;for(const c of DBX.cl){if(c.nl<3&&c.ns<1||c.x<z.x0-40||c.x>z.x1+40||c.y<z.y0-40||c.y>z.y1+40)continue;m=max(m,c.L,c.P*.7)}return FUT()||m<.3?0:.08+m*.3}
+/* everything swept away at once (new game; the preview's button) */
+{const r0=grimeReset;grimeReset=function(){r0.apply(this,arguments);for(const c of DBX.cl)c.L=c.P=0;DBX.hot.length=0;DBX.force=1}}
 const dbEraK=()=>FUT()?.04:.4+.6*dirt();
 function dbDep(s,amt,x,y,R){if(!s||amt<=0)return;const k=amt*dbEraK()*(1-.18*lv('renh'));
  for(const c of s.cls){let w=c.w*c.vw;if(x!=null){const d=hyp(c.x-x,c.y-y);w*=Math.exp(-d/(R||60))}c.L=min(1,c.L+k*w*(.6+.8*Math.random()));c.P=min(1,c.P+k*w*(DBR[s.kind].ps||.22)*Math.random())}}
