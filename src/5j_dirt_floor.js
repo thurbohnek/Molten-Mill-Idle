@@ -224,7 +224,7 @@ function dfPre(cx,cy){if(DF.preAll&&DF.preGen===DF.gen)return null;let best=null
  for(let cj=0;cj<DF.CNY;cj++)for(let ci=0;ci<DF.CNX;ci++){if(DF.cache.has(dfGet(ci,cj,.25)[0]))continue;const d=hyp(GX0+(ci+.5)*DF.CW-cx,(cj+.5)*DF.CW-cy);if(d<bd){bd=d;best=[ci,cj]}}
  if(!best){DF.preAll=1;DF.preGen=DF.gen;return null}DF.preAll=0;return{key:dfGet(best[0],best[1],.25)[0],ci:best[0],cj:best[1],lod:.25}}
 function dfEvict(){if(DF.mem<=DF.MEMCAP)return;/* the coarse layer (lod .25) goes last */const L=[...DF.cache.entries()].filter(([k,e])=>e.used<DF.frame).sort((a,b)=>(a[1].lod===.25)-(b[1].lod===.25)||a[1].used-b[1].used);
- for(const[k,e]of L){if(DF.mem<=DF.MEMCAP*.85)break;DF.cache.delete(k);if(e.lod===.25)DF.preAll=0;DF.mem-=e.cv.width*e.cv.height*4;e.cv.width=e.cv.height=1}
+ let ev=0;for(const[k,e]of L){if(DF.mem<=DF.MEMCAP*.85||++ev>8)break;/* a few a frame: giving back fifty canvases at once took 10 ms */DF.cache.delete(k);if(e.lod===.25)DF.preAll=0;DF.mem-=e.cv.width*e.cv.height*4;e.cv.width=e.cv.height=1}
  while(DF.mem>DF.MEMCAP*.85&&DF.pool.length){const c=DF.pool.pop();DF.mem-=c.width*c.height*4;c.width=c.height=1}}
 function dfFlush(all){DF.gen=(DF.gen+1)|0;DF.zs=null;DF.mok.fill(0);if(all){const kill=c=>{DF.mem-=c.width*c.height*4;c.width=c.height=1};for(const e of DF.cache.values())kill(e.cv);DF.cache.clear();for(const c of DF.pool)kill(c);DF.pool.length=0;if(DF.job){kill(DF.job.cv);DF.job=null}}}
 function dfInval(){dfFlush(false)}

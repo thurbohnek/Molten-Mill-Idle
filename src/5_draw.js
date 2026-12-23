@@ -816,8 +816,8 @@ function drawTwin(){if(LOOK&&LK.drawTwin&&!LKX.drawTwin)return LK.drawTwin();if(
 const PLR={t:-1e9,r:null,c:null};
 const ZC={z:0,t:0};const zoomCalm=()=>performance.now()-ZC.t>250;
 function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4);else if(MR_.tr&&!MR_.tr.to)flPump(12);if(zoom!==ZC.z){ZC.z=zoom;ZC.t=performance.now()}if(G.mars){mrDraw();return}
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH);
  VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
+ ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the floor does not cover the whole screen */if(!LOOK||VX0<WXL||VX1>WW||VY0<0||VY1>min(WH,WHM)){ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH)}
  ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);DIRT_W=1;/* 5k: world pass */
  const sx0=clamp(VX0,WX0,WW),sy0=clamp(VY0,0,WH),sx1=clamp(VX1,WX0,WW),sy1=clamp(VY1,0,WH);
  {const ya=min(sy1,WHM);if(LOOK){if(sx1>sx0&&sy1>sy0)flDraw(sx0,sy0,sx1,sy1)}else if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
@@ -826,6 +826,7 @@ function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4
  neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
  flowPulse();/* (5h) light pulses along the flow line (future eras), under machines, pads and labels */
  drawGrimeFloor();if(DPK)dpDraw();/* 5o: light and cast shadows, under everything that stands on the floor */if(LOOK)lkPrints();drawSweeper();
+ const wm=qWarm();if(wm){VX0-=wm;VX1+=wm;VY0-=wm;VY1+=wm}/* 5q: now and then the machines just outside the screen are drawn too, so that their pictures are ready before they come into view */
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
  if(!rjClosed())padRing(POS.skip.x,POS.skip.y,40,t_('MALM'),0,S.rj.ore/skipCap(),'#7a4a3a');
@@ -858,7 +859,7 @@ function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4
  for(const L of LADLES)if(L.state==='carried')drawLadle(L);
  for(const c of CRANES)drawCraneBridge(c);
  for(const h of helpers)if(!FUT()&&inCab(h)){/* (no cab on the future gantry robots) – the crane driver in the cab under the bridge end (5m) */crnDriver(postCrane(h.r),ROUTES[h.r].col)}
- ctx.restore();
+ if(wm){VX0+=wm;VX1-=wm;VY0+=wm;VY1-=wm}ctx.restore();
  /* glow pass */
  /* (23.12) where the banner is, is read from the page five times a second, not every frame (each read makes the browser lay the page out) */PLB=null;try{const n0=performance.now();if(!(n0-PLR.t<200)){PLR.t=n0;PLR.r=null;const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null;if(r&&r.height>0){const cs=getComputedStyle(gb);if(cs.visibility!=='hidden'&&+cs.opacity>.1){PLR.r=r;PLR.c=cv.getBoundingClientRect()}}}const r=PLR.r,c=PLR.c;if(r)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  DIRT_W=0;/* 5k: no dirt on the overlay pass */ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);

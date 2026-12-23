@@ -43,13 +43,17 @@ function qLeaveMars(){for(const s of MZS.values())s.c.width=1;MZS.clear();mzPx=0
 /* a new era: the machines of the last one are not drawn any more */
 let qEra=-1;function qEraTick(){const e=era();if(e!==qEra){if(qEra>=0)LKC.old=T+4;qEra=e}if(LKC.old&&T>LKC.old){LKC.old=0;lkTrim(-1)}}
 
+/* the pictures of the machines round the screen are baked ahead, a wider ring every sixth frame, instead of many at once in a swipe */
+const QW={x:1e9,y:0,m:0,f:0};
+function qWarm(){if(!zoomCalm()||J.drag&&QL.fx||++QW.f%6)return 0;if(hyp(cam.x-QW.x,cam.y-QW.y)>90||QW.e!==era()){QW.x=cam.x;QW.y=cam.y;QW.e=era();QW.m=0}const M=QL.fx?160:320;if(QW.m>=M)return 0;return QW.m+=40}
+
 /* ---------------- 3. adaptive quality ---------------- */
 const QDPR=[2,1.7,1.45,1.25],QKEY='molten.q';
 /* rs 0–3 resolution, fx 0–2 effects; puff = share of the smoke puffs, sh = sharpness of the shadow layer, bk = share of the time for baking dirt */
 const QL={rs:0,fx:0,puff:1,sh:1,bk:1,per:16.7,exp:16.7,js:0,slow:0,fps:60,n:0,wait:60,good:0,trial:null,stuck:0,hold:0,I:[],W:[],raf:0,fr:0,hi:false};
 try{const o=JSON.parse(localStorage.getItem(QKEY)||'null');if(o){QL.rs=clamp(o.rs|0,0,3);QL.fx=clamp(o.fx|0,0,2);QL.wait=clamp(+o.w||60,60,1800);QL.stuck=o.s&&Date.now()-o.s<864e5?o.s:0}}catch(e){}
 const qCap=()=>QDPR[QL.rs];
-function qSet(rs,fx){rs=clamp(rs,0,3);fx=clamp(fx,0,2);const r=rs!==QL.rs;QL.rs=rs;QL.fx=fx;qApply();if(r)resize();QL.I.length=QL.W.length=0;QL.hold=performance.now()+1500;try{localStorage.setItem(QKEY,JSON.stringify({rs,fx,w:QL.wait,s:QL.stuck}))}catch(e){}}
+function qSet(rs,fx){rs=clamp(rs,0,3);fx=clamp(fx,0,2);const r=rs!==QL.rs;QL.rs=rs;QL.fx=fx;qApply();if(r){resize();/* a new size empties the canvas: paint it again before it is shown */if(G.mode==='play'&&!G.mapOn)try{draw()}catch(e){}}QL.I.length=QL.W.length=0;QL.hold=performance.now()+1500;try{localStorage.setItem(QKEY,JSON.stringify({rs,fx,w:QL.wait,s:QL.stuck}))}catch(e){}}
 function qApply(){QL.puff=[1,.7,.45][QL.fx];QL.sh=[1,.75,.6][QL.fx];QL.bk=[1,.6,.4][QL.fx]}qApply();
 /* every animation frame, also the ones that are skipped: how fast is the screen really? */
 function qRaf(now){const d=now-QL.raf;QL.raf=now;if(d>3&&d<40){const P=QL.P||(QL.P=[]);P.push(d);if(P.length>=90){P.sort((a,b)=>a-b);QL.per=P[18];QL.P=[];const p=QL.per;
