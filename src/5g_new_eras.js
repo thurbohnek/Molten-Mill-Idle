@@ -428,7 +428,7 @@ function neLander(x,y,s,burn){const g=ctx;g.save();g.translate(x,y);g.scale(s,s)
 /* ---------- glow pass (lighter) ---------- */
 function neGlow(){if(!NE_ON||!bandOn())return;const L=NEG.L;
  if(B_('strip')&&NE.strip.heat>.3&&inView(L.mel.x,L.y,600)){const k=NE.strip.heat;glowC(L.mel.x,L.y,90,C.molten,.25*k);glowC((L.cas0+L.cas1)/2,L.y,170,'#ffb36b',.16*k);glowC(L.st0+60,L.y,120,C.molten,.1*k);glowC(L.mel.x,L.y,60,NC_.teal,.12*k)}
- if(B_('lpad')&&NE.port.ev){const ev=NE.port.ev,u=clamp(ev.t/4,0,1),k=ev.k==='up'?u:1-u,p=NEG.pad;if(k<.95){glowC(p.x,p.y-k*40+40,90+120*k,'#ffd49a',.55*(1-k));if(!RM)glowC(p.x,p.y,(60+260*u)*(ev.k==='up'?1:.5),'#e6f6ff',.25*(1-u))}}
+ if(B_('lpad')&&(LOOK?laPort():NE.port.ev)){const ev=LOOK?laPort():NE.port.ev,u=clamp(ev.t/4,0,1),k=ev.k==='up'?u:1-u,p=NEG.pad;if(k<.95){glowC(p.x,p.y-k*40+40,90+120*k,'#ffd49a',.55*(1-k));if(!RM)glowC(p.x,p.y,(60+260*u)*(ev.k==='up'?1:.5),'#e6f6ff',.25*(1-u))}}
  for(const h of[[NEG.holoM,'moon'],[NEG.holoA,'ast']])if(B_(h[1]))glowC(h[0].x,h[0].y-10,70,NC_.teal,.18);
  if(!spaceOn())return;const M=NEG.moon,A=NEG.ast;
  if(B_('moon')&&NE.moon.r>.01&&NE.moon.heat>.45)for(let i=0;i<2+lv('mcell');i++)glowC(M.reac.x0+i*M.reac.dx,M.reac.y,70,C.molten,.3*NE.moon.heat);
