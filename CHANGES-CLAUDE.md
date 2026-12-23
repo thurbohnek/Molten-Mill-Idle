@@ -1,5 +1,11 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – ytelse (gren r2-perf, ikke ute)
+- Gulvet males i små ruter over flere bilder (før: hele verket på én gang, opptil over ett sekund ved ny era). Skyggene ligger i små fliser.
+- Bildene av verket frigis på Mars og omvendt; mellomlagrene har et tak i MB.
+- Ny fil `src/5q_quality.js`: senker oppløsning eller effekter bare på telefoner som ikke holder følge, og går forsiktig opp igjen (lagres på enheten, `molten.q`).
+- Måler for utvikler: `#fps` i adressen (bare file:, localhost eller Studio.dev(true)).
+
 ## 23.12.2026 – the look of the Moon in the whole works (branch `look`, contains `mars`, NOT pushed)
 - Every draw… / fut… / crn… / neDraw… function can be taken over by `LK.<name>`; `LOOK=0` (`__smelt.setLook(0)`) gives the old drawings. Kit and style guide: `src/5p_look.js`. New drawings: `5p_floor`, `5p_people`, `5p_iron` (eras 0–2), `5p_arc` (3–7), `5p_late` (8–14). Shadows: `5o_depth.js`. Visual only: no positions, saves or economy changed.
 - Tall parts stand between the people (`lkTall`) and turn half see-through when the player is behind them.
