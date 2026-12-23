@@ -80,7 +80,7 @@ function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.go
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
 $('mPriv').addEventListener('click',()=>{const s=KIT();if(adChoices())Promise.resolve(s.ads.privacy()).then(monMenu,monMenu)});
-setInterval(()=>{if(menu.classList.contains('on'))monMenu()},1000);
+setInterval(()=>{if(!document.hidden&&menu.classList.contains('on'))monMenu()},1000);
 
 /* the 2× button bottom right: ▶ 2× when a video is ready, the play time left while the boost runs; a tap opens the boost card */
 function bxHud(force){const b=$('bxBtn');if(!b)return;const left=boostLeft(),ad=kitAds(),show=!own2x()&&(left>0||!!ad)&&G.mode==='play';
