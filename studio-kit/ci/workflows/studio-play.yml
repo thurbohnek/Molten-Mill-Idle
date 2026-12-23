@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'status, upload, promote, listing, readlisting or tablet'
+        description: 'status, upload, promote, listing, readlisting, images or tablet'
         required: true
         default: status
       track:

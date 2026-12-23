@@ -1,5 +1,11 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – new store pictures, preview film and texts, app 1.0.11 (shared chat)
+- App Store + Google Play: 8 new pictures, feature graphic, tablet pictures, preview film and texts (15 eras, Mars, city ship). Only pictures and version: the game code is v7.18.0.
+- How they were filmed: scripts in `thurbohnek/Stable`, branch `promo-tools`, folder `m3/`.
+- `studio-play.yml` has a new action `images` (phone pictures + feature graphic from `store/play`).
+- Tests run: savetest14, i18ntest, marstest. Not checked on a real phone.
+
 ## 23.12.2026 – v7.18.0 released (live + main), no What's new
 - The graphics hunt, the growing Mars city, the city ship and the voyage (entries below) go out here. Saves from 7.17.1 opened in this build at eras 0, 3, 7, 12, early Mars and finished Mars: nothing lost, the shipyard opens for finished Mars.
 - Not checked: real phones, iPhone / Safari.
