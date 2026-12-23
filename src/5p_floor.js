@@ -16,37 +16,39 @@ const lfMat=()=>FUT()?2:era()<=2?0:1;
 function lfOct(H,n,amp,seed){const N=LFN,r=seeded(seed),v=new Float32Array(n*n);for(let i=0;i<v.length;i++)v[i]=r()-.5;
  const I=new Int32Array(N),J=new Int32Array(N),W=new Float32Array(N);for(let x=0;x<N;x++){const u=x*n/N,i=floor(u),f=u-i;I[x]=i%n;J[x]=(i+1)%n;W[x]=f*f*(3-2*f)}
  for(let y=0;y<N;y++){const a=I[y]*n,b=J[y]*n,t=W[y];for(let x=0,o=y*N;x<N;x++,o++){const i=I[x],j=J[x],s=W[x],p=v[a+i]+(v[a+j]-v[a+i])*s,q=v[b+i]+(v[b+j]-v[b+i])*s;H[o]+=(p+(q-p)*t)*amp}}}
-function lfTile(m){if(LFT[m])return LFT[m];const N=LFN,cv=document.createElement('canvas');cv.width=cv.height=N;const q=cv.getContext('2d'),im=q&&q.createImageData&&q.createImageData(N,N);LFT[m]=cv;if(!im||!im.data)return cv;
+/* (23.12) a generator: the floor job (5q) makes the tile a few ms at a time */
+function lfTile(m){if(!LFT[m])for(const _ of lfTileG(m));return LFT[m]}
+function*lfTileG(m){if(LFT[m])return;const N=LFN,cv=document.createElement('canvas');cv.width=cv.height=N;const q=cv.getContext('2d'),im=q&&q.createImageData&&q.createImageData(N,N);if(!im||!im.data){LFT[m]=cv;return}
  const H=new Float32Array(N*N),C_=new Float32Array(N*N),d=im.data,r=seeded(311+m*17);
  const bump=(cx,cy,R,h,flat)=>{const k=Math.ceil(R);for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++){const e=1-(i*i+j*j*1.5)/(R*R);if(e<=0)continue;H[((cy+j+N)%N)*N+(cx+i+N)%N]+=h*(flat?min(1,e*3):Math.sqrt(e))}};
  let B,sl,cl;
- if(m===0){B=[112,92,74];sl=.085;cl=.3;lfOct(H,10,9,5);lfOct(H,24,5,6);lfOct(H,60,2.6,7);lfOct(H,160,1.5,8);lfOct(H,420,.9,9);
-  /* tone: ash and cinder in soft clouds */lfOct(C_,7,.34,21);lfOct(C_,18,.24,22);lfOct(C_,70,.12,23);
+ if(m===0){B=[112,92,74];sl=.085;cl=.3;lfOct(H,10,9,5);yield;lfOct(H,24,5,6);yield;lfOct(H,60,2.6,7);yield;lfOct(H,160,1.5,8);yield;lfOct(H,420,.9,9);yield;
+  /* tone: ash and cinder in soft clouds */lfOct(C_,7,.34,21);yield;lfOct(C_,18,.24,22);yield;lfOct(C_,70,.12,23);yield;
   for(let i=0;i<1500;i++){const R=1.2+r()*r()*3.6;bump(floor(r()*N),floor(r()*N),R,R*.75,1)}
   for(let i=0;i<240;i++)bump(floor(r()*N),floor(r()*N),3+r()*7,-1.1-r(),0)}
- else if(m===1){B=[112,110,105];sl=.075;cl=.24;lfOct(H,12,3,5);lfOct(H,80,1.1,7);lfOct(H,300,.75,8);lfOct(C_,6,.26,31);lfOct(C_,15,.24,32);lfOct(C_,48,.16,33);lfOct(C_,200,.07,34);
+ else if(m===1){B=[112,110,105];sl=.075;cl=.24;lfOct(H,12,3,5);yield;lfOct(H,80,1.1,7);yield;lfOct(H,300,.75,8);yield;lfOct(C_,6,.26,31);yield;lfOct(C_,15,.24,32);yield;lfOct(C_,48,.16,33);yield;lfOct(C_,200,.07,34);yield;
   for(let i=0;i<900;i++)bump(floor(r()*N),floor(r()*N),.9+r()*1.5,-.8,0)}
- else{B=[205,212,219];sl=.03;cl=.05;lfOct(H,8,2,5);lfOct(C_,5,.5,41);lfOct(C_,13,.4,42)}
+ else{B=[205,212,219];sl=.03;cl=.05;lfOct(H,8,2,5);yield;lfOct(C_,5,.5,41);yield;lfOct(C_,13,.4,42)}
  /* slabs: each its own tone and a hair of tilt; the joints are cut in */
  const SL=96,O=24,tone=[],K=N/SL;for(let i=0;i<K*K;i++)tone.push((r()-.5)*(m===1?.09:m===2?.035:0));
- for(let y=0;y<N;y++)for(let x=0,o=y*N;x<N;x++,o++){const l=H[y*N+(x?x-1:N-1)],R=H[y*N+(x<N-1?x+1:0)],u=H[(y?y-1:N-1)*N+x],dn=H[(y<N-1?y+1:0)*N+x];
+ for(let y=0;y<N;y++){if((y&63)===63)yield;for(let x=0,o=y*N;x<N;x++,o++){const l=H[y*N+(x?x-1:N-1)],R=H[y*N+(x<N-1?x+1:0)],u=H[(y?y-1:N-1)*N+x],dn=H[(y<N-1?y+1:0)*N+x];
   let s=1+clamp(((R-l)*.85+(dn-u)*.5)*sl,-.34,.34)+C_[o]*cl,w=0;
   if(m){const a=(x-O+SL)%SL,b=(y-O+SL)%SL;s+=tone[floor(((x-O+N)%N)/SL)+floor(((y-O+N)%N)/SL)*K];
    if(m===1){if(a===0||b===0)s*=.76;else if(a===1||b===1)s*=1.07;else if(a===SL-1||b===SL-1)s*=.93}
    else{/* polished: a lit bevel, and a broad soft sheen running over the floor */if(a===0||b===0)s*=.9;else if(a===1||b===1)s*=1.045;else if(a===SL-1||b===SL-1)s*=.965;s+=.03*Math.sin((x+y*2)/N*TAU*2+Math.sin(x/N*TAU)*1.2)+.012*(1-(a+b)/SL)}}
-  const e=C_[o]*(m===0?16:m===1?9:4);d[o*4]=B[0]*s+e;d[o*4+1]=B[1]*s+e*.35;d[o*4+2]=B[2]*s-e*.7;d[o*4+3]=255}
+  const e=C_[o]*(m===0?16:m===1?9:4);d[o*4]=B[0]*s+e;d[o*4+1]=B[1]*s+e*.35;d[o*4+2]=B[2]*s-e*.7;d[o*4+3]=255}}
  q.putImageData(im,0,0);
  if(m===2){/* light inlaid in the floor: a shallow channel, a soft glow, a fine bright line */for(const c of[168,648])for(let v=0;v<2;v++){const F=(o,w,k)=>{q.fillStyle=k;if(v)q.fillRect(0,c+o,N,w);else q.fillRect(c+o,0,w,N)};
    for(const[w,a]of[[34,.045],[22,.06],[12,.09]])F(-w/2,w,`rgba(70,205,240,${a})`);F(-2.5,5,'rgba(255,255,255,.55)');F(-1.5,3,'rgba(84,160,190,.55)');F(-.7,1.4,'rgba(150,238,255,.95)')}
   for(const x of[168,648])for(const y of[168,648]){const k=q.createRadialGradient(x,y,0,x,y,26);k.addColorStop(0,'rgba(190,248,255,.75)');k.addColorStop(.25,'rgba(90,215,245,.3)');k.addColorStop(1,'rgba(90,215,245,0)');q.fillStyle=k;q.fillRect(x-26,y-26,52,52)}}
- return cv}
+ LFT[m]=cv}
 const LFP=[];function lfPat(m){return LFP[m]||(LFP[m]=ctx.createPattern(lfTile(m),'repeat')||['#6e5b4a','#6c6a66','#cdd4db'][m])}
 /* soft round spot (light, soot, wear) */
 let LFS=null;function lfSpot(f,x,y,rx,ry,col,a){if(!LFS)LFS={};let s=LFS[col];if(!s){s=LFS[col]=document.createElement('canvas');s.width=s.height=64;const q=s.getContext('2d');if(q){const k=q.createRadialGradient(32,32,0,32,32,32);k.addColorStop(0,rgba(col,1));k.addColorStop(.45,rgba(col,.55));k.addColorStop(1,rgba(col,0));q.fillStyle=k;q.fillRect(0,0,64,64)}}
  f.globalAlpha=a;f.drawImage(s,x-rx,y-ry,rx*2,ry*2);f.globalAlpha=1}
 /* points along a rounded frame, every st px: fn(x,y,angle,i) */
 function lfWalk(x0,y0,x1,y1,r,st,fn){const w=x1-x0-2*r,h=y1-y0-2*r,q=PI/2*r,S_=[[w,t=>[x0+r+t,y0,0]],[q,t=>[x1-r+Math.sin(t/r)*r,y0+r-Math.cos(t/r)*r,t/r]],[h,t=>[x1,y0+r+t,PI/2]],[q,t=>[x1-r+Math.cos(t/r)*r,y1-r+Math.sin(t/r)*r,PI/2+t/r]],[w,t=>[x1-r-t,y1,PI]],[q,t=>[x0+r-Math.sin(t/r)*r,y1-r+Math.cos(t/r)*r,PI+t/r]],[h,t=>[x0,y1-r-t,PI*1.5]],[q,t=>[x0+r-Math.cos(t/r)*r,y0+r-Math.sin(t/r)*r,PI*1.5+t/r]]];
- const L=2*w+2*h+4*q,n=Math.round(L/st),k=L/n;let i=0,s=0,o=0;for(let j=0;j<n;j++){const d=(j+.5)*k;while(i<7&&d>o+S_[i][0]){o+=S_[i][0];i++}const p=S_[i][1](d-o);fn(p[0],p[1],p[2],j,k)}}
+ const L=2*w+2*h+4*q,n=Math.round(L/st),k=L/n;let i=0,s=0,o=0;for(let j=0;j<n;j++){const d=(j+.5)*k;while(i<7&&d>o+S_[i][0]){o+=S_[i][0];i++}const p=S_[i][1](d-o);if(p[1]>LFY0&&p[1]<LFY1)fn(p[0],p[1],p[2],j,k)}}
 /* the edge of a plot: bricks in the early works, worn floor paint later; stakes and rope / chalk while nothing stands there */
 function lfEdge(f,z,m,built,X0,X1){const s=ZONES.indexOf(z)*131;
  if(!built){lfWalk(z.x0+2,z.y0+2,z.x1-2,z.y1-2,14,m?12:44,(x,y,a,i,k)=>{if(x<X0-60||x>X1+60)return;
@@ -149,16 +151,16 @@ function lfThings(f,m){const r=seeded(7),cl=rjClosed(),gn=rjGone(),hz=hazPat(f);
  const b='#3a332e';f.fillStyle='#14181f';if(WXL>WX0)f.fillRect(WX0,0,WXL-WX0,WH);const wl=(x,y,w,h)=>{f.fillStyle='rgba(12,8,6,.3)';f.fillRect(x+3,y+4,w,h);f.fillStyle=b;f.fillRect(x,y,w,h);f.fillStyle='rgba(255,230,200,.16)';if(w>h)f.fillRect(x,y+h-1.6,w,1.6);else f.fillRect(x+w-1.6,y,1.6,h)};
  wl(WXL,0,WW-WXL,10);wl(WXL,0,10,WH);f.fillStyle=b;f.fillRect(WXL,WH-10,QX-WXL,10);f.fillRect(WW-10,0,10,QY);if(WH>WHM&&!bandOn()){f.fillRect(OUTX,WHM-10,QX-OUTX,10);f.fillRect(OUTX-10,WHM-10,10,WH-WHM+10)}}
 function lfPlates(f){f.textBaseline='middle';for(const z of ZONES){if(!zoneShown(z))continue;const p=zonePlate0(z),w=plateW(p,f);f.fillStyle='rgba(14,9,7,.38)';SK.rr(f,p.x+2,p.y+3,w,p.h,10);f.fill();SK.box(f,p.x,p.y,w,p.h,p.col,null,10);f.fillStyle='rgba(255,255,255,.28)';SK.rr(f,p.x+6,p.y+1.5,w-12,3,1.5);f.fill();f.font=`800 11px ${FONT}`;f.textAlign='center';f.fillStyle='#111';f.fillText(p.t,p.x+w/2,p.y+p.h/2+.5)}}
-function lfBake(f,sx,oy,w,h){const m=lfMat(),X0=WX0+sx,X1=X0+w;f.setTransform(1,0,0,1,-X0,-oy);f.globalAlpha=1;lfGround(f,m,X0,X1,oy,oy+h);lfPlots(f,m,X0,X1);lfThings(f,m);flowBake(f);lfPlates(f);f.setTransform(1,0,0,1,0,0)/* the old bake expects it so */}
+let LFY0=-1e9,LFY1=1e9;
+function lfBake(f,sx,oy,w,h){LFY0=oy-60;LFY1=oy+h+60;const m=lfMat(),X0=WX0+sx,X1=X0+w;f.setTransform(1,0,0,1,-X0,-oy);f.globalAlpha=1;lfGround(f,m,X0,X1,oy,oy+h);lfPlots(f,m,X0,X1);lfThings(f,m);flowBake(f);lfPlates(f);f.setTransform(1,0,0,1,0,0);LFY0=-1e9;LFY1=1e9}
 /* 5j's mask (8 px cells): 1 = plain ground, 2 = something lies there */
 let lfMask=null;
-function lfMakeMask(){const W=DF.MBX,H=DF.MBY,M=new Uint8Array(W*H).fill(2);lfMask=M;if(lfMat()!==1)return;const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d',{willReadFrequently:true});if(!q)return;q.setTransform(1/8,0,0,1/8,-GX0/8,0);try{lfThings(q,1);flowBake(q);lfPlates(q);const im=q.getImageData(0,0,W,H);if(!im||!im.data)return;for(let i=0;i<W*H;i++)M[i]=im.data[i*4+3]<30?1:2}catch(e){}
+function lfMakeMask(){for(const _ of lfMaskG());}
+function*lfMaskG(){const W=DF.MBX,H=DF.MBY,M=new Uint8Array(W*H).fill(2);if(lfMat()!==1){lfMask=M;return}const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d',{willReadFrequently:true});if(!q)return;q.setTransform(1/8,0,0,1/8,-GX0/8,0);try{lfThings(q,1);flowBake(q);lfPlates(q);yield;const im=q.getImageData(0,0,W,H);if(!im||!im.data)return;for(let i=0;i<W*H;i++)M[i]=im.data[i*4+3]<30?1:2}catch(e){}
  /* the plots' painted edges stay whole */for(const z of ZONES)if(zoneShown(z))lfWalk(z.x0+3,z.y0+3,z.x1-3,z.y1-3,14,6,(x,y)=>{const i=(x-GX0)>>3,j=y>>3;if(i>=0&&j>=0&&i<W&&j<H)M[j*W+i]=2});
- for(let i=0;i<W*H;i++)if(floor(i/W)*8>=WH)M[i]=2}
+ for(let i=0;i<W*H;i++)if(floor(i/W)*8>=WH)M[i]=2;lfMask=M}
 {const m0=dfMaskChunk;dfMaskChunk=function(ci,cj){if(!LOOK||!lfMask)return m0(ci,cj);if(ci<0||cj<0||ci>=DF.CNX||cj>=DF.CNY)return;const k=cj*DF.CNX+ci;if(DF.mok[k])return;DF.mok[k]=1;const nb=DF.CW/8;for(let j=0;j<nb;j++){const o=(cj*nb+j)*DF.MBX+ci*nb;if(o<DF.mask.length)DF.mask.set(lfMask.subarray(o,min(o+nb,DF.mask.length)),o)}}}
-LK.bakeFloor=function(){if(FUT()){lkOld('bakeFloor',bakeFloor);lfMakeMask();return}
- flowSync();const W0=WW-WX0,H0=WHM;let n=0;for(let x0=0;x0<W0;x0+=FTW,n++){const t=FT[n]||(FT[n]=document.createElement('canvas')),w=min(FTW,W0-x0);if(t.width!==w||t.height!==H0){t.width=w;t.height=H0}t.x0=x0;const f=t.getContext('2d');if(f)lfBake(f,x0,0,w,H0)}FT.length=n;fc.width=1;fc.height=1;
- if(WH>WHM){const f=fc2.getContext('2d');if(f)lfBake(f,0,WHM,fc2.width,fc2.height)}lfMakeMask()};
+/* the floor itself is painted in cells by 5q_quality (flCell → lfBake above, or bakeOn in the future eras) */
 /* the future floor: the same places, the new material */
 {const t0=FK.tiles;FK.tiles=function(f,x0,y0,x1,y1){if(!LOOK)return t0(f,x0,y0,x1,y1);f.fillStyle=lfPat(2);f.fillRect(x0,y0,x1-x0,y1-y0)};const n0=nePat;nePat=function(){return LOOK?lfPat(2):n0()}}
 {const z0=futZoneBake;futZoneBake=function(f,z){if(!LOOK||!FUTOK||!zoneBuilt(z)||z.rj&&rjClosed())return z0(f,z);const w=z.x1-z.x0,h=z.y1-z.y0;
@@ -190,5 +192,3 @@ LK.prints=function(){const m=lfMat(),dt=T-LPT;if(dt<0||dt>30){LP.length=0;LPU.le
   if(p.k===0){g.globalAlpha=f*(m===0?.62:.3);g.transform(c,s*.72,-s,c*.72,0,0);lkPut(lpBoot(),0,0)}
   else{g.globalAlpha=f*(m===0?.42:m===1?.24:.12);g.transform(c,s,-s,c,0,0);const t=lpTyre(),w=p.s;lkPut(t,0,-w);lkPut(t,0,w)}g.restore()}
  LP.length=n;let j=0;for(const p of LPU){const u=(T-p.t)/p.l;if(u>=1||u<0)continue;LPU[j++]=p;const r=20*p.s*(.6+u*1.3),k=T-p.t;g.globalAlpha=(m?.2:.38)*(1-u)*min(1,u*8);const c=lpPuff();g.drawImage(c.e,p.x+p.vx*k-r,p.y+p.vy*k-r,2*r,2*r)}LPU.length=j;g.globalAlpha=1};
-/* the floor was baked before this file ran */
-try{bakeFloor()}catch(e){console.error('floor',e)}

@@ -247,7 +247,7 @@ function dfDraw(){const sd=dirtSeed();if(sd!==DF.seed){DF.seed=sd;DF.atl=null;df
 /* (18.12, Ørjan: the dust came in too slowly when swiping) more time while anything on screen is still bare; when nothing on screen
     is missing, the spare time pre-bakes coarse (lod .25) chunks over the whole works, nearest first, and those are kept –
     so a swipe shows dust at once and only sharpens. A coarse chunk is 60×60 px (14 KB): the whole works is about 4 MB. */
- const tb=performance.now(),bud=bare>nv*.3?6:bare>0?3:miss.length?1.5:1;miss.sort((a,b)=>a[0]-b[0]);stale.sort((a,b)=>a[0]-b[0]);let mi=0,si=0;
+ const tb=performance.now(),bud=(bare>nv*.3?6:bare>0?3:miss.length?1.5:1)*QL.bk;miss.sort((a,b)=>a[0]-b[0]);stale.sort((a,b)=>a[0]-b[0]);let mi=0,si=0;
  while(performance.now()-tb<bud){if(!DF.job){let o=null;while(mi<miss.length&&DF.cache.has(miss[mi][1]))mi++;if(mi<miss.length){const m=miss[mi++];o={key:m[1],ci:m[2],cj:m[3],lod:m[4]}}else if(si<stale.length){const m=stale[si++];o={key:m[1],ci:m[2].ci,cj:m[2].cj,lod:m[2].lod}}else o=dfPre(cx,cy);if(!o)break;
    o.sig=dfSig(o.ci,o.cj);o.cv=dfAlloc(Math.ceil(CW*o.lod));o.gen=dfBakeG(o.cv,o.lod,o.ci,o.cj);DF.job=o}
   const J=DF.job;let done=true;const ts=performance.now();try{done=J.gen.next().done}catch(err){if(!DF.err){DF.err=1;console.error(err)}}

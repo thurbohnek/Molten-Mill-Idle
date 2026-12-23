@@ -62,12 +62,7 @@ DPG.push(A=>{const f=FUT(),p=POS.pit,k=POS.koklag;
 /* caster */
 DPG.push(A=>{if(!B_('strang'))return;const n=nStr();A(dpCyl(TUR.x,TUR.y,31,36));A(dpBox(TD.x0,TD.y0,TD.x1-TD.x0,TD.y1-TD.y0,44));A(dpBox(TD.x0+4,TD.y0-32,TD.x1-TD.x0-8,18,30));
  A(dpBox(1486,SY(0)-18,86,SY(n-1)-SY(0)+36,24));A(dpBox(1652,668,110,326,16))});
-/* rolling mills and finishing (same plan in every era) */
-DPG.push(A=>{if(B_('vv')){A(dpBox(2029,514,252,172,44));for(const[x,k]of STANDS){const h=k==='H'?30:15;A(dpBox(x-10,600-h,20,h*2,32));A(dpBox(x-11,k==='H'?650:530,22,20,20))}A(dpBox(2650,420,236,362,16))}
- if(B_('tc'))A(dpBox(2946,570,128,60,32));
- if(B_('stel')){A(dpBox(2630,134,48,32,26));A(dpBox(2688,137,48,26,22));A(dpCyl(2772,150,22,34));A(dpBox(2800,110,200,80,26));A(dpCyl(3040,150,22,30))}
- if(B_('nett')){A(dpBox(3220,108,24,114,28));A(dpBox(3309,94,22,154,38));A(dpCyl(3196,140,15,16));A(dpCyl(3196,196,15,16))}
- if(B_('kob')){A(dpCyl(3300,960,22,20));A(dpCyl(3380,960,22,20));A(dpBox(3260,878,160,28,16))}});
+/* (the rolling mills' and the finishing's shadows are cast from 5p_mills) */
 /* the control room's walls */
 DPG.push(A=>{if(AUTO())dpWalls(A,CRB.x0,CRB.y0,CRB.x1,CRB.y1,10,16)});
 /* mothballed furnaces on the reserve plots */
@@ -119,7 +114,7 @@ function dpTRender(t,h){const s=t.s,v=DPS.v={x:t.x,y:t.y,w:t.w,h:t.w};if(!t.cv){
 function dpTGet(l,i,j){const k=l*1e6+(j+200)*1000+i+200;let t=DPM.get(k);if(!t){const s=DPL[l],w=DPT/s;t={k,l,s,w,x:i*w,y:j*w,h:null,n2:-1,u:0,cv:null,any:false};DPM.set(k,t)}return t}
 /* give back what has not been on screen for the longest time (cap in tiles; a tile is 1/4 MB) */
 function dpFree(cap){if(DPM.size<=cap)return;const L=[...DPM.values()].sort((a,b)=>a.u-b.u);for(const t of L){if(DPM.size<=cap||t.u>=DPS.fr-2)break;if(t.cv)t.cv.width=t.cv.height=1;DPM.delete(t.k)}}
-function dpTiles(vw,vh){const fr=DPS.fr=(DPS.fr|0)+1,want=clamp(zoom*dpr*.55,.18,1)*(typeof QL!=='undefined'?QL.sh:1);let l=DPL.length-1;while(l>0&&DPL[l]<want*.9)l--;
+function dpTiles(vw,vh){const fr=DPS.fr=(DPS.fr|0)+1,want=clamp(zoom*dpr*.55,.18,1)*QL.sh;let l=DPL.length-1;while(l>0&&DPL[l]<want*.9)l--;
  /* while a pinch is going on the level that is there stays, unless it is far too coarse */if(DPS.lv!=null&&DPS.lv!==l&&!zoomCalm()&&DPL[DPS.lv]>=want*.6&&DPL[DPS.lv]<=want*1.7)l=DPS.lv;DPS.lv=l;
  const w=DPT/DPL[l],bx=Math.max(cam.x-vw/2-4,WXL),ex=Math.min(cam.x+vw/2+4,WW),by=Math.max(cam.y-vh/2-4,0),ey=Math.min(cam.y+vh/2+4,WH);if(ex<=bx||ey<=by)return;
  const i0=floor(bx/w),i1=floor((ex-.01)/w),j0=floor(by/w),j1=floor((ey-.01)/w),tr=ctx.getTransform&&ctx.getTransform();

@@ -24,7 +24,10 @@ const lkY=(y,z)=>y-z*OK;
 /* lighter / darker; takes and gives hex, so shades can be made from shades */
 const lkHex=new Map();function lkL(c,k){const key=c+k;let v=lkHex.get(key);if(v)return v;let r,g2,b;if(c[0]==='#'){const n=parseInt(c.length===4?c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c.slice(1,7),16);r=n>>16;g2=n>>8&255;b=n&255}else{const m=c.match(/[\d.]+/g);r=+m[0];g2=+m[1];b=+m[2]}const t=k>=0?255:0,a=Math.min(1,Math.abs(k)),f=x=>Math.round(x+(t-x)*a).toString(16).padStart(2,'0');v='#'+f(r)+f(g2)+f(b);if(lkHex.size>4000)lkHex.clear();lkHex.set(key,v);return v}
 const LKC=new Map();
-function lkCache(key,w,h,ax,ay,fn){let c=LKC.get(key);if(c)return c;const e=document.createElement('canvas');e.width=Math.ceil(w*2);e.height=Math.ceil(h*2);const q=e.getContext('2d');c={e,w,h,ax,ay};if(q){q.scale(2,2);q.translate(ax,ay);fn(q)}if(LKC.size>260)LKC.delete(LKC.keys().next().value);LKC.set(key,c);return c}
+function lkCache(key,w,h,ax,ay,fn){let c=LKC.get(key);if(c){c.u=T;return c}const e=document.createElement('canvas');e.width=Math.ceil(w*2);e.height=Math.ceil(h*2);const q=e.getContext('2d');c={e,w,h,ax,ay};if(q){q.scale(2,2);q.translate(ax,ay);fn(q)}c.u=T;c.mb=e.width*e.height*4/1048576;LKC.mb=(LKC.mb||0)+c.mb;LKC.set(key,c);if(LKC.mb>LKMAX)lkTrim(LKMAX*.8);return c}
+/* (23.12) at most LKMAX MB of still bodies: what has not been drawn for the longest time goes first, never what was drawn in the last
+   second and a half. mb 0 = everything, −1 = all that is not in use now (a new era) */
+const LKMAX=30;function lkTrim(mb){const cut=mb===0?1e18:mb<0?T-6:T-1.5;for(const[k,c]of[...LKC].sort((a,b)=>a[1].u-b[1].u)){if(mb>0&&LKC.mb<=mb||c.u>cut&&c.u<=T)break;LKC.delete(k);LKC.mb-=c.mb;c.e.width=c.e.height=1}if(!LKC.size)LKC.mb=0}
 const lkPut=(c,x,y,g2)=>(g2||ctx).drawImage(c.e,x-c.ax,y-c.ay,c.w,c.h);
 /* tall parts, collected while the machines are drawn, shown among the people */
 const LKT=[];let LKPY=0;

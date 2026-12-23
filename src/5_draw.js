@@ -607,11 +607,12 @@ function chipLayout(z,txt0){const p=zonePlate(z),pw=plateW(p),x=p.x+pw+6,y=p.y;
   if(clear){let f2=10.5;ctx.font=`800 ${f2}px ${FONT}`;while(ctx.measureText(t).width+24>uR-ux&&f2>9){f2-=.5;ctx.font=`800 ${f2}px ${FONT}`}if(ctx.measureText(t).width+24<=uR-ux)return{x:ux,y:uy,w:ctx.measureText(t).width+24,h:20,t,fs:f2};ctx.font=`800 ${fs}px ${FONT}`}
   t=t.replace(/ \(.*\)$/,'');while(t.length>6&&ctx.measureText(t+'…').width+24>R-x)t=t.slice(0,-1);if(t!==txt0&&!txt0.startsWith(t+' ('))t+='…'}
  return{x,y,w:ctx.measureText(t).width+24,h:20,t,fs}}
+/* a chip's text is worked out four times a second */const STQ={};function statusQ(id){let o=STQ[id];if(!o||T-o.t>.25||T<o.t||o.e!==era()||o.l!==LANG)o=STQ[id]={t:T+(o?0:hsh(id.length*3+id.charCodeAt(0))*.12),e:era(),l:LANG,s:status(id)};return o.s}
 function drawStatus(){for(const z of ZONES){if(!zoneShown(z)||!inView(z.x0+120,z.y0+20,160))continue;const p=zonePlate(z),pw=plateW(p);LOBS.push({x:p.x,y:p.y,w:pw,h:p.h,chip:PLB&&p.y===PLB.y?1:0});
   /* slid below the goal banner (zonePlate): the plate is drawn live here, the baked one stays under the banner */
   if(PLB&&p.y===PLB.y&&p.y!==z.y0+12){SK.box(ctx,p.x,p.y,pw,p.h,p.col,null,10);txt(p.t,p.x+pw/2,p.y+p.h/2+.5,11,'#111',800)}
   if(!zoneBuilt(z))continue;
-  const s=status(z.id);if(!s||!s.lv||!s.t)continue;const col=s.lv===2?C.danger:C.hazard,L=chipLayout(z,s.t),x=L.x,y=L.y,w=L.w,t=L.t,fs=L.fs;
+  const s=statusQ(z.id);if(!s||!s.lv||!s.t)continue;const col=s.lv===2?C.danger:C.hazard,L=chipLayout(z,s.t),x=L.x,y=L.y,w=L.w,t=L.t,fs=L.fs;
   /* a red chip pulses its frame and dot only: a fading dark chip turned a washed-out grey on the light floor of the future eras */const a=s.lv===2&&!RM?.6+.4*Math.sin(T*5):1;ctx.fillStyle='rgba(16,19,26,.94)';rr(x,y,w,20,10);ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=1.5;rr(x+.5,y+.5,w-1,19,10);ctx.stroke();ctx.fillStyle=col;circ(x+10,y+10,4);ctx.fill();ctx.globalAlpha=1;txt(t,x+16,y+10.5,fs,col,800,'left');LOBS.push({x,y,w,h:20,chip:1})}}
 const GAUGE={x:966,y:356};
 function drawGauge(){const x=GAUGE.x,y=GAUGE.y,cap=fcap();if(!inView(x,y,80))return;ctx.fillStyle='rgba(14,17,23,.92)';rr(x-60,y-22,120,48,10);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;rr(x-60,y-22,120,48,10);ctx.stroke();LOBS.push({x:x-60,y:y-22,w:120,h:48});
@@ -812,14 +813,15 @@ function drawTwin(){if(LOOK&&LK.drawTwin&&!LKX.drawTwin)return LK.drawTwin();if(
  g.strokeStyle=rgba('#ff8a5a',CAST.flow?.85:.3);g.lineWidth=1;for(let k=0;k<3;k++){g.beginPath();g.moveTo(x+2,y-4+k*3);g.lineTo(x+14,y-4+k*3);g.stroke()}
  /* a twin screen on the room's wall */const b=CRB;g.fillStyle='rgba(127,224,255,.16)';g.fillRect(b.x0+14,b.y0+20,b.x1-b.x0-28,6)}
 /* is a pinch / wheel zoom going on? (sprites that depend on the zoom wait until it stands still) */
+const PLR={t:-1e9,r:null,c:null};
 const ZC={z:0,t:0};const zoomCalm=()=>performance.now()-ZC.t>250;
-function draw(){ZC.f=(ZC.f|0)+1;if(zoom!==ZC.z){ZC.z=zoom;ZC.t=performance.now()}if(G.mars){mrDraw();return}
+function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4);else if(MR_.tr&&!MR_.tr.to)flPump(12);if(zoom!==ZC.z){ZC.z=zoom;ZC.t=performance.now()}if(G.mars){mrDraw();return}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH);
  VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
  ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);DIRT_W=1;/* 5k: world pass */
  const sx0=clamp(VX0,WX0,WW),sy0=clamp(VY0,0,WH),sx1=clamp(VX1,WX0,WW),sy1=clamp(VY1,0,WH);
- {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
-  /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
+ {const ya=min(sy1,WHM);if(LOOK){if(sx1>sx0&&sy1>sy0)flDraw(sx0,sy0,sx1,sy1)}else if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
+  /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(!LOOK&&WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';if(LOOK)lkFrame();
  neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
  flowPulse();/* (5h) light pulses along the flow line (future eras), under machines, pads and labels */
@@ -858,7 +860,7 @@ function draw(){ZC.f=(ZC.f|0)+1;if(zoom!==ZC.z){ZC.z=zoom;ZC.t=performance.now()
  for(const h of helpers)if(!FUT()&&inCab(h)){/* (no cab on the future gantry robots) – the crane driver in the cab under the bridge end (5m) */crnDriver(postCrane(h.r),ROUTES[h.r].col)}
  ctx.restore();
  /* glow pass */
- PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
+ /* (23.12) where the banner is, is read from the page five times a second, not every frame (each read makes the browser lay the page out) */PLB=null;try{const n0=performance.now();if(!(n0-PLR.t<200)){PLR.t=n0;PLR.r=null;const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null;if(r&&r.height>0){const cs=getComputedStyle(gb);if(cs.visibility!=='hidden'&&+cs.opacity>.1){PLR.r=r;PLR.c=cv.getBoundingClientRect()}}}const r=PLR.r,c=PLR.c;if(r)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  DIRT_W=0;/* 5k: no dirt on the overlay pass */ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  drawEmissions();drawDrones();
  ctx.globalCompositeOperation='lighter';drawLifeGlow();
@@ -1311,7 +1313,7 @@ const SMOKES={};function smokeSpr(col,v){const key=col+'|'+v;let c=SMOKES[key];i
   for(let i=0;i<7;i++){const a=rnd()*PI*2,d=i?14+rnd()*16:0,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=i?22+rnd()*16:34;
    const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,.55));gr.addColorStop(.45,rgba(col,.32));gr.addColorStop(.75,rgba(col,.1));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,128,128)}}
  return SMOKES[key]=c}
-function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const ga=ctx.globalAlpha,t=RM?0:T,N=n*2;
+function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const ga=ctx.globalAlpha,t=RM?0:T,N=Math.round(n*2*QL.puff);if(QL.puff<1)amt=min(1,amt*(1+(1-QL.puff)*.6));
  for(let k=0;k<N;k++){const hk=hsh(x*3.1+k*7.7),hk2=hsh(y+k*13.3),lf=life*(.75+.5*hk),ph=(t/lf+hk2)%1,
    px=x+(wind||28)*ph*h/100+Math.sin(t*(.4+.5*hk)+k*2.3)*(8+14*hk)*ph,py=y-ph*h*(.85+.3*hk2),r=(12+ph*h*.5)*(.75+.5*hk);
   ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.1?ph/.1:1)*.6);const sp=smokeSpr(col,k&3);

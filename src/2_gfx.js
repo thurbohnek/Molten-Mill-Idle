@@ -453,13 +453,16 @@ function plateW(p,g){g=g||ctx;g.font=`800 11px ${FONT}`;return g.measureText(p.t
 const ROLLS=[];/* [path, built()] static roller tables / conveyors */
 /* the floor is baked on one wide canvas, then cut into tiles at most 2048 px wide: many phone GPUs cannot use a 5920 px wide canvas
    as one texture and fall back to slow drawing. The wide canvas is shrunk again afterwards so it holds no memory. */
-const FT=[],FTW=2048;
-function bakeFloor(){if(LOOK&&LK.bakeFloor&&!LKX.bakeFloor)return LK.bakeFloor();const W0=(WW-WX0)*FS,H0=WHM*FS;if(fc.width!==W0||fc.height!==H0){fc.width=W0;fc.height=H0}bakeOn(fc.getContext('2d'),0);
+const FT=[],FTW=2048;/* only with LOOK=0; the look's floor lies in cells (5q) */
+/* (23.12) while the files load nobody sees the floor: painted once at the end, in slices (5q_quality) */
+var FLREADY=0;
+function bakeFloor(){if(!FLREADY)return;if(LOOK&&LK.bakeFloor&&!LKX.bakeFloor)return LK.bakeFloor();const W0=(WW-WX0)*FS,H0=WHM*FS;if(fc.width!==W0||fc.height!==H0){fc.width=W0;fc.height=H0}bakeOn(fc.getContext('2d'),0);
  let n=0;for(let x0=0;x0<W0;x0+=FTW,n++){const t=FT[n]||(FT[n]=document.createElement('canvas')),w=min(FTW,W0-x0);if(t.width!==w||t.height!==H0){t.width=w;t.height=H0}t.x0=x0;
   const g=t.getContext('2d');if(g){g.clearRect(0,0,w,H0);g.drawImage(fc,x0,0,w,H0,0,0,w,H0)}}FT.length=n;if(n&&FT[0].getContext('2d')){fc.width=1;fc.height=1}
  if(WH>WHM)bakeOn(fc2.getContext('2d'),WHM)}
 /* the same floor is baked into the main canvas and (Phase 5) the column canvas below y 1560 */
-function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS);
+/* cx, cy: the corner of a cell (5q) – without them the whole band from oy */
+function bakeOn(f,oy,cx,cy){const r=seeded(7);f.setTransform(FS,0,0,FS,-(cx==null?WX0:cx)*FS,-(cy==null?oy:cy)*FS);
  f.fillStyle='#373c44';f.fillRect(WX0,0,WW-WX0,WH);
  f.strokeStyle='rgba(0,0,0,.2)';f.lineWidth=1;f.beginPath();for(let x=24-48*34;x<WW;x+=48){f.moveTo(x+.5,0);f.lineTo(x+.5,WH)}for(let y=24;y<WH;y+=48){f.moveTo(0,y+.5);f.lineTo(WW,y+.5)}f.stroke();
  for(let i=0;i<620;i++){const x=WXL0+r()*(WW-WXL0),y=r()*WH,rad=3+r()*18;f.fillStyle=r()>.5?'rgba(0,0,0,.06)':'rgba(255,255,255,.025)';f.beginPath();f.arc(x,y,rad,0,TAU);f.fill()}

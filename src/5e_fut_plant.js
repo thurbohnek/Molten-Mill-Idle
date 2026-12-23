@@ -60,7 +60,7 @@ const fpul=(k,s)=>RM?.8:.55+.45*Math.sin(T*(s||2.4)+k);
 
 /* ================= floor bake ================= */
 /* the base: light tiles with LED lines (replaces the dark concrete; drawn before the zones) */
-function futFloor(f,oy){if(LOOK&&LK.futFloor&&!LKX.futFloor)return LK.futFloor(f,oy);if(!FUTOK)return;FPV++;for(const k in FPC)FPC[k].v=-1;FK.tiles(f,WX0,oy,WW,oy+(oy?WH-oy:WH))}
+function futFloor(f,oy){if(LOOK&&LK.futFloor&&!LKX.futFloor)return LK.futFloor(f,oy);if(!FUTOK)return;if(!FLJ.cell){FPV++;for(const k in FPC)FPC[k].v=-1}/* (the floor job does this once) */FK.tiles(f,WX0,oy,WW,oy+(oy?WH-oy:WH))}
 /* a zone: a faint tint, then white walls with glass panes and a thin glowing line in the zone colour; plots not yet built get a
    thin dashed line only */
 function futZoneBake(f,z){if(!FUTOK)return false;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0,cl=z.rj&&rjClosed();

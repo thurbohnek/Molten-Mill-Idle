@@ -340,7 +340,6 @@ LK.drawSort=()=>{if(FUT()||!AUTO()||!lv('sort')||!inView((SORTG.x0+SORTG.x1)/2,S
 
 /* ================= shadow casters ================= */
 /* 5o's group for the mills has the old bodies (drive motors standing free on the floor behind the upright stands): this one takes its place */
-{const i=DPG.findIndex(f=>/STANDS/.test(String(f)));if(i>=0)DPG.splice(i,1)}
 DPG.push(A=>{if(B_('vv')){A(dpBox(2650,420,236,362,14));for(const[x,k]of STANDS)if(k==='H')A(dpBox(x-13,650,26,20,18));for(const[x,k]of STANDS)A(dpBox(x-(k==='H'?14:13),616,k==='H'?28:26,16,k==='H'?76:104));A(dpBox(2272,606,24,14,50));A(dpBox(2296,611,350,8,8));A(dpBox(2029,632,252,54,70))}
  if(B_('tc')){A(dpBox(2950,606,120,28,60));A(dpBox(2930,609,196,6,8))}
  if(B_('stel')){A(dpBox(2630,150,48,26,56));A(dpBox(2688,150,48,24,44));A(dpBox(2752,158,40,20,40));A(dpBox(2800,130,200,68,24));A(dpCyl(3040,162,22,40))}

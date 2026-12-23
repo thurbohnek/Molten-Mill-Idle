@@ -356,5 +356,5 @@ LK.crnDriver=(c,col)=>{const p=LK.crnCabPt(c);if(!p||!inView(p.x,p.y,40))return;
 
 /* =================================== SHADOWS OF WHAT STANDS STILL =================================== */
 DPG.push(A=>{if(!LOOK)return;for(const c of CRANES){if(!c.built())continue;const z=mvH(c.id)/OK,d=c.d;for(const y of crnRails(c.id,d)){const r=dpRect(d.x0-22,y-2,d.x1-d.x0+44,4,z);A([r,r.map(p=>[p[0]+.01,p[1]])]);for(const x of MVX[c.id])A(dpBar(x,y,0,x,y,z,3.5))}}});
-/* the floor was painted before this file (its rails lay flat): paint it again with the columns' feet */
-try{bakeFloor()}catch(e){console.error('floor',e)}
+
+

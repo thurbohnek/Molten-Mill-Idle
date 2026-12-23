@@ -231,14 +231,15 @@ function mrwPlaces(q,n,r,P){const poly=(p,c)=>{q.fillStyle=c;q.beginPath();p.for
 /* ---------- the baking queue ---------- */
 function mrwStart(n){MR_.wJob={n,g:mrwBake(n),ms:0,mx:0,t0:performance.now()}}
 function mrwWork(ms){const j=MR_.wJob;if(!j)return;const t=performance.now();let e=t,p;while(e-t<ms){const a=e;try{p=j.g.next()}catch(x){/* never try again and again: go on with what there is */MR_.wJob=null;MR_.wN=j.n;console.error(x);return}e=performance.now();if(e-a>j.mx)j.mx=e-a;if(p.done)break}j.ms+=e-t;if(!p||!p.done)return;
- MR_.wJob=null;MR_.wInfo={stage:j.n,ms:Math.round(j.ms),longest:Math.round(j.mx)};if(MR_.bg){MR_.wOld=MR_.bg;MR_.wOldLo=MR_.wLo;MR_.wFd=0}MR_.bg=p.value[0];MR_.wLo=p.value[1];MR_.tq=null;MR_.wN=j.n;MR_.wCnt=null;MR_.water=MRLAKE.filter(l=>mrwLk(l,j.n)>0).map(l=>({x:l.x,y:l.y,rx:l.rx*mrwLk(l,j.n),ry:l.ry*mrwLk(l,j.n)}));const q=mrQ();for(const s of MR_.wSt||[])mrwStamp(q,s)}
+ MR_.wJob=null;MR_.wInfo={stage:j.n,ms:Math.round(j.ms),longest:Math.round(j.mx)};if(MR_.bg){MR_.wOld=MR_.bg;MR_.wOldLo=MR_.wLo;MR_.wFd=0}MR_.bg=p.value[0];MR_.wLo=p.value[1];MR_.tq=null;MR_.wN=j.n;MR_.wCnt=null;MR_.water=MRLAKE.filter(l=>mrwLk(l,j.n)>0).map(l=>({x:l.x,y:l.y,rx:l.rx*mrwLk(l,j.n),ry:l.ry*mrwLk(l,j.n)}));const q=mrQ();MR_.wPe=[];for(const s of MR_.wSt||[])mrwStamp(q,s)}
 function mrBg(){const n=mrS().stage;if(MR_.wN!==n&&(!MR_.wJob||MR_.wJob.n!==n))mrwStart(n);return MR_.bg||null}
 const mrQ=()=>{const c=MR_.bg;return c?MR_.tq||(MR_.tq=c.getContext('2d')):null};
 /* ---------- footprints and tracks: they stay. A spot that has been stepped on many times takes no more colour ---------- */
 function mrwStamp(q,s){if(!q)return;const C=MR_.wCnt||(MR_.wCnt=new Uint8Array(320*240)),i=clamp(floor(s[1]/10),0,319)+320*clamp(floor(s[2]/10),0,239),n=MR_.wN||0,tr=s[0]?1:0;C[i]=min(250,C[i]+(tr?1:2));const a=C[i]>12?0:1-C[i]/15;if(a<=0)return;const gr=n>4&&mrwKeep(s[1],s[2])<.5?.45:1;q.save();q.translate(s[1],s[2]);q.rotate(s[3]);
  if(!tr){q.globalAlpha=a*gr;q.fillStyle='rgba(86,36,22,.42)';q.beginPath();q.ellipse(0,0,5,2.7,0,0,TAU);q.fill();q.fillStyle='rgba(60,22,14,.3)';q.fillRect(-2.6,-1.8,1.2,3.6);q.fillRect(.2,-2,1.2,4);q.fillStyle='rgba(255,222,184,.4)';q.fillRect(-3,2.2,6.4,1)}
  else{q.globalAlpha=a*gr*.8;for(const y of[-9,6]){q.fillStyle='rgba(92,40,24,.22)';q.fillRect(-4.5,y,8.6,3.4);q.fillStyle='rgba(60,24,16,.22)';q.fillRect(-1,y,1.6,3.4);q.fillStyle='rgba(255,222,184,.2)';q.fillRect(-4.5,y+3.4,8.6,.9)}}q.restore()}
-function mrwAdd(s){const L=MR_.wSt||(MR_.wSt=[]);L.push(s);if(L.length>640)L.splice(0,L.length-600);mrwStamp(mrQ(),s)}
+function mrwAdd(s){const L=MR_.wSt||(MR_.wSt=[]);L.push(s);if(L.length>640)L.splice(0,L.length-600);/* (23.12) every stamp into the big ground picture made the browser copy all 15 MB of it for the next blit: they are drawn on their own (mrwPendD) and pressed in together, 60 at a time */const P=MR_.wPe||(MR_.wPe=[]);P.push(s);if(P.length>=60){const q=mrQ();if(q)for(const a of P)mrwStamp(q,a);P.length=0}}
+function mrwPendD(){const P=MR_.wPe;if(!P||!P.length)return;const C=MR_.wCnt;if(C)MR_.wCnt=C.slice();for(const s of P)if(inView(s[1],s[2],14))mrwStamp(ctx,s);MR_.wCnt=C}
 function mrPrint(x,y,a){if(mrWaterAt(x,y)){(MR_.wRp||(MR_.wRp=[])).push([x,y,0]);return}mrwAdd([0,x,y,a])}
 function mrTrack(x,y,a){if(mrWaterAt(x,y))return;mrwAdd([1,x,y,a])}
 /* ---------- soft sprites ---------- */
@@ -256,7 +257,7 @@ const mrwKey=()=>{const e=mrS().ex;let k=mrS().stage+':';for(const s of MRSITES)
 const mrwBlit=(c,lo,a)=>{ctx.globalAlpha=a;const x0=max(0,VX0),x1=min(MRW,VX1),y0=max(0,VY0),y1=min(MRH,VY1);if(y1>y0){const s=MRK;ctx.drawImage(c,x0*s,y0*s,(x1-x0)*s,(y1-y0)*s,x0,y0,x1-x0,y1-y0)}
  if(VY1>MRH&&lo){const y2=min(MRYB,VY1),s=MRF;ctx.drawImage(lo,x0*s,(MRH-MRFY)*s,(x1-x0)*s,(y2-MRH)*s,x0,MRH-.7,x1-x0,y2-MRH+.7)}ctx.globalAlpha=1};
 function mrDrawGround(){mrBg();const n=MR_.bg?MR_.wN:mrS().stage,P=MRWP[n];if(!MR_.bg){ctx.fillStyle=mrwRgb(P.pal.slice(6,9));ctx.fillRect(VX0,VY0,VX1-VX0,VY1-VY0);return}
- if(MR_.wOld){mrwBlit(MR_.wOld,MR_.wOldLo,1);mrwBlit(MR_.bg,MR_.wLo,ease(MR_.wFd/2.6))}else mrwBlit(MR_.bg,MR_.wLo,1);
+ if(MR_.wOld){mrwBlit(MR_.wOld,MR_.wOldLo,1);mrwBlit(MR_.bg,MR_.wLo,ease(MR_.wFd/2.6))}else mrwBlit(MR_.bg,MR_.wLo,1);mrwPendD();
  /* beyond the map on tall screens: more sky above, a darker plain below */
  if(VY0<0){const k=ctx.createLinearGradient(0,-900,0,0);k.addColorStop(0,mix(P.sky[0],n<2?'#1a0f16':'#123a6c',n<2?.8:.45));k.addColorStop(1,P.sky[0]);ctx.fillStyle=k;ctx.fillRect(VX0,VY0,VX1-VX0,1-VY0);if(n<3){ctx.fillStyle='#fff2e0';for(let i=0;i<70;i++){const y=-hsh(i*3)*620,s=1+2.4*hsh(i*7);ctx.globalAlpha=(.25+.6*hsh(i*5))*min(1,-y/120)*(1-n*.3);ctx.fillRect(hsh(i)*MRW,y,s,s)}ctx.globalAlpha=1}}
  if(VY1>MRH){const k=ctx.createLinearGradient(0,MRH-40,0,MRYB);k.addColorStop(0,'rgba(24,10,12,0)');k.addColorStop(1,'rgba(24,10,12,.92)');ctx.fillStyle=k;ctx.fillRect(VX0,MRH-40,VX1-VX0,MRYB-MRH+40);if(VY1>MRYB){ctx.fillStyle='rgb(24,10,12)';ctx.fillRect(VX0,MRYB-1,VX1-VX0,VY1-MRYB+1)}}
