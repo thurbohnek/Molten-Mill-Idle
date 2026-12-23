@@ -245,9 +245,9 @@ function irPoly(q,P){q.beginPath();P.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.move
 const irVc=(c,k,m,a)=>{const u=k>.36?min(.5,(k-.36)*.85):max(-.72,(k-.36)*.72),t=u>0?255:0,w=Math.abs(u);return'rgb('+[0,1,2].map(i=>{const v=c[i]+(t-c[i])*w;return Math.round(v+(m[i]*(1+u*.8)-v)*a)}).join()+')'};
 /* the marks of a shell, once and for all: every mark has a place, a size and a dirt level where it comes */
 function irVMk(ld){const key='vm'+(ld?1:0);if(IR[key])return IR[key];const R=dbRng(ld?43977:41977),L=[],J=[.9,.9,.7,.44,-.1,-.34,-.62];
- for(let i=0;i<170;i++){const j=R()<.5,s=j?J[floor(R()*J.length)]:-.7+R()*1.6,l=.12+R()*R()*.6;L.push({t:0,s,a:R()*TAU,l,w:(1+R()*2.4)/72,c:R()<.6?'134,66,30':'30,24,22',o:.35+.6*R(),h:R()*.9})}
+ for(let i=0;i<130;i++){const j=R()<.5,s=j?J[floor(R()*J.length)]:-.7+R()*1.6,l=.12+R()*R()*.6;L.push({t:0,s,a:R()*TAU,l,w:(1+R()*2.4)/72,c:R()<.6?'134,66,30':'30,24,22',o:.35+.6*R(),h:R()*.9})}
  /* frozen slag that ran over the rim */for(let i=0;i<22;i++)L.push({t:0,s:1.05,a:R()*TAU,l:.08+R()*.34,w:(3+R()*4.5)/72,c:R()<.6?'74,66,60':'52,42,38',o:.6+.35*R(),h:R()*.8});
- for(let i=0;i<130;i++)L.push({t:1,s:-.93+R()*1.94,a:R()*TAU,w:(2+R()*8)/72,l:(1.5+R()*4)/72,c:R()<.55?'40,32,28':'150,128,104',o:.12+.24*R(),h:R()*.9});
+ for(let i=0;i<90;i++)L.push({t:1,s:-.93+R()*1.94,a:R()*TAU,w:(2+R()*8)/72,l:(1.5+R()*4)/72,c:R()<.55?'40,32,28':'150,128,104',o:.12+.24*R(),h:R()*.9});
  /* grease and rust under the two trunnions */for(const b of[PI/2,PI*1.5])for(let i=0;i<9;i++)L.push({t:0,s:.05-R()*.12,a:b+(R()-.5)*.62,l:.14+R()*.4,w:(1.6+R()*3)/72,c:i%3?'134,66,30':'24,19,17',o:.5+.4*R(),h:R()*.7});
  return IR[key]=L}
 function irVMark(q,R,tl,ld,p,A){const[lo,hi]=irVPart[p];for(const m of irVMk(ld)){if(m.h>=A*1.05)continue;const o=m.o*min(1,.35+.65*A)*min(1,(A*1.05-m.h)*5);
@@ -266,7 +266,7 @@ function irVes(q,R,tl,ld,hot,o){o=o||{};const A=(o.l||0)/4,ct=Math.cos(tl),st=Ma
   /* soot at the foot and round the mouth, more with the dirt */soil=s=>{const b=clamp((-.05-s)/.95,0,1),m=clamp((s-.35)/.6,0,1);return min(.75,b*(.22+.45*A)+m*m*.5*A+.05*A)};
  /* wind box and blast pipe (Bessemer) under the bottom */
  if(!ld){const T_=(s0,s1,r)=>{const P=[];for(const s of[s0,s1])for(let i=0;i<28;i++){const a=i/28*TAU,c=Math.cos(a),d=Math.sin(a);P.push([R*(s*st+c*ct*r),R*(-(1.15+s*ct)*OK+(c*st*OK+d*irKV)*r)])}irPoly(q,dpHull(P));const w=R*r*uo,x=R*s0*st,y=-R*(1.15+s0*ct)*OK,G_=q.createLinearGradient(x-px*w,y-py*w,x+px*w,y+py*w);for(const[u,ca,sa]of SA)G_.addColorStop(u,irVc([92,74,64],ca*ct*irVL[0]+sa*irVL[1]-ca*st*irVL[2],DK,.15+.35*A));q.fillStyle=G_;q.fill()};T_(-1.16,-.94,.42);T_(-1.04,-.92,.5)}
- for(let p=0;p<4;p++){const[lo,hi]=irVPart[p],n=[24,3,18,2][p],S_=i=>{const u=i/n;return lerp(lo,hi,p?u:u*u*.62+u*.38)};for(let i=0;i<n;i++){const s0=S_(i),s1=S_(i+1);ring(i?s0-.02:s0,s1,p,C2[p],p===3?.45*A:soil((s0+s1)/2))}
+ for(let p=0;p<4;p++){const[lo,hi]=irVPart[p],n=[17,2,13,2][p],S_=i=>{const u=i/n;return lerp(lo,hi,p?u:u*u*.62+u*.38)};for(let i=0;i<n;i++){const s0=S_(i),s1=S_(i+1);ring(i?s0-.02:s0,s1,p,C2[p],p===3?.45*A:soil((s0+s1)/2))}
   if(p===0){seam(-.62,0,1.1,.3);seam(-.34,0,1.1,.3);seam(-.125,0,3,.22)}else if(p===2){seam(.44,2,1.1,.3);seam(.7,2,1.1,.3);seam(.875,2,3,.2)}else lid(hi,p,C2[p],p===3?.5*A:.3*A);
   irVMark(q,R,tl,ld,p,A);
   if(p===0){riv(-.57,0);riv(-.29,0)}else if(p===1){riv(-.05,1);riv(.11,1);/* the plate that carries the trunnion pin: it turns with the shell */{const a=PI/2,c=irVq(R,tl,.03,a,1),u=irVq(R,tl,.03,a+.05,1),v=irVq(R,tl,.08,a,1),k=.3,U=[(u[0]-c[0])/.05/irVr(.03,1)*k,(u[1]-c[1])/.05/irVr(.03,1)*k],V=[(v[0]-c[0])/.05*k,(v[1]-c[1])/.05*k],at=(b,r)=>[c[0]+(U[0]*Math.cos(b)+V[0]*Math.sin(b))*r,c[1]+(U[1]*Math.cos(b)+V[1]*Math.sin(b))*r],E=r=>{const P=[];for(let i=0;i<28;i++)P.push(at(i/28*TAU,r));return P};
