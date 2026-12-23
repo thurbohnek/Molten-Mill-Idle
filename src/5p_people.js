@@ -63,17 +63,18 @@ LK.drawPerson=function(a,x,y,bob,sw,vest,helmet){const me=a===P?1:0,L=personLook
  if(side){if(!carry)arm(d,-19,d*(1-sw*1.25),-10);leg(-sw*.85*d,-max(0,sw)*.5);leg(sw*.85*d,-max(0,-sw)*.5)}else{leg(-4.6,min(0,sw)*.8);leg(4.6,min(0,-sw)*.8)}
  lkPut(ppTorso(st,f,side?15:21,18,vest,L,me),0,Y-24+br*.6);
  const bl=(T+K)%4.1<.13&&!RM?1:0;
- if(side){if(carry){arm(-d,-19,d*6.5,-26);arm(d*2,-18,d*8,-25)}else arm(-d,-19,d*(.5+sw*1.25),-10)}
- else if(carry){arm(-9.6,-19,-10.6,-28);arm(9.6,-19,10.6,-28)}
+ if(side){if(carry){/* the hands hold the load, not the cheeks */arm(-d,-19,d*6.8,-37.5);arm(d*2,-18,d*9.6,-36.5)}else arm(-d,-19,d*(.5+sw*1.25),-10)}
+ else if(carry){arm(-9.6,-19,-11.6,-37);arm(9.6,-19,11.6,-37)}
  else{arm(-10,-19,-12.4,-10.4+sw*.6+br);arm(10,-19,12.4,-10.4-sw*.6+br)}
  if(!back&&!carry){const hx=side?d*8.5:14,hy=Y-13+(side?0:-sw*.5);if(a.boss&&st!==3){ppR(g,hx-4.6,hy-6.4,9.6,12.6,1.6,'#6d4c2c');ppR(g,hx-3.6,hy-4.8,7.6,10,1,'#f7f4ec');ppR(g,hx-2,hy-7.4,4.4,2.6,1,'#aeb6be');g.fillStyle='#a5abb0';for(let i=0;i<3;i++)g.fillRect(hx-2.4,hy-2.6+i*2.4,i>1?3:5,1)}
   else if(st===3&&!me&&L.k%3!==1){g.save();g.translate(hx,hy);g.rotate(side?d*.2:-.3);ppR(g,-4.6,-6,9.4,11.6,1.8,'#33414e');ppR(g,-3.6,-5,7.4,9.4,1,rgba(FPAL.c,RM?.85:.7+.2*Math.sin(T*3+K)));g.restore()}}
  lkPut(ppHead(a.boss&&st!==3?4:st,f,L,helmet,band,me,0,bl),0,Y-31.5+br);g.restore()};
 /* walking: up and down a little on every step; the load follows a moment later and leans with the speed */
 function ppLoad(a,x,top,sp,walk){const n=a.stack.length;for(let i=0;i<n;i++){const it=a.stack[i];if(it.age<0)continue;const s=1+max(0,.18-it.age)*3,k=i*(sp/7),lag=walk&&!RM?Math.sin(a.walk-i*.24)*min(2.6,k*.15):0,up=walk&&!RM?-Math.abs(Math.sin(a.walk-i*.16))*min(3,k*.2):0,ix=x-a.vx*.012*k*(1+k*.012)+lag,iy=top-i*sp+up;g.save();g.translate(ix,iy);if(s!==1)g.scale(s,s);drawItem(it,0,0,1);g.restore()}}
-LK.drawWorker=function(a,vest,helmet,cap){const x=a.x,y=a.y,me=a===P,mv=a.moving,bob=mv?Math.abs(Math.sin(a.walk))*(RM?1.4:3.6):0,sw=mv?Math.sin(a.walk)*4.4:0,n=a.stack.length,sp=stackSp(n);drawPerson(a,x,y,bob,sw,vest,helmet);const top=y-(me?51:46)-bob;ppLoad(a,x,top,sp,mv);
- if(me&&FUT()){/* the assistant drone: a small round friend at the shoulder */const q=RM?-.6:T*.9,dx=Math.cos(q)*21,dy=Math.sin(q)*7,hv=RM?0:Math.sin(T*3.1)*2,X=x+dx+(n?-14:0),Y=y-54-bob+dy+hv-(n?min(n,8)*sp*.5:0);ppE(g,x+dx+5,y+8+dy*.5,6,2.6,'rgba(34,52,84,.2)');
-  for(const s of[-1,1]){ppE(g,X+s*7.6,Y-2.6,5,1.8,'rgba(214,238,250,.75)');g.fillStyle='#8d99a5';g.fillRect(X+s*7.6-.7,Y-2.6,1.4,3.4)}lkPut(ppS('drone',22,20,11,10,q2=>{ppR(q2,-8,-1,16,2.6,1.3,'#9fb0bf');q2.fillStyle=ppBall(q2,0,0,6.2,'#e4ecf1',.8);q2.beginPath();q2.arc(0,0,6.2,0,TAU);q2.fill();ppR(q2,-4,-2.2,8,4.4,2.2,'#1d2f3e');ppE(q2,-1.6,0,1.1,1.4,'#7ff0ff');ppE(q2,1.7,0,1.1,1.4,'#7ff0ff')}),X,Y)}
+function ppDrone(x,y,bob,n,sp){/* the assistant drone: a small round friend at the shoulder */const q=RM?-.6:T*.9,dx=Math.cos(q)*21,dy=Math.sin(q)*7,hv=RM?0:Math.sin(T*3.1)*2,X=x+dx+(n?-14:0),Y=y-54-bob+dy+hv-(n?min(n,8)*sp*.5:0);return{back:dy<0,fn(){ppE(g,x+dx+5,y+8+dy*.5,6,2.6,'rgba(34,52,84,.2)');
+  for(const s of[-1,1]){ppE(g,X+s*7.6,Y-2.6,5,1.8,'rgba(214,238,250,.75)');g.fillStyle='#8d99a5';g.fillRect(X+s*7.6-.7,Y-2.6,1.4,3.4)}lkPut(ppS('drone',22,20,11,10,q2=>{ppR(q2,-8,-1,16,2.6,1.3,'#9fb0bf');q2.fillStyle=ppBall(q2,0,0,6.2,'#e4ecf1',.8);q2.beginPath();q2.arc(0,0,6.2,0,TAU);q2.fill();ppR(q2,-4,-2.2,8,4.4,2.2,'#1d2f3e');ppE(q2,-1.6,0,1.1,1.4,'#7ff0ff');ppE(q2,1.7,0,1.1,1.4,'#7ff0ff')}),X,Y)}}}
+LK.drawWorker=function(a,vest,helmet,cap){const x=a.x,y=a.y,me=a===P,mv=a.moving,bob=mv?Math.abs(Math.sin(a.walk))*(RM?1.4:3.6):0,sw=mv?Math.sin(a.walk)*4.4:0,n=a.stack.length,sp=stackSp(n),dr=me&&FUT()?ppDrone(x,y,bob,n,sp):null;if(dr&&dr.back)dr.fn();drawPerson(a,x,y,bob,sw,vest,helmet);const top=y-(me?51:46)-bob;ppLoad(a,x,top,sp,mv);
+ if(dr&&!dr.back)dr.fn();
  if(cap&&n>=cap)txt(t_('MAKS'),x-a.vx*.012*(n-1)*(sp/7),top-7-n*sp,10,C.hazard,800,'center',3)};
 /* at the desk: chair, body, arms to the keys (22 between the chairs) */
 LK.drawSeated=function(h,col){const x=h.x,y=h.y,L=personLook(h),st=FUT()?3:era()<=1?0:era()<=3?1:2,K=(h.gi||0)*1.7,sl=st===3?'#e6edf2':st===0?lkL(mix(col,'#efe6d6',.45),0):lkL(col,-.04),gl=st===3?'#4a5663':st===0?'#8a6240':st===1?'#c89a58':'#f0bf1c',tr=st===3?'#d6dfe6':st===0?'#5c4c3f':st===1?lkL(mix(col,'#1c2a44',.5),0):'#38435a';shadow(x,y+5,10,5,.34);

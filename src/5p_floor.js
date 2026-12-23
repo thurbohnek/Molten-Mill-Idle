@@ -177,14 +177,14 @@ function lpTyre(){return lkCache('5p-tyre',14,8,7,4,q=>{q.fillStyle='rgba(28,18,
 function lpPuff(){return lkCache('5p-puff',40,40,20,20,q=>{const g2=q.createRadialGradient(-3,-3,1,0,0,19);g2.addColorStop(0,'rgba(236,214,184,.95)');g2.addColorStop(.5,'rgba(214,190,160,.5)');g2.addColorStop(1,'rgba(200,176,146,0)');q.fillStyle=g2;q.fillRect(-20,-20,40,40)})}
 const lpAdd=(k,x,y,a,s)=>{if(LP.length>=LPMAX)LP.shift();LP.push({k,x,y,a,s:s||1,t:T})};
 /* the ground gives where somebody has gone far enough; a jump (new era, loading) leaves nothing */
-function lpWalk(a,step,m,big){if(!a||!isFinite(a.x))return;let q=LPM.get(a);if(!q){LPM.set(a,{x:a.x,y:a.y,f:1});return}const dx=a.x-q.x,dy=a.y-q.y,d=hyp(dx,dy);if(d<step)return;q.x=a.x;q.y=a.y;if(d>90||!inView(a.x,a.y,40))return;const n=Math.atan2(dy,dx);
- if(big){lpAdd(1,a.x,a.y,n,big);return}q.f=-q.f;lpAdd(m===2?2:0,a.x-Math.sin(n)*4.6*q.f,a.y+1+Math.cos(n)*3.2*q.f,n);
+function lpWalk(a,step,m,big){if(!a||!isFinite(a.x))return;let q=LPM.get(a);if(!q){LPM.set(a,{x:a.x,y:a.y,f:1});return}const dx=a.x-q.x,dy=a.y-q.y,d=hyp(dx,dy);if(d<step)return;const n=Math.atan2(dy,dx),x0=q.x,y0=q.y;
+ if(big&&d<=90){/* a wheel leaves no gaps: one stamp for every step, also when a frame is long */const k=floor(d/step);for(let i=1;i<=k;i++){q.x=x0+dx/d*step*i;q.y=y0+dy/d*step*i;if(inView(q.x,q.y,40))lpAdd(1,q.x,q.y,n,big)}return}
+ q.x=a.x;q.y=a.y;if(d>90||!inView(a.x,a.y,40))return;q.f=-q.f;lpAdd(m===2?2:0,a.x-Math.sin(n)*4.6*q.f,a.y+1+Math.cos(n)*3.2*q.f,n);
  if(m<2&&!RM&&(a===P||m===0&&q.f>0)&&LPU.length<46)for(let i=0;i<(a===P&&m===0?2:1);i++)LPU.push({x:a.x-Math.cos(n)*4,y:a.y+2,vx:-Math.cos(n)*10+rnd(-9,9),vy:-Math.sin(n)*5-rnd(3,12),t:T,l:m?.45:.7,s:(m?.28:.42)*(a===P?1.15:.85)})}
 LK.prints=function(){const m=lfMat(),dt=T-LPT;if(dt<0||dt>30){LP.length=0;LPU.length=0}LPT=T;
  lpWalk(P,m===2?21:17,m);for(const h of helpers){if(h.agv)lpWalk(h,11,m,11);else if(!inCab(h))lpWalk(h,m===2?24:18,m)}for(const w of WALK)lpWalk(w,18,m);if(lv('operator'))lpWalk(TAPPER,18,m);
- if(SWEEP.on)lpWalk(SWEEP,12,m,19);
  /* the lorries: one stamp for each stretch they roll, at the rear axle */
- for(const[v,x,y,k]of[[VEH.bil1,POS.truck1.x,POS.truck1.y+84,0],[VEH.bil2,POS.truck2.x-92,POS.truck2.y,1]]){let q=LPM.get(v);if(!q)LPM.set(v,q={o:v.off});if(Math.abs(v.off-q.o)<11)continue;q.o=v.off;if(v.off>460||k&&!B_('stel'))continue;const X=k?x+v.off:x,Y=k?y:y+v.off;if(inView(X,Y,60))lpAdd(1,X,Y,k?0:PI/2,31)}
+ for(const[v,x,y,k]of[[VEH.bil1,POS.truck1.x,POS.truck1.y+84,0],[VEH.bil2,POS.truck2.x-92,POS.truck2.y,1]]){let q=LPM.get(v);if(!q)LPM.set(v,q={o:v.off});const go=v.off-q.o,ns=floor(Math.abs(go)/11);if(!ns)continue;const o0=q.o,sg=go<0?-11:11;q.o=o0+sg*ns;if(k&&!B_('stel'))continue;for(let i=1;i<=ns;i++){const of=o0+sg*i;if(of>460)continue;const X=k?x+of:x,Y=k?y:y+of;if(inView(X,Y,60))lpAdd(1,X,Y,k?0:PI/2,31)}}
  const LIFE=m===0?20:m===1?11:1.25,TL_=m===0?24:m===1?13:3.2;let n=0;
  for(let i=0;i<LP.length;i++){const p=LP[i],life=p.k===1?TL_:LIFE,u=(T-p.t)/life;if(u>=1||u<0||p.k===2&&m<2||p.k===0&&m===2)continue;LP[n++]=p;if(!inView(p.x,p.y,40))continue;
   if(p.k===2){if(RM){g.fillStyle=`rgba(70,190,225,${.22*(1-u)})`;ell(p.x,p.y,5,3);g.fill();continue}const r=3.5+u*15,a=(1-u)*(1-u);g.fillStyle=`rgba(120,226,250,${.3*a})`;ell(p.x,p.y,r*.8,r*.46);g.fill();g.strokeStyle=`rgba(40,176,214,${.7*a})`;g.lineWidth=1.5;ell(p.x,p.y,r,r*.58);g.stroke();continue}
@@ -192,3 +192,11 @@ LK.prints=function(){const m=lfMat(),dt=T-LPT;if(dt<0||dt>30){LP.length=0;LPU.le
   if(p.k===0){g.globalAlpha=f*(m===0?.62:.3);g.transform(c,s*.72,-s,c*.72,0,0);lkPut(lpBoot(),0,0)}
   else{g.globalAlpha=f*(m===0?.42:m===1?.24:.12);g.transform(c,s,-s,c,0,0);const t=lpTyre(),w=p.s;lkPut(t,0,-w);lkPut(t,0,w)}g.restore()}
  LP.length=n;let j=0;for(const p of LPU){const u=(T-p.t)/p.l;if(u>=1||u<0)continue;LPU[j++]=p;const r=20*p.s*(.6+u*1.3),k=T-p.t;g.globalAlpha=(m?.2:.38)*(1-u)*min(1,u*8);const c=lpPuff();g.drawImage(c.e,p.x+p.vx*k-r,p.y+p.vy*k-r,2*r,2*r)}LPU.length=j;g.globalAlpha=1};
+/* the wet trail of the sweeper: one smooth band that dries from its far end (it was a row of turned rectangles that lay over each other:
+   dark fans where it turned round, a ladder of edges everywhere). Old band and new band meet edge to edge, so nothing is darkened twice */
+{const o=drawWet;drawWet=function(){if(!LOOK)return o();while(WET.length&&T-WET[0].t>9)WET.shift();const n=WET.length;if(n<2)return;const f=FUT(),B=10;ctx.save();ctx.lineJoin='round';ctx.lineCap='butt';
+ for(let b=0;b<B;b++){const P_=[];let on=false;for(let i=1;i<n;i++){const w=WET[i],v=WET[i-1],a=min(B-1,floor((T-w.t)/9*B));if(a!==b||hyp(w.x-v.x,w.y-v.y)>90||!inView(w.x,w.y,60)){on=false;continue}if(!on)P_.push([v.x,v.y,0]);P_.push([w.x,w.y,1]);on=true}if(!P_.length)continue;
+  const k=1-(b+.5)/B;ctx.beginPath();for(const[x,y,l]of P_)l?ctx.lineTo(x,y):ctx.moveTo(x,y);ctx.lineWidth=64;ctx.strokeStyle=f?`rgba(96,150,180,${.2*k})`:`rgba(24,34,46,${.3*k})`;ctx.stroke();ctx.lineWidth=40;ctx.strokeStyle=f?`rgba(255,255,255,${.2*k})`:`rgba(170,205,230,${.07*k})`;ctx.stroke()}ctx.restore()}}
+/* the lamps' light sits on the lamps: the sweeper's on its roof bar, a cart's on its sensor head (both lay on the middle of the machine) */
+{const o=drawLifeGlow,b0=beacon;drawLifeGlow=function(){if(!LOOK)return o();beacon=(x,y,c,k)=>{if(c==='#4aa8ff')return;if(SWEEP.on&&x===SWEEP.x-10&&y===SWEEP.y){const c2=Math.cos(SWEEP.a),s=Math.sin(SWEEP.a),h=Math.abs(c2)>=Math.abs(s);return b0(x+10+(h?(c2>=0?17:-17):0),y+(h?-30:s>0?-14:-46),FUT()?'#4fd8ff':c,k*.8)}return b0(x,y,c,k)};
+  try{o();for(const h of helpers)if(h.agv&&inView(h.x,h.y,40)){const a=h.ang||0;mrPt(h.x,h.y+4,a,17,0,20.2);if(!RM)glowC(_px,_py,11,FUT()?'#4fd8ff':'#ffb030',Math.sin(T*8+h.gi)>0?.5:.12)}}finally{beacon=b0}}}
