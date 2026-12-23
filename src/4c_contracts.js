@@ -41,7 +41,7 @@ const ctMenuOn=()=>{try{return menu.classList.contains('on')}catch(e){return fal
 /* the player is here and playing */
 const ctActive=()=>ctVisible()&&G.mode==='play'&&!END.on&&CT.idle<CT_CFG.idle;
 /* an offer may pop up now (nothing else on screen asks for attention) */
-const ctCalm=()=>ctActive()&&!G.modal&&!G.mapOn&&!ctMenuOn()&&!(ecT>0)&&(S.heats>=2||S.pres.n>0);
+const ctCalm=()=>ctActive()&&!G.mars/* the works' offers wait until he is back on Earth */&&!G.modal&&!G.mapOn&&!ctMenuOn()&&!(ecT>0)&&(S.heats>=2||S.pres.n>0);
 /* ---- sales window: tonnes per product key (and '@kai' = shipped by sea) in buckets of CT_CFG.bin s ---- */
 function ctSold(it,z){if(!it||!(it.t>0))return;const b=CT.b[CT.b.length-1],k=it.k;b[k]=(b[k]||0)+it.t;const sea=z&&(z.sell==='kai'||z.sell==='mag');/* (maglev freight takes over the export: a sea contract still running when it opens counts its shipments) */if(sea)b['@kai']=(b['@kai']||0)+it.t;
  const c=S.ct;if(c&&c.got<c.n&&(c.kind==='sea'?sea:c.k===k))c.got=min(c.n,c.got+it.t)}
@@ -79,9 +79,9 @@ function ctTick(dt){
  CT.bt+=dt;CT.seen+=dt;if(CT.bt>=CT_CFG.bin){CT.bt=0;CT.b.push({});while(CT.b.length>CT_CFG.win/CT_CFG.bin+1)CT.b.shift()}
  const c=S.ct;
  if(c&&!END.on){c.left-=dt;if(c.got>=c.n-1e-6)ctDone();else if(c.left<=0)ctFail()}
- else if(CT.offer){if(!G.modal&&!ctMenuOn()&&!G.mapOn){CT.offer.ttl-=dt;if(CT.offer.ttl<=0){CT.offer=null;CT.card=null;ctNextGap();ctUI(1)}}}
+ else if(CT.offer){if(!G.modal&&!G.mars&&!ctMenuOn()&&!G.mapOn){CT.offer.ttl-=dt;if(CT.offer.ttl<=0){CT.offer=null;CT.card=null;ctNextGap();ctUI(1)}}}
  else if(!c&&ctActive()){S.ctNext-=dt;if(S.ctNext<=0&&ctCalm()){if(CT.seen<CT_CFG.warm||!ctOffer())S.ctNext=CT_CFG.retry}}
- if(CT.card==='done'){CT.doneT-=dt;if(CT.doneT<=0){CT.card=null;ctUI(1)}}
+ if(CT.card==='done'&&!G.mars){CT.doneT-=dt;if(CT.doneT<=0){CT.card=null;ctUI(1)}}
  CT.uiT-=dt;if(CT.uiT<=0)ctUI()}
 /* ---------- UI: offer card / reward card (one slot under the goal bar) and the compact progress pill ---------- */
 const ctMmss=s=>{s=max(0,Math.ceil(s));return floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -120,11 +120,11 @@ function ctSlot(){try{const s=stage.getBoundingClientRect(),g=$('goal').getBound
    goal bar (world units; read by update()'s camera follow) */
 function ctCamDy(){return CT.extra>0?CT.extra/2/zoom:0}
 /* the card / pill as a world rectangle for the label pass (labels move off it, like off the HUD bands) */
-function ctLabelRect(){const u=CT.ui;if(!u||!u.side||G.mode!=='play')return null;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return null;
+function ctLabelRect(){const u=CT.ui;if(!u||!u.side||G.mode!=='play'||G.mars)return null;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return null;
  try{const c=cv.getBoundingClientRect(),r=e.getBoundingClientRect();if(!(r.height>0))return null;return{x:cam.x+(r.left-c.left-cssW/2)/zoom-4/zoom,y:cam.y+(r.top-c.top-cssH/2)/zoom-4/zoom,w:(r.width+8)/zoom,h:(r.height+8)/zoom,hud:1}}catch(e2){return null}}
-function ctHudBottom(){const u=CT.ui;if(!u||G.mode!=='play'||u.side)return 0;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return 0;try{const s=stage.getBoundingClientRect(),r=e.getBoundingClientRect();return r.height>0?r.bottom-s.top:0}catch(e2){return 0}}
+function ctHudBottom(){const u=CT.ui;if(!u||G.mode!=='play'||u.side||G.mars)return 0;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return 0;try{const s=stage.getBoundingClientRect(),r=e.getBoundingClientRect();return r.height>0?r.bottom-s.top:0}catch(e2){return 0}}
 const ctDesc=o=>o.kind==='sea'?t_('Skip {0} t sjøveien innen {1} min',fmt(o.n),Math.round(o.dur/60)):o.kind==='rush'?t_('Hastejobb: {0} t {1} på {2} min',fmt(o.n),t_(PR[o.k].n).toLowerCase(),Math.round(o.dur/60)):t_('Lever {0} t {1} innen {2} min',fmt(o.n),t_(PR[o.k].n).toLowerCase(),Math.round(o.dur/60));
-function ctUI(now){CT.uiT=.25;const u=ctBuild();if(!u)return;const play=G.mode==='play'&&!END.on;
+function ctUI(now){CT.uiT=.25;const u=ctBuild();if(!u)return;const play=G.mode==='play'&&!END.on&&!G.mars;/* (23.12) the works' contract cards are put away on Mars, like the order card */
  const sl=ctSlot(),key=sl.side+':'+sl.top+':'+(sl.w||0);if(key!==u.slot){u.slot=key;for(const e of[u.card,u.pill]){e.style.top=sl.top+'px';e.classList.toggle('side',!!sl.side);e.style.width=sl.side?sl.w+'px':''}u.side=!!sl.side}
  /* the card */
  let h='',cls='';if(play&&CT.card==='offer'&&CT.offer){const o=CT.offer;
