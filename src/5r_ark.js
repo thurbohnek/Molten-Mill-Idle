@@ -43,7 +43,7 @@ const AVUm={};AVU.forEach(u=>AVUm[u.id]=u);
 const AVD=[{id:'home',n:'Homes',sec:['ring1','ring2','dome'],max:30,d:'More people aboard means more hands: the planets work faster.'},{id:'farm',n:'Farm',sec:['farm'],max:6,d:'Good food for long shifts: the planets work longer and faster while you are away.'},{id:'foun',n:'Foundry',sec:['foun'],max:30,d:'Finer casting. Every ingot becomes more forms.'},
  {id:'eng',n:'Engines',sec:['eng','tank'],max:6,d:'Shorter flights between the planets.'},{id:'shut',n:'Shuttles',sec:['shut'],max:8,d:'Robots and machines come down with you and are ready when you land.'}];
 const AVDm={};AVD.forEach(d=>AVDm[d.id]=d);
-const AVN0=15e4,AVNEED=1e6,AVSW=1000,AVYP={x:2640,y:2258},AVYS={x:AVY.x,y:AVY.y,r:150};
+const AVN0=1e7,AVNEED=1e6,AVSW=1000,AVYP={x:2640,y:2258},AVYS={x:AVY.x,y:AVY.y,r:150};
 /* made-up planets after the new home */
 const AVMN=[['Nor','Cal','Ves','Ty','Ora','Mir','Zeph','Lum','Kor','Eri','Sol','Pax'],['ia','mos','dra','rion','thea','vane','lis','quor','una','ador']];
 const AVMM=[['Cobalt rock','Cobalt','Drill heads','#4a63b8','#ffd9a0','#7f98d8'],['Silver gravel','Silver','Mirrors','#b9c4cf','#fff6d8','#eef3f8'],['Nickel sand','Nickel','Heat pipes','#8a9a6a','#ffe0a0','#c6cfb2'],['Chrome ore','Chrome','Bright armour','#5b4d6e','#fff0c0','#cfe0ee'],['Tin stone','Tin','Organ pipes','#a58c74','#ffd890','#dcdcd4'],
@@ -84,7 +84,7 @@ const avHands=a=>Math.pow(max(.8e6,a.ab)/1e6,.35);
 const avPow=a=>avHands(a)*(a.forms>0?1.5:1)*(a.forms>5?2:1)*Math.pow(1.1,max(0,a.forms-6));
 const avFm=a=>Math.pow(1.25,avLv('foun',a));
 const avRound=n=>{const k=Math.pow(10,max(0,floor(Math.log10(n))-1));return Math.round(n/k)*k};
-function avOrder(a,n){return avRound(AVN0*Math.pow(1.1,min(n,30))*Math.pow(avPow(a)*avFm(a)*(a.forms>1?1.25:1),.9))}
+function avOrder(a,n){return avRound(AVN0*Math.pow(1.3,min(n,6))*Math.pow(1.02,clamp(n-6,0,60))*Math.pow(avPow(a)*avFm(a)*(a.forms>1?1.25:1),.9))}
 function avPlNew(a,n){const p=avPl0(n);p.N=avOrder(a,n);p.cs=Math.pow(avPow(a)*avFm(a),.9);avRobots(a,p);return p}
 /* the shuttles bring robots and machines */
 function avRobots(a,p){const l=avLv('shut',a);['l_ore','l_melt','l_part'].forEach((k,i)=>{if(l>i&&!p.lv[k])p.lv[k]=1});if(l>3)for(const k of['dig','smelt','press'])p.lv[k]=max(p.lv[k]||0,3*(l-3))}

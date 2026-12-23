@@ -1,13 +1,13 @@
 // Plays the city ship and the voyage by following the goal arrow. node tests/voyagebot.js [days] [pause h] [session h] [first stop to start at]
 // Prints when everything happens (play time | wall time). Starts with a Mars city as tests/marsbot.js leaves it at the blue sky.
-const {chromium}=require('playwright');(async()=>{const DAYS=+(process.argv[2]||14),AWAY=+(process.argv[3]||8),SESS=+(process.argv[4]||1/3),FROM=process.argv[5];const b=await chromium.launch();const er=[];const p=await b.newPage({viewport:{width:390,height:800}});p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&!/vibrate/.test(m.text())&&er.push(m.text().slice(0,300)));
+const {chromium}=require('playwright');(async()=>{const DAYS=+(process.argv[2]||14),AWAY=+(process.argv[3]||8),SESS=+(process.argv[4]||1/3),FROM=process.argv[5];const b=await chromium.launch();const er=[];const p=await b.newPage({viewport:{width:390,height:800}});p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&!/vibrate/.test(m.text())&&!/mrMet/.test(m.text())/* no frames run here */&&er.push(m.text().slice(0,300)));
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForTimeout(2500);try{await p.getByText('Start',{exact:true}).click({timeout:3000})}catch(e){}
 await p.evaluate(from=>{const W=window.__smelt;W.toEra(14);W.S.moved=true;W.S.endSeen=1;W.S.rate=2e6;W.S.lv.night=4;W.S.lv.shiftl=3;W.G.dbgPause=1;W.G.modal&&W.closeModal();const m=W.mrFresh();Object.assign(m,{seen:1,b:11,put:0,stage:7,gas:2.03e11,pop:1.01e7,lab:11,rare:80,pg:16,fs:1.4e7,bank:2e9,hop:5e8,ore:5e8,icew:1e6,fw:4e6,ff:3e6});m.lv={ln_ore:5,cap:4,ln_fe:5,furn:99,mine:107,pow:80,spd:4,ln_ice:5,dome:92,ln_food:5,wat:50,drill:51,green:61,gas:70,mir:25};for(const s of W.MRSITES.slice(0,9))m.ex[s.id]=1;W.S.mars=m;W.mrSwap(true);
  if(from!=null){W.avOpen();const a=W.avS();a.sec=12;a.ab=3e6;a.ph=1;a.n=+from;a.forms=+from;a.fly={t:0,d:1}}
  window.L=[];window.tt=0;window.wall=0;window.K='';window.lastMove=0},FROM);
 const step=(n)=>p.evaluate(n=>{const W=window.__smelt,M=W.MR_,A=W.AV_,dt=.05,G=W.G,H=()=>String((window.tt/60).toFixed(1)).padStart(7)+' min | day '+(window.wall/86400).toFixed(2)+' | ',log=s=>window.L.push(H()+s);const N=n/dt;
  for(let i=0;i<N;i++){const m=W.mrS();m.t=Date.now();if(G.modal){const q=document.querySelector('#mrgo .mrgo[data-k]');if(q)[...document.querySelectorAll('#mrgo .mrgo')][Math.floor(Math.random()*3)].click();else W.closeModal()}
-  if(M.tr){const t=M.tr;M.tr=null;W.avEnter(t.av||'mars')}if(A.sc){A.sc=null;const a=m.ark;if(a.n===6&&!a.fly&&!a.fin){a.fin=1;log('FINALE')}}
+  if(M.tr){const t=M.tr;M.tr=null;W.avEnter(t.av||'mars')}if(m.ark&&m.ark.n===6&&!m.ark.fly&&!m.ark.fin){m.ark.fin=1;log('FINALE')}A.sc=null;
   const a=m.ark;
   if(a){/* what the player does by himself: every half minute a look at the ship */
    if(i%600===0){let bought=0;if(a.ph)for(const d of W.AVD.map(d=>d.id).sort((x,y)=>(a.d[x]|0)-(a.d[y]|0)))if(W.avDOk(d)){W.avBuyD(d);log('   ship: '+d+' '+a.d[d]);bought=1}
