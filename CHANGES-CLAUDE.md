@@ -1,5 +1,8 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – v7.17.1 released (live + main): battery and the wash
+- The two entries below go out here. Tried by Ørjan in the preview. Not checked: iPhone / Safari, real battery use.
+
 ## 23.12.2026 – the wash sees spills (branch `battery`, NOT pushed; the bug is in v7.17.0 and older)
 - "The works is clean" came while slag, spatter and scrap bits lay all over: `dirtiest` only looked at dust. `dbZone` (5l) adds the worst visible heap of a hall. More halls can count as dirty, so a wash can cost more than before.
 - `grimeReset` also clears the spills. Test: `tests/cleantest.js`.
