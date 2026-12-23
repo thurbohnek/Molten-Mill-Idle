@@ -77,7 +77,7 @@ function reShaftQ(q,hot){const c=reP.sh;/* foundation and four legs round the di
 /* the four pellet wagons: how far each is lifted and how full it is. Both follow the train's clock softly, so a load slides out while its
    wagon is up (it used to vanish at the top and come back on the way down) and nothing jumps when the yard is full */
 const REW={l:[1,1,1,1],h:[0,0,0,0],t:-9,x:i=>-1564+i*77.6};
-function reWagons(full){const c=DRI.trainT%10,w=full?-1:floor(c/2.2),u=(c%2.2)/1.8,d=T-REW.t,far=!(d>=0&&d<.3);REW.t=T;for(let i=0;i<4;i++){const l=full||c>8.9||i>w?1:i<w?0:1-clamp((u-.22)/.5,0,1),h=i===w?Math.sin(PI*clamp(u,0,1)):0;REW.l[i]=far?l:REW.l[i]+clamp(l-REW.l[i],-d*2.4,d*1.1);REW.h[i]=far?h:REW.h[i]+clamp(h-REW.h[i],-d*2,d*2)}}
+function reWagons(full){const c=DRI.trainT%10,w=full?-1:floor(c/2.2),u=(c%2.2)/1.8,d=T-REW.t,far=!(d>=0&&d<.3);REW.t=T;for(let i=0;i<4;i++){/* it empties once, only while it is tipped, and stays empty until the whole train is loaded again */const l=c>8.9?1:i===w&&(far||REW.h[i]>.15)?min(far?1:REW.l[i],1-clamp((u-.22)/.5,0,1)):far?(full||i>w?1:0):REW.l[i],h=i===w?Math.sin(PI*clamp(u,0,1)):0;REW.l[i]=far?l:REW.l[i]+clamp(l-REW.l[i],-d*2.4,d*1.1);REW.h[i]=far?h:REW.h[i]+clamp(h-REW.h[i],-d*2,d*2)}}
 function reDRI(){if(!B_('h2')||mbSt('dri')==='gone')return;const P_=P4G,D=S.dri,on=DRI.rate>.01,run=DRI.heat,hr=DRI.h2run,h=P_.hall,W2=h.x1-h.x0,l=irD('dri',-1300,300,300,200),mb=mbOn('dri');
  /* pellet yard: wagons that tip, the heap, the feed hopper */
  if(inView(-1430,390,250)){const y=P_.rail,full=D.pel>=pelCap()-1,k=clamp(D.pel/pelCap(),0,1),p=P_.pile,n=Math.round(k*14);
