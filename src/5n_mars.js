@@ -332,6 +332,6 @@ function mrDraw(){if(G.av){avDraw();return}VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cs
  if(MR_.go){g.strokeStyle='rgba(255,240,215,.8)';g.lineWidth=2;circ(MR_.go.x,MR_.go.y,9);g.stroke();g.setLineDash([3,9]);g.beginPath();g.moveTo(MR_.P.x,MR_.P.y);g.lineTo(MR_.go.x,MR_.go.y);g.stroke();g.setLineDash([])}
  for(const q of MR_.puff){g.globalAlpha=clamp(q.l,0,1)*.7;g.fillStyle=q.c||'#d99a6c';circ(q.x,q.y,q.c?3:2+(1-q.l)*6);g.fill()}g.globalAlpha=1;
  mrDrawOver();for(const f of MR_.fx){g.globalAlpha=clamp(1.3-f.a,0,1);txt(f.t,f.x,f.y,15,f.c,800,'center',4)}g.globalAlpha=1;
- ctx.restore();ctx.setTransform(dpr,0,0,dpr,0,0);mrDrawScreen();if(gCache.x!=null&&!MR_.tr)arrow(gCache.x,gCache.y);if(!MR_.tr)drawPin();else G.pin=null;mrTrans()}
+ ctx.restore();ctx.setTransform(dpr,0,0,dpr,0,0);mrDrawScreen();if(gCache.x!=null&&!MR_.tr)arrow(gCache.x,gCache.y-(gCache.x===AVYP.x&&gCache.y===AVYP.y?26:0)/* over the yard's name plate */);if(!MR_.tr)drawPin();else G.pin=null;mrTrans()}
 /* the ring at the spaceport on Earth */
 function mrPort(){if(!mrOpen()||!inView(MRPORT.x,MRPORT.y,80))return;const k=RM?.5:.5+.5*Math.sin(T*3);glowC(MRPORT.x,MRPORT.y,70,'#ff9a5c',.18+.14*k);mrRing(MRPORT,42,'MARS','#ff9a5c',max(0,MR_.dwell)/.7);txt('stand here to fly',MRPORT.x,MRPORT.y+56,10.5,C.ui,800,'center',3)}
