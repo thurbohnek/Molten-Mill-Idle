@@ -90,6 +90,8 @@ function mvLorryV(q,s,A){const{b0,b1,bw,c0,c1,cw}=TRK_V,len=b1-b0,cl=c1-c0,col=M
    if(s===2){mvR(q,-17,yf+19.4,34,8,2,'#20262d');q.fillStyle='#8d99a5';for(let i=0;i<3;i++)q.fillRect(-15,yf+21+i*2.4,30,1)}else{q.fillStyle='#2ec4a6';lkRR(q,-20,yf+22,40,2.6,1.3);q.fill()}for(const u of[-1,1]){q.strokeStyle='#23272c';q.lineWidth=2;q.beginPath();q.moveTo(u*(cw-1),yf+3);q.lineTo(u*(cw+3.4),yf+5);q.stroke();mvR(q,u*(cw+3.4)-2.2,yf+4,4.4,12,1.6,'#23272c')}q.fillStyle='#ffb84a';for(let i=-2;i<3;i++)q.fillRect(i*13-2,yf-.6,4,1.6)}
   lkBox(q,-cw,c1-4,2*cw,6,8,fut?'#dfe6ec':'#30353b',{z:6,r:3});for(const u of[-1,1]){mvR(q,u*28-7,c1-13.6,14,5.4,2.4,'#fff6d8')}}
  mvDirt(q,-bw-6,b0-22,2*bw+12,c1-b0+24,s===4?0:A,'trkv',{rust:s<2?1:.4,film:[[-bw,b0-MVDK,2*bw,len]]})}
+/* what lies on it: the whole load on the way out, only what was left over on the way back (it came back full and emptied when it stopped) */
+const mvCargo=v=>v.drive>0&&v.drive<1.5?v.cap:v.load;
 const mvTrkH=(id,m)=>{const s=mvSt(),A=vWear('trk'+id);return mvS('lh'+s+'|'+A+id,-160,-112,160,44,q=>mvLorryH(q,s,A))},mvTrkV=()=>{const s=mvSt(),A=vWear('trkv');return mvS('lv'+s+'|'+A,-50,-134,50,116,q=>mvLorryV(q,s,A))};
 /* live on the side view: wheels, lamps, beacon, exhaust; n = bundles on the deck */
 function mvLiveH(s,ph,st,n){const yw=TRK_H.bw-(s===0?11:9.5)+2;for(const x of mvAx(s))mvTurn(x,yw,s===0?11:9.5,ph,s);const b=mvBundle();for(let i=0;i<n;i++)lkPut(b,-140+(i%4)*56,-26+floor(i/4)*20-MVDK);
@@ -97,10 +99,10 @@ function mvLiveH(s,ph,st,n){const yw=TRK_H.bw-(s===0?11:9.5)+2;for(const x of mv
  if(s>=2){const on=st.beacon&&(RM||Math.sin(t*9)>0),z=s===4?63:76;vLamp(TRK_H.c0+22,-6-z*OK-1,2.4,s===4?FPAL.c:'#ffb020',on,1.4)}
  if(s===0)vPuffs(TRK_H.c1-17,2-101*OK,'#dedbd4',4,2.6,44,5,15,.55,st.mv?-22:8);else if(s===2&&st.mv)vPuffs(TRK_H.c0-5,TRK_H.cw-8-73*OK,'#8e8a84',3,1.2,24,3,9,.35,-14)}
 LK.drawTruckH=(cx,cy,v)=>{const s=mvSt(),o=v.off;if(o<500)dpB(cx-148+o,cy-30,290,66,42);if(s===4)fdChargeBay(cx-146,cy-48,306,96,false);
- lkTall(cy+36,[cx-150+o,cy-74,cx+150+o,cy+38],()=>{g.save();g.beginPath();g.rect(cx-160,cy-140,WW,220);g.clip();g.translate(cx+o,cy);g.globalAlpha*=1-clamp(o/700,0,.9);lkPut(mvTrkH('h'),0,0);mvLiveH(s,o,truckState(v),v.drive?v.cap:v.load);g.restore()})};
+ lkTall(cy+36,[cx-150+o,cy-74,cx+150+o,cy+38],()=>{g.save();g.beginPath();g.rect(cx-160,cy-140,WW,220);g.clip();g.translate(cx+o,cy);g.globalAlpha*=1-clamp(o/700,0,.9);lkPut(mvTrkH('h'),0,0);mvLiveH(s,o,truckState(v),mvCargo(v));g.restore()})};
 LK.drawTruckV=(cx,cy,v)=>{const s=mvSt(),o=v.off,st=truckState(v);if(o<400)dpB(cx-37,cy-106+o,74,212,38);if(s===4)fdChargeBay(cx-50,cy-116,100,268,true);
  lkTall(cy+106+o,null,()=>{g.save();g.beginPath();g.rect(cx-60,cy-140,120,WH);g.clip();g.translate(cx,cy+o);g.globalAlpha*=1-clamp(o/500,0,.9);lkPut(mvTrkV(),0,0);
-  /* billets lie on the deck behind the cab */const b=mvBillet(),n=v.drive?v.cap:v.load;for(let i=0;i<n;i++)lkPut(b,-30+(i%2)*32,-96+floor(i/2)*24-MVDK+4);
+  /* billets lie on the deck behind the cab */const b=mvBillet(),n=mvCargo(v);for(let i=0;i<n;i++)lkPut(b,-30+(i%2)*32,-96+floor(i/2)*24-MVDK+4);
   const c1=TRK_V.c1,t=RM?0:T;if(st.head){for(const u of[-1,1])vLamp(u*(s===0?32:28),c1-(s===0?13:s===1?14:11),2.4,s===4?'#dff8ff':'#fff3c8',1,1.4);laLit(0,c1+24,40,22,s===4?'#bff4ff':'#ffe6a8',.55)}
   if(st.ind)vLamp(-34,c1-11,1.6,'#ffa020',RM||t*2.6%1<.5,1);if(s>=2)vLamp(0,TRK_V.c0+18-(s===4?59:74)*OK,2.4,s===4?FPAL.c:'#ffb020',st.beacon&&(RM||Math.sin(t*9)>0),1.4);
   if(st.mv&&!RM){/* tread on the side wheels */g.fillStyle='rgba(190,196,204,.35)';const k=((o*.8)%6+6)%6;for(const y of s===0?[-84,44]:[-90,-64,42])for(const u of[-1,1])for(let i=-1;i<2;i++)g.fillRect(u*(TRK_V.bw+1.4)-1.4,y+i*6+k-3,2.8,1)}
@@ -148,7 +150,7 @@ function mvMag(q,lead){const E=lead?138:120;q.fillStyle='rgba(44,58,74,.34)';lkR
 function mvGuide(){if(!zoneShown(ZN.utlast))return;const y=POS.railY,rx=ZN.utlast.x0+10,w=WW-rx;if(!inView((rx+WW)/2,y,w/2+20))return;
  lkPut(mvS('guide',0,-30,w,34,q=>{laBox(q,0,-22,w,44,8,{r:4});q.fillStyle='#8593a0';q.fillRect(4,-20,w-8,5);q.fillRect(4,4,w-8,5);q.fillStyle='#eef3f6';q.fillRect(4,-20.6,w-8,1.4);q.fillRect(4,3.4,w-8,1.4);mvR(q,4,-11,w-8,11,2,'#5b6a78');q.fillStyle='#34424e';q.fillRect(4,-9,w-8,7);q.fillStyle='rgba(60,80,100,.2)';for(let x=60;x<w;x+=60)q.fillRect(x,14,1.4,8)}),rx,y);
  const ph=RM?0:(T*1.2)%1,a=max(rx+30,rx+30+60*Math.ceil((VX0-rx-30)/60)),b=min(WW-10,VX1);for(let x=a;x<b;x+=60){g.fillStyle=rgba(FD.TE,.35+.6*Math.max(0,Math.sin((x/240-ph)*TAU)));lkRR(g,x-7,y-7.4,14,3.6,1.8);g.fill()}}
-LK.drawTrain=()=>{const s=mvSt(),y=POS.railY;if(s===4)mvGuide();if(!B_('tog')||!inView(QX+300,y,700))return;const v=VEH.tog,d=v.drive,mv=d>0&&(d<1.2||d>1.8),lx=3900,ld=v.drive?v.cap:v.load,t=RM?0:T,off=v.off;
+LK.drawTrain=()=>{const s=mvSt(),y=POS.railY;if(s===4)mvGuide();if(!B_('tog')||!inView(QX+300,y,700))return;const v=VEH.tog,d=v.drive,mv=d>0&&(d<1.2||d>1.8),lx=3900,ld=mvCargo(v),t=RM?0:T,off=v.off;
  if(off<900){dpB(lx-396+off,y-16,388,38,24);dpB(lx+off,y-16,s===4?4:106,38,s===4?20:44)}
  const al=()=>{g.beginPath();g.rect(0,y-120,WW,220);g.clip();g.translate(off,0);g.globalAlpha*=1-clamp(off/1400,0,.6)};
  lkTall(y+22,null,()=>{g.save();al();const bars=mvBars(104,'w'),dk=s===4?11:MVWK;for(let w=2;w>=0;w--){const wx=lx-132-w*132;if(wx+off>VX1||wx+140+off<VX0)continue;
@@ -224,7 +226,7 @@ LK.drawShip=()=>{mvQuay();if(!B_('kai')||!inView(QX+400,QY+150,500))return;const
  if(mv&&!RM){const k=d<1.2?1:-1;for(let i=0;i<6;i++){const u=(t*.45+i/6)%1,x=(k>0?-6:632)-k*u*130;g.strokeStyle=`rgba(236,247,252,${.5*(1-u)})`;g.lineWidth=2.4;g.beginPath();g.ellipse(x,62,6+u*12,22+u*38,0,k>0?PI*.6:-PI*.4,k>0?PI*1.4:PI*.4);g.stroke()}}
  else if(v.off<1){g.strokeStyle='rgba(40,30,22,.8)';g.lineWidth=1.5;for(const[a,b]of[[40,11],[500,431]]){g.beginPath();g.moveTo(a,-12);g.quadraticCurveTo((a+b)/2,-52,b,-132-bob);g.stroke()}}
  lkPut(mvS('ship'+sk+'|'+A,-10,-78,646,140,q=>mvShipB(q,sk,A)),0,0);
- const bb=mvBars(72,'s'),ld=v.drive?v.cap:v.load;for(let h=0;h<5;h++){const n=clamp(ld-h*8,0,8);if(n)lkPut(mvS('sl'+n,-1,-10,75,66,q=>{for(let i=0;i<n;i++){lkPut(bb,0,i*8.4+1,q);lkPut(bb,0,i*8.4-3,q)}}),66+h*96,30-dk)}
+ const bb=mvBars(72,'s'),ld=mvCargo(v);for(let h=0;h<5;h++){const n=clamp(ld-h*8,0,8);if(n)lkPut(mvS('sl'+n,-1,-10,75,66,q=>{for(let i=0;i<n;i++){lkPut(bb,0,i*8.4+1,q);lkPut(bb,0,i*8.4-3,q)}}),66+h*96,30-dk)}
  lkPut(mvS('shipt'+sk+'|'+A,0,-114,564,92,q=>mvShipTop(q,sk,A)),0,0);
  vLamp(596,s===4?26:30,2,'#ff3b30',true,1.1);vLamp(18,100,2,'#3ad17a',true,1.1);
  if(s===4){fdStrip(40,107,500,107,true,.5)}else{vLamp(150,s===0?-26:-6,1.8,'#fffbe8',true,1);if(s>1&&!RM){/* radar turns */const c=Math.cos(t*2.4);g.strokeStyle='#e9edf0';g.lineWidth=2.6;g.beginPath();g.moveTo(46-8*c,-41);g.lineTo(46+8*c,-41);g.stroke()}
@@ -255,16 +257,19 @@ LK.drawDrones=()=>{const f=FUT();for(const d of DRONE){if(!inView(d.x,d.y,70))co
 /* =================================== OVERHEAD CRANES =================================== */
 const mvH=id=>id==='mag'?93:id==='malm'?40:52/* the billet crane is higher: its rail passes between the SALE and CLEAN rings */,MVX={skrap:[70,214,356,498],ose:[944,1180,1420,1590,1758],mag:[1612,1794,2020,2110],malm:[-704,-570,-436]};/* mvH = height of the bridge on the screen; where the columns stand (clear of ways and lorries) */
 const mvG=c=>c.id==='ose'?{g0:9,w:7.5,E:24,T:18}:{g0:7,w:6.5,E:20,T:14.5};
+/* the far rail of the billet crane ends over the reheating furnace: no column through its roof there, a brace from the last column instead */
+const mvCols=(id,top)=>id==='mag'&&top?MVX.mag.filter(x=>x<2100):MVX[id];
 const mvAl={};/* how solid each bridge is drawn: it fades while the player is under it */
 /* 5o draws the bridge's shadow at a fixed 34 to the right: too near for this height. An empty size keeps it away; ours is below */
 LK.crnGeo=()=>({ose:false,g0:0,g1:-2,wk:0,EW:0,rt:0,rb:0,TW:0,TT:0,TB:0});
 LK.crnBeaconPt=c=>({x:c.x+mvG(c).T-5,y:c.y-mvH(c.id)-24});
 LK.crnCabPt=c=>{const MVH=mvH(c.id),st=crnStyle(),G=mvG(c);if(st==='fut')return null;return st==='auto'?{x:c.x+G.g0+G.w+3,y:c.d.y1-MVH-22,remote:1}:{x:c.x-G.g0-G.w-9,y:c.d.y1-MVH+18}};
 /* on the floor the runway leaves only the feet of its columns */
-LK.crnRunway=(f,id,stF)=>{const c=CRN[id];if(!c)return;const k=CRm[id];if(!k||!k.built())return;const fut=(stF||crnStyle())==='fut';for(const y of crnRails(id,c))for(const x of MVX[id]){f.fillStyle=fut?'rgba(60,80,100,.2)':'rgba(0,0,0,.35)';SK.ell(f,x+3,y+1,13,6);f.fill();f.fillStyle=fut?'#c3cdd6':'#33373d';SK.rr(f,x-9,y-5,18,9,2);f.fill();f.fillStyle=fut?'#eef2f5':'#565d66';SK.rr(f,x-9,y-6,18,7,2);f.fill()}};
+LK.crnRunway=(f,id,stF)=>{const c=CRN[id];if(!c)return;const k=CRm[id];if(!k||!k.built())return;const fut=(stF||crnStyle())==='fut';for(const y of crnRails(id,c))for(const x of mvCols(id,y<c.y0)){f.fillStyle=fut?'rgba(60,80,100,.2)':'rgba(0,0,0,.35)';SK.ell(f,x+3,y+1,13,6);f.fill();f.fillStyle=fut?'#c3cdd6':'#33373d';SK.rr(f,x-9,y-5,18,9,2);f.fill();f.fillStyle=fut?'#eef2f5':'#565d66';SK.rr(f,x-9,y-6,18,7,2);f.fill()}};
 /* the rail beam on its columns; floor line y=0 */
-function mvRunQ(q,id,st,lvl){const MVH=mvH(id),c=CRN[id],P=CRP[st],x0=c.x0-22,x1=c.x1+22,fut=st==='fut',old=st==='e0'||st==='e1',col=fut?'#e9eef2':old?'#5a4a3e':st==='mid'?'#66756c':'#59636e';
- for(const x of MVX[id]){/* column: two flanges with a web, or lattice */lkBox(q,x-5,-3,10,5,MVH/OK-8,col,{r:1.5});if(old||st==='mid'){q.strokeStyle='rgba(15,10,8,.4)';q.lineWidth=1.2;q.beginPath();for(let y=-4;y>-MVH+8;y-=9){q.moveTo(x-3.4,y);q.lineTo(x+3.4,y-8);q.moveTo(x+3.4,y);q.lineTo(x-3.4,y-8)}q.stroke()}else{q.fillStyle='rgba(0,0,0,.2)';q.fillRect(x-1,-MVH+8,2,MVH-9);if(!fut)mvHaz(q,x-5,-9,10,5);else{q.fillStyle=FD.TE;q.fillRect(x-4,-9,8,2)}}
+function mvRunQ(q,id,st,lvl,top){const MVH=mvH(id),c=CRN[id],P=CRP[st],x0=c.x0-22,x1=c.x1+22,fut=st==='fut',old=st==='e0'||st==='e1',col=fut?'#e9eef2':old?'#5a4a3e':st==='mid'?'#66756c':'#59636e';
+ if(id==='mag'&&top){const x=2025;q.fillStyle=lkL(col,-.3);q.beginPath();q.moveTo(x,-MVH+38);q.lineTo(x,-MVH+30);q.lineTo(x+52,-MVH+8);q.lineTo(x+66,-MVH+8);q.fill();q.strokeStyle=lkL(col,.2);q.lineWidth=1.2;q.beginPath();q.moveTo(x,-MVH+30.4);q.lineTo(x+52,-MVH+8.4);q.stroke()}
+ for(const x of mvCols(id,top)){/* column: two flanges with a web, or lattice */lkBox(q,x-5,-3,10,5,MVH/OK-8,col,{r:1.5});if(old||st==='mid'){q.strokeStyle='rgba(15,10,8,.4)';q.lineWidth=1.2;q.beginPath();for(let y=-4;y>-MVH+8;y-=9){q.moveTo(x-3.4,y);q.lineTo(x+3.4,y-8);q.moveTo(x+3.4,y);q.lineTo(x-3.4,y-8)}q.stroke()}else{q.fillStyle='rgba(0,0,0,.2)';q.fillRect(x-1,-MVH+8,2,MVH-9);if(!fut)mvHaz(q,x-5,-9,10,5);else{q.fillStyle=FD.TE;q.fillRect(x-4,-9,8,2)}}
   /* bracket */q.fillStyle=lkL(col,-.3);q.beginPath();q.moveTo(x-13,-MVH+8);q.lineTo(x+13,-MVH+8);q.lineTo(x+5,-MVH+17);q.lineTo(x-5,-MVH+17);q.closePath();q.fill()}
  lkBox(q,x0,-4,x1-x0,6,10,col,{z:(MVH-8)/OK,r:1.5});const yt=-MVH-2.4;if(old||st==='mid')CK.rivets(q,x0+4,-MVH+5.4,x1-4,-MVH+5.4,7,lkL(col,.35),1.3);
  q.fillStyle=fut?'#8d99a6':'#22252a';q.fillRect(x0+2,yt,x1-x0-4,3);q.fillStyle=fut?'#ffffff':'#c3cad1';q.fillRect(x0+2,yt-.4,x1-x0-4,1.3);for(const x of[x0,x1-7])lkBox(q,x,-3,7,5,12,fut?'#dfe6ec':'#d8a72a',{z:MVH/OK,r:1.5});if(fut){q.fillStyle=rgba(FD.TE,.8);q.fillRect(x0+4,-MVH+5,x1-x0-8,1.6)}
@@ -299,7 +304,7 @@ const mvLvl=c=>{const V=CRV[c.id]||(CRV[c.id]={});if(V.mvT==null||T-V.mvT>3||V.m
 function mvCranesEarly(){const sh=dpLook().cr;let any=0;ctx.beginPath();const R=(x,y,w,h)=>ctx.rect(x,y,w,h);
  for(const c of CRANES){if(!c.built())continue;const st=crnStyle(),d=c.d,[rt,rb]=crnRails(c.id,d),G=mvG(c),lvl=mvLvl(c),MVH=mvH(c.id),fut=st==='fut',z=dpH(MVH/OK),ox=z*DPX,oy=z*DPY;
   if(DPK&&inView(c.x+ox,(rt+rb)/2+oy,(rb-rt)/2+60)){any=1;const x=c.x+ox;R(x-G.g0-G.w,rt+oy,G.w,rb-rt);R(x+G.g0,rt+oy,G.w+4,rb-rt);R(x-G.E,rt+oy-6,2*G.E,12);R(x-G.E,rb+oy-6,2*G.E,12);if(!(c.pay&&c.id==='ose'))R(x-G.T,c.y+oy-9,2*G.T,20)}
-  for(const y of[rt,rb])if(y+20>VY0&&y-MVH-20<VY1&&d.x1+30>VX0&&d.x0-30<VX1){const s=mvS('run'+c.id+st+lvl,d.x0-26,-MVH-16,d.x1+26,6,q=>mvRunQ(q,c.id,st,lvl));lkTall(y+1,null,()=>lkPut(s,0,y))}
+  for(const y of[rt,rb])if(y+20>VY0&&y-MVH-20<VY1&&d.x1+30>VX0&&d.x0-30<VX1){const top=y===rt,s=mvS('run'+c.id+st+lvl+(top?'t':''),d.x0-26,-MVH-16,d.x1+26,6,q=>mvRunQ(q,c.id,st,lvl,top));lkTall(y+1,null,()=>lkPut(s,0,y))}
   if(inView(c.x,(rt+rb)/2-MVH,(rb-rt)/2+60)&&c.x>VX0-40&&c.x<VX1+40){const u=Math.abs(P.x-c.x)<30&&P.y>rt-MVH&&P.y-44<rb-MVH+20?.5:1,a=mvAl[c.id]=mvAl[c.id]==null?u:mvAl[c.id]+clamp(u-mvAl[c.id],-.05,.05),s=mvS('br'+c.id+st+lvl,-46,-40,46,MVBL+30,q=>mvBridgeQ(q,c,st,lvl));lkTall(1e5+c.x*.001,null,()=>{const x=c.x,cut=c.id==='mag'?clamp((62-Math.abs(x-CLEANP.x))/8,0,1):0,yc=CLEANP.y+CLEANP.r,under=c.id==='ose'&&LADLES.find(l=>l.state!=='carried'&&Math.abs(l.x-x)<3&&Math.abs(l.y-c.y)<3),draw=(k,y0,y1)=>{g.save();
    /* the ladle it is taking or has just set down stays in front of the girders, as when it hangs in the crane */if(under){const X=under.x,Y=under.y-(under.eaZ&&!fut?ease(under.eaZ)*EALIFT:0);g.beginPath();g.rect(x-60,rt-MVH-60,120,rb-rt+160);g.moveTo(X-27,Y-8);g.ellipse(X,Y-8,27,9.5,0,PI,0);g.lineTo(X+21,Y+20);g.ellipse(X,Y+19,21,8,0,0,PI);g.closePath();g.clip('evenodd')}
    if(y0!=null){g.beginPath();g.rect(x-50,y0,100,y1-y0);g.clip()}g.globalAlpha*=k;mvBridgePut(s,x,rt-MVH,rb-rt);g.restore()};
@@ -334,18 +339,18 @@ function mvMagnet(c,st,x,ry,hx,my,big){const r=big?17:12,h=big?14:11,on=c.load>0
 function mvTub(c,x,ry,hx,my){const hy=my-27;mvRope(x-2.6,ry,hx-2.6,hy,'e0');mvRope(x+2.6,ry,hx+2.6,hy,'e0');g.strokeStyle='#2c2723';g.lineWidth=1.6;g.beginPath();for(const u of[-1,1]){g.moveTo(hx,hy+2);g.lineTo(hx+u*13,my-14)}g.stroke();
  lkPut(mvS('tub',-18,-18,18,6,q=>{lkCone(q,0,-1,10.5,14.5,20,'#7a6353',{k:.42,bands:[[2,3,'#4e4037',1.2],[15,4,'#4e4037',1.2]],open:'#17110e'});irRiv(q,0,-1,11,12.6,.42,12)}),hx,my);if(c.load>0)lkPut(mvClump(10,1),hx,my-17);mvBlock('e0',hx,hy,12)}
 /* the ore grab: two shells on a head, open while it goes down to bite or lets go */
-function mvGrab(c,st,x,ry,hx,my){const full=c.load>0,s0=c.state,fut=st==='fut';let op=full?(s0==='lower'?1-c.h:0):(s0==='toPick'||s0==='down'||s0==='idle'?1:s0==='up2'?.5:0);op=clamp(op,0,1);const hy=my-30,a=op*.5;for(const o of[-4,-1.4,1.4,4])mvRope(x+o,ry,hx+o,hy,st,1.2);
+function mvGrab(c,st,x,ry,hx,my){const full=c.load>0,s0=c.state,fut=st==='fut';let op=full?(s0==='lower'?1-c.h:0):(s0==='toPick'||s0==='down'||s0==='idle'?1:s0==='up2'?.5:0);op=clamp(op,0,1);/* the shells close and open, they do not jump */{const V=CRV[c.id],d=T-(V.gT||0);V.gT=T;op=V.gO=V.gO==null||d<0||d>.6?op:V.gO+clamp(op-V.gO,-d*5,d*5)}const hy=my-30,a=op*.5;for(const o of[-4,-1.4,1.4,4])mvRope(x+o,ry,hx+o,hy,st,1.2);
  if(full&&op<.7)lkPut(mvS('grabore',-16,-8,16,8,q=>{for(let i=0;i<26;i++){const u=hsh(i*3.7)*2-1,y=-hsh(i*5.1)*5*(1-u*u),r=1.8+hsh(i)*1.8;mvC(q,u*13+.5,y+.7,r,'rgba(30,12,8,.5)');mvC(q,u*13,y,r,['#8a4c39','#6b3a2d','#a35f45'][i%3])}}),hx,my-13);
  const sh=mvS('grab'+st,-20,-20,4,18,q=>{const b=fut?'#eef2f5':st==='e0'||st==='e1'?'#5b5048':st==='mid'?'#7c8a80':'#eab02a';q.fillStyle=lkSide(q,-8,12,b);q.beginPath();q.moveTo(0,-1);q.lineTo(-16,-1);q.quadraticCurveTo(-17,10,-5,14.5);q.lineTo(0,14.5);q.closePath();q.fill();q.fillStyle='rgba(255,255,255,.4)';q.fillRect(-16,-1,16,1.4);q.fillStyle='rgba(0,0,0,.25)';q.fillRect(-11,1,1.4,9);q.fillRect(-5.4,1,1.4,12);q.fillStyle='#22252a';q.beginPath();q.moveTo(-5,13);q.lineTo(-3.4,17);q.lineTo(-1.6,14);q.lineTo(0,17);q.lineTo(0,13);q.fill()});
  for(const u of[-1,1]){g.save();g.translate(hx,my-15);g.scale(u,1);g.rotate(a);lkPut(sh,0,0);g.strokeStyle='#2c3036';g.lineWidth=2.2;g.beginPath();g.moveTo(-13,0);g.lineTo(-3,-13+op*2);g.stroke();g.restore()}
  mvBlock(st,hx,hy+4,16)}
 /* billets hang under a beam with three magnets */
-function mvBeam(c,st,x,ry,hx,my){const n=c.pay?min(6,c.pay.length):0,on=n>0,fut=st==='fut',yb=my-(on?9:0),yt=yb-8;mvRope(x-3,ry,hx-7,yt-9,st);mvRope(x+3,ry,hx+7,yt-9,st);const bl=mvBillet();for(let i=n-1;i>=0;i--)lkPut(bl,hx-14,yb+9+floor(i/3)*5.4+(i%3)*2.2-2);
+function mvBeam(c,st,x,ry,hx,my){const n=c.pay?min(6,c.pay.length):0,on=n>0,fut=st==='fut',yb=my-(on?9:0),yt=yb-8;mvRope(x-3,ry,hx-7,yt-9,st);mvRope(x+3,ry,hx+7,yt-9,st);const bl=mvBillet();for(let i=n-1;i>=0;i--)lkPut(bl,hx-14,yb+6.5+floor(i/3)*5.4+(i%3)*2.2-2);
  lkPut(mvS('bm'+st,-22,-14,22,6,q=>{lkBox(q,-19,-3,38,6,7,fut?'#f2f5f8':st==='mod'||st==='auto'?'#eab02a':'#6b767f',{z:7,r:2});for(const o of[-13,0,13]){lkBox(q,o-4.6,-3,9.2,7,8,fut?'#dfe6ec':'#4b535d',{r:1.6})}}),hx,yb);for(const o of[-13,0,13])vLamp(hx+o,yb+1.4,1.3,on?(fut?'#4fd8ff':'#ff5a3c'):'#7f8a94',on,1);
  g.strokeStyle=fut?'#7f8f9d':'#2c3036';g.lineWidth=1.8;g.beginPath();g.moveTo(hx-15,yb-9);g.lineTo(hx,yt-10);g.lineTo(hx+15,yb-9);g.stroke();mvBlock(st,hx,yt-9,14)}
 /* the ladle beam: over the mouth, with two arms down to the ladle's trunnions (screen ±31–34 beside L.x, at L.y) */
 function mvLadleHook(c,st,x,ry,hl,sx,sy){const L=c.pay,carry=!!L&&L.state==='carried',fut=st==='fut',tr=eaOn()?33.6:31;let bx=x+sx,by=c.y+sy-c.h*20,op=0;
- if(carry){bx=L.x;by=L.y}else{const l=c.job&&c.job.L;op=1.5+4.5*c.h;if(l&&l.arm!=null&&l.eaZ&&!fut)by-=ease(l.eaZ)*EALIFT*hl;if(DPK)dpB(bx-tr,c.y-3,2*tr,7,42/OK)}
+ if(carry){bx=L.x;by=L.y-(L.eaZ&&eaOn()?ease(L.eaZ)*EALIFT:0)}else{const l=c.job&&c.job.L;op=1.5+4.5*c.h;if(l&&l.arm!=null&&l.eaZ&&!fut)by-=ease(l.eaZ)*EALIFT*hl;if(DPK)dpB(bx-tr,c.y-3,2*tr,7,42/OK)}
  const Y=by-31;for(const o of[-7,-3,3,7])mvRope(x+o*.8,ry,bx+o,Y-6,st,1.3);
  const col=fut?'#eef2f5':st==='e0'||st==='e1'?'#6b5a4c':st==='mid'?'#7c8a80':'#eab02a',arm=mvS('larm'+st,-8,-32,8,8,q=>{lkBox(q,-3.6,-1,7.2,4,42,lkL(col,-.12),{r:1.6});q.fillStyle='rgba(0,0,0,.25)';q.fillRect(-.6,-22,1.2,18);/* the hook's claw round the trunnion */q.strokeStyle=fut?'#5b6a78':'#23262b';q.lineWidth=3.6;q.lineCap='round';q.beginPath();q.arc(0,-1,4.6,-.1,PI*1.05);q.stroke();q.strokeStyle='rgba(255,255,255,.35)';q.lineWidth=1;q.beginPath();q.arc(0,-1,5.4,PI*.35,PI*.95);q.stroke()});
  for(const u of[-1,1]){g.save();g.translate(bx+u*(tr+op),by);g.scale(u,1);lkPut(arm,0,0);g.restore()}
@@ -355,6 +360,6 @@ LK.crnDriver=(c,col)=>{const p=LK.crnCabPt(c);if(!p||!inView(p.x,p.y,40))return;
  const X=c.x-mvG(c).g0-mvG(c).w-9,Y=rb-MVH+(crnStyle()==='e0'?8:9);g.save();if(crnStyle()!=='e0'){lkRR(g,X-7.4,Y-6,14.8,9,1.8);g.clip()}lkPut(mvS('drv'+col,-8,-10,8,10,q=>{mvR(q,-5,0,10,9,3.4,lkL(col,0));mvC(q,0,-2,3.8,'#e9b48c');q.fillStyle='#f6f4ee';q.beginPath();q.arc(0,-2.8,4.2,PI,0);q.fill()}),X,Y+1);g.restore()};
 
 /* =================================== SHADOWS OF WHAT STANDS STILL =================================== */
-DPG.push(A=>{if(!LOOK)return;for(const c of CRANES){if(!c.built())continue;const z=mvH(c.id)/OK,d=c.d;for(const y of crnRails(c.id,d)){const r=dpRect(d.x0-22,y-2,d.x1-d.x0+44,4,z);A([r,r.map(p=>[p[0]+.01,p[1]])]);for(const x of MVX[c.id])A(dpBar(x,y,0,x,y,z,3.5))}}});
+DPG.push(A=>{if(!LOOK)return;for(const c of CRANES){if(!c.built())continue;const z=mvH(c.id)/OK,d=c.d;for(const y of crnRails(c.id,d)){const r=dpRect(d.x0-22,y-2,d.x1-d.x0+44,4,z);A([r,r.map(p=>[p[0]+.01,p[1]])]);for(const x of mvCols(c.id,y<d.y0))A(dpBar(x,y,0,x,y,z,3.5))}}});
 
 

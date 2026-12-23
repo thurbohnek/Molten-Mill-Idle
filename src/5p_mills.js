@@ -77,7 +77,8 @@ function mlGjvFront(q,P){const{x0,x1,ya,yb}=MLG,n=5;q.save();q.beginPath();q.rec
  if(!P.f){q.fillStyle='rgba(255,255,255,.35)';q.fillRect(x0-1,yb+3.4,x1-x0+2,1.2)}}
 function lfHole(q,x,y,w,h,r){q.moveTo(x,y+h);q.lineTo(x,y+r);q.quadraticCurveTo(x,y,x+min(r,w/2),y);q.lineTo(x+w-min(r,w/2),y);q.quadraticCurveTo(x+w,y,x+w,y+r);q.lineTo(x+w,y+h);q.closePath()}
 /* a billet lying across the hearth: its cut end towards us, its top running inwards */
-LK.drawGjv=()=>{if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return;const{x0,x1,ya,yb}=MLG,P=mlP(),walk=lv('bjelke')>0,n=NODE.gjv,busy=!!n.cur,q=min(14,nodeQ('gjv')),pp=busy?n.p:0,hot=busy?1:q?.8:.35;
+const MLE={};function mlEase(id,to){const v=MLE[id]||(MLE[id]={v:to,u:T}),d=T-v.u;v.u=T;v.v=RM||d<0||d>1?to:v.v+clamp(to-v.v,-d*1.6,d*1.6);return v.v}
+LK.drawGjv=()=>{if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return;const{x0,x1,ya,yb}=MLG,P=mlP(),walk=lv('bjelke')>0,n=NODE.gjv,busy=!!n.cur,q=min(14,nodeQ('gjv')),pp=busy?n.p:0,hot=mlEase('gjv',busy?1:q?.8:.35);
  if(busy)mlGlow(x0-10,yb+16,x1+30,yb+104,.3+(RM?0:.04*Math.sin(T*9)));
  mlB('gjv',2020,500,2300,692,mlGjvBody,{soot:[[2155,575,110]]});
  {const ga=g.globalAlpha;g.globalAlpha=ga*hot*(RM?1:.95+.05*Math.sin(T*11));lkPut(mlGjvHot(),x0,ya);g.globalAlpha=ga}
@@ -124,6 +125,10 @@ function mlStand(x,y,H,s,w,k,run,drv){const P=mlP(),sc=s!==1;if(sc){g.save();g.t
  if(H){if(k)mlBar(x-9.5,x+9.5,y,min(5.4,w/s),k,0);mlSpin(x,y-12.6,7.2,-a,'rgba(20,16,14,.55)');mlSpin(x,y+12.6,7.2,a,'rgba(20,16,14,.55)');if(drv)mlSpin(x,y+59,5.4,a*2,P.f?'rgba(79,216,255,.9)':'rgba(230,236,240,.6)',4)}
  else{if(k){mlBar(x-10.5,x-6.5,y,min(5,w/s),k,0);mlBar(x+6.5,x+10.5,y,min(5,w/s),k,0)}if(run&&!RM){const u=(T*2.4)%1;g.fillStyle='rgba(255,255,255,.3)';g.fillRect(x-5.5+u*10,y-12.5,1.6,27)}}
  if(k){mlGlow(x-17,y-10,x+17,y+14,.42)}mlLamp(x+10.5,y-(H?28:18),run);if(sc)g.restore()}
+/* a bar runs INTO a line when work starts and OUT of it when it stops (it used to appear and vanish along the whole line at once).
+   h / t = how far the head and the tail have come, 0…1; s = seconds from end to end */
+const MLR={};function mlRun(id,on,s){const v=MLR[id]||(MLR[id]={h:1,t:on?0:1,u:T}),d=(T-v.u)/s;v.u=T;if(RM||d<0||d>1.5){v.h=1;v.t=on?0:1}else if(!on){v.h=min(1,v.h+d);if(v.h>.5)v.t=min(1,v.t+d)}else if(v.t>0&&v.t<1)v.t=min(1,v.t+d);else{if(v.t>=1)v.h=v.t=0;v.h=min(1,v.h+d)}return v}
+const mlClipX=(a,b)=>{g.save();g.beginPath();g.rect(a,-9999,max(0,b-a),19999);g.clip()};
 /* cooling bed: a steel frame with toothed racks; the bars climb it step by step */
 function mlBedP(q,P){const x=2650,y=420,w=236,h=362;q.fillStyle=mlLG(q,0,y+h-12,0,y+h,[lkL(P.b2,-.05),lkL(P.b2,-.5)]);rr(x,y+h-26,w,26,4,q);q.fill();q.fillStyle=mlLG(q,x,y,x+w,y+h,[lkL(P.b,.25),P.b,lkL(P.b,-.2)]);rr(x,y-2,w,h-9,P.f?9:4,q);q.fill();q.fillStyle='rgba(255,255,255,.45)';q.fillRect(x+4,y-1.4,w-8,1.2);
  q.fillStyle=P.f?'#a4b7c4':'#1f1c1c';rr(x+6,y+4,w-12,h-23,P.f?5:2,q);q.fill();q.fillStyle=mlLG(q,0,y+4,0,y+h-19,P.f?['rgba(255,255,255,.28)','rgba(40,60,80,.12)']:['rgba(150,170,185,.10)','rgba(255,110,30,.12)']);q.fillRect(x+6,y+4,w-12,h-23);
@@ -133,12 +138,12 @@ function mlBedP(q,P){const x=2650,y=420,w=236,h=362;q.fillStyle=mlLG(q,0,y+h-12,
  /* side beams with bearings and the shaft drives */
  for(const X of[x+1.5,x+w-6]){for(let Y=y+26;Y<y+h-30;Y+=52){q.fillStyle=P.dk;rr(X-1,Y,7,12,2,q);q.fill();q.fillStyle='rgba(255,255,255,.3)';q.fillRect(X-1,Y,7,1.2)}}
  for(let i=0;i<4;i++){q.fillStyle='rgba(0,0,0,.35)';q.fillRect(x+18+i*64,y+h-9,8,9)}q.fillStyle=P.ac;q.fillRect(x+3,y+h-13.4,w-6,2.2)}
-LK.drawVV=()=>{if(!B_('vv')||!inView(2600,600,320))return;const y=600,n=NODE.vv,busy=!!n.cur,loop=RM?12:12+6*Math.sin(T*2.2),P=mlP();
+LK.drawVV=()=>{if(!B_('vv')||!inView(2600,600,320))return;const y=600,n=NODE.vv,busy=!!n.cur,loop=RM?12:12+6*Math.sin(T*2.2),P=mlP(),rn=mlRun('vv',busy,.55),xa=lerp(2286,2650,rn.t),xb=lerp(2286,2650,rn.h),bar=xb>xa+1;
  mlB('vvt',2288,570,2656,640,(q,P)=>{/* the loop table between the 5th and 6th stand */mlTab(q,P,2296,2646,y,11,10,8);q.fillStyle=lkL(P.b2,-.3);rr(2497,y-13,34,43,4,q);q.fill();q.fillStyle=P.f?'#aab7c2':'#2a2523';rr(2499,y-11,30,36,3,q);q.fill();q.fillStyle=P.ac;q.fillRect(2499,y+26,30,2)});
  const xs=[2296].concat(STANDS.map(a=>a[0])).concat([2640]);
- if(busy){mlGlow(2286,y-26,2650,y+34,.42);g.lineCap='round';for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1],w=max(1.6,7-i*.7),k=.84-i*.01;if(a!==2484){mlBar(a,b,y,w,k,0);continue}
-   const pt=()=>{g.beginPath();g.moveTo(a,y);g.lineTo(2498,y);g.bezierCurveTo(2508,y,2510,y+loop,2512,y+loop);g.bezierCurveTo(2522,y+loop,2526,y,2540,y)};pt();g.strokeStyle='rgba(255,120,30,.3)';g.lineWidth=w+7;g.stroke();pt();g.strokeStyle=SK.heat(k);g.lineWidth=w;g.stroke();g.strokeStyle='rgba(255,248,214,.5)';g.lineWidth=w*.3;g.stroke()}g.lineCap='butt'}
- STANDS.forEach(([x,k],i)=>{if(inView(x,y,80))mlStand(x,y,k==='H',1,max(1.6,7-i*.7),busy?.84-i*.01:0,busy,1)});
+ if(bar){mlGlow(xa,y-26,xb,y+34,.42);mlClipX(xa,xb);g.lineCap='round';for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1],w=max(1.6,7-i*.7),k=.84-i*.01;if(a!==2484){mlBar(a,b,y,w,k,0);continue}
+   const pt=()=>{g.beginPath();g.moveTo(a,y);g.lineTo(2498,y);g.bezierCurveTo(2508,y,2510,y+loop,2512,y+loop);g.bezierCurveTo(2522,y+loop,2526,y,2540,y)};pt();g.strokeStyle='rgba(255,120,30,.3)';g.lineWidth=w+7;g.stroke();pt();g.strokeStyle=SK.heat(k);g.lineWidth=w;g.stroke();g.strokeStyle='rgba(255,248,214,.5)';g.lineWidth=w*.3;g.stroke()}g.lineCap='butt';g.restore()}
+ STANDS.forEach(([x,k],i)=>{if(inView(x,y,80))mlStand(x,y,k==='H',1,max(1.6,7-i*.7),bar&&x>xa&&x<xb?.84-i*.01:0,busy||bar,1)});
  if(!inView(2768,600,240))return;mlB('vvb',2644,412,2894,790,mlBedP,{rust:.5});
  const fl=rate('o:vv'),W=1.2,st=RM||fl<.01?0:T/W,f=st-floor(st),lift=f<.4?ease(f/.4):1,nb=min(18,Math.round(Math.sqrt(fl)*3)+(busy?3:0));
  if(nb)mlGlow(2640,770-(min(nb,7)+1)*19-26,2896,800,.36);
@@ -155,9 +160,9 @@ function mlQuP(q,P,x0,x1,y,yt,yb,n){const w=x1-x0,H=yb-y+20,d=yb-H-yt;mlBox(q,P,
  q.fillStyle=P.ac;q.fillRect(x0+2,yb-4.4,w-4,2)}
 /* water and steam over the bar in the window */
 function mlQuW(x0,x1,y,on){g.fillStyle=on?'rgba(90,190,240,.30)':'rgba(70,150,200,.18)';g.fillRect(x0+7,y-9,x1-x0-14,18);if(on&&!RM){g.fillStyle='rgba(225,248,255,.8)';SK.parts(16,1.6,x0,T,(f,a,b)=>{g.fillRect(x0+9+a*(x1-x0-20),y+(b<.5?-1:1)*(8-f*6),1.3,2.4)})}g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x0+9,y-8,x1-x0-18,1.6)}
-LK.drawTC=()=>{if(!B_('tc')||!inView(POS.tc.x,POS.tc.y,160))return;const y=600,busy=!!NODE.tc.cur;
+LK.drawTC=()=>{if(!B_('tc')||!inView(POS.tc.x,POS.tc.y,160))return;const y=600,rn=mlRun('tc',!!NODE.tc.cur,.4),xa=lerp(2926,3126,rn.t),xb=lerp(2926,3126,rn.h),busy=xb>xa+1;
  mlB('tc',2924,540,3132,644,(q,P)=>{mlTab(q,P,2930,2950,y,9,8,6);mlTab(q,P,3070,3126,y,9,9,6);mlQuP(q,P,2950,3070,y,548,634,8);/* the cones where the bar goes in and comes out */for(const s of[0,1]){const X=s?3070:2950;q.fillStyle=mlLG(q,0,y-10,0,y+10,[lkL(P.st,.3),P.st,lkL(P.st,-.5)]);q.beginPath();q.moveTo(X,y-9);q.lineTo(X+(s?9:-9),y-5);q.lineTo(X+(s?9:-9),y+5);q.lineTo(X,y+9);q.fill()}});
- if(busy){mlGlow(2920,y-20,2966,y+22,.5);mlBar(2930,2960,y,6,.8,0);for(let x=2960;x<2990;x+=5)mlBar(x,x+5,y,6,lerp(.8,.12,(x-2958)/30),0);mlBar(2990,3060,y,6,.12,0);for(let x=3060;x<3120;x+=6)mlBar(x,x+6,y,6,lerp(.12,.42,(x-3057)/60),0);mlBar(3120,3126,y,6,.42,0)}
+ if(busy){if(xa<2950)mlGlow(2920,y-20,2966,y+22,.5);mlClipX(xa,xb);mlBar(2930,2960,y,6,.8,0);for(let x=2960;x<2990;x+=5)mlBar(x,x+5,y,6,lerp(.8,.12,(x-2958)/30),0);mlBar(2990,3060,y,6,.12,0);for(let x=3060;x<3120;x+=6)mlBar(x,x+6,y,6,lerp(.12,.42,(x-3057)/60),0);mlBar(3120,3126,y,6,.42,0);g.restore()}
  mlQuW(2950,3070,y,busy);
  if(busy){for(let i=0;i<8;i++){g.fillStyle='rgba(235,250,255,.7)';circ(2962+i*13.7,y-8.5,1.5);g.fill()}mlSteam(2952,3064,560,16,.35,6,52,13,.42);mlSteam(3066,3084,592,4,.5,16,34,9,.4)}mlLamp(3062,584,busy,'#4fd8ff')};
 
@@ -178,15 +183,15 @@ function mlStelP(q,P){const y=150;mlTab(q,P,2616,2632,y,6,7,5);mlTab(q,P,2734,27
 /* a coil of wire standing on its end */
 function mlCoil(q,x,y,r,H,c){lkCyl(q,x,y,r,H/OK,c,{});q.strokeStyle='rgba(20,12,8,.42)';q.lineWidth=1;for(let h=2.4;h<H;h+=2.6){q.beginPath();q.ellipse(x,y-h,r,r*.36,0,.05,PI-.05);q.stroke()}q.strokeStyle='rgba(255,236,214,.35)';for(let h=3.5;h<H;h+=5.2){q.beginPath();q.ellipse(x,y-h,r,r*.36,0,PI*.55,PI*.93);q.stroke()}
  q.strokeStyle='rgba(30,18,12,.45)';for(const k of[.86,.72,.6]){q.beginPath();q.ellipse(x,y-H,r*k,r*k*.36,0,0,TAU);q.stroke()}q.fillStyle='#1c1614';q.beginPath();q.ellipse(x,y-H,r*.46,r*.17,0,0,TAU);q.fill();q.fillStyle='#cfd6dc';for(const a of[.5,2.1])q.fillRect(x+Math.cos(a)*r-1,y-H+Math.sin(a)*r*.36,2.4,H)}
-LK.drawStel=()=>{if(!B_('stel')||!inView(POS.stel.x+150,150,360))return;const y=150,busy=!!NODE.stel.cur,P=mlP();mlB('stel',2608,92,3076,204,mlStelP);
- if(busy){mlGlow(2606,y-14,2770,y+18,.45);mlBar(2616,2630,y,4,.8,0);mlBar(2634,2674,y,3.6,.8,0);mlBar(2678,2688,y,3.4,.7,0);mlBar(2694,2730,y,3,.7,0);mlBar(2736,2758,y,3,.7,0);mlQuW(2688,2736,y,1)}
+LK.drawStel=()=>{if(!B_('stel')||!inView(POS.stel.x+150,150,360))return;const y=150,rn=mlRun('stel',!!NODE.stel.cur,1.1),xa=lerp(2610,2998,rn.t),xb=lerp(2610,2998,rn.h),any=xb>xa+1,busy=any&&xa<2758&&xb>2640,P=mlP();mlB('stel',2608,92,3076,204,mlStelP);
+ if(any&&xa<2758){mlGlow(max(2606,xa),y-14,min(2770,xb),y+18,.45);mlClipX(xa,xb);mlBar(2616,2630,y,4,.8,0);mlBar(2634,2674,y,3.6,.8,0);mlBar(2678,2688,y,3.4,.7,0);mlBar(2694,2730,y,3,.7,0);mlBar(2736,2758,y,3,.7,0);g.restore();mlQuW(2688,2736,y,1)}
  if(busy&&!RM){g.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<6;i++){const u=(T*3+i*.37)%1;g.fillRect(2636.6+i*6.4,y-10+u*6,3,1);g.fillRect(2636.6+i*6.4,y+3+u*6,3,1)}}
  /* conveyor: the rings slide along exactly as before; five colours at a time keep it cheap */
  {const sr=stelRun(),a=RM||!sr?.4:T*(lv('stelmor')?12:6);for(const x of MLF)mlSpin(x,187,7,a,P.f?'rgba(222,232,238,.95)':'rgba(176,186,194,.9)',4)}
- if(busy){mlGlow(2770,106,2930,196,.5);const off=RM?0:(T*14)%5;g.save();g.beginPath();g.rect(2804,112,192,64);g.clip();for(let b=0;b<9;b++){g.beginPath();let m=0;for(let i=-2+b*5;i<min(42,3+b*5);i++){const x=2800+i*5+off;m=x;g.moveTo(x+22,y-8);g.ellipse(x,y-8,22,26,0,0,TAU)}g.strokeStyle=SK.heat(clamp(.66-(m-2806)/200*.55,.08,1));g.lineWidth=1.7;g.stroke()}g.restore();mlB('stlr',2796,166,3004,180,(q,P)=>{q.fillStyle=P.b;rr(2798,171,204,5.4,2.4,q);q.fill();q.fillStyle='rgba(255,255,255,.45)';q.fillRect(2800,171.6,200,1.2)})}
+ if(any&&xb>2804){if(xa<2860)mlGlow(2770,106,min(2930,xb+20),196,.5);const off=RM?0:(T*14)%5;g.save();g.beginPath();g.rect(max(2804,xa),112,min(2996,xb)-max(2804,xa),64);g.clip();for(let b=0;b<9;b++){g.beginPath();let m=0;for(let i=-2+b*5;i<min(42,3+b*5);i++){const x=2800+i*5+off;m=x;g.moveTo(x+22,y-8);g.ellipse(x,y-8,22,26,0,0,TAU)}g.strokeStyle=SK.heat(clamp(.66-(m-2806)/200*.55,.08,1));g.lineWidth=1.7;g.stroke()}g.restore();mlB('stlr',2796,166,3004,180,(q,P)=>{q.fillStyle=P.b;rr(2798,171,204,5.4,2.4,q);q.fill();q.fillStyle='rgba(255,255,255,.45)';q.fillRect(2800,171.6,200,1.2)})}
  /* laying head: the tilted cone that throws the rod into rings */
  mlS('layh',[30,38,28,34],2772,y,(q,P)=>{mlBox(q,P,-20,14,40,12,8,P.dk,{r:2.5});q.fillStyle=lkL(P.b2,-.1);q.beginPath();q.moveTo(-13,20);q.lineTo(-9,-8);q.lineTo(11,-8);q.lineTo(15,20);q.fill();mlLie(q,-24,-6,-1,12,P.mo,{fin:4,face:0});const k=q.createRadialGradient(-8,-9,3,0,0,24);k.addColorStop(0,lkL(P.st,.6));k.addColorStop(.7,P.f?'#dbe3e9':P.b);k.addColorStop(1,lkL(P.b2,-.35));q.fillStyle=k;q.beginPath();q.ellipse(1,0,19,22,0,0,TAU);q.fill();q.strokeStyle='rgba(255,255,255,.5)';q.lineWidth=1.3;q.beginPath();q.ellipse(1,0,18,21,0,PI*.8,PI*1.6);q.stroke();q.fillStyle='#1c1513';q.beginPath();q.ellipse(2,0,14.6,17.4,0,0,TAU);q.fill();q.fillStyle=P.ac;q.fillRect(-19,27,38,2)});
- {const a0=RM?0:T*14*(busy?1:0);if(busy)mlGlow(2750,y-24,2796,y+24,.5);g.strokeStyle=busy?SK.heat(.75):'#8a6a58';g.lineWidth=2.4;g.beginPath();for(let s=0;s<=1;s+=.05){const a=a0+s*TAU*1.5,r=3+s*12;const X=2773+Math.cos(a)*r,Y=y+Math.sin(a)*r*1.12;s?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}
+ {const spin=any&&xa<2790&&xb>2773,a0=RM?0:T*14*(spin?1:0);if(spin)mlGlow(2750,y-24,2796,y+24,.5);g.strokeStyle=spin?SK.heat(.75):'#8a6a58';g.lineWidth=2.4;g.beginPath();for(let s=0;s<=1;s+=.05){const a=a0+s*TAU*1.5,r=3+s*12;const X=2773+Math.cos(a)*r,Y=y+Math.sin(a)*r*1.12;s?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}
  if(busy){mlSteam(2692,2732,132,5,.45,26,30,8,.35)}mlLamp(2672,133,busy);mlLamp(2997,184,stelRun())};
 
 /* ================= mesh welding ================= */
@@ -198,7 +203,7 @@ function mlNettP(q,P){/* pay-off stands with wire coils */for(const y of[140,196
 /* the welding portal: two posts, a beam with the transformers, copper heads over every wire */
 function mlNetG(q,P){for(const y of[96,232])mlBox(q,P,3306,y+4,28,12,20,P.b2,{r:2.5});q.fillStyle='rgba(0,0,0,.28)';q.fillRect(3312,114,20,126);mlBox(q,P,3303,106,17,130,16,P.b,{r:P.f?6:3,ac:P.ac});
  for(const y of MLN){q.fillStyle=lkL(P.mo,-.05);rr(3305.5,y-10.5,12,8.5,2,q);q.fill();q.fillStyle='rgba(255,255,255,.35)';q.fillRect(3306.5,y-10.2,10,1.2);/* arm and electrode */q.fillStyle=lkL(P.cu,-.25);rr(3315,y-6,11,5,1.5,q);q.fill();q.fillStyle=mlLG(q,3316,0,3325,0,[lkL(P.cu,.4),P.cu,lkL(P.cu,-.35)]);rr(3316,y-5.4,8.4,5.6,1.5,q);q.fill()}if(!P.f)mlHaz(q,3304,227,15,4)}
-LK.drawNett=()=>{if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return;const busy=!!NODE.nett.cur,W=.9,st=RM?.5:T/W,f=st-floor(st),adv=busy?(f<.35?ease(f/.35):1):0,step=16,off=busy?(floor(st)%1000+adv)*step:0,ys=MLN;
+LK.drawNett=()=>{if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return;const busy=!!NODE.nett.cur,W=.9,st=RM?.5:T/W,f=st-floor(st),adv=busy?(f<.35?ease(f/.35):1):0,step=16,off=busy?MLE.nett=(floor(st)%1000+adv)*step:MLE.nett||0/* a stopped line stays where it stopped */,ys=MLN;
  mlB('nett',3172,90,3420,250,mlNettP);
  g.fillStyle='rgba(0,0,0,.28)';for(const y of ys)g.fillRect(3244,y+2,168,1.6);for(let x=3330+(off%step);x<3412;x+=step)g.fillRect(x+1,ys[0]-3,2,ys[7]-ys[0]+10);
  for(const y of ys){g.fillStyle='#b98358';g.fillRect(3244,y-1.2,168,2.6);g.fillStyle='rgba(255,232,204,.6)';g.fillRect(3244,y-1.2,168,.9)}
