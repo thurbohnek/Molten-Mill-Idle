@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – v7.17.0 released (live + main)
+- Everything below marked NOT pushed (Mars, the new look, bug fixes, speed, the three phone fixes) goes out here. Branches `look`, `mars`, `depth`, `r2-*` are all in it.
+- Saves made by the previous live version (7.16.7) at eras 0, 2, 5, 8 and 14 were opened in this build: buildings, levels and money kept, What's new shown.
+- Not checked: iPhone / Safari, older Android phones.
+
 ## 23.12.2026 – three things from Ørjan's phone (branch `look`, NOT pushed)
 - Ladle in the caster's turret / ladle furnace in eras 0–2 hung below the fork: `irArm` in 5p_iron.js hands it to 5p_arc's ladle, which follows the turret's lift.
 - The game went down to 30 fps after 15 s without a touch, also while a pad was filling: `G.payAt` (3_sim updPads, 5n_mars mrPads) keeps 60 while paying. Measured 30.3 -> 60.3 pictures/s. Test: `tests/payfps.js`.

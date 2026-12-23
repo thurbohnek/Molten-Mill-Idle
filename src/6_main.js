@@ -154,7 +154,7 @@ window.__smelt={QM,QL,LK,LKX,lkOld,lkCacheClear:()=>lkTrim(0),QL,QM,qSet,qStep,q
  /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard,ct:CTAPI});
 /* ---------- What's new (v7.15.0, 18.12 – short and without spoilers, as Ørjan wants) ---------- */
-const WN_ID='7.16.7',WN_LINES=['Better graphics and easier-to-read signs.']
+const WN_ID='7.17.0',WN_LINES=['A new look: depth, light and shadows.','Smoother play and bug fixes.','Finished the works? There is more to do now.']
 function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
  let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
   S.wn=WN_ID;save();showModal("What's new",'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+l+'</li>').join('')+'</ul>','OK',()=>{},true);$('modal').classList.remove('start')};
