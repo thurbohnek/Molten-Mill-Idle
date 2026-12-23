@@ -1,21 +1,29 @@
 
 /* ---------- audio ---------- */
-const AU={ac:null,m:null,roar:null,lastCoin:0,nb:null};
+const AU={ac:null,m:null,roar:null,lastCoin:0,nb:null,idle:false,want:false,rT:-1e9,sT:0};
+/* (23.12, battery) a running AudioContext keeps the phone's audio hardware and a real-time thread awake even when every gain is 0.
+   auSync is the one place that decides: it runs only while the app is in front (AU.hold, 6_main), the sound is on, and there is
+   something to hear (AU.idle: Ambience off or Mars, and no effect for 10 s – the next effect wakes it, see auOK). */
+function auSync(){const ac=AU.ac;if(!ac)return;try{const off=AU.hold||S.mute;
+ if(off||AU.idle){if(off&&AU.m){AU.m.gain.cancelScheduledValues(0);AU.m.gain.setValueAtTime(0,ac.currentTime)}if(ac.state!=='suspended')ac.suspend().catch(()=>{});return}
+ AU.rT=performance.now();ac.resume().then(()=>{if(AU.m&&AU.ac===ac&&!AU.hold&&!S.mute)AU.m.gain.setTargetAtTime(.7,ac.currentTime,.08)}).catch(()=>{})}catch(e){}}
+/* may an effect play now? Wakes an idle context. While it is stopped its clock stands still: effects would pile up and all go off at once later */
+function auOK(){const ac=AU.ac;if(!ac||S.mute||AU.hold)return false;const n=performance.now();AU.sT=n;if(AU.idle){AU.idle=false;auSync()}return ac.state==='running'||n-AU.rT<400}
 function initAudio(){
  if(AU.hold&&AU.wake)AU.wake();
- if(AU.ac){if(AU.hold)return;if(AU.ac.state!=='running')AU.ac.resume().then(()=>{if(AU.m&&!AU.hold)AU.m.gain.setTargetAtTime(S.mute?0:.7,AU.ac.currentTime,.08)}).catch(()=>{});return}
- if(AU.hold)return;
+ if(AU.ac){if(AU.ac.state!=='running'&&!AU.hold&&!S.mute&&!AU.idle)auSync();return}
+ /* sound off or away: made later, when it is needed (setLoops) */AU.want=true;if(AU.hold||S.mute)return;
  /* (19.12, a player listening to Spotify) the game's sound mixes with other apps' music instead of stopping it:
     'ambient' audio session (WebKit/iOS 16.4+; ignored where not supported) – set before the AudioContext is made */
  try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
- try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();AU.ac=ac;if(AU.onCtx)AU.onCtx(ac);
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();AU.ac=ac;AU.idle=false;AU.rT=AU.sT=performance.now();if(AU.onCtx)AU.onCtx(ac);
   AU.m=ac.createGain();AU.m.gain.value=S.mute?0:.7;AU.m.connect(ac.destination);
   const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.nb=nb;
-  const n2=ac.createBufferSource();n2.buffer=nb;n2.loop=true;n2.playbackRate.value=.7;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.6;AU.roar=ac.createGain();AU.roar.gain.value=0;n2.connect(bp);bp.connect(AU.roar);AU.roar.connect(AU.m);n2.start();
+  const n2=ac.createBufferSource();n2.buffer=nb;n2.loop=true;n2.playbackRate.value=.7;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.6;AU.roar=ac.createGain();AU.roar.gain.value=0;AU.rv=ambGate(n2,bp);bp.connect(AU.roar);AU.roar.connect(AU.m);n2.start();
   /* the furnace's arc hum and crackle are part of the positional machine layer now (2s_sound.js) */ambInit(ac);
  }catch(e){AU.ac=null}}
-function blip(f0,f1,d,type,v,delay){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(max(20,f1),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+d+.02)}catch(e){}}
-function noise(d,f,v,q){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=AU.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q||1;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(g);g.connect(AU.m);s.start(t,Math.random());s.stop(t+d+.02)}catch(e){}}
+function blip(f0,f1,d,type,v,delay){if(!auOK())return;try{const ac=AU.ac,t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(max(20,f1),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(d,f,v,q){if(!auOK())return;try{const ac=AU.ac,t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=AU.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q||1;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(g);g.connect(AU.m);s.start(t,Math.random());s.stop(t+d+.02)}catch(e){}}
 function sfx(n,k){if(G.mrMute)return;/* (5n) the works on Earth is not heard on the Moon */k=k||0;switch(n){
  case'pop':blip(380+k*45,760+k*45,.07,'sine',.16);break;
  case'drop':blip(240,130,.08,'square',.05);noise(.06,1200,.08,2);break;
@@ -28,10 +36,13 @@ function sfx(n,k){if(G.mrMute)return;/* (5n) the works on Earth is not heard on 
  case'level':[392,523,659,784].forEach((f,i)=>blip(f,f*1.01,.2,'sine',.12,i*.09));break;
  case'mile':[523,659,784,1047,1319].forEach((f,i)=>blip(f,f,.22,'triangle',.13,i*.08));break}}
 /* the tapping / ingot-pouring roar near the player (an event, not ambience); then the machine ambience and footsteps (2s_sound.js) */
-function setLoops(){if(!AU.ac)return;const t=AU.ac.currentTime;let roar=0;
+function setLoops(){if(!AU.ac){if(AU.want&&!S.mute&&!AU.hold)initAudio();return}
+ if(S.mute!==AU.mu){AU.mu=S.mute;auSync()}if(S.mute||AU.hold)return;
+ if(!AU.idle&&AMB.duck===0&&!AU.rv.on&&performance.now()-AU.sT>1e4){AU.idle=true;auSync()}
+ const t=AU.ac.currentTime;let roar=0;
  {const d=hyp(P.x-F.x,P.y-F.y),k=clamp(1.2-d/700,0,1);if(F.state==='tapping'&&F.tapT>.6&&F.tapT<3.4)roar=.32*k;if(PIT.state==='pour'){const d2=hyp(P.x-POS.pit.x,P.y-POS.pit.y);roar=max(roar,.26*clamp(1.2-d2/600,0,1))}}
- if(S.mute||G.mars)roar=0;
- AU.roar.gain.setTargetAtTime(roar,t,.15);ambFrame()}
+ if(G.mars)roar=0;
+ if(roar>0&&AU.idle){AU.idle=false;auSync()}ambPut(AU.rv,AU.roar.gain,roar,t,.15);ambFrame()}
 const buzz=ms=>{if(!S.vib||G.mrMute)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 

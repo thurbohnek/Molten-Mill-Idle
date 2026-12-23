@@ -52,6 +52,21 @@ await p.click('[data-tab="set"]');await p.waitForTimeout(300);await p.click('#mA
 await p.click('#mAmb');await p.keyboard.press('Escape');await p.waitForTimeout(1500);const bOn=await bus();
 ok(bMenu<.6,'the open menu ducks the ambience: '+bMenu.toFixed(2));ok(bOff<.02&&pressed==='false','the Ambience switch turns the layer off: '+bOff.toFixed(3));ok(bOn>.9,'and back on: '+bOn.toFixed(2));
 ok(await p.evaluate(()=>window.__smelt.S.ambOff===false),'setting stored in the save state');
+/* (23.12, battery) the audio context runs only when there is something to hear */
+const st=()=>p.evaluate(()=>{const A=window.__smelt.AU;return{s:A.ac&&A.ac.state,g:A.m?+A.m.gain.value.toFixed(2):-1,idle:A.idle}});const wait=ms=>p.waitForTimeout(ms);
+const fire=(t,d)=>p.evaluate(([t,d])=>(d?document:window).dispatchEvent(new Event(t)),[t,d]);let q;
+const plugged=await p.evaluate(()=>Object.values(window.__smelt.AMB.v).filter(v=>v.gt.on).length);ok(plugged<10,'silent voices are unplugged: '+plugged+' of 10 plugged in');
+await p.click('#menuBtn');await p.click('[data-tab="set"]');await p.click('#mSound');await wait(500);q=await st();ok(q.s==='suspended','Sound off stops the audio context: '+JSON.stringify(q));
+await fire('blur');await wait(200);await fire('focus');await wait(400);q=await st();ok(q.s==='suspended','…and coming back to the app does not start it: '+JSON.stringify(q));
+await p.mouse.click(5,300);await wait(300);await p.keyboard.press('KeyQ');await wait(300);q=await st();ok(q.s==='suspended','…nor does a tap in the game: '+JSON.stringify(q));
+if(!await p.evaluate(()=>document.getElementById('menu').classList.contains('on')))await p.click('#menuBtn');await p.click('#mSound');await wait(900);q=await st();ok(q.s==='running'&&q.g>.6,'Sound on starts it again: '+JSON.stringify(q));
+for(const[a,z,d]of[['blur','focus',0],['pause','resume',1]]){await fire(a,d);await wait(300);q=await st();ok(q.s==='suspended',a+' (a phone call) silences: '+JSON.stringify(q));await fire(z,d);await wait(900);q=await st();ok(q.s==='running'&&q.g>.6,z+' brings the sound back: '+JSON.stringify(q))}
+/* Ambience off: rests after 10 s without an effect, the next effect wakes it */
+await p.click('#mAmb');await p.evaluate(()=>{window.__smelt.pause(false)});let rest=false;for(let i=0;i<30&&!rest;i++){await wait(1000);q=await st();rest=q.s==='suspended'&&q.idle}ok(rest,'Ambience off and nothing to hear: the context rests '+JSON.stringify(q));
+await p.click('#mAmb');await wait(900);q=await st();ok(q.s==='running'&&!q.idle&&q.g>.6,'Ambience on wakes it: '+JSON.stringify(q));
+/* after an ad on iPhone the kit has the engine rebuilt */
+const re=await p.evaluate(async()=>{const A=window.__smelt.AU,o=A.ac;if(window.Studio&&Studio.hooks&&Studio.hooks.audioReset)Studio.hooks.audioReset();else{o.close();A.ac=null;A.want=true}/* the bare game.html has no kit: the frame loop makes a new one */await new Promise(r=>setTimeout(r,900));return{nw:A.ac!==o,old:o.state,s:A.ac&&A.ac.state,g:A.m.gain.value,on:Object.values(window.__smelt.AMB.v).some(v=>v.gt.on)}});ok(re.nw&&re.old==='closed'&&re.s==='running'&&re.g>.6&&re.on,'audioReset after an ad gives a new, sounding engine: '+JSON.stringify(re));
+await p.keyboard.press('Escape');
 ok(errs.length===0,'no page errors '+JSON.stringify(errs));
 /* write the gains log */
 fs.mkdirSync(path.dirname(LOG),{recursive:true});

@@ -73,20 +73,21 @@ function save(){S.t=Date.now();
  try{const js=JSON.stringify(out);localStorage.setItem(KEY,js);if(Date.now()-_bakT>6e5)backupSave(js)}catch(e){}grimeSave()}
 /* save every 15 s, and always when the app is hidden or closed. The listener runs in the capture phase so it fires before the
    kit's cloud upload on hide, which then carries this save instead of one up to 15 s old. */
-setInterval(save,15000);/* (12.12, 18.12) the app put away or interrupted = silence. A phone call does not always hide the page: on Android the call screen
+setInterval(()=>{if(!document.hidden)save()},15000);/* (23.12, battery) not while hidden: nothing changes then, the hide itself saved, and the time away now counts from the hide if the phone closes the app */ /* (12.12, 18.12) the app put away or interrupted = silence. A phone call does not always hide the page: on Android the call screen
    only pauses the app (Capacitor sends 'pause'/'resume' on document), the window loses focus, and on iPhone the audio context goes
    'interrupted'. Any of these mutes at once (master gain to 0, then suspend); the sound comes back only when the page is visible,
    focused and not paused again – a tap in the game while a call goes on does not wake it (initAudio checks AU.hold). */
 {const away={hid:false,pause:false,blur:false};const hold=()=>away.hid||away.pause||away.blur;
- const apply=()=>{AU.hold=hold();try{if(!AU.ac)return;if(AU.hold){if(AU.m)AU.m.gain.setValueAtTime(0,AU.ac.currentTime);AU.ac.suspend().catch(()=>{})}else{AU.ac.resume().then(()=>{if(AU.m&&!AU.hold)AU.m.gain.setTargetAtTime(S.mute?0:.7,AU.ac.currentTime,.08)}).catch(()=>{})}}catch(e){}};
+ const apply=()=>{AU.hold=hold();auSync()};/* 2_gfx: stops or wakes the context (never wakes it while the sound is off) */
  const set=(k,v)=>{if(away[k]===v)return;away[k]=v;apply()};
  /* a tap in the visible game proves it is in front again (some WebViews never send focus or resume back) */
  AU.wake=()=>{if(document.hidden||!hold())return;away.pause=false;away.blur=false;away.hid=false;apply()};
  document.addEventListener('visibilitychange',()=>set('hid',document.hidden));addEventListener('pagehide',()=>set('hid',true));addEventListener('pageshow',()=>set('hid',document.hidden));
  document.addEventListener('pause',()=>set('pause',true));document.addEventListener('resume',()=>set('pause',false));document.addEventListener('freeze',()=>set('pause',true));
  addEventListener('blur',()=>set('blur',true));addEventListener('focus',()=>set('blur',false));
+ /* the Sound switch: at once, inside the tap (setLoops does the same a frame later for the M key) */$('mSound').addEventListener('click',()=>{if(!AU.ac){if(!S.mute)initAudio()}else{AU.mu=S.mute;AU.idle=false;auSync()}});
  /* iPhone: a call or Siri interrupts the audio session; when it ends, wake the sound if nothing else holds it */
- AU.onCtx=ac=>{try{ac.addEventListener('statechange',()=>{if(ac.state==='interrupted'){if(AU.m)AU.m.gain.setValueAtTime(0,ac.currentTime)}else if(ac.state==='running'&&AU.hold){ac.suspend().catch(()=>{})}})}catch(e){}}}document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=G.adBusy?0:Date.now()}else if(!G.adBusy)backPay();else G.hidAt=0},true);
+ AU.onCtx=ac=>{try{ac.addEventListener('statechange',()=>{if(ac.state==='interrupted'){if(AU.m)AU.m.gain.setValueAtTime(0,ac.currentTime)}else if(ac.state==='running'&&(AU.hold||S.mute)){ac.suspend().catch(()=>{})}else if(ac.state==='running'&&AU.m)AU.m.gain.setTargetAtTime(.7,ac.currentTime,.08)/* (23.12) back after an interruption: the gain was left at 0 */})}catch(e){}}}document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=G.adBusy?0:Date.now()}else if(!G.adBusy)backPay();else G.hidAt=0},true);
 /* money while away in the same session: the loop stops while the app is in the background, so coming back after more than a minute pays
    what an offline start would have paid (same formula as the offline earnings at start-up) */
 function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play'||G.adBusy)return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
