@@ -166,7 +166,7 @@ const mrUnit=k=>max(1,floor(MR_.R?MR_.R[k==='fe'?'steel':k]*.35:0));
 function mrPick(k,from,o){const p=MR_.P,m=mrS(),u=k==='crate'?1:mrUnit(k);if(MR_.go&&hyp(MR_.go.x-o.x,MR_.go.y-o.y)>70)return false;if(p.stack.length>=mrCap()||p.stack.length&&p.stack[0].k!==k||m[from]<u)return false;m[from]-=u;p.stack.push({k,u,age:0});sfx('pop',min(10,p.stack.length));return true}
 /* the long greenhouse: when the straight way crosses it, walk by the best corner */
 function mrCut(a,b,X,Y){const c=MQ.green;let t0=0,t1=1;for(const[p,d,h]of[[a.x-c.x,b.x-a.x,X],[a.y-c.y+4,b.y-a.y,Y]]){if(Math.abs(d)<1e-6){if(Math.abs(p)>=h)return false;continue}let u=(-h-p)/d,v=(h-p)/d;if(u>v)[u,v]=[v,u];t0=max(t0,u);t1=min(t1,v)}return t1-t0>.001}
-function mrVia(p,go){if(G.av||!mrHas('green')||!mrCut(p,go,160,72))return go;let b=go,bd=1e9;for(const sx of[-1,1])for(const sy of[-1,1]){const c={x:MQ.green.x+sx*184,y:MQ.green.y-4+sy*92};if(hyp(c.x-p.x,c.y-p.y)<4||mrCut(p,c,160,72))continue;const d=hyp(c.x-p.x,c.y-p.y)+hyp(go.x-c.x,go.y-c.y)+(mrCut(c,go,160,72)?250:0);if(d<bd){bd=d;b=c}}return b}
+function mrVia(p,go){if(G.av)return avVia(p,go);if(!mrHas('green')||!mrCut(p,go,160,72))return go;let b=go,bd=1e9;for(const sx of[-1,1])for(const sy of[-1,1]){const c={x:MQ.green.x+sx*184,y:MQ.green.y-4+sy*92};if(hyp(c.x-p.x,c.y-p.y)<4||mrCut(p,c,160,72))continue;const d=hyp(c.x-p.x,c.y-p.y)+hyp(go.x-c.x,go.y-c.y)+(mrCut(c,go,160,72)?250:0);if(d<bd){bd=d;b=c}}return b}
 function mrMove(dt){const p=MR_.P,av=G.av,SOL=av?avSol():mrSol();let ix=0,iy=0;/* also on the planets of the voyage (5r_ark) */
  if(!G.modal&&!MR_.tr){if(J.on&&!J.drag&&!J.lp&&performance.now()-J.t0>450){J.lp=true;if(J.hit&&J.hit.type==='mr'&&showInfo(J.hit)){MR_.go=null;buzz(8)}}
   if(J.on&&J.virt){const dx=J.x-J.ox,dy=J.y-J.oy,q=hyp(dx,dy);if(q>6){ix=dx/q;iy=dy/q}}if(keys.l)ix-=1;if(keys.r)ix+=1;if(keys.u)iy-=1;if(keys.d)iy+=1;
@@ -176,10 +176,10 @@ function mrMove(dt){const p=MR_.P,av=G.av,SOL=av?avSol():mrSol();let ix=0,iy=0;/
      const u2=clamp((ox*dx+oy*dy)/(d*d),0,1);if(hyp(p.x+dx*u2-o.x,p.y+dy*u2-o.y)>o.r+15)continue;
      if(g2.o!==o){g2.o=o;g2.s=(-oy*dx+ox*dy)>=0?1:-1}ix=-oy/od*g2.s-ox/od*.04;iy=ox/od*g2.s-oy/od*.04}}}}
  const im=hyp(ix,iy);if(im>1){ix/=im;iy/=im}const sp=mrSpd()*(av?avSpd():1),kk=min(1,dt*7);/* the light, floating walk Ørjan liked on the Moon */
- p.vx=lerp(p.vx,ix*sp,kk);p.vy=lerp(p.vy,iy*sp,kk);p.x+=p.vx*dt;p.y+=p.vy*dt;
+ p.vx=lerp(p.vx,ix*sp,kk);p.vy=lerp(p.vy,iy*sp,kk);const X0=p.x,Y0=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
  for(const o of SOL){const dx=p.x-o.x,dy=p.y-o.y,d=hyp(dx,dy)||1;if(d<o.r+16){p.x=o.x+dx/d*(o.r+16);p.y=o.y+dy/d*(o.r+16)}}
  /* the lakes (set by the world file) */for(const w of av?[]:MR_.water||[]){const dx=(p.x-w.x)/(w.rx+12),dy=(p.y-w.y)/(w.ry+10),d=hyp(dx,dy);if(d<1&&d>0){p.x=w.x+dx/d*(w.rx+12);p.y=w.y+dy/d*(w.ry+10);if(MR_.go&&hyp((MR_.go.x-w.x)/w.rx,(MR_.go.y-w.y)/w.ry)<1)MR_.go=null}}
- p.x=clamp(p.x,30,(av?AVW:MRW)-30);p.y=clamp(p.y,(av?AVSKY:MRSKY)+44,(av?AVH:MRH)-40);
+ if(av)avShore(p,X0,Y0);p.x=clamp(p.x,30,(av?AVW:MRW)-30);p.y=clamp(p.y,(av?AVSKY:MRSKY)+44,(av?AVH:MRH)-40);
  const v=hyp(p.vx,p.vy);p.moving=v>24;if(p.moving){p.walk+=dt*v*.034;MR_.foot+=v*dt;if(MR_.foot>25){MR_.foot=0;p.ft=-(p.ft||1);const a=Math.atan2(p.vy,p.vx);(av?avPrint:mrPrint)(p.x-Math.sin(a)*5*p.ft,p.y+Math.cos(a)*5*p.ft,a);if(!RM)for(let i=0;i<3;i++)MR_.puff.push({x:p.x,y:p.y+3,vx:rnd(-16,16)-p.vx*.12,vy:rnd(-20,-4),l:.7,...(av?{c:AV_.dust,d:1}:{})})}}}
 function mrAct(dt){const p=MR_.P,m=mrS(),nr=(o,r)=>hyp(p.x-o.x,p.y-o.y)<r,top=mrStackK();for(const i of p.stack)i.age+=dt;
  const fl=mrHas('furn');MR_.act-=dt;if(MR_.act<=0){let done=false;const drop=(k,o,fn,sd)=>{if(done||top!==k||!nr(o,58))return;const it=p.stack.pop();fn(it);done=true;sfx(sd||'drop')};
@@ -309,7 +309,7 @@ function mrFrame(dt){const on=!!G.mars;let mc=null,fl=null,fr=false;
  if(on){mc={x:cam.x,y:cam.y};fl=G.fling;fr=G.free;G.fling=null;if(MR_.ec){cam.x=MR_.ec.x;cam.y=MR_.ec.y}G.go=null}
  const sk=shake;G.mrMute=on;update(dt);G.mrMute=false;if(on)shake=min(shake,sk);mrSim(dt);mrBtn();
  if(!MR_.ready&&G.mode==='play'&&!G.modal){MR_.ready=true;if(S.mars&&S.mars.here&&mrGo2()&&!on){cam.x=MRPORT.x;cam.y=MRPORT.y;mrSwap(true);const w=avS()&&avS().here;if(w)avEnter(w);cam.x=MR_.cam.x;cam.y=MR_.cam.y;return}}
- if(MR_.tr&&MR_.tr.av){const t=MR_.tr;t.t+=dt;if(!t.sw&&t.t>.55){t.sw=true;if(on){cam.x=mc.x;cam.y=mc.y}avEnter(t.av);if(!G.mars)return;mc={x:MR_.cam.x,y:MR_.cam.y};fl=null;fr=false}if(t.sw&&t.t>1.35&&(t.av!=='mars'||MR_.bg||t.t>6))MR_.tr=null}
+ if(MR_.tr&&MR_.tr.av){const t=MR_.tr;t.t+=dt;if(!t.sw&&t.t>.55){t.sw=true;if(on){cam.x=mc.x;cam.y=mc.y}avEnter(t.av);if(!G.mars)return;mc={x:MR_.cam.x,y:MR_.cam.y};fl=null;fr=false}if(t.sw&&t.t>1.35&&(t.av==='mars'?MR_.bg:t.av!=='planet'||!G.av||avpPrep(avPl(avS().n),1)||t.t>6))MR_.tr=null}
  else if(MR_.tr){const t=MR_.tr;t.t+=dt;if(!t.sw&&t.t>1.6){t.sw=true;if(on){cam.x=mc.x;cam.y=mc.y}mrSwap(t.to);if(!t.to)return;mc={x:MR_.cam.x,y:MR_.cam.y};fl=null;fr=false}if(t.t>3.4)MR_.tr=null}
  if(!G.mars){if(mrOpen()&&G.mode==='play'&&!G.modal&&!MR_.tr&&!G.crane&&!END.on){if(!(S.mars&&S.mars.seen)&&!MR_.told&&S.endSeen){MR_.told=1;toast('A ship to Mars is ready at the spaceport!',true)}const d=hyp(P.x-MRPORT.x,P.y-MRPORT.y);if(d<42&&!P.moving){if(MR_.dwell>=0)MR_.dwell+=dt;if(MR_.dwell>.7){MR_.dwell=-1;mrTravel(true)}}else if(d>62)MR_.dwell=0}return}
  if(on){MR_.ec={x:cam.x,y:cam.y};cam.x=mc.x;cam.y=mc.y;G.fling=fl;G.free=fr}else{cam.x=mc.x;cam.y=mc.y}
