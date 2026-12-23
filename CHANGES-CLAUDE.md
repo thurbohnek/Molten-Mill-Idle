@@ -1,5 +1,15 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – battery (branch `battery`, NOT pushed)
+Players complain about battery use. Whole browser's processor time per picture (software renderer, 390x800@2x), v7.17.0 -> now: era 0 42 -> 15 ms, era 5 37 -> 17, era 9 21 -> 12, era 14 23 -> 12. Not measured: real battery use, real graphics chips.
+- Drawing: ground, dirt, debris and still shadows are one picture while the camera is still (`GB`, 5_draw.js); smoke in a small canvas (`SM`); the dirt cache no longer bakes for ever (a bug, also in older versions). Off switches for comparing: `__ground.off=1`, `__smoke.off=1`. `gbFloor` copies the cell rule of `flDraw`: change both together.
+- Loop: 30 fps after 6 s without a touch (was 15), and under cards, menu, map and ads. 90 Hz screens: 45 when the camera has been still for 2.5 s. Walking, swiping and paying a pad keep full speed.
+- Settings: "Battery saver" (off by default, `molten.saver` on the device): 30 fps, lower resolution, fewer effects.
+- Sound: `auSync` (2_gfx.js) stops the audio context when the sound is off or nothing is heard; silent voices are unplugged.
+- Hidden app: no autosaves. The time away counts from when the app was put away.
+- Tests/tools: batterytest, groundtest, batprof, drawcost, drawdiff.
+- WANTED in studio-kit (not touched here): runtime/50-live-update.js:67 downloads the whole page (2.4 MB) every 10 min, also when hidden, and again on every return (line 66): skip when document.hidden, once an hour, or ask for a small version file first. runtime/25-stats.js: the 60 s beat sends at once; every 5 min and on hide is enough. 25-stats.js:88 and 15-login-backup.js:33 should return early when hidden.
+
 ## 23.12.2026 – v7.17.0 released (live + main)
 - Everything below marked NOT pushed (Mars, the new look, bug fixes, speed, the three phone fixes) goes out here. Branches `look`, `mars`, `depth`, `r2-*` are all in it.
 - Saves made by the previous live version (7.16.7) at eras 0, 2, 5, 8 and 14 were opened in this build: buildings, levels and money kept, What's new shown.
