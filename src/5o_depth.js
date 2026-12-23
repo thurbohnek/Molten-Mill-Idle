@@ -93,7 +93,7 @@ function dpSync(){/* twice a second: has anything been built, moved or piled up?
  DPS.list=L;DPS.n2=(DPS.n2|0)+1;const s=era()+'|'+WXL+'|'+WH+'|'+bandOn()+'|'+DPS.cut.join(';');let h=5381;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);DPS.gh=h}
 /* sunlight through the high windows of the old halls: slanted panes on the floor, long in the direction of the light */
 function dpWin(q,col){const v=DPS.v,GW=520,GH=370,pw=44,ph=30,gp=5,sl=DPY/DPX;q.fillStyle=col;q.beginPath();
- for(let j=floor((v.y-160)/GH);j*GH<v.y+v.h;j++)for(let i=floor((v.x-300)/GW)-1;i*GW<v.x+v.w;i++){const x0=i*GW+(j&1?GW/2:0)+60,y0=j*GH+70;
+ for(let j=floor((v.y-250)/GH);/* a group of panes reaches 242 down */j*GH<v.y+v.h;j++)for(let i=floor((v.x-300)/GW)-1;i*GW<v.x+v.w;i++){const x0=i*GW+(j&1?GW/2:0)+60,y0=j*GH+70;
   for(let a=0;a<4;a++)for(let b=0;b<3;b++){const x=x0+a*(pw+gp),y=y0+b*(ph+gp)+a*(pw+gp)*sl;q.moveTo(x,y);q.lineTo(x+pw,y+pw*sl);q.lineTo(x+pw,y+pw*sl+ph);q.lineTo(x,y+ph);q.closePath()}}q.fill()}
 /* (23.12, performance) the still layer lives in square tiles of DPT px, a few sharpness levels, kept while they are used. Panning only
    renders the new edge (one tile a frame ahead of the view), and a heap that grows only its own tiles; before, the whole view with a
