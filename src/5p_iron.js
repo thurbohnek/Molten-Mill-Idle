@@ -87,7 +87,7 @@ function irBF(q,l,lit,tier,cold){const C_=IR.C,k=irK,ir=irIron(),ir2=irIron2();
 /* the pipes over the furnace top and down to the dust catcher (screen points as before) */
 function irTopPipes(q,el){const c='#8d7c70';if(!el){for(const dx of[-16,16])lkPipe(q,[[dx,0,284],[dx,0,346],[18,0,372]],10,c);lkPipe(q,[[18,0,360],[18,0,410],[150,0,410],[150,-134,190]],15,c)
   ;for(const[X,Y]of[[60,-410*OK],[105,-410*OK]]){q.fillStyle='#4a413c';q.fillRect(X-2,Y-9,4,18);irRivL(q,X,Y-7,X,Y+7,4)}q.fillStyle='#4a413c';q.fillRect(9,-392*OK,18,4)}
- else{lkPipe(q,[[50,0,96],[50,0,200],[150,0,200],[150,-134,-20]],12,c)}}
+ else{/* into the side of the dust catcher (it ended in the air under it) */lkPipe(q,[[50,0,96],[50,0,290],[128,0,290]],12,c);q.fillStyle='#4a413c';q.fillRect(121,-290*OK-9,4,18);irRivL(q,123,-290*OK-7,123,-290*OK+7,4)}}
 function irDust(q,l){const ir=irIron();for(const s of[-1,1])irCol(q,s*17,5,44,5);lkCone(q,0,0,8,24,26,irIron2(),{z:16});lkCyl(q,0,0,24,62,ir,{z:42,bands:[[0,4,'#4a413c'],[30,3,irIron2()],[56,5,IR.C.copper]]});irRiv(q,0,0,45,25,.36,11);irRiv(q,0,0,75,25,.36,11);lkDome(q,0,-104*OK,24,22,ir);irCol(q,0,8,44,6);irLadder(q,-12,-46*OK+8,-12,-104*OK+7,2.6);irDirt(q,-30,-92,60,105,l,5)}
 /* skip bridge: from the ore pit up to the top; pts on the screen */
 function irSkipB(q,b,t){const dx=t[0]-b[0],dy=t[1]-b[1],L=hyp(dx,dy),nx=-dy/L,ny=dx/L,at=(k,o,z)=>[lerp(b[0],t[0],k)+nx*o,lerp(b[1],t[1],k)+ny*o+(z||0)];
@@ -120,7 +120,7 @@ irReg('drawCoke',()=>{const n=lv('koks')?min(3,1+floor(lv('koks')/6)):0,run=rjRu
  if(cl)br();else lkTall(664,[-552,240,-528,640],br)});
 irReg('drawCowpers',()=>{const l=irD('cow',-360,220,220,90),cl=rjClosed(),run=rjRun(),on=run>0;if(rjEra()){/* three single-phase transformers */
   for(let i=0;i<3;i++)irB('rjtr|'+l,-450+i*80,236,[38,62,44,14],q=>{lkBox(q,-30,-40,60,44,8,IR.C.stone,{r:2});for(let k=0;k<7;k++)lkBox(q,-29+k*8.6,-8,5,10,26,'#5d6a66',{z:6,r:1});lkBox(q,-27,-36,54,30,34,'#7f8f88',{z:6,r:3});q.fillStyle='#e9b23a';q.beginPath();q.moveTo(0,-15);q.lineTo(7,-3);q.lineTo(-7,-3);q.closePath();q.fill();q.fillStyle='#241c10';q.fillRect(-.9,-11,1.8,5);for(const x of[-14,0,14]){lkCyl(q,x,-22-40*OK,4,5,'#d9c9a8',{});lkCyl(q,x,-22-40*OK,2.4,14,'#b5653a',{z:3})}irDirt(q,-32,-60,64,70,l,17)});
-  if(!cl)labFix('mva',Math.round(rjPow()*400)+' MVA',-370,178,9,C.ui);return}
+  if(!cl)labFix('mva',Math.round(rjPow()*400)+' MVA',-370,160,9,C.ui);return}
  const lvC=lv('cowper'),n=lvC?min(4,1+floor(lvC/5)):0,act=n?floor((RM?0:T)/5)%n:-1;
  if(!n){/* cold blast: a blowing engine in a brick shed */irB('blow|'+l,-268,240,[44,62,44,10],q=>{lkBox(q,-32,-40,64,40,38,IR.C.brick,{r:2,top:'#7a5a48'});irBrick(q,-32,-38*OK,64,38*OK);lkCyl(q,-20,-26-38*OK,5,22,IR.C.copper,{open:'#1a1412'});q.fillStyle='#4a413c';q.fillRect(-33,-38*OK-2,66,4);lkWin(q,16,-17,10,10,on?1:0);irDirt(q,-34,-62,68,66,l,9)});SK.fan(g,-272,228,10,T,on?10:0);if(!cl)labFix('kaldbl',t_('KALDBLÅST'),-268,254,10,C.uidim)}
  irB('gasm',-300,176,[190,10,170,34],q=>{lkPipe(q,[[150,0],[-180,0]],8,'#8d7c70');for(const X of[-60,30,110]){q.fillStyle='#4a413c';q.fillRect(X-2,-6,4,12);q.fillStyle='#3a322d';q.fillRect(X-1.5,5,3,22)}});
@@ -147,7 +147,7 @@ irReg('drawRJ',()=>{if(rjGone()||!inView(-368,570,560))return;if(FUT()&&futRJ())
  if(el){irB('elf|'+l+'|'+(lit?1:0),X,Y,[100,96,100,56],q=>irEl(q,l,lit));
   const ty=Y-74*OK;irEE.forEach(([ex,ey],i)=>{const f=run*irFl(i*2,.35);if(lit){lkMelt(g,X+ex,ty+ey,15,6,.55+.4*f);irGlow(X+ex,ty+ey,34,24,C.molten,.8*f)}});
   for(const[ex,ey]of irEE.slice())irB('elect|'+l,X+ex,Y+ey,[22,146,22,4],q=>{lkCyl(q,0,0,10,136,'#77716c',{z:78,bands:[[12,10,IR.C.copper,3],[62,4,'#4f5859',2],[100,4,'#4f5859',2]]});lkBox(q,-15,-5,30,10,16,'#5d6a66',{z:210,r:2});irDirt(q,-18,-140,36,96,l,4)});
-  for(let i=0;i<3;i++){const E=irEE[i];SK.hose(g,-450+i*80,206,-380+i*40,300,X+E[0],Y+E[1]-216*OK,5,'#3a302b',T)}}
+  for(let i=0;i<3;i++){const E=irEE[i];SK.hose(g,-450+i*80,181,-380+i*40,300,X+E[0],Y+E[1]-216*OK,5,'#3a302b',T)}}
  else{irB('bf|'+l+'|'+(lit?1:0)+'|'+min(2,floor(lv('rjsize')/7))+(cl?'c':'')+irRailC(),X,Y,[108,212,108,60],q=>irBF(q,l,lit,min(2,floor(lv('rjsize')/7)),cl));
   if(lit){for(let i=0;i<9;i++){const a=(i+.75)/9.6*PI;irGlow(X+Math.cos(a)*58,Y-34*OK+Math.sin(a)*58*irK,11,11,C.molten,(.5+.5*run)*irFl(i*1.7,.4))}irGlow(X,Y+14,96,34,C.molten,.3*irFl(4))}}
  /* taphole and runners */
@@ -164,7 +164,7 @@ irReg('drawRJ',()=>{if(rjGone()||!inView(-368,570,560))return;if(FUT()&&futRJ())
    g.strokeStyle='#141110';g.lineWidth=1.1;g.beginPath();g.moveTo(sx,sy-6);g.lineTo(top[0],top[1]-4);g.stroke();
    irB('skipc|'+(ph<1?1:0),sx,sy,[18,24,18,12],q=>{q.fillStyle='#1a1614';for(const s of[-7,7]){SK.circ(q,s,4,3);q.fill()}if(ph<1)irHeapS(q,0,-12,11,7,['#8a4a34','#6b3d33','#a3583c']);q.fillStyle='#6b1f14';q.beginPath();q.moveTo(-13,-12);q.lineTo(13,-12);q.lineTo(9,4);q.lineTo(-9,4);q.closePath();q.fill();const c=q.createLinearGradient(-12,0,12,0);c.addColorStop(0,'#e0683f');c.addColorStop(.5,'#b8432a');c.addColorStop(1,'#6b1f14');q.fillStyle=c;q.beginPath();q.moveTo(-12.4,-11);q.lineTo(12.4,-11);q.lineTo(8.6,3);q.lineTo(-8.6,3);q.closePath();q.fill();q.fillStyle='#f0a070';q.fillRect(-13,-12.4,26,2);irRivL(q,-10,-8,10,-8,5)});
    /* hoist house: winding wheel at the top */if(!el){const wx=top[0]-4,wy=top[1]-10,a=RM?0:RJ.skipT*5;g.strokeStyle='#2a2421';g.lineWidth=3;SK.circ(g,wx,wy,9);g.stroke();g.strokeStyle='#d9a441';g.lineWidth=1.4;SK.circ(g,wx,wy,9);g.stroke();g.beginPath();for(let i=0;i<3;i++){const b=a+i*PI/3;g.moveTo(wx-Math.cos(b)*9,wy-Math.sin(b)*9);g.lineTo(wx+Math.cos(b)*9,wy+Math.sin(b)*9)}g.stroke()}})}
- tall(560,[-320,296,-138,360],()=>{irB('topp|'+(el?1:0)+'|'+l,X,Y,[40,276,174,0],q=>{irTopPipes(q,el);irDirt(q,-30,-270,200,140,l,23)});
+ tall(560,[-320,296,-138,360],()=>{irB('topp|'+(el?1:0)+'|'+l,X,Y,[40,276,174,0],q=>{irTopPipes(q,el);if(el)irDirt(q,30,-194,112,138,l,23);else irDirt(q,-30,-270,200,140,l,23)});
   if(lit&&!el&&!RM&&(T%3)<.5){const u=(T%3)/.5;irGlow(X,Y-300*OK-4,30*u+8,26*u+6,C.molten,.8*(1-u));lkSmoke(X,Y,304,.8*(1-u),'#8a7f78',9,.6)}});
  if(lit&&!RM)lkSmoke(-150,426,116,.35*run,'#c9c2ba',6,.24);
  if(cl){/* closed: grey and dark, as before */g.save();const z0=ZN.rjsup,z1=ZN.rj;g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(z0.x0,z0.y0,z0.x1-z0.x0,z1.y1-z0.y0);g.globalCompositeOperation='source-over';g.fillStyle='rgba(18,20,24,.42)';g.fillRect(z0.x0,z0.y0,z0.x1-z0.x0,z1.y1-z0.y0);g.restore();g.globalAlpha=.85;SK.box(g,X-60,Y-40,120,28,'rgba(16,19,26,.9)','rgba(255,255,255,.2)',8);txt(t_('NEDLAGT'),X,Y-26,14,C.uidim,800);g.globalAlpha=1}
@@ -214,14 +214,17 @@ irReg('drawLadle',L=>{if(FUT())return lkOld('drawLadle',drawLadle,L);if(!inView(
  if(car)irCar(L.x,L.y,66,52,l);if(!ca&&L.steel>.05)irGlow(L.x,L.y+22,70,26,C.moltend,.3*f);
  irLadle(L.x,L.y,26*(ca?1.12:1),L.steel>.01?max(.15,f):0,L.i,l);
  if(L.steel>.05&&L.state!=='filling'){const t=tf(L.steel)+' t';ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+8;LBL.push({k:'L'+L.i,x:L.x-w/2,y:L.y-50,w,h:16,pr:0,f:(lx,ly)=>txt(t,lx+w/2,ly+8,11,C.moltenhi,800,'center',3)})}});
+/* the ladle itself with its hook: at rest it stands on its car; in the air it is drawn after the furnace (drawHMPour), or the gallery cut it off */
+function irHML(p,hot,f,l){
+ if(p.lift>0){for(const s of[-1,1])irChain(p.x+s*8,p.y-170,p.x+s*8,p.y-44);irB('hook',p.x,p.y,[36,56,36,10],q=>{for(const s of[-1,1]){q.strokeStyle='#2a2421';q.lineWidth=4;q.beginPath();q.moveTo(s*26,-38);q.lineTo(s*28,2);q.stroke();q.strokeStyle='#8f7d6e';q.lineWidth=2;q.stroke()}lkBox(q,-31,-44,62,6,10,irOld()?'#8a5a34':'#d8a71e',{r:2});irRivL(q,-26,-40,26,-40,8)})}
+ irLadle(p.x,p.y,24*(1+.12*p.lift),hot?max(.25,f):0,9,l,irRoll('hm',p.pour?.32:0));}
 irReg('drawHMStation',()=>{if(FUT())return lkOld('drawHMStation',drawHMStation);if(!usesHM()||!inView(POS.hmL.x,POS.hmL.y,200))return;const p=hmLadlePos(),hp=POS.hmL,f=clamp(S.hm/hmCap(),0,1),l=irD('hm',hp.x,hp.y,60,60),hot=S.hm>.05||p.pour;
  irCar(hp.x,hp.y,62,50,l);dpB(hp.x-31,hp.y-25,62,50,14);if(p.lift>.05)dpC(p.x+40*p.lift,p.y+20*p.lift,25,4);else dpC(p.x,p.y+10,21,38);
- if(p.lift>0){for(const s of[-1,1])irChain(p.x+s*8,p.y-170,p.x+s*8,p.y-44);irB('hook',p.x,p.y,[36,56,36,10],q=>{for(const s of[-1,1]){q.strokeStyle='#2a2421';q.lineWidth=4;q.beginPath();q.moveTo(s*26,-38);q.lineTo(s*28,2);q.stroke();q.strokeStyle='#8f7d6e';q.lineWidth=2;q.stroke()}lkBox(q,-31,-44,62,6,10,irOld()?'#8a5a34':'#d8a71e',{r:2});irRivL(q,-26,-40,26,-40,8)})}
  if(hot)irGlow(hp.x,hp.y+22,70,26,C.moltend,.28*(.4+f));
- irLadle(p.x,p.y,24*(1+.12*p.lift),hot?max(.25,f):0,9,l,irRoll('hm',p.pour?.32:0));
+ if(p.lift<=.05)irHML(p,hot,f,l);
  const t=t_('RÅJERN')+' '+tf(S.hm)+'/'+Math.round(hmCap())+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(t).width+10;
  LBL.push({k:'hm',x:hp.x-w/2,y:hp.y+30,w,h:15,pr:1,ax:hp.x,f:(lx,ly)=>txt(t,lx+w/2,ly+7,10,F.waitHM>1.5?C.danger:C.moltenhi,800,'center',3)})});
-irReg('drawHMPour',()=>{if(!usesHM())return;const p=hmLadlePos();if(G.torpPour&&inView(POS.hmL.x,POS.hmL.y,220)){stream(G.torpPour[0],G.torpPour[1],p.x-3,p.y-6,.6);irGlow(p.x-3,p.y-6,44,30,C.molten,.7*irFl(5,.2))}
+irReg('drawHMPour',()=>{if(!usesHM())return;const p=hmLadlePos();if(p.lift>.05&&!FUT()&&LK.drawHMStation&&inView(p.x,p.y,200))irHML(p,S.hm>.05||p.pour,clamp(S.hm/hmCap(),0,1),irD('hm',POS.hmL.x,POS.hmL.y,60,60));if(G.torpPour&&inView(POS.hmL.x,POS.hmL.y,220)){stream(G.torpPour[0],G.torpPour[1],p.x-3,p.y-6,.6);irGlow(p.x-3,p.y-6,44,30,C.molten,.7*irFl(5,.2))}
  if(!p.pour||!p.to)return;stream(p.x+16,p.y-8,p.to[0],p.to[1],.75);irGlow(p.to[0],p.to[1],60,48,C.molten,.8*irFl(6,.2))});
 
 /* ================= converters: a riveted pear on trunnions; SK2.convPt gives the axis (mouth at 1.05, LD taphole at .78) =================
@@ -256,14 +259,14 @@ function irVes(q,R,tl,ld,hot,o){o=o||{};const A=(o.l||0)/4,ct=Math.cos(tl),st=Ma
   /* the visible half of a ring from edge to edge: where the colour stops lie across the axis */SA=[];for(let i=0;i<irVN;i++){const u=(i/(irVN-1)-.5)*PI;SA.push([.5+Math.sin(u)/2,Math.cos(a0+u),Math.sin(a0+u)])}
  const um=Math.cos(a0)*ct*px+(Math.cos(a0)*st*OK+Math.sin(a0)*irKV)*py,uo=(Math.cos(a0+PI/2)*ct*px+(Math.cos(a0+PI/2)*st*OK+Math.sin(a0+PI/2)*irKV)*py);
  const ring=(s0,s1,p,c,g)=>{const s=(s0+s1)/2,k=irVsl(s,p),n=1/Math.sqrt(1+k*k),z=-k*n,r=irVr(s,p)*R*uo,[mx,my]=[R*s*st,-R*(1.15+s*ct)*OK],G_=q.createLinearGradient(mx-px*r,my-py*r,mx+px*r,my+py*r);
-  for(const[u,ca,sa]of SA)G_.addColorStop(u,irVc(c,(ca*ct*n+st*z)*irVL[0]+sa*n*irVL[1]+(ct*z-ca*st*n)*irVL[2],DK,g));irPoly(q,dpHull(irSl(R,tl,s0,p).concat(irSl(R,tl,s1,p))));q.fillStyle=G_;q.fill()};
+  for(const[u,ca,sa]of SA)G_.addColorStop(u,irVc(c,(ca*ct*n+st*z)*irVL[0]+sa*n*irVL[1]+(ct*z-ca*st*n)*irVL[2],DK,g));/* only the part we can see: from edge to edge of the surface (a cone turned towards us shows more than half) */const e=Math.acos(clamp(-z*ct*irKV/n/Math.hypot(OK,st*irKV),-1,1))+.06,P=[];for(let i=0;i<=18;i++)P.push(irVq(R,tl,s0,a0-e+i/9*e,p));for(let i=18;i>=0;i--)P.push(irVq(R,tl,s1,a0-e+i/9*e,p));irPoly(q,P);q.fillStyle=G_;q.fill()};
  const lid=(s,p,c,g)=>{irPoly(q,irSl(R,tl,s,p));q.fillStyle=irVc(c,(st*irVL[0]+ct*irVL[2])*.55+.16,DK,g);q.fill()},
   riv=(s,p)=>{for(let i=0;i<28;i++){const v=irVq(R,tl,s,i/28*TAU,p,1.008);if(v[2]>.05){const e=min(1,v[2]*3);q.fillStyle=`rgba(0,0,0,${.4*e})`;q.fillRect(v[0]-.5,v[1]-.1,1.8,1.8);q.fillStyle=`rgba(255,236,208,${.5*e})`;q.fillRect(v[0]-.8,v[1]-.8,1.3,1.3)}}},
   seam=(s,p,w,a)=>{q.strokeStyle=`rgba(0,0,0,${a})`;q.lineWidth=w;q.beginPath();let on=0;for(let i=0;i<=72;i++){const v=irVq(R,tl,s,a0-PI+i/72*TAU,p);if(v[2]>0){on?q.lineTo(v[0],v[1]):q.moveTo(v[0],v[1]);on=1}else on=0}q.stroke()},
   /* soot at the foot and round the mouth, more with the dirt */soil=s=>{const b=clamp((-.05-s)/.95,0,1),m=clamp((s-.35)/.6,0,1);return min(.75,b*(.22+.45*A)+m*m*.5*A+.05*A)};
  /* wind box and blast pipe (Bessemer) under the bottom */
  if(!ld){const T_=(s0,s1,r)=>{const P=[];for(const s of[s0,s1])for(let i=0;i<28;i++){const a=i/28*TAU,c=Math.cos(a),d=Math.sin(a);P.push([R*(s*st+c*ct*r),R*(-(1.15+s*ct)*OK+(c*st*OK+d*irKV)*r)])}irPoly(q,dpHull(P));const w=R*r*uo,x=R*s0*st,y=-R*(1.15+s0*ct)*OK,G_=q.createLinearGradient(x-px*w,y-py*w,x+px*w,y+py*w);for(const[u,ca,sa]of SA)G_.addColorStop(u,irVc([92,74,64],ca*ct*irVL[0]+sa*irVL[1]-ca*st*irVL[2],DK,.15+.35*A));q.fillStyle=G_;q.fill()};T_(-1.16,-.94,.42);T_(-1.04,-.92,.5)}
- for(let p=0;p<4;p++){const[lo,hi]=irVPart[p],n=[24,3,18,2][p],S_=i=>{const u=i/n;return lerp(lo,hi,p?u:u*u*.62+u*.38)};for(let i=0;i<n;i++){const s0=S_(i),s1=S_(i+1);ring(i?s0-.012:s0,s1,p,C2[p],p===3?.45*A:soil((s0+s1)/2))}
+ for(let p=0;p<4;p++){const[lo,hi]=irVPart[p],n=[24,3,18,2][p],S_=i=>{const u=i/n;return lerp(lo,hi,p?u:u*u*.62+u*.38)};for(let i=0;i<n;i++){const s0=S_(i),s1=S_(i+1);ring(i?s0-.02:s0,s1,p,C2[p],p===3?.45*A:soil((s0+s1)/2))}
   if(p===0){seam(-.62,0,1.1,.3);seam(-.34,0,1.1,.3);seam(-.125,0,3,.22)}else if(p===2){seam(.44,2,1.1,.3);seam(.7,2,1.1,.3);seam(.875,2,3,.2)}else lid(hi,p,C2[p],p===3?.5*A:.3*A);
   irVMark(q,R,tl,ld,p,A);
   if(p===0){riv(-.57,0);riv(-.29,0)}else if(p===1){riv(-.05,1);riv(.11,1);/* the plate that carries the trunnion pin: it turns with the shell */{const a=PI/2,c=irVq(R,tl,.03,a,1),u=irVq(R,tl,.03,a+.05,1),v=irVq(R,tl,.08,a,1),k=.3,U=[(u[0]-c[0])/.05/irVr(.03,1)*k,(u[1]-c[1])/.05/irVr(.03,1)*k],V=[(v[0]-c[0])/.05*k,(v[1]-c[1])/.05*k],at=(b,r)=>[c[0]+(U[0]*Math.cos(b)+V[0]*Math.sin(b))*r,c[1]+(U[1]*Math.cos(b)+V[1]*Math.sin(b))*r],E=r=>{const P=[];for(let i=0;i<28;i++)P.push(at(i/28*TAU,r));return P};
@@ -299,6 +302,7 @@ function irConv(){const x=F.x,y=F.y,R=convR(),tl=F.tilt,ld=era()===2||era()===7,
  else{g.save();g.translate(x,y);irVesT(R,tl,ld,hs,l,tap);g.restore()}
  irB('cvf|'+R+'|'+l,x,y,[R*.7,R*.5,R*.7,R],q=>irConvFront(q,R,l));irGear(g,x,y-1.15*R*OK+.5*R,R*.23,tl,ld?'#d9a72a':'#c9793f');
  const[mx,my]=convMouth(),rm=R*.44;if(hot>0&&Math.cos(tl)>-.1)irGlow(mx,my,rm*2.1,rm*1.7,C.molten,.6*hot*irFl(6,.18));
+ /* the lance goes down into the mouth, in front of its back rim */if(ld&&F.lance>.5&&Math.abs(tl)<.3){const y1=lerp(my-R*1.5,my+R*.15,F.lance),y0=my-R*.7,k=clamp((y1-my+R*.4)/R/.4,0,1);if(y1>y0){for(const[w,c]of[[R*.13,'#3f474e'],[R*.1,'#b7c0c8']]){g.fillStyle=c;g.fillRect(mx-w/2,y0,w,y1-y0)}g.fillStyle='rgba(255,255,255,.75)';g.fillRect(mx-R*.035,y0,R*.025,y1-y0);g.fillStyle=mix('#c9793f','#ffcf6a',k*.8);g.fillRect(mx-R*.065,y1-R*.12,R*.13,R*.12);if(hot>0)irGlow(mx,y1,R*.3,R*.3,C.molten,.7*k*hot)}}
  if(blow&&Math.cos(tl)>.6){irFlame(mx,my,rm*(ld?.86:1.05),R*(ld?1.35:2.4)*irFl(9,.1),1,ld);if(!RM)SK.parts(ld?14:24,1.4,3,T,(f,a,b)=>{const an=-PI/2+(a-.5)*1.9,sp=R*(1.2+1.6*b)*f;g.strokeStyle=`rgba(255,${200+50*a|0},120,${1-f})`;g.lineWidth=1.5;const X=mx+Math.cos(an)*sp,Y=my+Math.sin(an)*sp+f*f*R*1.4;g.beginPath();g.moveTo(X,Y);g.lineTo(X-Math.cos(an)*5,Y-Math.sin(an)*5+2);g.stroke()})}
  if(ld)irLance(x,y,R,1);drawConvCharge()}
 /* a tipping vessel: the shell is drawn small once per frame through an off-screen canvas, so the dirt stays inside it */
@@ -308,7 +312,7 @@ function irVesT(R,tl,ld,hs,l,tap){const w=R*4,h=R*3.6;let c=IR.cv;if(!c){c=IR.cv
 function irLance(x,y,R,up){const[mx,my]=SK2.convPt(x,y,R,0,1.05),top=my-R*2.5,low=F.lance||0,tip=lerp(my-R*1.5,my+R*.15,low),f=()=>{irB('mast|'+R,x,y,[R*.9,R*4.3,R*.9,0],q=>{const t=top-y,b=-R*1.35;for(const s of[-1,1]){const X=s*R*.5;q.fillStyle='#2a2f34';q.fillRect(X-4,t,8,b-t);const k=q.createLinearGradient(X-4,0,X+4,0);k.addColorStop(0,'#a8b2ba');k.addColorStop(1,'#4d565e');q.fillStyle=k;q.fillRect(X-3,t,6,b-t)}q.strokeStyle='#69747d';q.lineWidth=2;q.beginPath();for(let Y=b;Y>t+18;Y-=26){q.moveTo(-R*.5,Y);q.lineTo(R*.5,Y-26);q.moveTo(R*.5,Y);q.lineTo(-R*.5,Y-26)}q.stroke();lkBox(q,-R*.62,t-6,R*1.24,12,8,'#d9a72a',{r:2})});
   const L=(w,c)=>{g.fillStyle=c;g.fillRect(mx-w/2,top,w,tip-top)};L(R*.13,'#3f474e');L(R*.1,'#b7c0c8');g.fillStyle='rgba(255,255,255,.75)';g.fillRect(mx-R*.035,top,R*.025,tip-top);g.fillStyle='#c9793f';g.fillRect(mx-R*.065,tip-R*.12,R*.13,R*.12);
   irB('lcar|'+R,mx,top,[R*.5,R*.55,R*.5,R*.2],q=>{lkBox(q,-R*.34,-R*.16,R*.68,R*.18,R*.36,'#4f7fb4',{r:3});SK.hazardBar(q,-R*.3,-R*.1,R*.6,4)});
-  SK.hose(g,mx+R*.05,top+4,mx+R*.7,top+R*.3,mx+R*.9,top-R*.1,3,'#4f8fd8',T,low>.5?'#f4fbff':null);SK.hose(g,mx-R*.05,top+6,mx-R*.6,top+R*.4,mx-R*.85,top-R*.05,3,'#3a8fd0',T)};const yc=my-R*1.45;if(up){lkTall(y-R*.5,[mx-R*.6,top-R*.5,mx+R*.6,yc],()=>{ctx.save();ctx.beginPath();ctx.rect(mx-R*1.2,top-R,R*2.4,yc-top+R);ctx.clip();f();ctx.restore()})}else f()}
+  /* water and oxygen hoses hang in loops between the carriage and the beam */SK.hose(g,mx+R*.22,top+2,mx+R*.44,top+R*.55,mx+R*.57,top+4,3,'#4f8fd8',T,low>.5?'#f4fbff':null);SK.hose(g,mx-R*.22,top+2,mx-R*.44,top+R*.55,mx-R*.57,top+4,3,'#3a8fd0',T)};const yc=my-R*1.45;if(up){lkTall(y-R*.5,[mx-R*.6,top-R*.5,mx+R*.6,yc],()=>{ctx.save();ctx.beginPath();ctx.rect(mx-R*1.2,top-R,R*2.4,yc-top+R);ctx.clip();f();ctx.restore()})}else f()}
 irReg('drawConvCharge',()=>{if(FUT())return lkOld('drawConvCharge',drawConvCharge);const c=F.ch;if(!c||ET()!=='conv')return;const k=c.t/c.dur,[mx,my]=convMouth();
  if(c.s>0&&k>.1&&k<.5){const kk=(k-.1)/.4,mv=ease(min(1,kk*2)),bx=lerp(POS.drop.x+84,mx-36,mv),by=lerp(POS.drop.y,my-34,mv),rot=kk>.5?(kk-.5)*2.4:0,cr=Math.cos(rot),sr=Math.sin(rot),lx=bx+28*cr+14*sr,ly=by+28*sr-14*cr;
   /* the box tips towards the mouth; chains hold it by its two ends */for(const s of[-1,1])irChain(bx+s*14,by-150,bx+s*14*cr+15*sr,by+s*14*sr-15*cr);
@@ -429,7 +433,7 @@ irReg('drawSupply',()=>{if(FUT()||era()>2)return lkOld('drawSupply',drawSupply);
   if(lim==='kalk')limTag(928,68,112,56)}
  if(lv('o2')){const vr=min(8,2+floor(lv('o2')/3));irB('lox|'+l,820,112,[36,82,36,18],q=>{lkCyl(q,0,2,31,8,IR.C.stone);lkCyl(q,0,0,27,56,'#e6ebf0',{z:8,bands:[[6,4,'#4f8fd8'],[46,4,'#4f8fd8']]});lkDome(q,0,-64*OK,27,24,'#eef2f6');txt2(q,'O₂',0,-18,13,'#2f6fb8');irLadder(q,19,0,19,-64*OK+6,2.4);irDirt(q,-32,-70,64,84,l>1?l-1:0,83)});
   for(let i=0;i<vr;i++)irB('vap',858+(i%4)*19,66+floor(i/4)*24,[2,14,20,22],q=>{for(let k=0;k<3;k++)lkBox(q,k*5,0,4,12,22,'#c3d6e4',{r:1})});
-  SK.pipe(g,[[846,150],[880,150],[880,222]],6,'#6fa8e8',T,{flow:u('o2')>.01?'#f4fbff':null,speed:sp('o2')});irB('vsk|'+l,880,252,[28,46,28,8],q=>{lkBox(q,-22,-30,44,30,18,'#5c7088',{r:3});for(const x of[-13,0,13]){q.fillStyle='#8b2a1c';SK.circ(q,x,-26,5);q.fill();q.strokeStyle='#e8583c';q.lineWidth=2;SK.circ(q,x,-27,4.4);q.stroke()}lkWin(q,-15,-8,9,5,0);q.fillStyle='#f4eee0';SK.circ(q,12,-5,3.6);q.fill();irDirt(q,-24,-42,48,44,l,89)});
+  SK.pipe(g,[[822,126],[822,150],[880,150],[880,222]],6,'#6fa8e8',T,{flow:u('o2')>.01?'#f4fbff':null,speed:sp('o2')});irB('vsk|'+l,880,252,[28,46,28,8],q=>{lkBox(q,-22,-30,44,30,18,'#5c7088',{r:3});for(const x of[-13,0,13]){q.fillStyle='#8b2a1c';SK.circ(q,x,-26,5);q.fill();q.strokeStyle='#e8583c';q.lineWidth=2;SK.circ(q,x,-27,4.4);q.stroke()}lkWin(q,-15,-8,9,5,0);q.fillStyle='#f4eee0';SK.circ(q,12,-5,3.6);q.fill();irDirt(q,-24,-42,48,44,l,89)});
   const ip=ET()==='conv'?lanceTop():injPt(-1);SK.hose(g,880,252,920,300,ip.x,ip.y,4,'#6fa8e8',T,u('o2')>.01?'#f4fbff':null);if(lim==='o2')limTag(786,56,150,104)}
  if(lv('kull')){SK.pipe(g,[[730,96],[748,96],[748,136]],5,'#6a5a4f',T);irB('ksil|'+l,700,116,[36,78,36,18],q=>{lkCyl(q,0,0,30,8,IR.C.stone);lkCyl(q,0,0,27,56,'#5a5452',{z:8,bands:[[4,4,'#3a3432'],[46,4,IR.C.copper]]});lkDome(q,0,-64*OK,27,18,'#5a5452');irDirt(q,-30,-70,60,80,l,97)});irB('ktnk',748,158,[18,42,18,10],q=>{lkCyl(q,0,0,12,24,'#8b8f93',{dome:10,bands:[[4,3,'#c0392b']]})});
   const ip=injPt(-2.05);SK.pipe(g,[[748,164],[748,260],[ip.x-10,ip.y-24],[ip.x,ip.y]],6,'#4a403a',T,{flow:u('kull')>.01?'#0a0a0b':null,dash:[2,4],speed:sp('kull')*1.4});if(lim==='kull')limTag(666,60,98,108)}});
@@ -437,12 +441,12 @@ function txt2(q,s,x,y,z,c){q.font=`800 ${z}px ${FONT}`;q.textAlign='center';q.te
 /* slag pot and slag yard (eras with a pot under the furnace; from the arc furnaces on the old drawing takes over) */
 irReg('drawOvnSide',()=>{if(era()>2)return lkOld('drawOvnSide',drawOvnSide);if(!slagOn()||!inView(780,900,320))return;const x=POS.pot.x,y=POS.pot.y,f=clamp(S.pot/potMax(),0,1),l=irD('pot',x,y,60,50),sy=POS.slagp;
  irB('pot|'+l,x,y,[40,30,40,40],q=>{for(const s of[-1,1])irCol(q,s*25,24,26,6);lkCone(q,0,18,17,29,34,'#77665a',{bands:[[4,3,'#4a413c'],[26,7,'#5c514b',2]],top:'#9a8876'});irRiv(q,0,18,29,30,.36,16);irDirt(q,-34,-16,68,52,l,101,{soot:0});q.fillStyle='#1d1512';ell(0,18-34*OK,24,8.6,q);q.fill()});
- if(f>.02){const Y=y+18-34*OK+(1-f)*2.4;lkMelt(g,x,Y,22*(.45+.55*f),7.8*(.45+.55*f),.25+.75*f);irGlow(x,Y,44,30,C.molten,.6*f)}
+ if(f>.02){/* lies on the bottom of the pot and rises to the rim */const Y=y+18-34*OK+(1-f)*8;g.save();ell(x,y+18-34*OK,23.4,8.2);g.clip();lkMelt(g,x,Y,22*(.7+.3*f),7.8*(.8+.2*f),.3+.7*f);g.restore();irGlow(x,Y,44,30,C.molten,.6*f)}
  if(f>=1){g.strokeStyle=rgba(C.danger,.6+.4*Math.sin(T*8));g.lineWidth=4;circ(x,y,36);g.stroke()}
- txt(t_('SLAGG')+' '+S.pot+'/'+potMax(),x,y+46,10,f>=1?C.danger:f>.6?C.hazard:C.ui,800,'center',3);LOBS.push({x:x-38,y:y+39,w:76,h:14});
+ const lab=()=>{txt(t_('SLAGG')+' '+S.pot+'/'+potMax(),x,y+46,10,f>=1?C.danger:f>.6?C.hazard:C.ui,800,'center',3);LOBS.push({x:x-38,y:y+39,w:76,h:14})};if(!F.SB)lab();
  for(let i=0;i<9;i++){const a=i/9*TAU;irB('slg|'+(i%3),sy.x+Math.cos(a)*56,sy.y+Math.sin(a)*36,[16,16,16,12],q=>{for(let j=0;j<5;j++){const X=(hsh(i%3*9+j)-.5)*15,Y=(hsh(i%3*5+j*3)-.5)*8-(j>2?5:0),r=4+hsh(j+i%3)*3;q.fillStyle='#2b2623';SK.circ(q,X+.8,Y+1.4,r);q.fill();q.fillStyle='#6f665e';SK.circ(q,X,Y,r);q.fill();q.fillStyle='rgba(255,236,214,.3)';SK.circ(q,X-r*.3,Y-r*.35,r*.42);q.fill()}})}
  if(F.SB){const k=F.SB.t/6,p=k<.4?{x:lerp(sy.x,x,ease(k/.4)),y:lerp(sy.y,y+20,ease(k/.4))}:k<.6?{x,y:y+20}:{x:lerp(x,sy.x,ease((k-.6)/.4)),y:lerp(y+20,sy.y,ease((k-.6)/.4))};
-  irB('sbil',p.x,p.y,[34,40,34,26],q=>{for(const a of[-1,1]){q.fillStyle='#171413';SK.circ(q,a*17,17,7);q.fill();q.fillStyle='#a89c90';SK.circ(q,a*17,17,3);q.fill()}lkBox(q,-26,-14,52,28,14,'#d9a030',{r:4});lkBox(q,8,-12,17,22,26,'#e8b84a',{z:14,r:3});lkWin(q,10,-10,13,9,0)});if(k>.4&&k<.85)irB('sbp',p.x-10,p.y-4,[18,18,18,14],q=>{lkCone(q,0,4,9,14,16,'#77665a',{open:'#b8481a'})})}});
+  dpB(p.x-24,p.y+2,50,20,20);irB('sbil',p.x,p.y,[34,40,34,26],q=>{for(const a of[-1,1]){q.fillStyle='#171413';SK.circ(q,a*17,17,7);q.fill();q.fillStyle='#a89c90';SK.circ(q,a*17,17,3);q.fill()}lkBox(q,-26,-14,52,28,14,'#d9a030',{r:4});lkBox(q,8,-12,17,22,26,'#e8b84a',{z:14,r:3});lkWin(q,10,-10,13,9,0)});if(k>.4&&k<.85)irB('sbp',p.x-10,p.y-4,[18,18,18,14],q=>{lkCone(q,0,4,9,14,16,'#77665a',{open:'#b8481a'})});lab()/* the count stays readable in front of the truck */}});
 /* small stores: open wooden crates */
 irReg('drawStore',s=>{if(FUT())return lkOld('drawStore',drawStore,s);if(!s.open()||!inView(s.x,s.y,100))return;const x=s.x,y=s.y,W2=s.store==='elek'?116:96,n=ST[s.store]|0;dpB(x-W2/2,y-30,W2,58,14);
  irB('store|'+W2,x,y,[W2/2+6,44,W2/2+6,36],q=>{const w=W2/2;lkBox(q,-w,-30,W2,58,16,IR.C.wood,{r:3,top:'#5a3f26'});q.fillStyle='#3a2818';lkRR(q,-w+4,-36,W2-8,47,2);q.fill();for(let i=0;i<5;i++){q.fillStyle=i%2?'#6f4e2e':'#7c5834';q.fillRect(-w+5,-35+i*9,W2-10,8.4)}for(const x of[-w,-w/3,w/3,w-5]){q.fillStyle='#a87a48';q.fillRect(x,28-16*OK,5,16*OK);q.fillStyle='rgba(255,236,200,.4)';q.fillRect(x,28-16*OK,1.1,16*OK)}q.fillStyle='rgba(0,0,0,.3)';q.fillRect(-w,28-16*OK*.5,W2,1.2)});
@@ -464,7 +468,8 @@ irReg('drawPileK',k=>{if(FUT()||k!=='pig'&&k!=='ingot')return lkOld('drawPileK',
 /* cast shadows of what the old casters (5o) do not know: end chambers, stacks, coke ovens, the bridges in the air */
 DPG.push(A=>{if(!LOOK||FUT())return;if(!rjGone()){const el=rjEra(),t=el?[RJX-30,RJY,80]:[RJX-24,RJY,170];A(dpBar(POS.skip.x+6,POS.skip.y-18,4,t[0],t[1],t[2],8));const n=lv('koks')?min(3,1+floor(lv('koks')/6)):0;if(n){A(dpBox(-715,186,50+52*(n-1),48,40));A(dpCyl(-640,182,9,110))}if(!el&&lv('cowper')){A(dpBar(-486,286,16,-214,286,16,6));A(dpBar(-214,286,24,-214,510,24,6))}}
  const x=F.x,y=F.y;if(era()<=2&&ET()==='sm'){A(dpBox(x-102,y-179,204,60,30));A(dpBox(x-102,y+119,204,60,38));A(dpCyl(x+132,y-141,14,130))}
- else if(ET()==='conv'){const R=convR();A(dpBox(x-R*1.36,y-R*.62,R*2.72,R*1.5,10));A(dpBar(x-R*1.3,y-R*.7,R*1.28,x+R*1.3,y-R*.7,R*1.28,5));if(era()!==0)for(const s of[-1,1])A(dpCyl(x+s*R*.5,y-R*.7,4,R*3))}});
+ if(era()<=2&&slagOn())A(dpCyl(POS.pot.x,POS.pot.y+14,20,32));
+ if(ET()==='conv'){const R=convR();A(dpBox(x-R*1.36,y-R*.62,R*2.72,R*1.5,10));A(dpBar(x-R*1.3,y-R*.7,R*1.28,x+R*1.3,y-R*.7,R*1.28,5));if(era()!==0)for(const s of[-1,1])A(dpCyl(x+s*R*.5,y-R*.7,4,R*3))}});
 
 /* ================= joining: another 5p file may take the same hook for its eras – eras 0–2 stay here ================= */
 /* (23.12, Ørjan's screenshot) a ladle in the caster's turret or in the ladle furnace is always 5p_arc's: those stations are drawn there, and the
