@@ -1,5 +1,9 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – v7.18.0 released (live + main), no What's new
+- The graphics hunt, the growing Mars city, the city ship and the voyage (entries below) go out here. Saves from 7.17.1 opened in this build at eras 0, 3, 7, 12, early Mars and finished Mars: nothing lost, the shipyard opens for finished Mars.
+- Not checked: real phones, iPhone / Safari.
+
 ## 23.12.2026 – graphics error hunt in the whole game (branch `voyage`, NOT pushed)
 - Ørjan's film: the converter tipped, its dirt stood still. Dirt, rivets and light now belong to the turning shell (5p_iron.js). This error is in v7.17.0 and 7.17.1.
 - About 80 more errors fixed in eras 0–14, people, floor, vehicles, cranes, Mars, ship and planets: streams that missed, loads that popped, parts in the air, wrong order, cut pictures.
