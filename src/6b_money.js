@@ -88,7 +88,7 @@ function bxHud(force){const b=$('bxBtn');if(!b)return;const left=boostLeft(),ad=
  const h=left>0?'<b>2×</b><small>'+mmss(left)+'</small>':'<b>▶ 2×</b><small>income</small>';if(force||b.innerHTML!==h)b.innerHTML=h}
 function showBoostCard(){openMenu(true);setTab('inc');syncMenu()}
 $('bxBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();$('bxBtn').classList.remove('pulse');showBoostCard()});
-function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;if(kitAds())toast('2× income has ended – tap ▶ 2× for more');else toast('2× income has ended')}_bxWas=L;
+function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;const mu=G.mrMute;G.mrMute=false;/* also heard on Mars, where it counts too */if(kitAds())toast('2× income has ended – tap ▶ 2× for more');else toast('2× income has ended');G.mrMute=mu}_bxWas=L;
  _bxUi+=dt;if(_bxUi>.25){_bxUi=0;bxHud()}
  /* tips that the boost exists: once a session after a few minutes of play, a card the very first time, a pulse and a toast after */
  _bxSess+=dt;if(!_bxTipT&&!G.mars&&_bxSess>240&&!own2x()&&boostLeft()<=0&&kitAds()&&!G.modal&&!G.adBusy&&!menu.classList.contains('on')&&!(typeof ecT!=='undefined'&&ecT>0)){_bxTipT=1;

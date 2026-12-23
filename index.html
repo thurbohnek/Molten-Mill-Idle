@@ -2131,13 +2131,16 @@ function plateW(p,g){g=g||ctx;g.font=`800 11px ${FONT}`;return g.measureText(p.t
 const ROLLS=[];/* [path, built()] static roller tables / conveyors */
 /* the floor is baked on one wide canvas, then cut into tiles at most 2048 px wide: many phone GPUs cannot use a 5920 px wide canvas
    as one texture and fall back to slow drawing. The wide canvas is shrunk again afterwards so it holds no memory. */
-const FT=[],FTW=2048;
-function bakeFloor(){if(LOOK&&LK.bakeFloor&&!LKX.bakeFloor)return LK.bakeFloor();const W0=(WW-WX0)*FS,H0=WHM*FS;if(fc.width!==W0||fc.height!==H0){fc.width=W0;fc.height=H0}bakeOn(fc.getContext('2d'),0);
+const FT=[],FTW=2048;/* only with LOOK=0; the look's floor lies in cells (5q) */
+/* (23.12) while the files load nobody sees the floor: painted once at the end, in slices (5q_quality) */
+var FLREADY=0;
+function bakeFloor(){if(!FLREADY)return;if(LOOK&&LK.bakeFloor&&!LKX.bakeFloor)return LK.bakeFloor();const W0=(WW-WX0)*FS,H0=WHM*FS;if(fc.width!==W0||fc.height!==H0){fc.width=W0;fc.height=H0}bakeOn(fc.getContext('2d'),0);
  let n=0;for(let x0=0;x0<W0;x0+=FTW,n++){const t=FT[n]||(FT[n]=document.createElement('canvas')),w=min(FTW,W0-x0);if(t.width!==w||t.height!==H0){t.width=w;t.height=H0}t.x0=x0;
   const g=t.getContext('2d');if(g){g.clearRect(0,0,w,H0);g.drawImage(fc,x0,0,w,H0,0,0,w,H0)}}FT.length=n;if(n&&FT[0].getContext('2d')){fc.width=1;fc.height=1}
  if(WH>WHM)bakeOn(fc2.getContext('2d'),WHM)}
 /* the same floor is baked into the main canvas and (Phase 5) the column canvas below y 1560 */
-function bakeOn(f,oy){const r=seeded(7);f.setTransform(FS,0,0,FS,-WX0*FS,-oy*FS);
+/* cx, cy: the corner of a cell (5q) – without them the whole band from oy */
+function bakeOn(f,oy,cx,cy){const r=seeded(7);f.setTransform(FS,0,0,FS,-(cx==null?WX0:cx)*FS,-(cy==null?oy:cy)*FS);
  f.fillStyle='#373c44';f.fillRect(WX0,0,WW-WX0,WH);
  f.strokeStyle='rgba(0,0,0,.2)';f.lineWidth=1;f.beginPath();for(let x=24-48*34;x<WW;x+=48){f.moveTo(x+.5,0);f.lineTo(x+.5,WH)}for(let y=24;y<WH;y+=48){f.moveTo(0,y+.5);f.lineTo(WW,y+.5)}f.stroke();
  for(let i=0;i<620;i++){const x=WXL0+r()*(WW-WXL0),y=r()*WH,rad=3+r()*18;f.fillStyle=r()>.5?'rgba(0,0,0,.06)':'rgba(255,255,255,.025)';f.beginPath();f.arc(x,y,rad,0,TAU);f.fill()}
@@ -3410,7 +3413,7 @@ function updPads(dt){let onPres=false;layoutPads();
  for(const d of PADS){if(!vis(d))continue;
   if(d.kind==='prestige'){if(near(P,d.x,d.y,34)){onPres=true;G.presT+=dt;if(G.presT>.7&&!G.modal&&!G.presShown){G.presShown=true;openPresModal()}}continue}
   if(!near(P,d.x,d.y,40)){d.lock=false}/* one purchase per visit: step off and back on, or tap the pad, for the next */
-  if(G.crane||!near(P,d.x,d.y,34)||hyp(P.vx,P.vy)>70||d.lock||goAway(d.x,d.y,34)){d.dw=0;continue}d.dw=(d.dw||0)+dt;
+  if(G.crane||G.mars/* he is away: no paying on the pad he left from */||!near(P,d.x,d.y,34)||hyp(P.vx,P.vy)>70||d.lock||goAway(d.x,d.y,34)){d.dw=0;continue}d.dw=(d.dw||0)+dt;
   if(d.kind==='restart'&&!restartOK(d.u)){if(d.dw>.3&&T-(G.rstHint||-9)>3){G.rstHint=T;ftext(t_('Låst – en senere ovn trenger den'),d.x,d.y-70,C.uidim)}continue}/* walking across a pad never pays; stop on it to buy */
   const key=paidKey(d),c0=cost(d);if(c0-(S.paid[key]||0)<=.5){buy(d);d.lock=true;continue}
   if(d.dw>.3&&S.money>.001){const c=cost(d),paid=S.paid[key]||0,need=c-paid;let amt=min(need,S.money,max(40,c*.85)*dt);if(need-amt<.5&&S.money>=need)amt=need;S.paid[key]=paid+amt;S.money-=amt;
@@ -3418,7 +3421,7 @@ function updPads(dt){let onPres=false;layoutPads();
    if(S.paid[key]>=c-.01){buy(d);d.lock=true}}}
  if(!onPres){G.presT=0;G.presShown=false}
  /* switches flip only when you stop on them (walking across never flips) */
- for(const s of SW){const on=s.on(),inside=on&&near(P,s.x,s.y,30)&&!G.crane;G.swT=G.swT||{};if(!inside){G.swT[s.id]=0;G.swIn[s.id]=false;continue}
+ for(const s of SW){const on=s.on(),inside=on&&near(P,s.x,s.y,30)&&!G.crane&&!G.mars;G.swT=G.swT||{};if(!inside){G.swT[s.id]=0;G.swIn[s.id]=false;continue}
   if(hyp(P.vx,P.vy)<70)G.swT[s.id]+=dt;if(G.swT[s.id]>.35&&!G.swIn[s.id]){G.swIn[s.id]=true;flipSw(s.id,true)}}}
 const CASTN={auto:'Auto',blokk:'Blokk',strang:'Streng'},MIXN={arm:'Armering',begge:'Begge',vals:'Valstråd'};
 function flipSw(id,fx){if(id==='cast'){const o=['auto','blokk','strang'];S.cast=o[(o.indexOf(S.cast)+1)%3]}else if(id==='mix'){const o=['arm','begge','vals'];S.mix=o[(o.indexOf(S.mix)+1)%3]}else if(id==='drimix'){const o=[.3,.5,.7];S.drimix=o[(o.indexOf(S.drimix)+1)%3]}else if(id==='pgrade'){S.pgrade=S.pgrade==='bf'?'dr':'bf'}else{const k=id==='rjsw'?'rj':id;S.tg[k]=S.tg[k]?0:1}
@@ -3509,9 +3512,10 @@ const oseLim=()=>G.oseQ>3&&(lv('osekran')<UPm.osekran.max||CRm.ose.busy>.88);
 function bottlenecks(){const o=[];for(const z of ZONES){const s=status(z.id);if(s&&s.lv===2)o.push([z.id,s.t])}return o}
 
 /* ---------- prestige / reset ---------- */
-function doPrestige(){const g=presGain();if(g<1)return;const keep={...(S.mars?{mars:S.mars}:{}),/* the city on Mars lives on */mute:S.mute,ambOff:S.ambOff,vib:S.vib,moved:true,infoHint:S.infoHint,life:S.life,st:S.st,rep:S.rep|0/* contract reputation stays */,futRev:S.futRev/* the 2040 light sweep plays once per save, not again after New Mill */,pres:{pts:S.pres.pts+g,n:S.pres.n+1}};
+function doPrestige(){const g=presGain();if(g<1)return;const keep={...(S.mars?{mars:S.mars}:{}),/* the city on Mars lives on */mute:S.mute,ambOff:S.ambOff,vib:S.vib,moved:true,infoHint:S.infoHint,wn:S.wn,bxTip:S.bxTip/* (23.12) What's new and the 2× tip came again after every New Mill */,life:S.life,st:S.st,rep:S.rep|0/* contract reputation stays */,futRev:S.futRev/* the 2040 light sweep plays once per save, not again after New Mill */,pres:{pts:S.pres.pts+g,n:S.pres.n+1}};
  S=Object.assign(freshS(),keep);initRun();grimeReset();save();kitEv('prestige',{works:S.pres.n+1,gain:g});KIT_ERA=era();toast(t_('Nytt verk! Inntekt ×{0}',L1(gm())),true);confetti(P.x,P.y-30,70);sfx('mile');if(typeof adMoment==='function')adMoment('newworks',3000)}
-function doReset(){const keep={mute:S.mute,ambOff:S.ambOff,vib:S.vib,infoHint:S.infoHint};S=Object.assign(freshS(),keep);initRun();grimeReset();save();kitEv('reset',{});KIT_ERA=era();toast(t_('Nytt spill startet'));/* a reset is a new game: show the start card */showStart()}
+function doReset(){/* (23.12) reset from Mars: home first (the new game used to go on on Mars), and nothing of the old city is remembered */if(G.mars)mrSwap(false);Object.assign(MR_,{tr:null,left:null,back:null,homeEv:[],awayEv:[],ep:null,storm:null,dusty:false,told:0});
+ const keep={mute:S.mute,ambOff:S.ambOff,vib:S.vib,infoHint:S.infoHint,wn:S.wn,bxTip:S.bxTip/* seen once is seen: What's new and the 2× tip do not come again */};S=Object.assign(freshS(),keep);initRun();grimeReset();save();kitEv('reset',{});KIT_ERA=era();toast(t_('Nytt spill startet'));/* a reset is a new game: show the start card */showStart()}
 
 /* ---------- useful-work check (idle stats) ---------- */
 function canAfford(){return PADS.some(d=>payable(d)&&S.money+(S.paid[paidKey(d)]||0)>=cost(d))}
@@ -4513,7 +4517,7 @@ const ctMenuOn=()=>{try{return menu.classList.contains('on')}catch(e){return fal
 /* the player is here and playing */
 const ctActive=()=>ctVisible()&&G.mode==='play'&&!END.on&&CT.idle<CT_CFG.idle;
 /* an offer may pop up now (nothing else on screen asks for attention) */
-const ctCalm=()=>ctActive()&&!G.modal&&!G.mapOn&&!ctMenuOn()&&!(ecT>0)&&(S.heats>=2||S.pres.n>0);
+const ctCalm=()=>ctActive()&&!G.mars/* the works' offers wait until he is back on Earth */&&!G.modal&&!G.mapOn&&!ctMenuOn()&&!(ecT>0)&&(S.heats>=2||S.pres.n>0);
 /* ---- sales window: tonnes per product key (and '@kai' = shipped by sea) in buckets of CT_CFG.bin s ---- */
 function ctSold(it,z){if(!it||!(it.t>0))return;const b=CT.b[CT.b.length-1],k=it.k;b[k]=(b[k]||0)+it.t;const sea=z&&(z.sell==='kai'||z.sell==='mag');/* (maglev freight takes over the export: a sea contract still running when it opens counts its shipments) */if(sea)b['@kai']=(b['@kai']||0)+it.t;
  const c=S.ct;if(c&&c.got<c.n&&(c.kind==='sea'?sea:c.k===k))c.got=min(c.n,c.got+it.t)}
@@ -4551,9 +4555,9 @@ function ctTick(dt){
  CT.bt+=dt;CT.seen+=dt;if(CT.bt>=CT_CFG.bin){CT.bt=0;CT.b.push({});while(CT.b.length>CT_CFG.win/CT_CFG.bin+1)CT.b.shift()}
  const c=S.ct;
  if(c&&!END.on){c.left-=dt;if(c.got>=c.n-1e-6)ctDone();else if(c.left<=0)ctFail()}
- else if(CT.offer){if(!G.modal&&!ctMenuOn()&&!G.mapOn){CT.offer.ttl-=dt;if(CT.offer.ttl<=0){CT.offer=null;CT.card=null;ctNextGap();ctUI(1)}}}
+ else if(CT.offer){if(!G.modal&&!G.mars&&!ctMenuOn()&&!G.mapOn){CT.offer.ttl-=dt;if(CT.offer.ttl<=0){CT.offer=null;CT.card=null;ctNextGap();ctUI(1)}}}
  else if(!c&&ctActive()){S.ctNext-=dt;if(S.ctNext<=0&&ctCalm()){if(CT.seen<CT_CFG.warm||!ctOffer())S.ctNext=CT_CFG.retry}}
- if(CT.card==='done'){CT.doneT-=dt;if(CT.doneT<=0){CT.card=null;ctUI(1)}}
+ if(CT.card==='done'&&!G.mars){CT.doneT-=dt;if(CT.doneT<=0){CT.card=null;ctUI(1)}}
  CT.uiT-=dt;if(CT.uiT<=0)ctUI()}
 /* ---------- UI: offer card / reward card (one slot under the goal bar) and the compact progress pill ---------- */
 const ctMmss=s=>{s=max(0,Math.ceil(s));return floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -4592,11 +4596,11 @@ function ctSlot(){try{const s=stage.getBoundingClientRect(),g=$('goal').getBound
    goal bar (world units; read by update()'s camera follow) */
 function ctCamDy(){return CT.extra>0?CT.extra/2/zoom:0}
 /* the card / pill as a world rectangle for the label pass (labels move off it, like off the HUD bands) */
-function ctLabelRect(){const u=CT.ui;if(!u||!u.side||G.mode!=='play')return null;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return null;
+function ctLabelRect(){const u=CT.ui;if(!u||!u.side||G.mode!=='play'||G.mars)return null;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return null;
  try{const c=cv.getBoundingClientRect(),r=e.getBoundingClientRect();if(!(r.height>0))return null;return{x:cam.x+(r.left-c.left-cssW/2)/zoom-4/zoom,y:cam.y+(r.top-c.top-cssH/2)/zoom-4/zoom,w:(r.width+8)/zoom,h:(r.height+8)/zoom,hud:1}}catch(e2){return null}}
-function ctHudBottom(){const u=CT.ui;if(!u||G.mode!=='play'||u.side)return 0;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return 0;try{const s=stage.getBoundingClientRect(),r=e.getBoundingClientRect();return r.height>0?r.bottom-s.top:0}catch(e2){return 0}}
+function ctHudBottom(){const u=CT.ui;if(!u||G.mode!=='play'||u.side||G.mars)return 0;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return 0;try{const s=stage.getBoundingClientRect(),r=e.getBoundingClientRect();return r.height>0?r.bottom-s.top:0}catch(e2){return 0}}
 const ctDesc=o=>o.kind==='sea'?t_('Skip {0} t sjøveien innen {1} min',fmt(o.n),Math.round(o.dur/60)):o.kind==='rush'?t_('Hastejobb: {0} t {1} på {2} min',fmt(o.n),t_(PR[o.k].n).toLowerCase(),Math.round(o.dur/60)):t_('Lever {0} t {1} innen {2} min',fmt(o.n),t_(PR[o.k].n).toLowerCase(),Math.round(o.dur/60));
-function ctUI(now){CT.uiT=.25;const u=ctBuild();if(!u)return;const play=G.mode==='play'&&!END.on;
+function ctUI(now){CT.uiT=.25;const u=ctBuild();if(!u)return;const play=G.mode==='play'&&!END.on&&!G.mars;/* (23.12) the works' contract cards are put away on Mars, like the order card */
  const sl=ctSlot(),key=sl.side+':'+sl.top+':'+(sl.w||0);if(key!==u.slot){u.slot=key;for(const e of[u.card,u.pill]){e.style.top=sl.top+'px';e.classList.toggle('side',!!sl.side);e.style.width=sl.side?sl.w+'px':''}u.side=!!sl.side}
  /* the card */
  let h='',cls='';if(play&&CT.card==='offer'&&CT.offer){const o=CT.offer;
@@ -5232,11 +5236,12 @@ function chipLayout(z,txt0){const p=zonePlate(z),pw=plateW(p),x=p.x+pw+6,y=p.y;
   if(clear){let f2=10.5;ctx.font=`800 ${f2}px ${FONT}`;while(ctx.measureText(t).width+24>uR-ux&&f2>9){f2-=.5;ctx.font=`800 ${f2}px ${FONT}`}if(ctx.measureText(t).width+24<=uR-ux)return{x:ux,y:uy,w:ctx.measureText(t).width+24,h:20,t,fs:f2};ctx.font=`800 ${fs}px ${FONT}`}
   t=t.replace(/ \(.*\)$/,'');while(t.length>6&&ctx.measureText(t+'…').width+24>R-x)t=t.slice(0,-1);if(t!==txt0&&!txt0.startsWith(t+' ('))t+='…'}
  return{x,y,w:ctx.measureText(t).width+24,h:20,t,fs}}
+/* a chip's text is worked out four times a second */const STQ={};function statusQ(id){let o=STQ[id];if(!o||T-o.t>.25||T<o.t||o.e!==era()||o.l!==LANG)o=STQ[id]={t:T+(o?0:hsh(id.length*3+id.charCodeAt(0))*.12),e:era(),l:LANG,s:status(id)};return o.s}
 function drawStatus(){for(const z of ZONES){if(!zoneShown(z)||!inView(z.x0+120,z.y0+20,160))continue;const p=zonePlate(z),pw=plateW(p);LOBS.push({x:p.x,y:p.y,w:pw,h:p.h,chip:PLB&&p.y===PLB.y?1:0});
   /* slid below the goal banner (zonePlate): the plate is drawn live here, the baked one stays under the banner */
   if(PLB&&p.y===PLB.y&&p.y!==z.y0+12){SK.box(ctx,p.x,p.y,pw,p.h,p.col,null,10);txt(p.t,p.x+pw/2,p.y+p.h/2+.5,11,'#111',800)}
   if(!zoneBuilt(z))continue;
-  const s=status(z.id);if(!s||!s.lv||!s.t)continue;const col=s.lv===2?C.danger:C.hazard,L=chipLayout(z,s.t),x=L.x,y=L.y,w=L.w,t=L.t,fs=L.fs;
+  const s=statusQ(z.id);if(!s||!s.lv||!s.t)continue;const col=s.lv===2?C.danger:C.hazard,L=chipLayout(z,s.t),x=L.x,y=L.y,w=L.w,t=L.t,fs=L.fs;
   /* a red chip pulses its frame and dot only: a fading dark chip turned a washed-out grey on the light floor of the future eras */const a=s.lv===2&&!RM?.6+.4*Math.sin(T*5):1;ctx.fillStyle='rgba(16,19,26,.94)';rr(x,y,w,20,10);ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=1.5;rr(x+.5,y+.5,w-1,19,10);ctx.stroke();ctx.fillStyle=col;circ(x+10,y+10,4);ctx.fill();ctx.globalAlpha=1;txt(t,x+16,y+10.5,fs,col,800,'left');LOBS.push({x,y,w,h:20,chip:1})}}
 const GAUGE={x:966,y:356};
 function drawGauge(){const x=GAUGE.x,y=GAUGE.y,cap=fcap();if(!inView(x,y,80))return;ctx.fillStyle='rgba(14,17,23,.92)';rr(x-60,y-22,120,48,10);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;rr(x-60,y-22,120,48,10);ctx.stroke();LOBS.push({x:x-60,y:y-22,w:120,h:48});
@@ -5436,17 +5441,21 @@ function drawTwin(){if(LOOK&&LK.drawTwin&&!LKX.drawTwin)return LK.drawTwin();if(
  /* furnace with three electrodes and the strands as light lines */g.fillStyle=rgba(C.molten,F.arc>0?.7:.3);circ(x-6,y-2,4.5);g.fill();for(let k=0;k<3;k++){g.fillStyle='#d6ecff';circ(x-6+Math.cos(a*3+k*2.1)*2,y-2+Math.sin(a*3+k*2.1)*2,.9);g.fill()}
  g.strokeStyle=rgba('#ff8a5a',CAST.flow?.85:.3);g.lineWidth=1;for(let k=0;k<3;k++){g.beginPath();g.moveTo(x+2,y-4+k*3);g.lineTo(x+14,y-4+k*3);g.stroke()}
  /* a twin screen on the room's wall */const b=CRB;g.fillStyle='rgba(127,224,255,.16)';g.fillRect(b.x0+14,b.y0+20,b.x1-b.x0-28,6)}
-function draw(){if(G.mars){mrDraw();return}
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH);
+/* is a pinch / wheel zoom going on? (sprites that depend on the zoom wait until it stands still) */
+const PLR={t:-1e9,r:null,c:null};
+const ZC={z:0,t:0};const zoomCalm=()=>performance.now()-ZC.t>250;
+function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4);else if(MR_.tr&&!MR_.tr.to)flPump(12);if(zoom!==ZC.z){ZC.z=zoom;ZC.t=performance.now()}if(G.mars){mrDraw();return}
  VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
+ ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the floor does not cover the whole screen */if(!LOOK||VX0<WXL||VX1>WW||VY0<0||VY1>min(WH,WHM)){ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH)}
  ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);DIRT_W=1;/* 5k: world pass */
  const sx0=clamp(VX0,WX0,WW),sy0=clamp(VY0,0,WH),sx1=clamp(VX1,WX0,WW),sy1=clamp(VY1,0,WH);
- {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
-  /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
+ {const ya=min(sy1,WHM);if(LOOK){if(sx1>sx0&&sy1>sy0)flDraw(sx0,sy0,sx1,sy1)}else if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
+  /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(!LOOK&&WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';if(LOOK)lkFrame();
  neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
  flowPulse();/* (5h) light pulses along the flow line (future eras), under machines, pads and labels */
  drawGrimeFloor();if(DPK)dpDraw();/* 5o: light and cast shadows, under everything that stands on the floor */if(LOOK)lkPrints();drawSweeper();
+ const wm=qWarm();if(wm){VX0-=wm;VX1+=wm;VY0-=wm;VY1+=wm}/* 5q: now and then the machines just outside the screen are drawn too, so that their pictures are ready before they come into view */
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
  if(!rjClosed())padRing(POS.skip.x,POS.skip.y,40,t_('MALM'),0,S.rj.ore/skipCap(),'#7a4a3a');
@@ -5479,9 +5488,9 @@ function draw(){if(G.mars){mrDraw();return}
  for(const L of LADLES)if(L.state==='carried')drawLadle(L);
  for(const c of CRANES)drawCraneBridge(c);
  for(const h of helpers)if(!FUT()&&inCab(h)){/* (no cab on the future gantry robots) – the crane driver in the cab under the bridge end (5m) */crnDriver(postCrane(h.r),ROUTES[h.r].col)}
- ctx.restore();
+ if(wm){VX0+=wm;VX1-=wm;VY0+=wm;VY1-=wm}ctx.restore();
  /* glow pass */
- PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
+ /* (23.12) where the banner is, is read from the page five times a second, not every frame (each read makes the browser lay the page out) */PLB=null;try{const n0=performance.now();if(!(n0-PLR.t<200)){PLR.t=n0;PLR.r=null;const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null;if(r&&r.height>0){const cs=getComputedStyle(gb);if(cs.visibility!=='hidden'&&+cs.opacity>.1){PLR.r=r;PLR.c=cv.getBoundingClientRect()}}}const r=PLR.r,c=PLR.c;if(r)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  DIRT_W=0;/* 5k: no dirt on the overlay pass */ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  drawEmissions();drawDrones();
  ctx.globalCompositeOperation='lighter';drawLifeGlow();
@@ -5934,7 +5943,7 @@ const SMOKES={};function smokeSpr(col,v){const key=col+'|'+v;let c=SMOKES[key];i
   for(let i=0;i<7;i++){const a=rnd()*PI*2,d=i?14+rnd()*16:0,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=i?22+rnd()*16:34;
    const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,.55));gr.addColorStop(.45,rgba(col,.32));gr.addColorStop(.75,rgba(col,.1));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,128,128)}}
  return SMOKES[key]=c}
-function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const ga=ctx.globalAlpha,t=RM?0:T,N=n*2;
+function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const ga=ctx.globalAlpha,t=RM?0:T,N=Math.round(n*2*QL.puff);if(QL.puff<1)amt=min(1,amt*(1+(1-QL.puff)*.6));
  for(let k=0;k<N;k++){const hk=hsh(x*3.1+k*7.7),hk2=hsh(y+k*13.3),lf=life*(.75+.5*hk),ph=(t/lf+hk2)%1,
    px=x+(wind||28)*ph*h/100+Math.sin(t*(.4+.5*hk)+k*2.3)*(8+14*hk)*ph,py=y-ph*h*(.85+.3*hk2),r=(12+ph*h*.5)*(.75+.5*hk);
   ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.1?ph/.1:1)*.6);const sp=smokeSpr(col,k&3);
@@ -6382,7 +6391,7 @@ function dfPre(cx,cy){if(DF.preAll&&DF.preGen===DF.gen)return null;let best=null
  for(let cj=0;cj<DF.CNY;cj++)for(let ci=0;ci<DF.CNX;ci++){if(DF.cache.has(dfGet(ci,cj,.25)[0]))continue;const d=hyp(GX0+(ci+.5)*DF.CW-cx,(cj+.5)*DF.CW-cy);if(d<bd){bd=d;best=[ci,cj]}}
  if(!best){DF.preAll=1;DF.preGen=DF.gen;return null}DF.preAll=0;return{key:dfGet(best[0],best[1],.25)[0],ci:best[0],cj:best[1],lod:.25}}
 function dfEvict(){if(DF.mem<=DF.MEMCAP)return;/* the coarse layer (lod .25) goes last */const L=[...DF.cache.entries()].filter(([k,e])=>e.used<DF.frame).sort((a,b)=>(a[1].lod===.25)-(b[1].lod===.25)||a[1].used-b[1].used);
- for(const[k,e]of L){if(DF.mem<=DF.MEMCAP*.85)break;DF.cache.delete(k);if(e.lod===.25)DF.preAll=0;DF.mem-=e.cv.width*e.cv.height*4;e.cv.width=e.cv.height=1}
+ let ev=0;for(const[k,e]of L){if(DF.mem<=DF.MEMCAP*.85||++ev>8)break;/* a few a frame: giving back fifty canvases at once took 10 ms */DF.cache.delete(k);if(e.lod===.25)DF.preAll=0;DF.mem-=e.cv.width*e.cv.height*4;e.cv.width=e.cv.height=1}
  while(DF.mem>DF.MEMCAP*.85&&DF.pool.length){const c=DF.pool.pop();DF.mem-=c.width*c.height*4;c.width=c.height=1}}
 function dfFlush(all){DF.gen=(DF.gen+1)|0;DF.zs=null;DF.mok.fill(0);if(all){const kill=c=>{DF.mem-=c.width*c.height*4;c.width=c.height=1};for(const e of DF.cache.values())kill(e.cv);DF.cache.clear();for(const c of DF.pool)kill(c);DF.pool.length=0;if(DF.job){kill(DF.job.cv);DF.job=null}}}
 function dfInval(){dfFlush(false)}
@@ -6405,7 +6414,7 @@ function dfDraw(){const sd=dirtSeed();if(sd!==DF.seed){DF.seed=sd;DF.atl=null;df
 /* (18.12, Ørjan: the dust came in too slowly when swiping) more time while anything on screen is still bare; when nothing on screen
     is missing, the spare time pre-bakes coarse (lod .25) chunks over the whole works, nearest first, and those are kept –
     so a swipe shows dust at once and only sharpens. A coarse chunk is 60×60 px (14 KB): the whole works is about 4 MB. */
- const tb=performance.now(),bud=bare>nv*.3?6:bare>0?3:miss.length?1.5:1;miss.sort((a,b)=>a[0]-b[0]);stale.sort((a,b)=>a[0]-b[0]);let mi=0,si=0;
+ const tb=performance.now(),bud=(bare>nv*.3?6:bare>0?3:miss.length?1.5:1)*QL.bk;miss.sort((a,b)=>a[0]-b[0]);stale.sort((a,b)=>a[0]-b[0]);let mi=0,si=0;
  while(performance.now()-tb<bud){if(!DF.job){let o=null;while(mi<miss.length&&DF.cache.has(miss[mi][1]))mi++;if(mi<miss.length){const m=miss[mi++];o={key:m[1],ci:m[2],cj:m[3],lod:m[4]}}else if(si<stale.length){const m=stale[si++];o={key:m[1],ci:m[2].ci,cj:m[2].cj,lod:m[2].lod}}else o=dfPre(cx,cy);if(!o)break;
    o.sig=dfSig(o.ci,o.cj);o.cv=dfAlloc(Math.ceil(CW*o.lod));o.gen=dfBakeG(o.cv,o.lod,o.ci,o.cj);DF.job=o}
   const J=DF.job;let done=true;const ts=performance.now();try{done=J.gen.next().done}catch(err){if(!DF.err){DF.err=1;console.error(err)}}
@@ -7005,7 +7014,7 @@ function debrisDraw(){if(DBX.off)return;const t0=performance.now();
  DBX.uT-=dt;if(DBX.uT<=0||DBX.force){DBX.uT=.3;DBX.force=0;dbCounts()}
  DBX.svT+=dt;if(DBX.svT>3){DBX.svT=0;dbSave()}
  /* bake resolution follows the zoom: sharp close up, light when the whole works is in view */
- const zd=zoom*dpr,want=[1,1.25,1.5,1.75,2,2.5,3].find(L=>L>=zd*.92)||3;if(want!==DBX.K){DBX.K=want;for(const t of DBX.tiles.values())t.full=true}
+ const zd=zoom*dpr,want=[1,1.25,1.5,1.75,2,2.5,3].find(L=>L>=zd*.92)||3;if(want!==DBX.K&&(zoomCalm()||want>DBX.K*2||want<DBX.K/2)){DBX.K=want;for(const t of DBX.tiles.values())t.full=true}
  /* baked at about the screen's own scale: blit without filtering (crisper, and much cheaper on a software renderer) */
  DBX.sm=Math.abs(DBX.K/max(.01,zd)-1)>.2;
  /* zoomed far out the bits are below a pixel: leave the look to the floor layer (and save the many tile blits) */
@@ -7685,7 +7694,8 @@ function crnBakeTrolley(c,st,lvl,s){if(LOOK&&LK.crnBakeTrolley&&!LKX.crnBakeTrol
 function crnCache(c){if(LOOK&&LK.crnCache&&!LKX.crnCache)return LK.crnCache(c);const st=crnStyle(),V=CRV[c.id]||(CRV[c.id]={});
  /* resolution: one cache pixel per screen pixel (rounded to ½), never more: drawing a cache that is scaled down costs far more
     than its size suggests (measured: s=2 at zoom 0.8 added ~10 ms a frame, s=3 ~20 ms) */
- const need=clamp(Math.round(dpr*zoom*2)/2,1,4);if(V.s!==need)V.s=need;
+ /* (23.12) while the zoom changes the bridge keeps the resolution it has; then one crane is baked again per frame */
+ const need=clamp(Math.round(dpr*zoom*2)/2,1,4);if(V.s!==need&&(!V.B||zoomCalm()&&CRNC.fr!==ZC.f)){V.s=need;CRNC.fr=ZC.f}
  if(T-(V.dT==null?-99:V.dT)>3||V.dT>T){V.dT=T;V.lvl=crnDirtLvl(c)}
  const key=st+'|'+V.lvl+'|'+V.s+'|'+dirtSeed()+'|'+c.d.y0+','+c.d.y1;
  if(V.key!==key){const t0=performance.now();V.key=key;V.B=crnBakeBridge(c,st,V.lvl,V.s);V.Tr=crnBakeTrolley(c,st,V.lvl,V.s);CRNC.n++;CRNC.ms+=performance.now()-t0}
@@ -7900,7 +7910,7 @@ const fpul=(k,s)=>RM?.8:.55+.45*Math.sin(T*(s||2.4)+k);
 
 /* ================= floor bake ================= */
 /* the base: light tiles with LED lines (replaces the dark concrete; drawn before the zones) */
-function futFloor(f,oy){if(LOOK&&LK.futFloor&&!LKX.futFloor)return LK.futFloor(f,oy);if(!FUTOK)return;FPV++;for(const k in FPC)FPC[k].v=-1;FK.tiles(f,WX0,oy,WW,oy+(oy?WH-oy:WH))}
+function futFloor(f,oy){if(LOOK&&LK.futFloor&&!LKX.futFloor)return LK.futFloor(f,oy);if(!FUTOK)return;if(!FLJ.cell){FPV++;for(const k in FPC)FPC[k].v=-1}/* (the floor job does this once) */FK.tiles(f,WX0,oy,WW,oy+(oy?WH-oy:WH))}
 /* a zone: a faint tint, then white walls with glass panes and a thin glowing line in the zone colour; plots not yet built get a
    thin dashed line only */
 function futZoneBake(f,z){if(!FUTOK)return false;const built=zoneBuilt(z),w=z.x1-z.x0,h=z.y1-z.y0,cl=z.rj&&rjClosed();
@@ -9417,9 +9427,8 @@ try{for(const k of['mag','cacc','reg','fe','met','lacc','tacc'])S.ne[k]=num(S.ne
    slightly DOWN. Purely visual: no positions, hit areas, solids, saves or economy are read back from here.
    Three layers:
    1. STATIC SHADOWS + LIGHT. dpStatic() lists what stands still as simple solids (casters: circle, box, stack of rings, bar in the air)
-      with a height. The list becomes ONE path, so overlapping shadows never add up to a darker blot. It is rendered into one
-      off-screen canvas that covers the view and a margin (DPV), and is only rendered again when the camera leaves the margin, the zoom
-      changes a lot or something is built. It is drawn right after the floor and its dirt: under rings, machines, people and labels.
+      with a height. The list becomes ONE path, so overlapping shadows never add up to a darker blot. It is rendered into small
+      off-screen tiles (dpTiles), and a tile is only rendered again when something that throws a shadow on it is built or grows. It is drawn right after the floor and its dirt: under rings, machines, people and labels.
       (Not baked into the floor canvas on purpose: 5j reads the floor's colours to find where dirt may lie, and shadows would fool it.)
       In the early, dark halls the same canvas carries a weak warm light, and the shadows cut holes in it: the floor gets brighter
       where the light falls instead of only darker where it does not.
@@ -9431,7 +9440,7 @@ try{for(const k of['mag','cacc','reg','fe','met','lacc','tacc'])S.ne[k]=num(S.ne
 var DPK=1;
 /* shadow of a point at height 1: px right, px down. Very tall things are shortened, or a blast furnace would shade half the yard */
 const DPX=.82,DPY=.31,dpH=z=>z<110?z:110+(z-110)*.45;
-const DPS={v:null,sig:'',t:-1,n:0,ms:0,list:null,cut:[],rec:[],now:[]};
+const DPS={v:null,t:-1,n:0,ms:0,list:null,cut:[],rec:[],now:[]};
 /* ---- casters: {p:[ring,ring,…]} – consecutive rings are joined (convex hull), each ring a list of floor points already moved by its height ---- */
 const dpU=[];for(let i=0;i<28;i++)dpU.push([Math.cos(i/28*TAU),Math.sin(i/28*TAU)]);
 const dpRing=(x,y,rx,ry,z)=>{const h=dpH(z);return dpU.map(u=>[x+u[0]*rx+h*DPX,y+u[1]*ry+h*DPY])};
@@ -9477,12 +9486,7 @@ DPG.push(A=>{const f=FUT(),p=POS.pit,k=POS.koklag;
 /* caster */
 DPG.push(A=>{if(!B_('strang'))return;const n=nStr();A(dpCyl(TUR.x,TUR.y,31,36));A(dpBox(TD.x0,TD.y0,TD.x1-TD.x0,TD.y1-TD.y0,44));A(dpBox(TD.x0+4,TD.y0-32,TD.x1-TD.x0-8,18,30));
  A(dpBox(1486,SY(0)-18,86,SY(n-1)-SY(0)+36,24));A(dpBox(1652,668,110,326,16))});
-/* rolling mills and finishing (same plan in every era) */
-DPG.push(A=>{if(B_('vv')){A(dpBox(2029,514,252,172,44));for(const[x,k]of STANDS){const h=k==='H'?30:15;A(dpBox(x-10,600-h,20,h*2,32));A(dpBox(x-11,k==='H'?650:530,22,20,20))}A(dpBox(2650,420,236,362,16))}
- if(B_('tc'))A(dpBox(2946,570,128,60,32));
- if(B_('stel')){A(dpBox(2630,134,48,32,26));A(dpBox(2688,137,48,26,22));A(dpCyl(2772,150,22,34));A(dpBox(2800,110,200,80,26));A(dpCyl(3040,150,22,30))}
- if(B_('nett')){A(dpBox(3220,108,24,114,28));A(dpBox(3309,94,22,154,38));A(dpCyl(3196,140,15,16));A(dpCyl(3196,196,15,16))}
- if(B_('kob')){A(dpCyl(3300,960,22,20));A(dpCyl(3380,960,22,20));A(dpBox(3260,878,160,28,16))}});
+/* (the rolling mills' and the finishing's shadows are cast from 5p_mills) */
 /* the control room's walls */
 DPG.push(A=>{if(AUTO())dpWalls(A,CRB.x0,CRB.y0,CRB.x1,CRB.y1,10,16)});
 /* mothballed furnaces on the reserve plots */
@@ -9502,29 +9506,52 @@ DPG.push(A=>{if(!FUT())return;const p=POS.y0,q=POS.y1,x=p.x,y0=p.y-60;A(dpBox(x-
 /* ================= the static layer ================= */
 /* the look: shadow colour, and the light on the floor (early halls only). Nothing here is black: it is a roofed, warm hall */
 const dpLook=()=>FUT()?{sh:'rgba(34,52,84,.30)',pen:'rgba(34,52,84,.10)',mv:'rgba(34,52,84,.24)',cr:'rgba(34,52,84,.13)',lit:null}:{sh:'rgba(9,7,10,.46)',pen:'rgba(9,7,10,.16)',mv:'rgba(9,7,10,.38)',cr:'rgba(9,7,10,.24)',lit:'rgba(255,206,146,.03)',win:'rgba(255,206,140,.062)'};
-function dpSync(){/* twice a second: has anything been built, moved or piled up? */if(DPS.list&&Math.abs(T-DPS.t)<.5&&T>=DPS.t)return;DPS.t=T;DPS.cut=[];const L=[];for(const f of DPG)dpTry(c=>L.push(c),f);
- let s=era()+'|'+WXL+'|'+WH+'|'+L.length;for(const c of L){const a=c[0][0],b=c[c.length-1][0];s+=';'+(a[0]|0)+','+(a[1]|0)+','+(b[0]|0)+','+(b[1]|0)}
- if(s!==DPS.sig){DPS.sig=s;DPS.list=L;DPS.path=null;DPS.dirty=1}}
+/* hulls are kept per caster (by its shape), so a growing heap costs one hull and not two hundred */
+const dpHC=new Map();function dpHullsOf(c){let k='';for(const r of c){const p=r[0],q=r[r.length>>1];k+=(p[0]*8|0)+','+(p[1]*8|0)+','+(q[0]*8|0)+','+(q[1]*8|0)+','+r.length+';'}
+ let o=dpHC.get(k);if(o)return o;const H=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,h=17;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);
+ for(let i=1;i<c.length;i++){const P=dpHull(c[i-1].concat(c[i]));if(P.length<3)continue;H.push(P);for(const p of P){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}}
+ if(dpHC.size>900)dpHC.clear();dpHC.set(k,o={H,x0,y0,x1,y1,h});return o}
+/* one path for hulls (a Path2D where there is one, else straight on the canvas) */
+function dpHPath(q,L){for(const o of L)for(const H of o.H){q.moveTo(H[0][0],H[0][1]);for(let k=1;k<H.length;k++)q.lineTo(H[k][0],H[k][1]);q.closePath()}}
+function dpSync(){/* twice a second: has anything been built, moved or piled up? */if(DPS.list&&Math.abs(T-DPS.t)<.5&&T>=DPS.t)return;DPS.t=T;DPS.cut=[];const L=[];for(const f of DPG)dpTry(c=>L.push(dpHullsOf(c)),f);
+ DPS.list=L;DPS.n2=(DPS.n2|0)+1;const s=era()+'|'+WXL+'|'+WH+'|'+bandOn()+'|'+DPS.cut.join(';');let h=5381;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);DPS.gh=h}
 /* sunlight through the high windows of the old halls: slanted panes on the floor, long in the direction of the light */
 function dpWin(q,col){const v=DPS.v,GW=520,GH=370,pw=44,ph=30,gp=5,sl=DPY/DPX;q.fillStyle=col;q.beginPath();
- for(let j=floor((v.y-160)/GH);j*GH<v.y+v.h;j++)for(let i=floor((v.x-300)/GW)-1;i*GW<v.x+v.w;i++){const x0=i*GW+(j&1?GW/2:0)+60,y0=j*GH+70;
+ for(let j=floor((v.y-250)/GH);/* a group of panes reaches 242 down */j*GH<v.y+v.h;j++)for(let i=floor((v.x-300)/GW)-1;i*GW<v.x+v.w;i++){const x0=i*GW+(j&1?GW/2:0)+60,y0=j*GH+70;
   for(let a=0;a<4;a++)for(let b=0;b<3;b++){const x=x0+a*(pw+gp),y=y0+b*(ph+gp)+a*(pw+gp)*sl;q.moveTo(x,y);q.lineTo(x+pw,y+pw*sl);q.lineTo(x+pw,y+pw*sl+ph);q.lineTo(x,y+ph);q.closePath()}}q.fill()}
-function dpRender(vw,vh,s){const v=DPS.v||(DPS.v={cv:document.createElement('canvas')}),mx=min(260,vw*.28),my=min(260,vh*.16);
- v.x=cam.x-vw/2-mx;v.y=cam.y-vh/2-my;v.w=vw+2*mx;v.h=vh+2*my;v.s=s;v.vw=vw;v.vh=vh;const W=Math.ceil(v.w*s),H=Math.ceil(v.h*s);if(v.cv.width!==W||v.cv.height!==H){v.cv.width=W;v.cv.height=H}
- const q=v.cv.getContext('2d');if(!q)return;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.setTransform(s,0,0,s,-v.x*s,-v.y*s);
- const K=dpLook(),x0=WXL,x1=WW,yb=min(WH,WHM);
+/* (23.12, performance) the still layer lives in square tiles of DPT px, a few sharpness levels, kept while they are used. Panning only
+   renders the new edge (one tile a frame ahead of the view), and a heap that grows only its own tiles; before, the whole view with a
+   margin was rendered again each time. A tile knows the hash of what falls on it. */
+const DPT=256,DPL=[1,.7,.5,.35,.25,.18],DPM=new Map();
+function dpTHash(t){let h=DPS.gh;const A=t.x-5,B=t.y-5,C1=t.x+t.w+5,D1=t.y+t.w+5;for(const o of DPS.list)if(o.x1>A&&o.x0<C1&&o.y1>B&&o.y0<D1)h=Math.imul(h^o.h,16777619);return h}
+function dpTRender(t,h){const s=t.s,v=DPS.v={x:t.x,y:t.y,w:t.w,h:t.w};if(!t.cv){t.cv=document.createElement('canvas');t.cv.width=t.cv.height=DPT}t.h=h;t.n2=DPS.n2;
+ const q=t.cv.getContext('2d');if(!q)return;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,DPT,DPT);q.setTransform(s,0,0,s,-v.x*s,-v.y*s);
+ const K=dpLook(),x0=WXL,x1=WW,yb=min(WH,WHM),L=DPS.list.filter(o=>o.x1>t.x-5&&o.x0<t.x+t.w+5&&o.y1>t.y-5&&o.y0<t.y+t.w+5);t.any=!!(K.lit||L.length);if(!t.any)return;
  /* only on the works' own floor */
  q.save();q.beginPath();q.rect(x0,0,x1-x0,yb);if(WH>WHM)q.rect(x0,yb-1,OUTX-x0,WH-yb+1);if(bandOn())q.rect(OUTX-1,WHM,WW-OUTX+1,NEG.y1-WHM);q.clip();
- if(!DPS.path&&typeof Path2D==='function'){DPS.path=new Path2D();for(const c of DPS.list)dpPath(DPS.path,c)}
- /* (no Path2D: the path is built on the canvas itself each time) */const pt=how=>{if(DPS.path)q[how](DPS.path);else{q.beginPath();for(const c of DPS.list)dpPath(q,c);q[how]()}};
+ let pa=null;if(L.length&&typeof Path2D==='function'){pa=new Path2D();dpHPath(pa,L)}
+ const pt=how=>{if(!L.length)return;if(pa)q[how](pa);else{q.beginPath();dpHPath(q,L);q[how]()}};
  if(K.lit){q.fillStyle=K.lit;q.fillRect(v.x,v.y,v.w,v.h);dpWin(q,K.win);q.globalCompositeOperation='destination-out';q.fillStyle='#000';pt('fill');q.globalCompositeOperation='source-over'}
  q.lineJoin='round';q.strokeStyle=K.pen;q.lineWidth=4.5;pt('stroke');q.globalCompositeOperation='destination-out';q.fillStyle='rgba(0,0,0,1)';pt('fill');q.globalCompositeOperation='source-over';q.fillStyle=K.sh;pt('fill');
- if(DPS.cut.length){q.globalCompositeOperation='destination-out';q.strokeStyle='#000';q.lineWidth=5;for(const c of DPS.cut){SK.rr(q,c[0]+2,c[1]+2,c[2]-c[0]-4,c[3]-c[1]-4,15);q.stroke()}q.globalCompositeOperation='source-over'}
- q.restore();DPS.dirty=0;DPS.n++}
+ if(DPS.cut.length){q.globalCompositeOperation='destination-out';q.strokeStyle='#000';q.lineWidth=5;for(const c of DPS.cut){if(c[2]<t.x-5||c[0]>t.x+t.w+5||c[3]<t.y-5||c[1]>t.y+t.w+5)continue;SK.rr(q,c[0]+2,c[1]+2,c[2]-c[0]-4,c[3]-c[1]-4,15);q.stroke()}q.globalCompositeOperation='source-over'}
+ q.restore();DPS.n++}
+function dpTGet(l,i,j){const k=l*1e6+(j+200)*1000+i+200;let t=DPM.get(k);if(!t){const s=DPL[l],w=DPT/s;t={k,l,s,w,x:i*w,y:j*w,h:null,n2:-1,u:0,cv:null,any:false};DPM.set(k,t)}return t}
+/* give back what has not been on screen for the longest time (cap in tiles; a tile is 1/4 MB) */
+function dpFree(cap){if(DPM.size<=cap)return;const L=[...DPM.values()].sort((a,b)=>a.u-b.u);for(const t of L){if(DPM.size<=cap||t.u>=DPS.fr-2)break;if(t.cv)t.cv.width=t.cv.height=1;DPM.delete(t.k)}}
+function dpTiles(vw,vh){const fr=DPS.fr=(DPS.fr|0)+1,want=clamp(zoom*dpr*.55,.18,1)*QL.sh;let l=DPL.length-1;while(l>0&&DPL[l]<want*.9)l--;
+ /* while a pinch is going on the level that is there stays, unless it is far too coarse */if(DPS.lv!=null&&DPS.lv!==l&&!zoomCalm()&&DPL[DPS.lv]>=want*.6&&DPL[DPS.lv]<=want*1.7)l=DPS.lv;DPS.lv=l;
+ const w=DPT/DPL[l],bx=Math.max(cam.x-vw/2-4,WXL),ex=Math.min(cam.x+vw/2+4,WW),by=Math.max(cam.y-vh/2-4,0),ey=Math.min(cam.y+vh/2+4,WH);if(ex<=bx||ey<=by)return;
+ const i0=floor(bx/w),i1=floor((ex-.01)/w),j0=floor(by/w),j1=floor((ey-.01)/w),tr=ctx.getTransform&&ctx.getTransform();
+ const chk=t=>{if(t.n2!==DPS.n2){t.n2=DPS.n2;t.nh=dpTHash(t)}return t.h==null||t.nh!==t.h};let late=2,n=0;
+ const sm=ctx.imageSmoothingEnabled;ctx.save();ctx.imageSmoothingEnabled=true;if(tr)ctx.setTransform(1,0,0,1,0,0);
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=dpTGet(l,i,j);t.u=fr;n++;if(chk(t)&&(t.h==null||late-->0))dpTRender(t,t.nh);if(!t.any)continue;
+  if(tr){/* whole device pixels: neighbouring tiles share their edge exactly */const X0=Math.round(tr.a*t.x+tr.e),Y0=Math.round(tr.d*t.y+tr.f),X1=Math.round(tr.a*(t.x+w)+tr.e),Y1=Math.round(tr.d*(t.y+w)+tr.f);ctx.drawImage(t.cv,X0,Y0,X1-X0,Y1-Y0)}else ctx.drawImage(t.cv,t.x,t.y,w,w)}
+ ctx.restore();ctx.imageSmoothingEnabled=sm;
+ /* one tile a frame just outside the view, so that a swipe finds them ready */
+ if(late===2&&zoomCalm()){const g=60/DPL[l]*.5,a0=floor(max(bx-g,WXL)/w),a1=floor((min(ex+g,WW)-.01)/w),b0=floor(max(by-g,0)/w),b1=floor((min(ey+g,WH)-.01)/w);out:for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++){if(i>=i0&&i<=i1&&j>=j0&&j<=j1)continue;const t=dpTGet(l,i,j);t.u=fr-1;if(t.h==null){chk(t);dpTRender(t,t.nh);break out}}}
+ if((fr&15)===0||DPM.size>n*2+24)dpFree(max(24,Math.round(n*1.5)))}
 function dpDraw(){if(!DPK)return;const t0=performance.now();try{dpDraw2()}catch(e){if(!DPS.err){DPS.err=1;console.error('depth',e)}}DPS.ms+=performance.now()-t0}
-function dpDraw2(){dpSync();const vw=cssW/zoom,vh=cssH/zoom,s=clamp(zoom*dpr*.55,.18,1),v=DPS.v;
- if(DPS.dirty||!v||v.s<s*.72||v.s>s*1.6||cam.x-vw/2<v.x||cam.x+vw/2>v.x+v.w||cam.y-vh/2<v.y||cam.y+vh/2>v.y+v.h)dpRender(vw,vh,s);
- {const v=DPS.v,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=true;ctx.drawImage(v.cv,v.x,v.y,v.cv.width/v.s,v.cv.height/v.s);ctx.imageSmoothingEnabled=sm}
+function dpDraw2(){dpSync();dpTiles(cssW/zoom,cssH/zoom);
  /* what moves: one path */
  const L=DPS.now=DPS.rec;DPS.rec=[];ctx.beginPath();
  const man=a=>{if(!inView(a.x,a.y,60))return;const n=a.stack?a.stack.length:0;dpPath(ctx,[dpRing(a.x,a.y+2,8,4,0),dpRing(a.x,a.y+2,8,6,30+min(60,n*5))])};
@@ -9683,13 +9710,13 @@ function mrCheck(quiet){const m=mrS(),out=[];
 const MRKN={ice:'ice and water',ore:'ore',steel:'steel',food:'food',house:'room for people',pow:'power',gas:'speed for the change of Mars',all:'everything'};
 const mrGain=s=>s.k?dsep(String(s.mul))+'× '+MRKN[s.k]:'+'+s.rare+' rare metal';
 /* time that passed without frames (the app closed or in the background): the same steps, coarser. Paid like the works' away money */
-function mrAway(sec){const m=mrS();if(!mrHas('furn')){m.crate=30;return null}const real=sec,b0=m.bank,p0=m.pop,g0=m.gas;const T=min(sec,offCap())*max(.5,offShare());m.boost=0;MR_.aw=true;const n=min(9000,max(1,Math.ceil(T/6))),dt=T/n;
+function mrAway(sec){const m=mrS();if(!mrHas('furn')){m.crate=30;return null}const real=sec,b0=m.bank,p0=m.pop,g0=m.gas;const T=min(sec,offCap())*max(.5,offShare());m.boost=0;m.shipT=max(0,m.shipT-real);MR_.aw=true;const n=min(9000,max(1,Math.ceil(T/6))),dt=T/n;
  if(m.rov)m.rov.t+=max(0,real-T);/* the rover drives on in real time */for(let i=0;i<n;i++){mrStep(dt,mrRates());if(i%20===0)mrCheckQ()}const ev=(MR_.awayEv||[]).concat(mrCheck(true));MR_.awayEv=[];if(m.met)m.met.t=0;MR_.aw=false;
  return{sec:real,steel:m.bank-b0,pop:floor(m.pop)-floor(p0),gas:m.gas-g0,ev}}
 function mrCheckQ(){const e=mrCheck(true);if(e.length)MR_.awayEv=(MR_.awayEv||[]).concat(e)}
 function mrSim(dt){if(!S.mars||!S.mars.seen)return;const m=mrS();const now=Date.now(),gap=(now-(m.t||now))/1000;m.t=now;
  if(gap>60){const r=mrAway(gap);if(r&&gap>600&&(!mrLv('ln_ore')||!mrLv('ln_fe'))||r&&(r.steel>=1||r.pop>0||r.ev.length)){if(!mrLv('ln_ore')||!mrLv('ln_fe'))r.ev.push('Robots work while you are away. Get the Ore line and the Steel line');if(G.mars||m.here)MR_.back=r;else MR_.homeEv=(MR_.homeEv||[]).concat(r.ev)}}
- let left=min(dt,5);const R=mrRates();MR_.R=R;while(left>1e-6){const k=min(left,.25);mrStep(k,R);left-=k}
+ m.shipT=max(0,m.shipT-dt);/* 'Ready again in 10 min' counts everywhere (23.12: it stood still on Earth and while the app was closed) */let left=min(dt,5);const R=mrRates();MR_.R=R;while(left>1e-6){const k=min(left,.25);mrStep(k,R);left-=k}
  MR_.ck=(MR_.ck||0)+dt;if(MR_.ck>.5){MR_.ck=0;{const s=MR_.P.stack;m.car=G.mars&&s.length?{k:s[0].k,u:s.reduce((a,i)=>a+i.u,0)}:null}const e=mrCheck(!G.mars);if(!G.mars&&e.length)MR_.homeEv=(MR_.homeEv||[]).concat(e)}
  if(G.mars)m.play+=dt}
 /* the card with what happened while the player was away */
@@ -9697,7 +9724,11 @@ function mrBackCard(){const r=MR_.back;if(!r||G.modal||MR_.tr||G.mode!=='play')r
  showModal('Back on Mars',(r.sec>offCap()+60?'Mars worked for '+mrDur(offCap())+' while you were away:':'While you were away:')+'<br>'+L.join('<br>'),'OK',()=>{closeModal()},true);$('modal').classList.remove('start')}
 /* ---------- travelling ---------- */
 function mrTravel(to){if(MR_.tr)return;G.go=null;G.fling=null;J.on=false;hideInfo();MR_.tr={t:0,to,sw:false};sfx('tap');buzz(20)}
-function mrSwap(to){const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle('onmars',to);G.free=false;G.fling=null;qT.length=0;zoom=BZ*UZ;hudT=0;gCache={};G.pin=null;
+/* how far out Mars may be zoomed */
+const mrZmin=()=>max(cssW/MRW,.72*cssH/MRH);
+function mrSwap(to){const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle('onmars',to);G.free=false;G.fling=null;qT.length=0;tOn=0;$('toast').classList.remove('on');zoom=BZ*UZ;hudT=0;gCache={};G.pin=null;
+ /* zoomed out further on Earth than Mars allows: the zoom of Earth comes back on the way home unless the player zoomed here */
+ if(to){const u=UZ;if(u<uzMin()){setUZ(u);MR_.euz=[u,UZ]}else MR_.euz=null}else if(MR_.euz){if(Math.abs(UZ-MR_.euz[1])<.002)setUZ(MR_.euz[0]);MR_.euz=null}
  if(to){MR_.ec={x:cam.x,y:cam.y};MR_.ep={x:P.x,y:P.y};if(MR_.left&&Date.now()-MR_.left.t>60e3){const q=MR_.left,b=MR_.back;MR_.back={sec:0,steel:m.bank-q.b,pop:floor(m.pop)-floor(q.p),gas:0,ev:[...new Set((MR_.homeEv||[]).concat(b?b.ev:[]))]}}MR_.homeEv=[];const p=MR_.P;p.x=MQ.earth.x+80;p.y=MQ.earth.y-10;p.vx=p.vy=0;p.face='u';p.stack=[];MR_.cam.x=p.x;MR_.cam.y=p.y;MR_.go=null;MR_.dwell=-1;if(!m.seen){m.seen=1;m.t=Date.now();toast('Welcome to Mars!',true);toast('Money is no use here. Build with what you find')}try{kitEv('mars',{b:m.b,stage:m.stage,pop:floor(m.pop)})}catch(e){}}
  else{for(const i of MR_.P.stack)m[i.k]+=i.u;MR_.P.stack=[];m.car=null;MR_.left={t:Date.now(),b:m.bank,p:m.pop};if(MR_.ec){cam.x=MR_.ec.x;cam.y=MR_.ec.y}const e=MR_.ep;if(e&&hyp(e.x-MRPORT.x,e.y-MRPORT.y)>70){P.x=e.x;P.y=e.y}else if(mrOpen()){P.x=MRPORT.x;P.y=MRPORT.y+86}P.vx=P.vy=0;MR_.dwell=-1}
  save()}
@@ -9705,7 +9736,7 @@ function mrSwap(to){const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle
 const mrTxt=(t,x,y,c)=>{MR_.fx.push({t,x,y,a:0,c:c||'#fff1de'});if(MR_.fx.length>24)MR_.fx.shift()};
 const mrSol=()=>{const o=[MQ.land];for(const k of['hab','furn','wat','gar','lab','gas','mir','shl'])if(mrHas(k))o.push(MQ[k]);/* the greenhouse is long: three circles in a row; the spaceport's tower */if(mrHas('green'))for(const d of[-95,0,95])o.push(MRGLS[d+95]||(MRGLS[d+95]={x:MQ.green.x+d,y:MQ.green.y-4,r:58,gh:1}));if(mrHas('port'))o.push(MRTOW);return o};
 const MRGLS={},MRTOW={x:944,y:2005,r:36};
-function mrTap(wx,wy){const pd=MR_.pad;if(pd&&MR_.used&&(pd.t==='up'||pd.t==='rov')&&hyp(wx-pd.x,wy-pd.y)<50&&hyp(MR_.P.x-pd.x,MR_.P.y-pd.y)<42){MR_.used=false;MR_.dw=.3;return}/* a tap on the pad you stand on: go on */
+function mrTap(wx,wy,only){const pd=MR_.pad;if(pd&&MR_.used&&pd.t!=='build'/* also the lab and the ship: the goal may point at the pad he stands on */&&hyp(wx-pd.x,wy-pd.y)<50&&hyp(MR_.P.x-pd.x,MR_.P.y-pd.y)<42){MR_.used=false;MR_.dw=.3;return true}/* a tap on the pad you stand on (or the E key: only): go on */if(only)return false;
  MR_.go={x:clamp(wx,40,MRW-40),y:clamp(wy,MRSKY+50,MRH-50),t:0}}
 const mrStackK=()=>{const s=MR_.P.stack;return s.length?s[0].k:null};
 /* one carried piece is worth more the bigger the base is, so carrying helps for a long time */
@@ -9751,7 +9782,7 @@ function mrPadList(){const m=mrS(),o=[];if(!mrHas('furn'))return o;const nb=MRB[
  return o}
 /* a big ship from Earth: the one thing money can buy here. Ten minutes of the works' income */
 const mrShipCost=()=>max(1e9,Math.round((S.rate||0)*600));
-function mrPads(dt){const p=MR_.P,m=mrS();m.shipT=max(0,m.shipT-dt);const on=mrPadList().find(d=>hyp(p.x-d.x,p.y-d.y)<42&&!d.max)||null;
+function mrPads(dt){const p=MR_.P,m=mrS();const on=mrPadList().find(d=>hyp(p.x-d.x,p.y-d.y)<42&&!d.max)||null;
  if(!on||!MR_.pad||on.id!==MR_.pad.id){MR_.pad=on;MR_.dw=0;MR_.buyN=0;MR_.used=false}else MR_.pad=on;if(!on||p.moving||G.modal)return;MR_.dw+=dt;if(MR_.dw<.35)return;
  if(on.t==='rov'){if(!MR_.used){MR_.used=true;mrRoverCard()}return}
  if(on.t==='ship'){if(!MR_.used&&m.shipT<=0&&S.money>=on.cost&&MR_.dw>1){MR_.used=true;S.money-=on.cost;m.shipT=600;const T=mrPopT(mrRates()),n=max(4,Math.ceil(T.t*(m.pop<T.t?.1:.03))),q=4+4*m.stage;m.pop+=n;m.rare+=q;MR_.shipIn=0;toast('A ship from Earth: +'+fmt(n)+' people and '+q+' rare metal',true);sfx('mile');save()}return}
@@ -9762,7 +9793,7 @@ function mrPads(dt){const p=MR_.P,m=mrS();m.shipT=max(0,m.shipT-dt);const on=mrP
  if((m.paid[on.id]||0)>=c*(1-1e-9)-.001){m.paid[on.id]=0;if(on.t==='build'){MR_.used=true;mrBuilt();return}const t0=mrTier(on.id);m.lv[on.id]=mrLv(on.id)+1;MR_.buyN=min(24,MR_.buyN+1);hudT=0;sfx('buy');if(MR_.buyN<4)buzz(12);mrTxt(on.n+' '+m.lv[on.id],on.x,on.y-60,C.good);
   if(on.u.line&&m.lv[on.id]===MRPIPE){toast(on.n+': everything flows by itself now!',true);sfx('level');save()}else if(!on.u.max&&!on.u.costs&&m.lv[on.id]%10===0){toast(on.n+' level '+m.lv[on.id]+': twice as much!',true);sfx('level');mrBurst(on.x,on.y);save()}}}
 function mrBurst(x,y){if(RM)return;for(let i=0;i<22;i++){const a=i/22*TAU;MR_.puff.push({x,y,vx:Math.cos(a)*rnd(50,120),vy:Math.sin(a)*rnd(30,80),l:1.1,c:i%2?'#ffe0b0':'#ffd76a'})}}
-function mrBuilt(){const m=mrS(),b=MRB[m.b];m.b++;m.put=0;if(mrHas('furn'))MR_.P.stack=[];mrBurst(b.x,b.y-70);sfx('mile');buzz(30);shake=5;MR_.newB={id:b.id,t:0};toast(b.n+' built!',true);
+function mrBuilt(){const m=mrS(),b=MRB[m.b];m.b++;m.put=0;if(b.id==='furn')MR_.P.stack=[];/* only the left-over crates go (23.12: every later building used to throw away the ore, steel, ice or food in the backpack) */mrBurst(b.x,b.y-70);sfx('mile');buzz(30);shake=5;MR_.newB={id:b.id,t:0};toast(b.n+' built!',true);
  const T={hab:'The first people are on their way',furn:'Carry red ore to the furnace. It becomes steel',wat:'Carry ice to the plant. More water, more people',green:'Carry food to the city',gar:'Send the rover out to find new places',gas:'Mars is about to change. Watch the ground',port:'Settlers arrive all the time now'}[b.id];if(T)toast(T);if(b.id==='hab')m.pop=max(m.pop,4);if(b.id==='furn'){m.hop=16;m.crate=0}
  hudT=0;save();try{kitEv('mars_build',{id:b.id})}catch(e){}}
 /* ---------- the rover's card: choose where it goes ---------- */
@@ -9859,7 +9890,7 @@ function mrFrame(dt){const on=!!G.mars;let mc=null,fl=null,fr=false;
  mrMove(dt);if(!MR_.tr){mrAct(dt);mrEvents(dt);mrBackCard()}mrLife(dt);mrWorldTick(dt);
  for(let i=MR_.fx.length-1;i>=0;i--){const f=MR_.fx[i];f.a+=dt;f.y-=dt*26;if(f.a>1.3)MR_.fx.splice(i,1)}
  for(let i=MR_.puff.length-1;i>=0;i--){const q=MR_.puff[i];q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=30*dt;if(q.l<=0)MR_.puff.splice(i,1)}
- zoom=max(BZ*UZ,cssW/MRW,.72*cssH/MRH);const p=MR_.P,vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),pt=HUDM.top/zoom,pb=HUDM.bot/zoom,fx0=cam.x,fy0=cam.y;
+ zoom=max(BZ*UZ,mrZmin());const p=MR_.P,vw=cssW/zoom,vh=cssH/zoom,lk=min(1,dt*6),pt=HUDM.top/zoom,pb=HUDM.bot/zoom,fx0=cam.x,fy0=cam.y;
  if(G.fling){const f=G.fling,k=Math.exp(-dt*(f.k||1.5));cam.x+=f.vx*dt;cam.y+=f.vy*dt;f.vx*=k;f.vy*=k;if(hyp(f.vx,f.vy)*zoom<18)G.fling=null}
  if(!G.free){cam.x=lerp(cam.x,p.x+p.vx*.15,lk);cam.y=lerp(cam.y,p.y+p.vy*.15,lk)}
  cam.x=vw>=MRW?MRW/2:clamp(cam.x,vw/2,MRW-vw/2);cam.y=vh-pt-pb>=MRH?MRH/2+(pb-pt)/2:clamp(cam.y,vh/2-pt,MRH-vh/2+pb);
@@ -10108,14 +10139,15 @@ function mrwPlaces(q,n,r,P){const poly=(p,c)=>{q.fillStyle=c;q.beginPath();p.for
 /* ---------- the baking queue ---------- */
 function mrwStart(n){MR_.wJob={n,g:mrwBake(n),ms:0,mx:0,t0:performance.now()}}
 function mrwWork(ms){const j=MR_.wJob;if(!j)return;const t=performance.now();let e=t,p;while(e-t<ms){const a=e;try{p=j.g.next()}catch(x){/* never try again and again: go on with what there is */MR_.wJob=null;MR_.wN=j.n;console.error(x);return}e=performance.now();if(e-a>j.mx)j.mx=e-a;if(p.done)break}j.ms+=e-t;if(!p||!p.done)return;
- MR_.wJob=null;MR_.wInfo={stage:j.n,ms:Math.round(j.ms),longest:Math.round(j.mx)};if(MR_.bg){MR_.wOld=MR_.bg;MR_.wOldLo=MR_.wLo;MR_.wFd=0}MR_.bg=p.value[0];MR_.wLo=p.value[1];MR_.tq=null;MR_.wN=j.n;MR_.wCnt=null;MR_.water=MRLAKE.filter(l=>mrwLk(l,j.n)>0).map(l=>({x:l.x,y:l.y,rx:l.rx*mrwLk(l,j.n),ry:l.ry*mrwLk(l,j.n)}));const q=mrQ();for(const s of MR_.wSt||[])mrwStamp(q,s)}
+ MR_.wJob=null;MR_.wInfo={stage:j.n,ms:Math.round(j.ms),longest:Math.round(j.mx)};if(MR_.bg){MR_.wOld=MR_.bg;MR_.wOldLo=MR_.wLo;MR_.wFd=0}MR_.bg=p.value[0];MR_.wLo=p.value[1];MR_.tq=null;MR_.wN=j.n;MR_.wCnt=null;MR_.water=MRLAKE.filter(l=>mrwLk(l,j.n)>0).map(l=>({x:l.x,y:l.y,rx:l.rx*mrwLk(l,j.n),ry:l.ry*mrwLk(l,j.n)}));const q=mrQ();MR_.wPe=[];for(const s of MR_.wSt||[])mrwStamp(q,s)}
 function mrBg(){const n=mrS().stage;if(MR_.wN!==n&&(!MR_.wJob||MR_.wJob.n!==n))mrwStart(n);return MR_.bg||null}
 const mrQ=()=>{const c=MR_.bg;return c?MR_.tq||(MR_.tq=c.getContext('2d')):null};
 /* ---------- footprints and tracks: they stay. A spot that has been stepped on many times takes no more colour ---------- */
 function mrwStamp(q,s){if(!q)return;const C=MR_.wCnt||(MR_.wCnt=new Uint8Array(320*240)),i=clamp(floor(s[1]/10),0,319)+320*clamp(floor(s[2]/10),0,239),n=MR_.wN||0,tr=s[0]?1:0;C[i]=min(250,C[i]+(tr?1:2));const a=C[i]>12?0:1-C[i]/15;if(a<=0)return;const gr=n>4&&mrwKeep(s[1],s[2])<.5?.45:1;q.save();q.translate(s[1],s[2]);q.rotate(s[3]);
  if(!tr){q.globalAlpha=a*gr;q.fillStyle='rgba(86,36,22,.42)';q.beginPath();q.ellipse(0,0,5,2.7,0,0,TAU);q.fill();q.fillStyle='rgba(60,22,14,.3)';q.fillRect(-2.6,-1.8,1.2,3.6);q.fillRect(.2,-2,1.2,4);q.fillStyle='rgba(255,222,184,.4)';q.fillRect(-3,2.2,6.4,1)}
  else{q.globalAlpha=a*gr*.8;for(const y of[-9,6]){q.fillStyle='rgba(92,40,24,.22)';q.fillRect(-4.5,y,8.6,3.4);q.fillStyle='rgba(60,24,16,.22)';q.fillRect(-1,y,1.6,3.4);q.fillStyle='rgba(255,222,184,.2)';q.fillRect(-4.5,y+3.4,8.6,.9)}}q.restore()}
-function mrwAdd(s){const L=MR_.wSt||(MR_.wSt=[]);L.push(s);if(L.length>640)L.splice(0,L.length-600);mrwStamp(mrQ(),s)}
+function mrwAdd(s){const L=MR_.wSt||(MR_.wSt=[]);L.push(s);if(L.length>640)L.splice(0,L.length-600);/* (23.12) every stamp into the big ground picture made the browser copy all 15 MB of it for the next blit: they are drawn on their own (mrwPendD) and pressed in together, 60 at a time */const P=MR_.wPe||(MR_.wPe=[]);P.push(s);if(P.length>=60){const q=mrQ();if(q)for(const a of P)mrwStamp(q,a);P.length=0}}
+function mrwPendD(){const P=MR_.wPe;if(!P||!P.length)return;const C=MR_.wCnt;if(C)MR_.wCnt=C.slice();for(const s of P)if(inView(s[1],s[2],14))mrwStamp(ctx,s);MR_.wCnt=C}
 function mrPrint(x,y,a){if(mrWaterAt(x,y)){(MR_.wRp||(MR_.wRp=[])).push([x,y,0]);return}mrwAdd([0,x,y,a])}
 function mrTrack(x,y,a){if(mrWaterAt(x,y))return;mrwAdd([1,x,y,a])}
 /* ---------- soft sprites ---------- */
@@ -10133,7 +10165,7 @@ const mrwKey=()=>{const e=mrS().ex;let k=mrS().stage+':';for(const s of MRSITES)
 const mrwBlit=(c,lo,a)=>{ctx.globalAlpha=a;const x0=max(0,VX0),x1=min(MRW,VX1),y0=max(0,VY0),y1=min(MRH,VY1);if(y1>y0){const s=MRK;ctx.drawImage(c,x0*s,y0*s,(x1-x0)*s,(y1-y0)*s,x0,y0,x1-x0,y1-y0)}
  if(VY1>MRH&&lo){const y2=min(MRYB,VY1),s=MRF;ctx.drawImage(lo,x0*s,(MRH-MRFY)*s,(x1-x0)*s,(y2-MRH)*s,x0,MRH-.7,x1-x0,y2-MRH+.7)}ctx.globalAlpha=1};
 function mrDrawGround(){mrBg();const n=MR_.bg?MR_.wN:mrS().stage,P=MRWP[n];if(!MR_.bg){ctx.fillStyle=mrwRgb(P.pal.slice(6,9));ctx.fillRect(VX0,VY0,VX1-VX0,VY1-VY0);return}
- if(MR_.wOld){mrwBlit(MR_.wOld,MR_.wOldLo,1);mrwBlit(MR_.bg,MR_.wLo,ease(MR_.wFd/2.6))}else mrwBlit(MR_.bg,MR_.wLo,1);
+ if(MR_.wOld){mrwBlit(MR_.wOld,MR_.wOldLo,1);mrwBlit(MR_.bg,MR_.wLo,ease(MR_.wFd/2.6))}else mrwBlit(MR_.bg,MR_.wLo,1);mrwPendD();
  /* beyond the map on tall screens: more sky above, a darker plain below */
  if(VY0<0){const k=ctx.createLinearGradient(0,-900,0,0);k.addColorStop(0,mix(P.sky[0],n<2?'#1a0f16':'#123a6c',n<2?.8:.45));k.addColorStop(1,P.sky[0]);ctx.fillStyle=k;ctx.fillRect(VX0,VY0,VX1-VX0,1-VY0);if(n<3){ctx.fillStyle='#fff2e0';for(let i=0;i<70;i++){const y=-hsh(i*3)*620,s=1+2.4*hsh(i*7);ctx.globalAlpha=(.25+.6*hsh(i*5))*min(1,-y/120)*(1-n*.3);ctx.fillRect(hsh(i)*MRW,y,s,s)}ctx.globalAlpha=1}}
  if(VY1>MRH){const k=ctx.createLinearGradient(0,MRH-40,0,MRYB);k.addColorStop(0,'rgba(24,10,12,0)');k.addColorStop(1,'rgba(24,10,12,.92)');ctx.fillStyle=k;ctx.fillRect(VX0,MRH-40,VX1-VX0,MRYB-MRH+40);if(VY1>MRYB){ctx.fillStyle='rgb(24,10,12)';ctx.fillRect(VX0,MRYB-1,VX1-VX0,VY1-MRYB+1)}}
@@ -10925,7 +10957,10 @@ const lkY=(y,z)=>y-z*OK;
 /* lighter / darker; takes and gives hex, so shades can be made from shades */
 const lkHex=new Map();function lkL(c,k){const key=c+k;let v=lkHex.get(key);if(v)return v;let r,g2,b;if(c[0]==='#'){const n=parseInt(c.length===4?c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c.slice(1,7),16);r=n>>16;g2=n>>8&255;b=n&255}else{const m=c.match(/[\d.]+/g);r=+m[0];g2=+m[1];b=+m[2]}const t=k>=0?255:0,a=Math.min(1,Math.abs(k)),f=x=>Math.round(x+(t-x)*a).toString(16).padStart(2,'0');v='#'+f(r)+f(g2)+f(b);if(lkHex.size>4000)lkHex.clear();lkHex.set(key,v);return v}
 const LKC=new Map();
-function lkCache(key,w,h,ax,ay,fn){let c=LKC.get(key);if(c)return c;const e=document.createElement('canvas');e.width=Math.ceil(w*2);e.height=Math.ceil(h*2);const q=e.getContext('2d');c={e,w,h,ax,ay};if(q){q.scale(2,2);q.translate(ax,ay);fn(q)}if(LKC.size>260)LKC.delete(LKC.keys().next().value);LKC.set(key,c);return c}
+function lkCache(key,w,h,ax,ay,fn){let c=LKC.get(key);if(c){c.u=T;return c}const e=document.createElement('canvas');e.width=Math.ceil(w*2);e.height=Math.ceil(h*2);const q=e.getContext('2d');c={e,w,h,ax,ay};if(q){q.scale(2,2);q.translate(ax,ay);fn(q)}c.u=T;c.mb=e.width*e.height*4/1048576;LKC.mb=(LKC.mb||0)+c.mb;LKC.set(key,c);if(LKC.mb>LKMAX)lkTrim(LKMAX*.8);return c}
+/* (23.12) at most LKMAX MB of still bodies: what has not been drawn for the longest time goes first, never what was drawn in the last
+   second and a half. mb 0 = everything, −1 = all that is not in use now (a new era) */
+const LKMAX=30;function lkTrim(mb){const cut=mb===0?1e18:mb<0?T-6:T-1.5;for(const[k,c]of[...LKC].sort((a,b)=>a[1].u-b[1].u)){if(mb>0&&LKC.mb<=mb||c.u>cut&&c.u<=T)break;LKC.delete(k);LKC.mb-=c.mb;c.e.width=c.e.height=1}if(!LKC.size)LKC.mb=0}
 const lkPut=(c,x,y,g2)=>(g2||ctx).drawImage(c.e,x-c.ax,y-c.ay,c.w,c.h);
 /* tall parts, collected while the machines are drawn, shown among the people */
 const LKT=[];let LKPY=0;
@@ -10978,37 +11013,39 @@ const lfMat=()=>FUT()?2:era()<=2?0:1;
 function lfOct(H,n,amp,seed){const N=LFN,r=seeded(seed),v=new Float32Array(n*n);for(let i=0;i<v.length;i++)v[i]=r()-.5;
  const I=new Int32Array(N),J=new Int32Array(N),W=new Float32Array(N);for(let x=0;x<N;x++){const u=x*n/N,i=floor(u),f=u-i;I[x]=i%n;J[x]=(i+1)%n;W[x]=f*f*(3-2*f)}
  for(let y=0;y<N;y++){const a=I[y]*n,b=J[y]*n,t=W[y];for(let x=0,o=y*N;x<N;x++,o++){const i=I[x],j=J[x],s=W[x],p=v[a+i]+(v[a+j]-v[a+i])*s,q=v[b+i]+(v[b+j]-v[b+i])*s;H[o]+=(p+(q-p)*t)*amp}}}
-function lfTile(m){if(LFT[m])return LFT[m];const N=LFN,cv=document.createElement('canvas');cv.width=cv.height=N;const q=cv.getContext('2d'),im=q&&q.createImageData&&q.createImageData(N,N);LFT[m]=cv;if(!im||!im.data)return cv;
+/* (23.12) a generator: the floor job (5q) makes the tile a few ms at a time */
+function lfTile(m){if(!LFT[m])for(const _ of lfTileG(m));return LFT[m]}
+function*lfTileG(m){if(LFT[m])return;const N=LFN,cv=document.createElement('canvas');cv.width=cv.height=N;const q=cv.getContext('2d'),im=q&&q.createImageData&&q.createImageData(N,N);if(!im||!im.data){LFT[m]=cv;return}
  const H=new Float32Array(N*N),C_=new Float32Array(N*N),d=im.data,r=seeded(311+m*17);
  const bump=(cx,cy,R,h,flat)=>{const k=Math.ceil(R);for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++){const e=1-(i*i+j*j*1.5)/(R*R);if(e<=0)continue;H[((cy+j+N)%N)*N+(cx+i+N)%N]+=h*(flat?min(1,e*3):Math.sqrt(e))}};
  let B,sl,cl;
- if(m===0){B=[112,92,74];sl=.085;cl=.3;lfOct(H,10,9,5);lfOct(H,24,5,6);lfOct(H,60,2.6,7);lfOct(H,160,1.5,8);lfOct(H,420,.9,9);
-  /* tone: ash and cinder in soft clouds */lfOct(C_,7,.34,21);lfOct(C_,18,.24,22);lfOct(C_,70,.12,23);
+ if(m===0){B=[112,92,74];sl=.085;cl=.3;lfOct(H,10,9,5);yield;lfOct(H,24,5,6);yield;lfOct(H,60,2.6,7);yield;lfOct(H,160,1.5,8);yield;lfOct(H,420,.9,9);yield;
+  /* tone: ash and cinder in soft clouds */lfOct(C_,7,.34,21);yield;lfOct(C_,18,.24,22);yield;lfOct(C_,70,.12,23);yield;
   for(let i=0;i<1500;i++){const R=1.2+r()*r()*3.6;bump(floor(r()*N),floor(r()*N),R,R*.75,1)}
   for(let i=0;i<240;i++)bump(floor(r()*N),floor(r()*N),3+r()*7,-1.1-r(),0)}
- else if(m===1){B=[112,110,105];sl=.075;cl=.24;lfOct(H,12,3,5);lfOct(H,80,1.1,7);lfOct(H,300,.75,8);lfOct(C_,6,.26,31);lfOct(C_,15,.24,32);lfOct(C_,48,.16,33);lfOct(C_,200,.07,34);
+ else if(m===1){B=[112,110,105];sl=.075;cl=.24;lfOct(H,12,3,5);yield;lfOct(H,80,1.1,7);yield;lfOct(H,300,.75,8);yield;lfOct(C_,6,.26,31);yield;lfOct(C_,15,.24,32);yield;lfOct(C_,48,.16,33);yield;lfOct(C_,200,.07,34);yield;
   for(let i=0;i<900;i++)bump(floor(r()*N),floor(r()*N),.9+r()*1.5,-.8,0)}
- else{B=[205,212,219];sl=.03;cl=.05;lfOct(H,8,2,5);lfOct(C_,5,.5,41);lfOct(C_,13,.4,42)}
+ else{B=[205,212,219];sl=.03;cl=.05;lfOct(H,8,2,5);yield;lfOct(C_,5,.5,41);yield;lfOct(C_,13,.4,42)}
  /* slabs: each its own tone and a hair of tilt; the joints are cut in */
  const SL=96,O=24,tone=[],K=N/SL;for(let i=0;i<K*K;i++)tone.push((r()-.5)*(m===1?.09:m===2?.035:0));
- for(let y=0;y<N;y++)for(let x=0,o=y*N;x<N;x++,o++){const l=H[y*N+(x?x-1:N-1)],R=H[y*N+(x<N-1?x+1:0)],u=H[(y?y-1:N-1)*N+x],dn=H[(y<N-1?y+1:0)*N+x];
+ for(let y=0;y<N;y++){if((y&63)===63)yield;for(let x=0,o=y*N;x<N;x++,o++){const l=H[y*N+(x?x-1:N-1)],R=H[y*N+(x<N-1?x+1:0)],u=H[(y?y-1:N-1)*N+x],dn=H[(y<N-1?y+1:0)*N+x];
   let s=1+clamp(((R-l)*.85+(dn-u)*.5)*sl,-.34,.34)+C_[o]*cl,w=0;
   if(m){const a=(x-O+SL)%SL,b=(y-O+SL)%SL;s+=tone[floor(((x-O+N)%N)/SL)+floor(((y-O+N)%N)/SL)*K];
    if(m===1){if(a===0||b===0)s*=.76;else if(a===1||b===1)s*=1.07;else if(a===SL-1||b===SL-1)s*=.93}
    else{/* polished: a lit bevel, and a broad soft sheen running over the floor */if(a===0||b===0)s*=.9;else if(a===1||b===1)s*=1.045;else if(a===SL-1||b===SL-1)s*=.965;s+=.03*Math.sin((x+y*2)/N*TAU*2+Math.sin(x/N*TAU)*1.2)+.012*(1-(a+b)/SL)}}
-  const e=C_[o]*(m===0?16:m===1?9:4);d[o*4]=B[0]*s+e;d[o*4+1]=B[1]*s+e*.35;d[o*4+2]=B[2]*s-e*.7;d[o*4+3]=255}
+  const e=C_[o]*(m===0?16:m===1?9:4);d[o*4]=B[0]*s+e;d[o*4+1]=B[1]*s+e*.35;d[o*4+2]=B[2]*s-e*.7;d[o*4+3]=255}}
  q.putImageData(im,0,0);
  if(m===2){/* light inlaid in the floor: a shallow channel, a soft glow, a fine bright line */for(const c of[168,648])for(let v=0;v<2;v++){const F=(o,w,k)=>{q.fillStyle=k;if(v)q.fillRect(0,c+o,N,w);else q.fillRect(c+o,0,w,N)};
    for(const[w,a]of[[34,.045],[22,.06],[12,.09]])F(-w/2,w,`rgba(70,205,240,${a})`);F(-2.5,5,'rgba(255,255,255,.55)');F(-1.5,3,'rgba(84,160,190,.55)');F(-.7,1.4,'rgba(150,238,255,.95)')}
   for(const x of[168,648])for(const y of[168,648]){const k=q.createRadialGradient(x,y,0,x,y,26);k.addColorStop(0,'rgba(190,248,255,.75)');k.addColorStop(.25,'rgba(90,215,245,.3)');k.addColorStop(1,'rgba(90,215,245,0)');q.fillStyle=k;q.fillRect(x-26,y-26,52,52)}}
- return cv}
+ LFT[m]=cv}
 const LFP=[];function lfPat(m){return LFP[m]||(LFP[m]=ctx.createPattern(lfTile(m),'repeat')||['#6e5b4a','#6c6a66','#cdd4db'][m])}
 /* soft round spot (light, soot, wear) */
 let LFS=null;function lfSpot(f,x,y,rx,ry,col,a){if(!LFS)LFS={};let s=LFS[col];if(!s){s=LFS[col]=document.createElement('canvas');s.width=s.height=64;const q=s.getContext('2d');if(q){const k=q.createRadialGradient(32,32,0,32,32,32);k.addColorStop(0,rgba(col,1));k.addColorStop(.45,rgba(col,.55));k.addColorStop(1,rgba(col,0));q.fillStyle=k;q.fillRect(0,0,64,64)}}
  f.globalAlpha=a;f.drawImage(s,x-rx,y-ry,rx*2,ry*2);f.globalAlpha=1}
 /* points along a rounded frame, every st px: fn(x,y,angle,i) */
 function lfWalk(x0,y0,x1,y1,r,st,fn){const w=x1-x0-2*r,h=y1-y0-2*r,q=PI/2*r,S_=[[w,t=>[x0+r+t,y0,0]],[q,t=>[x1-r+Math.sin(t/r)*r,y0+r-Math.cos(t/r)*r,t/r]],[h,t=>[x1,y0+r+t,PI/2]],[q,t=>[x1-r+Math.cos(t/r)*r,y1-r+Math.sin(t/r)*r,PI/2+t/r]],[w,t=>[x1-r-t,y1,PI]],[q,t=>[x0+r-Math.sin(t/r)*r,y1-r+Math.cos(t/r)*r,PI+t/r]],[h,t=>[x0,y1-r-t,PI*1.5]],[q,t=>[x0+r-Math.cos(t/r)*r,y0+r-Math.sin(t/r)*r,PI*1.5+t/r]]];
- const L=2*w+2*h+4*q,n=Math.round(L/st),k=L/n;let i=0,s=0,o=0;for(let j=0;j<n;j++){const d=(j+.5)*k;while(i<7&&d>o+S_[i][0]){o+=S_[i][0];i++}const p=S_[i][1](d-o);fn(p[0],p[1],p[2],j,k)}}
+ const L=2*w+2*h+4*q,n=Math.round(L/st),k=L/n;let i=0,s=0,o=0;for(let j=0;j<n;j++){const d=(j+.5)*k;while(i<7&&d>o+S_[i][0]){o+=S_[i][0];i++}const p=S_[i][1](d-o);if(p[1]>LFY0&&p[1]<LFY1)fn(p[0],p[1],p[2],j,k)}}
 /* the edge of a plot: bricks in the early works, worn floor paint later; stakes and rope / chalk while nothing stands there */
 function lfEdge(f,z,m,built,X0,X1){const s=ZONES.indexOf(z)*131;
  if(!built){lfWalk(z.x0+2,z.y0+2,z.x1-2,z.y1-2,14,m?12:44,(x,y,a,i,k)=>{if(x<X0-60||x>X1+60)return;
@@ -11111,16 +11148,16 @@ function lfThings(f,m){const r=seeded(7),cl=rjClosed(),gn=rjGone(),hz=hazPat(f);
  const b='#3a332e';f.fillStyle='#14181f';if(WXL>WX0)f.fillRect(WX0,0,WXL-WX0,WH);const wl=(x,y,w,h)=>{f.fillStyle='rgba(12,8,6,.3)';f.fillRect(x+3,y+4,w,h);f.fillStyle=b;f.fillRect(x,y,w,h);f.fillStyle='rgba(255,230,200,.16)';if(w>h)f.fillRect(x,y+h-1.6,w,1.6);else f.fillRect(x+w-1.6,y,1.6,h)};
  wl(WXL,0,WW-WXL,10);wl(WXL,0,10,WH);f.fillStyle=b;f.fillRect(WXL,WH-10,QX-WXL,10);f.fillRect(WW-10,0,10,QY);if(WH>WHM&&!bandOn()){f.fillRect(OUTX,WHM-10,QX-OUTX,10);f.fillRect(OUTX-10,WHM-10,10,WH-WHM+10)}}
 function lfPlates(f){f.textBaseline='middle';for(const z of ZONES){if(!zoneShown(z))continue;const p=zonePlate0(z),w=plateW(p,f);f.fillStyle='rgba(14,9,7,.38)';SK.rr(f,p.x+2,p.y+3,w,p.h,10);f.fill();SK.box(f,p.x,p.y,w,p.h,p.col,null,10);f.fillStyle='rgba(255,255,255,.28)';SK.rr(f,p.x+6,p.y+1.5,w-12,3,1.5);f.fill();f.font=`800 11px ${FONT}`;f.textAlign='center';f.fillStyle='#111';f.fillText(p.t,p.x+w/2,p.y+p.h/2+.5)}}
-function lfBake(f,sx,oy,w,h){const m=lfMat(),X0=WX0+sx,X1=X0+w;f.setTransform(1,0,0,1,-X0,-oy);f.globalAlpha=1;lfGround(f,m,X0,X1,oy,oy+h);lfPlots(f,m,X0,X1);lfThings(f,m);flowBake(f);lfPlates(f);f.setTransform(1,0,0,1,0,0)/* the old bake expects it so */}
+let LFY0=-1e9,LFY1=1e9;
+function lfBake(f,sx,oy,w,h){LFY0=oy-60;LFY1=oy+h+60;const m=lfMat(),X0=WX0+sx,X1=X0+w;f.setTransform(1,0,0,1,-X0,-oy);f.globalAlpha=1;lfGround(f,m,X0,X1,oy,oy+h);lfPlots(f,m,X0,X1);lfThings(f,m);flowBake(f);lfPlates(f);f.setTransform(1,0,0,1,0,0);LFY0=-1e9;LFY1=1e9}
 /* 5j's mask (8 px cells): 1 = plain ground, 2 = something lies there */
 let lfMask=null;
-function lfMakeMask(){const W=DF.MBX,H=DF.MBY,M=new Uint8Array(W*H).fill(2);lfMask=M;if(lfMat()!==1)return;const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d',{willReadFrequently:true});if(!q)return;q.setTransform(1/8,0,0,1/8,-GX0/8,0);try{lfThings(q,1);flowBake(q);lfPlates(q);const im=q.getImageData(0,0,W,H);if(!im||!im.data)return;for(let i=0;i<W*H;i++)M[i]=im.data[i*4+3]<30?1:2}catch(e){}
+function lfMakeMask(){for(const _ of lfMaskG());}
+function*lfMaskG(){const W=DF.MBX,H=DF.MBY,M=new Uint8Array(W*H).fill(2);if(lfMat()!==1){lfMask=M;return}const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d',{willReadFrequently:true});if(!q)return;q.setTransform(1/8,0,0,1/8,-GX0/8,0);try{lfThings(q,1);flowBake(q);lfPlates(q);yield;const im=q.getImageData(0,0,W,H);if(!im||!im.data)return;for(let i=0;i<W*H;i++)M[i]=im.data[i*4+3]<30?1:2}catch(e){}
  /* the plots' painted edges stay whole */for(const z of ZONES)if(zoneShown(z))lfWalk(z.x0+3,z.y0+3,z.x1-3,z.y1-3,14,6,(x,y)=>{const i=(x-GX0)>>3,j=y>>3;if(i>=0&&j>=0&&i<W&&j<H)M[j*W+i]=2});
- for(let i=0;i<W*H;i++)if(floor(i/W)*8>=WH)M[i]=2}
+ for(let i=0;i<W*H;i++)if(floor(i/W)*8>=WH)M[i]=2;lfMask=M}
 {const m0=dfMaskChunk;dfMaskChunk=function(ci,cj){if(!LOOK||!lfMask)return m0(ci,cj);if(ci<0||cj<0||ci>=DF.CNX||cj>=DF.CNY)return;const k=cj*DF.CNX+ci;if(DF.mok[k])return;DF.mok[k]=1;const nb=DF.CW/8;for(let j=0;j<nb;j++){const o=(cj*nb+j)*DF.MBX+ci*nb;if(o<DF.mask.length)DF.mask.set(lfMask.subarray(o,min(o+nb,DF.mask.length)),o)}}}
-LK.bakeFloor=function(){if(FUT()){lkOld('bakeFloor',bakeFloor);lfMakeMask();return}
- flowSync();const W0=WW-WX0,H0=WHM;let n=0;for(let x0=0;x0<W0;x0+=FTW,n++){const t=FT[n]||(FT[n]=document.createElement('canvas')),w=min(FTW,W0-x0);if(t.width!==w||t.height!==H0){t.width=w;t.height=H0}t.x0=x0;const f=t.getContext('2d');if(f)lfBake(f,x0,0,w,H0)}FT.length=n;fc.width=1;fc.height=1;
- if(WH>WHM){const f=fc2.getContext('2d');if(f)lfBake(f,0,WHM,fc2.width,fc2.height)}lfMakeMask()};
+/* the floor itself is painted in cells by 5q_quality (flCell → lfBake above, or bakeOn in the future eras) */
 /* the future floor: the same places, the new material */
 {const t0=FK.tiles;FK.tiles=function(f,x0,y0,x1,y1){if(!LOOK)return t0(f,x0,y0,x1,y1);f.fillStyle=lfPat(2);f.fillRect(x0,y0,x1-x0,y1-y0)};const n0=nePat;nePat=function(){return LOOK?lfPat(2):n0()}}
 {const z0=futZoneBake;futZoneBake=function(f,z){if(!LOOK||!FUTOK||!zoneBuilt(z)||z.rj&&rjClosed())return z0(f,z);const w=z.x1-z.x0,h=z.y1-z.y0;
@@ -11152,8 +11189,6 @@ LK.prints=function(){const m=lfMat(),dt=T-LPT;if(dt<0||dt>30){LP.length=0;LPU.le
   if(p.k===0){g.globalAlpha=f*(m===0?.62:.3);g.transform(c,s*.72,-s,c*.72,0,0);lkPut(lpBoot(),0,0)}
   else{g.globalAlpha=f*(m===0?.42:m===1?.24:.12);g.transform(c,s,-s,c,0,0);const t=lpTyre(),w=p.s;lkPut(t,0,-w);lkPut(t,0,w)}g.restore()}
  LP.length=n;let j=0;for(const p of LPU){const u=(T-p.t)/p.l;if(u>=1||u<0)continue;LPU[j++]=p;const r=20*p.s*(.6+u*1.3),k=T-p.t;g.globalAlpha=(m?.2:.38)*(1-u)*min(1,u*8);const c=lpPuff();g.drawImage(c.e,p.x+p.vx*k-r,p.y+p.vy*k-r,2*r,2*r)}LPU.length=j;g.globalAlpha=1};
-/* the floor was baked before this file ran */
-try{bakeFloor()}catch(e){console.error('floor',e)}
 /* ================= 5p_people – the people of the works, their loads and the driverless carts (22.12) =================
    See 5p_look.js for the style; the model is the astronaut and the settlers on Mars (5n_mars_life). Visual only.
    Same rules as before (5_draw / 5e): the way they face, clothes for their time (shirt, braces, apron and cap · overalls · hi-vis ·
@@ -13175,7 +13210,6 @@ LK.drawSort=()=>{if(FUT()||!AUTO()||!lv('sort')||!inView((SORTG.x0+SORTG.x1)/2,S
 
 /* ================= shadow casters ================= */
 /* 5o's group for the mills has the old bodies (drive motors standing free on the floor behind the upright stands): this one takes its place */
-{const i=DPG.findIndex(f=>/STANDS/.test(String(f)));if(i>=0)DPG.splice(i,1)}
 DPG.push(A=>{if(B_('vv')){A(dpBox(2650,420,236,362,14));for(const[x,k]of STANDS)if(k==='H')A(dpBox(x-13,650,26,20,18));for(const[x,k]of STANDS)A(dpBox(x-(k==='H'?14:13),616,k==='H'?28:26,16,k==='H'?76:104));A(dpBox(2272,606,24,14,50));A(dpBox(2296,611,350,8,8));A(dpBox(2029,632,252,54,70))}
  if(B_('tc')){A(dpBox(2950,606,120,28,60));A(dpBox(2930,609,196,6,8))}
  if(B_('stel')){A(dpBox(2630,150,48,26,56));A(dpBox(2688,150,48,24,44));A(dpBox(2752,158,40,20,40));A(dpBox(2800,130,200,68,24));A(dpCyl(3040,162,22,40))}
@@ -13545,8 +13579,8 @@ LK.crnDriver=(c,col)=>{const p=LK.crnCabPt(c);if(!p||!inView(p.x,p.y,40))return;
 
 /* =================================== SHADOWS OF WHAT STANDS STILL =================================== */
 DPG.push(A=>{if(!LOOK)return;for(const c of CRANES){if(!c.built())continue;const z=mvH(c.id)/OK,d=c.d;for(const y of crnRails(c.id,d)){const r=dpRect(d.x0-22,y-2,d.x1-d.x0+44,4,z);A([r,r.map(p=>[p[0]+.01,p[1]])]);for(const x of MVX[c.id])A(dpBar(x,y,0,x,y,z,3.5))}}});
-/* the floor was painted before this file (its rails lay flat): paint it again with the columns' feet */
-try{bakeFloor()}catch(e){console.error('floor',e)}
+
+
 /* ======================= 5p_rest – the look (5p_look.js) of everything between the big machines =======================
    Order: tools · mothballed furnaces · hydrogen plant (eras 6–7) · electric smelting furnace · ingot casting in the future · finished goods ·
    small caster parts of the future · solar fields on cleared sites · the Moon base and the asteroid refinery below the works · smoke · casters.
@@ -13929,6 +13963,86 @@ LK.futFloorTop=f=>{const c0=SK.circ,big=[];if(FUTOK){big.push([POS.F.x,POS.F.y,1
   if(B_('h2')&&mbSt('dri')!=='gone'){const h=P4G.hall,n=min(27,4+lv('elyz'));A(dpBox(h.x0-4,h.y0-4,h.x1-h.x0+8,h.y1-h.y0+10,13));for(let r=0;r<3;r++){const m=clamp(n-r*9,0,9);if(m)A(dpBox(h.x0+20,h.y0+36+r*58,m*34-6,20,32))}}
   if(B_('esf')&&mbSt('esf')!=='gone'){const E=ESFG;for(let i=0;i<3;i++)A(dpBox(E.trafo.x0+20+i*((E.trafo.x1-E.trafo.x0-40)/2)-31,E.trafo.y,62,29,28));A(dpCyl(E.slag.x,E.slag.y+12,20,30))}
   for(const u of MBK){if(!mbOn(u)||u==='rj')continue;const q=mbGeo(u);if(!q)continue;const M=MBU[u],x=q.cx,y=q.cy;if(M.kind==='sm'){A(dpBox(x-84,y-62,168,134,48));for(const s of[-1,1])A(dpBox(x+s*118-28,y-66,56,144,36));A(dpCyl(x-116,y-76,13,108))}else if(M.kind==='eaf')A(dpBox(x-58,y-140,120,30,36));else{const R=M.R;A(dpBox(x-R*1.36,y-R*.62,R*2.72,R*1.5,10));if(M.torp)for(const X of[92,246])A(dpBox(q.z.x0+X-62,q.torpY-10,124,20,28))}}})}
+/* ================= 5q_quality – smooth on phones: floor bake in slices, memory, adaptive quality (23.12, Ørjan: "it must not lag") =================
+   Visual only; nothing here touches positions, economy or the save.
+   1. FLOOR JOB. bakeFloor() used to paint the whole works at once (up to 1–3 s when an era changed). Now it only asks for a new floor;
+      flPump() paints it in cells of FLW×FLH, nearest the camera first, one or two per frame. The old floor stays until its cell is new.
+   2. MEMORY. Caches have a cap in MB; the works' pictures are given back while the player is on Mars, and Mars' while he is on Earth.
+   3. QUALITY. QL.rs lowers the canvas resolution (the graphics chip is the bottleneck), QL.fx the effects (the processor is). Decided
+      from real frame times over several seconds, remembered on the device (localStorage 'molten.q'), never in the save.
+   Owner's meter: ?fps or #fps in the address (or localStorage molten.fps = 1) – only file:, localhost or Studio.dev(true). */
+
+/* ---------------- 1. the floor in cells ---------------- */
+const FLW=512,FLH=520,FLC=new Map(),FLJ={g:null,want:1,ready:0,cell:0,n:0,ms:0,mx:0};
+/* the cells of the world as it is now: [key, x, y, w, h, group y] – what lies left of the wall or below the hall is not painted */
+function flCells(){const o=[];for(const[gy,ye,xe]of[[0,min(WH,WHM),WW],[WHM,WH,OUTX]])for(let y=gy;y<ye;y+=FLH)for(let x=WX0;x<xe;x+=FLW){if(x+FLW<=WXL)continue;o.push([x+'|'+y,x,y,min(FLW,xe-x),min(FLH,ye-y),gy])}return o}
+/* one cell; a pixel more to the right and below, so neighbours overlap and no seam shows between them */
+function flCell(a){const[k,x,y,w,h,gy]=a;let c=FLC.get(k);if(!c)FLC.set(k,c={cv:document.createElement('canvas'),x,y});c.w=w+1;c.h=h+1;const e=c.cv;if(e.width!==w+1||e.height!==h+1){e.width=w+1;e.height=h+1}const f=e.getContext('2d');c.gen=FLJ.n;if(!f)return c;
+ f.setTransform(1,0,0,1,0,0);f.globalAlpha=1;f.globalCompositeOperation='source-over';f.setLineDash([]);f.lineCap='butt';f.lineJoin='miter';FLJ.cell=1;const t0=performance.now();
+ f.save();try{if(FUT())bakeOn(f,gy,x,y);else lfBake(f,x-WX0,y,w+1,h+1)}catch(err){console.error('floor',err)}finally{FLJ.cell=0;f.restore()}const d=performance.now()-t0;FLJ.ms+=d;if(d>FLJ.mx)FLJ.mx=d;return c}
+const flD=a=>{const dx=max(0,a[1]-cam.x,cam.x-a[1]-a[3]),dy=max(0,a[2]-cam.y,cam.y-a[2]-a[4]);return dx*dx+dy*dy};
+function*flJob(){const m=lfMat();if(!LFT[m])yield*lfTileG(m);/* the other materials are not needed any more */for(let i=0;i<3;i++)if(i!==m&&LFT[i]){LFT[i].width=LFT[i].height=1;LFT[i]=LFP[i]=null}if(m!==2)NE_PAT=null;
+ flowSync();if(FUT()){FPV++;for(const k in FPC)FPC[k].v=-1}yield*lfMaskG();dfInval();yield;FLJ.n++;FLJ.ready=1;
+ const L=flCells(),K=new Set(L.map(a=>a[0]));for(const[k,c]of FLC)if(!K.has(k)){c.cv.width=c.cv.height=1;FLC.delete(k)}
+ while(L.length){let b=0,bd=1e18;for(let i=0;i<L.length;i++){const d=flD(L[i]);if(d<bd){bd=d;b=i}}const a=L.splice(b,1)[0],c=FLC.get(a[0]);if(!c||c.gen!==FLJ.n)flCell(a);yield}}
+/* called every frame; ms = how long it may work (always at least one step) */
+function flPump(ms){if(!LOOK)return;if(FLJ.want){FLJ.want=0;FLJ.g=flJob()}if(!FLJ.g)return;const t=performance.now();do{let r;try{r=FLJ.g.next()}catch(e){console.error('floor',e);r={done:true}}if(r.done){FLJ.g=null;break}}while(performance.now()-t<ms)}
+LK.bakeFloor=()=>{FLJ.want=1};
+/* the floor in view. A cell that is not there yet (start, a jump to the other end) is painted now */
+function flDraw(x0,y0,x1,y1){while(!FLJ.ready||!LFT[lfMat()]&&FLC.size===0){if(!FLJ.g&&!FLJ.want)FLJ.want=1;flPump(50)}
+ for(const a of flCells()){if(a[1]>=x1||a[1]+a[3]<=x0||a[2]>=y1||a[2]+a[4]<=y0)continue;let c=FLC.get(a[0]);if(!c)c=flCell(a);/* the extra pixel only where a neighbour covers it */const w=a[3]<FLW||a[1]+a[3]===WW?a[3]:c.w,h=a[4]<FLH||a[2]+a[4]===WHM||a[2]+a[4]===WH?a[4]:c.h;ctx.drawImage(c.cv,0,0,w,h,a[1],a[2],w,h)}
+ if(WXL>x0){ctx.fillStyle='#14181f';ctx.fillRect(x0,y0,min(x1,WXL)-x0,y1-y0)}}
+function flFree(){for(const c of FLC.values())c.cv.width=c.cv.height=1;FLC.clear();FLJ.g=null;FLJ.want=1;FLJ.ready=0}
+/* the big canvases of the old bake are not used any more */
+fc.width=fc.height=fc2.width=fc2.height=1;for(const t of FT)t.width=t.height=1;FT.length=0;FLREADY=1;
+
+/* ---------------- 2. memory ---------------- */
+const cvMB=c=>c&&c.width?c.width*c.height*4/1048576:0;
+/* what the caches hold, in MB (the meter shows the sum) */
+function qMem(){const o={screen:cvMB(cv),floor:0,tile:0,shadow:0,dirt:DF.mem/1048576,debris:0,machines:LKC.mb||0,people:0,vehicles:0,mars:0};for(const c of FLC.values())o.floor+=cvMB(c.cv);for(const t of LFT)o.tile+=cvMB(t);for(const t of DPM.values())o.shadow+=cvMB(t.cv);
+ for(const t of DBX.tiles.values())o.debris+=cvMB(t.cv);for(const c of PPC.values())o.people+=cvMB(c.e);for(const c of VCC.values())o.vehicles+=cvMB(c);for(const s of MZS.values())o.mars+=cvMB(s.c);o.mars+=cvMB(MR_.bg)+cvMB(MR_.wLo)+cvMB(MR_.wOld)+cvMB(MR_.wOldLo)+(mzCS?cvMB(mzCS.bd):0);let t=0;for(const k in o)t+=o[k];o.sum=t;return o}
+/* the works is out of sight on Mars: its pictures go (they come back during the flight home) – and the other way round */
+function qLeaveEarth(){flFree();for(let i=0;i<3;i++)if(LFT[i]){LFT[i].width=1;LFT[i]=LFP[i]=null}NE_PAT=null;for(const t of DPM.values())if(t.cv)t.cv.width=1;DPM.clear();dfFlush(true);for(const t of DBX.tiles.values())dbFree(t);lkTrim(0);for(const k in CRV){const V=CRV[k];V.key=null;V.B=V.Tr=null}}
+function qLeaveMars(){for(const s of MZS.values())s.c.width=1;MZS.clear();mzPx=0;if(mzCS){mzCS.bd.width=1;mzCS=null}}
+{const s0=mrSwap;mrSwap=function(to){s0(to);try{if(to)qLeaveEarth();else qLeaveMars()}catch(e){console.error('mem',e)}}}
+/* a new era: the machines of the last one are not drawn any more */
+let qEra=-1;function qEraTick(){const e=era();if(e!==qEra){if(qEra>=0)LKC.old=T+4;qEra=e}if(LKC.old&&T>LKC.old){LKC.old=0;lkTrim(-1)}}
+
+/* the pictures of the machines round the screen are baked ahead, a wider ring every sixth frame, instead of many at once in a swipe */
+const QW={x:1e9,y:0,m:0,f:0};
+function qWarm(){if(!zoomCalm()||J.drag&&QL.fx||++QW.f%6)return 0;if(hyp(cam.x-QW.x,cam.y-QW.y)>90||QW.e!==era()){QW.x=cam.x;QW.y=cam.y;QW.e=era();QW.m=0}const M=QL.fx?160:320;if(QW.m>=M)return 0;return QW.m+=40}
+
+/* ---------------- 3. adaptive quality ---------------- */
+const QDPR=[2,1.7,1.45,1.25],QKEY='molten.q';
+/* rs 0–3 resolution, fx 0–2 effects; puff = share of the smoke puffs, sh = sharpness of the shadow layer, bk = share of the time for baking dirt */
+const QL={rs:0,fx:0,puff:1,sh:1,bk:1,per:16.7,exp:16.7,js:0,slow:0,fps:60,n:0,wait:60,good:0,trial:null,stuck:0,hold:0,I:[],W:[],raf:0,fr:0,hi:false};
+try{const o=JSON.parse(localStorage.getItem(QKEY)||'null');if(o){QL.rs=clamp(o.rs|0,0,3);QL.fx=clamp(o.fx|0,0,2);QL.wait=clamp(+o.w||60,60,1800);QL.stuck=o.s&&Date.now()-o.s<864e5?o.s:0}}catch(e){}
+const qCap=()=>QDPR[QL.rs];
+function qSet(rs,fx){rs=clamp(rs,0,3);fx=clamp(fx,0,2);const r=rs!==QL.rs;QL.rs=rs;QL.fx=fx;qApply();if(r){resize();/* a new size empties the canvas: paint it again before it is shown */if(G.mode==='play'&&!G.mapOn)try{draw()}catch(e){}}QL.I.length=QL.W.length=0;QL.hold=performance.now()+1500;try{localStorage.setItem(QKEY,JSON.stringify({rs,fx,w:QL.wait,s:QL.stuck}))}catch(e){}}
+function qApply(){QL.puff=[1,.7,.45][QL.fx];QL.sh=[1,.75,.6][QL.fx];QL.bk=[1,.6,.4][QL.fx]}qApply();
+/* every animation frame, also the ones that are skipped: how fast is the screen really? */
+function qRaf(now){const d=now-QL.raf;QL.raf=now;if(d>3&&d<40){const P=QL.P||(QL.P=[]);P.push(d);if(P.length>=90){P.sort((a,b)=>a-b);QL.per=P[18];QL.P=[];const p=QL.per;
+  /* a 90 Hz screen: every second picture is only 45 a second. A phone with time to spare shows them all */
+  QL.hi=p>9.5&&p<13.6&&QL.rs===0&&QL.fx===0&&QL.js>0&&QL.js<(QL.hi?6:4.5)&&QL.slow<.1;QL.exp=QL.hi?p:p*Math.ceil((1000/60-2)/p-.02)}}}
+/* a picture was drawn: iv = ms since the last one, js = ms it took. quiet = nothing to learn from it (30 fps rest, cards, baking) */
+function qFrame(iv,js,quiet){const now=performance.now();if(quiet||iv>400||now<QL.hold||document.hidden){if(iv>400||document.hidden)QL.hold=now+3000;return}QL.I.push(iv);QL.W.push(js);if(QL.I.length<240)return;
+ const n=QL.I.length,sl=QL.I.filter(v=>v>QL.exp*1.4).length/n,W=QL.W.sort((a,b)=>a-b),md=W[n>>1];QL.slow=sl;QL.js=md;QL.fps=1000*n/QL.I.reduce((a,b)=>a+b,0);QL.I=[];QL.W=[];qStep(sl,md,n)}
+function qStep(sl,js){/* one window (about 4 s) is over */
+ if(sl>.3){QL.good=0;QL.bad=(QL.bad||0)+1;if(QL.bad<2)return;QL.bad=0;
+  /* a step that was tried upwards and failed: back, and wait twice as long before the next try */if(QL.up){QL.up=0;QL.wait=min(1800,QL.wait*2);const u=QL.last;if(u){qSet(u[0],u[1]);return}}
+  if(js>QL.exp*.62){/* the processor: fewer effects; a smaller canvas would not help much */if(QL.fx<2)return qSet(QL.rs,QL.fx+1);if(QL.rs<1)return qSet(1,2);return}
+  /* the graphics chip – or a phone in power saving that never shows more than 30: then the resolution goes back */
+  if(QL.stuck)return;const t=QL.trial;if(!t)QL.trial={sl,rs:QL.rs};else if(QL.rs===3){QL.trial=null;if(sl>t.sl*.8){QL.stuck=Date.now();return qSet(t.rs,QL.fx)}}
+  if(QL.rs<3)return qSet(QL.rs+1,QL.fx);if(QL.fx<2&&!QL.stuck)return qSet(3,QL.fx+1);return}
+ QL.bad=0;QL.trial=null;if(sl<.05)QL.good+=4;else QL.good=0;if(QL.up&&QL.good>=24)QL.up=0;
+ /* calm for a long time: carefully one step up again */
+ if(QL.good>=QL.wait&&(QL.rs||QL.fx)&&js<QL.exp*.42){QL.good=0;QL.last=[QL.rs,QL.fx];QL.up=1;if(QL.rs)qSet(QL.rs-1,QL.fx);else qSet(0,QL.fx-1)}}
+
+/* ---------------- the owner's meter ---------------- */
+const QM={on:false,el:null,t:0,mx:0};
+try{const l=window.location,dev=l.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(l.hostname)||localStorage.getItem('molten.kit.dev')==='1';QM.on=dev&&(/[?#&]fps\b/.test(l.search+l.hash)||localStorage.getItem('molten.fps')==='1')}catch(e){}
+function qMeter(now,js,iv){if(!QM.on)return;QM.mx=max(QM.mx,js);QM.wi=max(QM.wi||0,iv<400?iv:0);QM.n=(QM.n||0)+1;QM.s=(QM.s||0)+js;if(now-QM.t<1000)return;if(!QM.el){const e=QM.el=document.createElement('div');e.style.cssText='position:absolute;left:4px;bottom:4px;z-index:99;font:11px/1.35 monospace;color:#9f9;background:rgba(0,0,0,.65);padding:3px 5px;border-radius:4px;pointer-events:none;white-space:pre';stage.appendChild(e)}
+ const m=qMem();QM.el.textContent=Math.round(QM.n*1000/(now-QM.t))+' fps  screen '+Math.round(1000/QL.per)+' Hz\nwork '+(QM.s/QM.n).toFixed(1)+' ms  worst '+QM.mx.toFixed(0)+'\nlongest gap '+QM.wi.toFixed(0)+' ms\nquality '+QL.rs+'/'+QL.fx+'  x'+dpr.toFixed(2)+(QL.stuck?' cap':'')+'\npictures '+Math.round(m.sum)+' MB';QM.t=now;QM.mx=QM.wi=QM.n=QM.s=0}
 
 /* ---------- tap-to-explain: a short tap on anything in the plant opens an explanation bubble ----------
    texts are [Norwegian, English]; titles reuse the game's names where they exist. */
@@ -14653,7 +14767,7 @@ function bxHud(force){const b=$('bxBtn');if(!b)return;const left=boostLeft(),ad=
  const h=left>0?'<b>2×</b><small>'+mmss(left)+'</small>':'<b>▶ 2×</b><small>income</small>';if(force||b.innerHTML!==h)b.innerHTML=h}
 function showBoostCard(){openMenu(true);setTab('inc');syncMenu()}
 $('bxBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();$('bxBtn').classList.remove('pulse');showBoostCard()});
-function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;if(kitAds())toast('2× income has ended – tap ▶ 2× for more');else toast('2× income has ended')}_bxWas=L;
+function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;const mu=G.mrMute;G.mrMute=false;/* also heard on Mars, where it counts too */if(kitAds())toast('2× income has ended – tap ▶ 2× for more');else toast('2× income has ended');G.mrMute=mu}_bxWas=L;
  _bxUi+=dt;if(_bxUi>.25){_bxUi=0;bxHud()}
  /* tips that the boost exists: once a session after a few minutes of play, a card the very first time, a pulse and a toast after */
  _bxSess+=dt;if(!_bxTipT&&!G.mars&&_bxSess>240&&!own2x()&&boostLeft()<=0&&kitAds()&&!G.modal&&!G.adBusy&&!menu.classList.contains('on')&&!(typeof ecT!=='undefined'&&ecT>0)){_bxTipT=1;
@@ -14710,7 +14824,7 @@ const pUp=e=>{if(e.pointerId!==J.id)return;if(J.on&&e.type==='pointerup'&&J.drag
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
 addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;/* typing in a text field (restore code, feedback) never moves the worker */initAudio();if(G.mode==='intro'&&(e.key===' '||e.key==='Enter'||KM[e.code])){endIntro()}
  if(e.key==='Escape'){if(INFO.on){hideInfo();if(!G.modal&&!G.mapOn&&!menu.classList.contains('on'))return}if(G.modal)closeModal();else if(G.mapOn){openMap(false);try{$('mapBtn').focus()}catch(_){}}else if(menu.classList.contains('on')){openMenu(false);try{mBtn.focus()}catch(_){}}return}
- if(G.modal||menu.classList.contains('on')||G.mapOn)return;if(e.code==='KeyK'){toggleCrane();return}if(e.key==='+'||e.code==='Equal'||e.code==='NumpadAdd'){setUZ(UZ*1.15);return}if(e.key==='-'||e.code==='Minus'||e.code==='NumpadSubtract'){setUZ(UZ/1.15);return}if((e.code==='Space'||e.code==='Enter')&&G.mode!=='intro'&&document.activeElement===cv||e.code==='KeyE'){if(padUnlock()){e.preventDefault();return}}const k=KM[e.code];if(k){keys[k]=1;e.preventDefault()}if(e.code==='KeyM')toggleMute()});
+ if(G.modal||menu.classList.contains('on')||G.mapOn)return;if(e.code==='KeyK'){if(!G.mars)toggleCrane();return}if(e.key==='+'||e.code==='Equal'||e.code==='NumpadAdd'){setUZ(UZ*1.15);return}if(e.key==='-'||e.code==='Minus'||e.code==='NumpadSubtract'){setUZ(UZ/1.15);return}if((e.code==='Space'||e.code==='Enter')&&G.mode!=='intro'&&document.activeElement===cv||e.code==='KeyE'){if(G.mars?mrTap(MR_.P.x,MR_.P.y,1):padUnlock()){e.preventDefault();return}}const k=KM[e.code];if(k){keys[k]=1;e.preventDefault()}if(e.code==='KeyM')toggleMute()});
 addEventListener('keyup',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;const k=KM[e.code];if(k)keys[k]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;J.on=false});
 
@@ -14754,7 +14868,7 @@ setInterval(save,15000);/* (12.12, 18.12) the app put away or interrupted = sile
 function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play'||G.adBusy)return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
  const add=floor(S.rate*min(s,offCap())*offShare());if(add<=0)return;S.money+=add;earnAway(add);toast(t_('Mens du var borte: +{0}',kr(add)));save();/* coming back from the background also offers the video to double it (not only a cold start) */try{G.offline=add;G.offAway=s;MON.offerDone=false;S.offPend={a:add,t:Date.now(),w:s};save();offerOffline();offerSoon()}catch(e){}}addEventListener('pagehide',save);
 /* resize only when the size really changed (the address bar on phones fires many events; setting cv.width clears the canvas) */
-function resize(){const r=stage.getBoundingClientRect(),w=max(200,r.width),h=max(300,r.height),d=min(2,window.devicePixelRatio||1);if(resize.ok&&w===cssW&&h===cssH&&d===dpr)return;resize.ok=1;cssW=w;cssH=h;dpr=d;
+function resize(){const r=stage.getBoundingClientRect(),w=max(200,r.width),h=max(300,r.height),d=min(qCap(),window.devicePixelRatio||1)/* qCap: 2, less on a phone that cannot keep up (5q) */;if(resize.ok&&w===cssW&&h===cssH&&d===dpr)return;resize.ok=1;cssW=w;cssH=h;dpr=d;
  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);BZ=clamp(min(cssW/400,cssH/1000),.6,1.3);zoom=BZ*UZ;if(typeof setUZ==='function'&&G.mode==='play')try{setUZ(UZ)}catch(e){}}
 /* player zoom: pinch, mouse wheel, +/- keys or the menu buttons; remembered per device */
 let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,2.6)}catch(e){}
@@ -14764,8 +14878,9 @@ let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,2.6)}catch(
    thought there was nothing to do; the map gives the overview of the whole works instead. Big screens (tablets) still
    zoom out further, as far as the whole works fits. */
 const PLAY_ZMIN=.5;
-function uzMin(){const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return max(min(.45,fit/BZ),.05/BZ)}/* the whole works may be seen at once; below PLAY_ZMIN the pads show as coin markers (drawPadDots) */
-function setUZ(v){UZ=clamp(v,uzMin(),2.6);/* (19.12, Ørjan) a little closer: 1.9 → 2.6 */zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=2.59}
+function uzMin(){if(G.mars)return min(2.6,mrZmin()/BZ);/* (23.12) Mars has its own limit: below it a pinch used to do nothing for a while */const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return max(min(.45,fit/BZ),.05/BZ)}/* the whole works may be seen at once; below PLAY_ZMIN the pads show as coin markers (drawPadDots) */
+function uzSave(){clearTimeout(setUZ.t);setUZ.t=0;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}}addEventListener('pagehide',uzSave);
+function setUZ(v){UZ=clamp(v,uzMin(),2.6);/* (19.12, Ørjan) a little closer: 1.9 → 2.6 */zoom=BZ*UZ;/* (23.12) written at most eight times a second: a storage write per finger move made it jerk */if(!setUZ.t)setUZ.t=setTimeout(uzSave,120);const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=2.59}
 /* (18.12, Ørjan) pinch and wheel zoom around the fingers / the mouse: the spot of the works under them stays under them (and two
    fingers moving together pan). The camera then stays where the player put it, as after a swipe; the worker's edge bubble brings it back. */
 {let pin=null;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),M=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
@@ -14781,9 +14896,11 @@ let last=performance.now(),lastIn=performance.now();
 /* frame pacing (battery): at most 60 fps (120 Hz phones would run twice as often), 30 fps after 15 s without a touch or key while the camera
    is still, and the plant is not drawn while the opaque map covers it (the simulation keeps running) */
 for(const ev of['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(ev,()=>{lastIn=performance.now()},{capture:true,passive:true});
-const frameGap=now=>(now-lastIn>15000&&!G.fling&&!END.on&&!G.go)?1000/30-2:1000/60-2;
-function frame(now){requestAnimationFrame(frame);if(now-last<frameGap(now))return;const dt=min(.05,max(0,(now-last)/1000));last=now;
- try{if(G.mode==='intro'){if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}}else{if(!G.dbgPause&&dt>0)mrFrame(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}}}catch(err){console.error(err)}}
+const frameGap=now=>(now-lastIn>15000&&!G.fling&&!END.on&&!G.go)?1000/30-2:QL.hi?5:1000/60-2;
+function frame(now){requestAnimationFrame(frame);qRaf(now);const gap=frameGap(now),iv=now-last;if(iv<gap)return;const dt=min(.05,max(0,iv/1000));last=now;const t0=performance.now();let busy=!!FLJ.g||!!MR_.wJob||!!MR_.tr;
+ try{if(G.mode==='intro'){flPump(9);if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}busy=true}
+  else{if(!G.dbgPause&&dt>0)mrFrame(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}else busy=true}}catch(err){console.error(err)}
+ const js=performance.now()-t0;qFrame(iv,js,busy||gap>30||G.modal||G.dbgPause||END.on);qMeter(now,js,iv)}
 requestAnimationFrame(frame);
 /* test hook (harmless in production) */
 grimeLoad();
@@ -14793,7 +14910,7 @@ function devMax(){let tot=0;for(let r=0;r<60;r++){layoutPads();let n=0;
    else if(d.kind==='hire'){const h=d.h,m=h.costs.length;if(stOn(d.st)&&(!h.req||h.req())&&lv(h.id)<m){buy(d);n++}}}
   tot+=n;if(!n)break}qT.length=0;toast('Maxed '+tot+' levels');save();return tot}
 function devBuild(){const b=nextBuild();if(!b)return false;const d=PAD.build;vis(d);/* (sets the pad's x, y: the build's confetti and text appear there, not at NaN) */buy(d);save();return b.id}
-window.__smelt={LK,LKX,lkOld,lkCacheClear:()=>LKC.clear(),setLook:v=>{LOOK=v;LKC.clear();try{bakeFloor()}catch(e){}},kit:{lkBox,lkCyl,lkCone,lkDome,lkBallT,lkPipe,lkWin,lkMelt,lkGrate,lkRail,lkStairs,lkSmoke},mrOpen,mrWalk:dt=>mrMove(dt),mrBotStep:dt=>{T+=dt;mrSim(dt);mrMove(dt);mrAct(dt);mrEvents(dt)},closeModal,zoomNow:()=>zoom,drawNow:()=>draw(),hudNow:()=>hud(),MR_,MQ,MRB,MRU,MRX,MRSITES,MRTECH,MRSTAGE,MRPORT,mrS,mrFresh,mrSwap,mrTravel,mrGoal,mrFrame,mrLv,mrHas,mrCost,mrRates,mrStep,mrAway,mrLim,mrPopT,mrRoverGo,mrPadList,mrBuilt,mrCheck,mrHit,mrInfo,devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest,WEAR,DU,POL,cleanCost,CLEANP,grimePaint,GR,WALK,DRONE,PUD,gcell,grimeSave,grimeLoad,grimeReset,lifeTick,SELLM,RELP,xRel,sellTag,sellVal,sell,BASEP,VEH,t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,status0,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
+window.__smelt={QM,QL,LK,LKX,lkOld,lkCacheClear:()=>lkTrim(0),QL,QM,qSet,qStep,qMem,FLJ,FLC,flPump,setLook:v=>{LOOK=v;lkTrim(0);try{bakeFloor()}catch(e){}},kit:{lkBox,lkCyl,lkCone,lkDome,lkBallT,lkPipe,lkWin,lkMelt,lkGrate,lkRail,lkStairs,lkSmoke},mrOpen,mrWalk:dt=>mrMove(dt),mrBotStep:dt=>{T+=dt;mrSim(dt);mrMove(dt);mrAct(dt);mrEvents(dt)},closeModal,zoomNow:()=>zoom,drawNow:()=>draw(),hudNow:()=>hud(),MR_,MQ,MRB,MRU,MRX,MRSITES,MRTECH,MRSTAGE,MRPORT,mrS,mrFresh,mrSwap,mrTap,mrTravel,mrGoal,mrFrame,mrLv,mrHas,mrCost,mrRates,mrStep,mrAway,mrLim,mrPopT,mrRoverGo,mrPadList,mrBuilt,mrCheck,mrHit,mrInfo,devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest,WEAR,DU,POL,cleanCost,CLEANP,grimePaint,GR,WALK,DRONE,PUD,gcell,grimeSave,grimeLoad,grimeReset,lifeTick,SELLM,RELP,xRel,sellTag,sellVal,sell,BASEP,VEH,t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,status0,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
  build:id=>{const i=BUILDS.findIndex(b=>b.id===id);for(let k=S.ph;k<=i;k++){S.b[BUILDS[k].id]=1;S.ph=k+1;onBuild(BUILDS[k])}},
  hire:(st,n)=>{S.lv[HIRE[st].id]=n;syncHelpers()},setLv:(id,n)=>{const k0=lv('kokup');S.lv[id]=n;syncHelpers();syncLadles();if(id==='kokup')S.kok.ready=max(0,S.kok.ready+n-k0);/* as buying: one mould per level */if(id==='yard2'||id==='magkran'||id==='varm')bakeFloor()},
  collide,SOLIDS:()=>SOLIDS,blockedPt,field,rebuildNav,rebuildSolids,bakeFloor,POS,WW,QX,QY,START:POS.start,SUPN,PR,PRK,ROUTES,startTap,tapLadle,potMax,slotsMax,cam,setZoom:z=>{zoom=z},padLab,zonePlate,plateW,B_,lv,CY,cashAt,prodOn,ROLL,get zoom(){return zoom},ws,nextBuild,nodeRoom,yardT,PADPOS,inZone,SY,layoutPads,padShown,padMaks,padUrgent,upOpen,upAvail,routeWork,POSTS,inCab,postCrane,TAPDESK,UPROW,HIREPOS,padTitle,TUR,armPt,setUZ,CSB,CSG,CSN,TROB:()=>TROB,csSum,csLim,csCap,csX,csI,CSI1,csGasT,craneLift,beltRate,kwh,eraLayout,LAY5,TROBP,CS:()=>({chg:+S.chg.toFixed(1),cap:+chgCap().toFixed(1),v:+CSB.v.toFixed(1),vmax:+CSB.vmax.toFixed(1),feed:+CSB.feed.toFixed(2),pre:Math.round(CSB.pre),lim:csLim(),rob:TROB.n,crane:CRm.skrap.state}),pause:v=>{G.dbgPause=!!v},get RM(){return RM},setRM:v=>{RM=!!v}};

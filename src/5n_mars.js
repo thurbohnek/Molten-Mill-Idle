@@ -148,7 +148,7 @@ function mrBackCard(){const r=MR_.back;if(!r||G.modal||MR_.tr||G.mode!=='play')r
 function mrTravel(to){if(MR_.tr)return;G.go=null;G.fling=null;J.on=false;hideInfo();MR_.tr={t:0,to,sw:false};sfx('tap');buzz(20)}
 /* how far out Mars may be zoomed */
 const mrZmin=()=>max(cssW/MRW,.72*cssH/MRH);
-function mrSwap(to){const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle('onmars',to);G.free=false;G.fling=null;qT.length=0;zoom=BZ*UZ;hudT=0;gCache={};G.pin=null;
+function mrSwap(to){const m=mrS();G.mars=to;m.here=to?1:0;stage.classList.toggle('onmars',to);G.free=false;G.fling=null;qT.length=0;tOn=0;$('toast').classList.remove('on');zoom=BZ*UZ;hudT=0;gCache={};G.pin=null;
  /* zoomed out further on Earth than Mars allows: the zoom of Earth comes back on the way home unless the player zoomed here */
  if(to){const u=UZ;if(u<uzMin()){setUZ(u);MR_.euz=[u,UZ]}else MR_.euz=null}else if(MR_.euz){if(Math.abs(UZ-MR_.euz[1])<.002)setUZ(MR_.euz[0]);MR_.euz=null}
  if(to){MR_.ec={x:cam.x,y:cam.y};MR_.ep={x:P.x,y:P.y};if(MR_.left&&Date.now()-MR_.left.t>60e3){const q=MR_.left,b=MR_.back;MR_.back={sec:0,steel:m.bank-q.b,pop:floor(m.pop)-floor(q.p),gas:0,ev:[...new Set((MR_.homeEv||[]).concat(b?b.ev:[]))]}}MR_.homeEv=[];const p=MR_.P;p.x=MQ.earth.x+80;p.y=MQ.earth.y-10;p.vx=p.vy=0;p.face='u';p.stack=[];MR_.cam.x=p.x;MR_.cam.y=p.y;MR_.go=null;MR_.dwell=-1;if(!m.seen){m.seen=1;m.t=Date.now();toast('Welcome to Mars!',true);toast('Money is no use here. Build with what you find')}try{kitEv('mars',{b:m.b,stage:m.stage,pop:floor(m.pop)})}catch(e){}}
