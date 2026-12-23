@@ -8,14 +8,15 @@
 const MRK=.7,MRSHX=.8,MRSHY=.2;
 const MRF=.35,MRFY=100,MRFW=1120,MRFH=1015,MRFJ=52,MRYB=MRFY+MRFH/MRF;/* the field: scale, first world y, size, first ground row, last world y */
 /* lakes in free places (never on stations, pads, places or paths). f = the stage they fill */
-const MRLAKE=[{x:2800,y:800,rx:262,ry:122,s:1.3,f:3},{x:1870,y:2200,rx:285,ry:92,s:4.1,f:3},{x:1720,y:1204,rx:86,ry:37,s:2.2,f:3},{x:1135,y:1905,rx:128,ry:54,s:5.2,f:3},{x:2680,y:1955,rx:165,ry:86,s:3.7,f:4},{x:1160,y:1692,rx:104,ry:44,s:2.9,f:3},{x:1960,y:1020,rx:88,ry:37,s:.9,f:4},{x:500,y:1322,rx:76,ry:33,s:4.6,f:3},{x:1866,y:776,rx:98,ry:42,s:1.9,f:3},{x:400,y:2010,rx:165,ry:56,s:.6,f:4}];
+const MRLAKE=[{x:2800,y:800,rx:262,ry:122,s:1.3,f:3},{x:1870,y:2200,rx:285,ry:92,s:4.1,f:3},{x:1720,y:1204,rx:86,ry:37,s:2.2,f:3},{x:1135,y:1905,rx:128,ry:54,s:5.2,f:3},{x:1160,y:1692,rx:104,ry:44,s:2.9,f:3},{x:1960,y:1020,rx:88,ry:37,s:.9,f:4},{x:500,y:1322,rx:76,ry:33,s:4.6,f:3},{x:1866,y:776,rx:98,ry:42,s:1.9,f:3},{x:400,y:2010,rx:165,ry:56,s:.6,f:4}];
 const mrwBlob=(l,a)=>l.pd?1+.24*Math.sin(2*a+l.s)+.2*Math.sin(3*a+l.s*2.3)+.09*Math.sin(5*a+l.s*3.1):l.rx<62?1+.07*Math.sin(2*a+l.s)+.05*Math.sin(3*a+l.s*2.3):1+.12*Math.sin(2*a+l.s)+.1*Math.sin(3*a+l.s*2.3)+.05*Math.sin(5*a+l.s*3.1)+.02*Math.sin(9*a+l.s*5)+.005*Math.sin(17*a+l.s*7);
 const mrwIn=(l,x,y)=>{const dx=(x-l.x)/l.rx,dy=(y-l.y)/l.ry,d=hyp(dx,dy);return d>1.7?9:d/mrwBlob(l,Math.atan2(dy,dx))};
+/* (23.12) the lake at the shipyard AVY is gone, and the eastern river now ends in the great canyon */
 /* they keep clear of all stations, pads, places and the straight ways between them. MR_.water = the lakes of the stage that is shown */
 const mrwLk=(l,n)=>n<l.f?0:min(1,.8+.1*(n-l.f));
 /* river beds: dry at first, a trickle at stage 5, rivers from stage 6 */
 const mrwCurve=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[max(0,i-1)],b=p[i],c=p[i+1],d=p[min(p.length-1,i+2)],n=max(2,Math.ceil(hyp(c[0]-b[0],c[1]-b[1])/16));for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t,f=q=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t2+(3*b[q]-a[q]-3*c[q]+d[q])*t3);o.push([f(0),f(1)])}}o.push(p[p.length-1]);return o};
-const MRRIV=[[[2560,300],[2610,390],[2575,480],[2640,570],[2690,700]],[[2770,905],[2715,1010],[2755,1110],[2690,1220],[2735,1340],[2680,1450],[2725,1570],[2665,1690],[2715,1800],[2690,1890]],[[2590,2010],[2520,2075],[2430,2050],[2330,2062],[2240,2100],[2130,2150]],
+const MRRIV=[[[2560,300],[2610,390],[2575,480],[2640,570],[2690,700]],[[2770,905],[2715,1010],[2755,1110],[2690,1220],[2735,1340],[2680,1450],[2725,1570],[2775,1680],[2850,1765],[2905,1850],[2925,1950],[2890,2050],[2880,2150]],[[2398,2058],[2330,2062],[2240,2100],[2130,2150]],
  [[-40,850],[20,910],[70,970],[110,1040],[90,1110],[180,1190],[245,1270],[165,1350],[120,1440],[205,1530],[230,1640],[150,1740],[190,1840],[280,1925],[330,1985]],[[1600,2235],[1500,2300],[1420,2270],[1370,2330],[1420,2440],[1360,2560],[1440,2720],[1400,2999]]].map(mrwCurve);
 const mrwRW=n=>n<5?0:n===5?6:n===6?12:14;
 /* where the base stands: the ground is calm there. [x, y, radius] */
@@ -60,7 +61,7 @@ function mrwRivD(x,y){let m=1e9;for(const r of MRRIV)for(const p of r){const dx=
 /* where no plant may grow: in the water (10 px squares) */
 function mrwNoG(x,y){let N=MR_.wNG;if(!N){N=MR_.wNG=new Uint8Array(320*300);for(const l of MRLAKE)for(let j=floor((l.y-l.ry*1.4)/10);j<(l.y+l.ry*1.4)/10;j++)for(let i=floor((l.x-l.rx*1.4)/10);i<(l.x+l.rx*1.4)/10;i++)if(i>=0&&i<320&&mrwIn(l,i*10+5,j*10+5)<1.04)N[j*320+i]=1;for(const R of MRRIV)for(const p of R)for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const a=floor(p[0]/10)+i,b=floor(p[1]/10)+j;if(a>=0&&a<320&&b<300&&hyp(a*10+5-p[0],b*10+5-p[1])<21)N[b*320+a]=1}}return x<0||x>=3200||y>=3000?0:N[floor(y/10)*320+floor(x/10)]}
 /* is this open ground, at least r from everything? */
-const mrwFree=(x,y,r)=>mrwKeep(x,y)<.12&&!MRLAKE.some(l=>mrwIn(l,x,y)<1.02+r/l.ry)&&!MRSITES.some(s=>hyp((s.x-x)/1.25,s.y-y)<78+r)&&hyp((x-MQ.mine.x)/1.55,y-MQ.mine.y)>165+r&&hyp((x-MQ.field.x)/1.5,y-MQ.field.y)>150+r&&mrwRivD(x,y)>18+r;
+const mrwFree=(x,y,r)=>mrwKeep(x,y)<.12&&hyp(x-AVY.x,y-AVY.y)>AVY.r+30+r&&!MRLAKE.some(l=>mrwIn(l,x,y)<1.02+r/l.ry)&&!MRSITES.some(s=>hyp((s.x-x)/1.25,s.y-y)<78+r)&&hyp((x-MQ.mine.x)/1.55,y-MQ.mine.y)>165+r&&hyp((x-MQ.field.x)/1.5,y-MQ.field.y)>150+r&&mrwRivD(x,y)>18+r;
 /* water under this point now (the core may use it) */
 function mrWaterAt(x,y){const n=mrS().stage;if(n<3)return false;for(const l of MRLAKE){const k=mrwLk(l,n);if(k&&mrwIn(l,x,y)<k)return true}const w=mrwRW(n);return w>0&&mrwRivD(x,y)<w*.8}
 /* ---------- 1. the height map ---------- */
@@ -149,7 +150,7 @@ function mrwPlant(k){const Z=MR_.wP||(MR_.wP={});if(Z[k])return Z[k];const K=1.5
  return Z[k]=[c,w,h,fy]}
 /* where the trees and bushes stand: groves with glades between them */
 function mrwTrees(){if(MR_.wR)return MR_.wR;const F=mrwNoise(),r=seeded(616),o=[];for(let i=0;i<9000&&o.length<620;i++){const x=r()*3260-30,y=330+r()*2100,g=mrwSmp(F,x*.055+31,y*.085+8),b=r()<.24;if(g<(b?-.12:.1)+r()*.3)continue;if(!mrwFree(x,y,b?14:24)||mrwKeep(x,y-50)>.4&&!b)continue;{const u=clamp(floor(x*MRF),0,MRFW-1)+MRFW*floor((y-MRFY)*MRF);if(MR_.wG.ic[u]>40||MR_.wG.fc[u]>110||MR_.wG.rd[u]>120)continue}if(o.some(t=>Math.abs(t.x-x)<(b||t.k>6?26:42)&&Math.abs(t.y-y)<(b||t.k>6?13:21)))continue;const f=mrwSmp(F,x*.03+90,y*.045);o.push({x,y,k:b?7+(r()*2|0):f>.05?(r()*3|0):3+(r()*4|0),s:(.72+.3*r())*(.72+.36*(y-300)/2100),e:r()})}
- o.sort((a,b)=>a.y-b.y);return MR_.wR=o}
+ /* rs = when the city takes this spot (mzRes in the build file). Those trees are not baked: they stand until then */for(const t of o)t.rs=mzRes(t.x,t.y);o.sort((a,b)=>a.y-b.y);return MR_.wR=o}
 const mrwHasT=(t,n)=>n>=6?(n>6||t.e<.72):n===5?t.k>6&&t.e<.7:false;
 function mrwTreeDraw(q,t){const[c,w,h,fy]=mrwPlant(t.k);q.drawImage(c,t.x-w/2*t.s,t.y-fy*t.s,w*t.s,h*t.s)}
 /* ---------- the whole picture of a stage ---------- */
@@ -201,7 +202,7 @@ function*mrwGreen(q,n,P){const G=MR_.wG,r=seeded(733),thr=P.veg*255,at=(x,y)=>{c
  const cols=n===5?['#5f7d30','#86a044','#b0bd5c','#d3cc7c','#738c38']:n===6?['#33662c','#548a38','#85b04a','#b3ca66','#447a32']:['#2f7a34','#55a23e','#8cc750','#c3df72','#418e38'],T=cols.map(()=>[]);for(let i=0;i<15000;i++){const x=r()*MRW,y=300+r()*2100;if(at(x,y)<thr+10+r()*24)continue;T[i%5].push([x,y,r()])}
  for(const sd of[1,0])for(let c=0;c<5;c++){q.strokeStyle=sd?'rgba(20,40,16,.22)':cols[c];q.lineWidth=1.25;q.beginPath();for(const[x,y,e]of T[c]){const h=(4+e*6)*(.75+y/5200);if(sd){q.moveTo(x,y);q.lineTo(x+h*1.1,y+h*.3)}else{q.moveTo(x-1.4,y);q.lineTo(x-3.2,y-h*.7);q.moveTo(x,y);q.lineTo(x+(e-.5)*3,y-h);q.moveTo(x+1.4,y);q.lineTo(x+3.6,y-h*.65)}}q.stroke();yield}
  if(n>5)for(let i=0;i<(n===6?500:1200);i++){const a=r()*MRW,b=310+r()*2080;if(at(a,b)<thr+34||mrwSmp(mrwNoise(),a*.12,b*.2)<.12)continue;const cl=['#fff6e0','#ffd84a','#ff9fb8','#c79bff'][(a/400+b/300|0)%4];for(let k=0;k<4;k++){const x=a+(r()-.5)*22,y=b+(r()-.5)*12;q.fillStyle='rgba(20,50,20,.3)';q.fillRect(x+1,y+.6,3,1.2);q.fillStyle=cl;circ(x,y,1.2+r()*.9,q);q.fill()}}yield;
- const t=mrwTrees().filter(a=>mrwHasT(a,n));q.fillStyle='rgba(18,34,26,.36)';for(const a of t){const s=a.s,b=a.k>6,h=(b?26:88)*s,w=(b?20:a.k<3?17:27)*s;q.beginPath();q.moveTo(a.x-3*s,a.y);q.quadraticCurveTo(a.x+h*.35,a.y-w*.32+h*.06,a.x+h*.95,a.y-w*.1+h*.12);q.quadraticCurveTo(a.x+h*1.12,a.y+h*.3,a.x+h*.7,a.y+h*.27);q.quadraticCurveTo(a.x+h*.3,a.y+h*.2,a.x+2*s,a.y+4*s);q.fill()}yield;
+ const t=mrwTrees().filter(a=>a.rs>90&&mrwHasT(a,n));q.fillStyle='rgba(18,34,26,.36)';for(const a of t){const s=a.s,b=a.k>6,h=(b?26:88)*s,w=(b?20:a.k<3?17:27)*s;q.beginPath();q.moveTo(a.x-3*s,a.y);q.quadraticCurveTo(a.x+h*.35,a.y-w*.32+h*.06,a.x+h*.95,a.y-w*.1+h*.12);q.quadraticCurveTo(a.x+h*1.12,a.y+h*.3,a.x+h*.7,a.y+h*.27);q.quadraticCurveTo(a.x+h*.3,a.y+h*.2,a.x+2*s,a.y+4*s);q.fill()}yield;
  let i=0;for(const a of t){mrwTreeDraw(q,a);if(++i%90===0)yield}}
 /* ---------- the ten places, each with its own mark ---------- */
 function mrwPlaces(q,n,r,P){const poly=(p,c)=>{q.fillStyle=c;q.beginPath();p.forEach((a,i)=>i?q.lineTo(a[0],a[1]):q.moveTo(a[0],a[1]));q.closePath();q.fill()};
@@ -273,13 +274,13 @@ function mrwLive(n,P){const t=RM?0:T;
  /* the shadows of the clouds glide over the plain */
  if(P.cl){const c=mrwPuff('#1c1826',1);for(let i=0;i<7;i++){const w=620+380*hsh(i*3),x=((hsh(i*11)*4400+t*13*(.8+.5*hsh(i)))%4400)-600,y=380+hsh(i*7)*1900+x*.05;if(!inView(x,y,w*.6))continue;ctx.globalAlpha=.27*P.cl;ctx.drawImage(c,x-w/2,y-w*.28,w,w*.56)}ctx.globalAlpha=1}
  /* grass that moves in the wind, close up */
- if(n>4&&zoom>.42&&!RM){const G=MR_.wG,thr=P.veg*255+26;ctx.lineWidth=1.5;const s=46,o=[[],[]];for(let j=floor(max(470,VY0)/s);j*s<min(MRH-10,VY1);j++)for(let i=floor(max(0,VX0)/s);i*s<min(MRW,VX1);i++){const e=i*131+j*57,x=(i+hsh(e))*s,y=(j+hsh(e+7))*s,u=clamp(floor(x*MRF),0,MRFW-1)+MRFW*clamp(floor((y-MRFY)*MRF),0,MRFH-1);if(G.vg[u]-G.fc[u]*.3<thr||G.ic[u]>60||mrwNoG(x,y))continue;o[e&1].push(x,y,(6+6*hsh(e+3))*(.6+y/4200),Math.sin(t*1.9+x*.012-y*.006)*3.4)}
+ if(n>4&&zoom>.42&&!RM){const G=MR_.wG,thr=P.veg*255+26;ctx.lineWidth=1.5;const s=46,o=[[],[]];for(let j=floor(max(470,VY0)/s);j*s<min(MRH-10,VY1);j++)for(let i=floor(max(0,VX0)/s);i*s<min(MRW,VX1);i++){const e=i*131+j*57,x=(i+hsh(e))*s,y=(j+hsh(e+7))*s;if(MR_.wCv&&MR_.wCv[floor(y/46)*70+floor(x/46)])continue;const u=clamp(floor(x*MRF),0,MRFW-1)+MRFW*clamp(floor((y-MRFY)*MRF),0,MRFH-1);if(G.vg[u]-G.fc[u]*.3<thr||G.ic[u]>60||mrwNoG(x,y))continue;o[e&1].push(x,y,(6+6*hsh(e+3))*(.6+y/4200),Math.sin(t*1.9+x*.012-y*.006)*3.4)}
   for(let c=0;c<2;c++){ctx.strokeStyle=c?(n>6?'#a9da64':n>5?'#98bd56':'#c4c76c'):(n>6?'#5da843':n>5?'#4f8237':'#83983f');ctx.beginPath();const L=o[c];for(let k=0;k<L.length;k+=4){const x=L[k],y=L[k+1],h=L[k+2],w=L[k+3];ctx.moveTo(x-3,y);ctx.quadraticCurveTo(x-4,y-h*.5,x-6+w,y-h*.75);ctx.moveTo(x,y);ctx.quadraticCurveTo(x,y-h*.6,x+w,y-h);ctx.moveTo(x+3,y);ctx.quadraticCurveTo(x+4,y-h*.5,x+6+w,y-h*.7)}ctx.stroke()}}
  /* the crowns sway a little */
- if(n>5&&zoom>.5&&!RM)for(const a of mrwTrees()){if(a.k>6||a.y<VY0||a.y-120>VY1||a.x+50<VX0||a.x-50>VX1||!mrwHasT(a,n))continue;const[c,w,h,fy]=mrwPlant(a.k),d=Math.sin(t*1.3+a.x*.01+a.y*.004)*2,u=c.height*.62;ctx.drawImage(c,0,0,c.width,u,a.x-w/2*a.s+d,a.y-fy*a.s,w*a.s,h*a.s*u/c.height)}}
+ if(n>5&&zoom>.5&&!RM)for(const a of mrwTrees()){if(a.k>6||a.rs<90||a.y<VY0||a.y-120>VY1||a.x+50<VX0||a.x-50>VX1||!mrwHasT(a,n))continue;const[c,w,h,fy]=mrwPlant(a.k),d=Math.sin(t*1.3+a.x*.01+a.y*.004)*2,u=c.height*.62;ctx.drawImage(c,0,0,c.width,u,a.x-w/2*a.s+d,a.y-fy*a.s,w*a.s,h*a.s*u/c.height)}}
 /* ---------- drawing over everything: dust over the unknown, trees in front of the player, dust devils, light ---------- */
 function mrDrawOver(){const n=MR_.wN||0,P=MRWP[n],t=RM?0:T,p=MR_.P,m=mrS();if(!MR_.bg)return;
- if(n>4)for(const a of mrwTrees())if(a.y>p.y+4&&a.y<p.y+120&&Math.abs(a.x-p.x)<62&&mrwHasT(a,n)){ctx.globalAlpha=.86;mrwTreeDraw(ctx,a)}ctx.globalAlpha=1;
+ if(n>4)for(const a of mrwTrees())if(a.rs>90&&a.y>p.y+4&&a.y<p.y+120&&Math.abs(a.x-p.x)<62&&mrwHasT(a,n)){ctx.globalAlpha=.86;mrwTreeDraw(ctx,a)}ctx.globalAlpha=1;
  const k=mrwKey();if(MR_.wHk!==k){if(MR_.wH&&MR_.wHk[0]===k[0]){MR_.wHo=MR_.wH;MR_.wHf=0}MR_.wH=mrwHaze();MR_.wHk=k}
  const inn=VX0>330&&VX1<MRW-330&&VY1<2090&&!MRSITES.some(s=>inView(s.x,s.y,230)&&(!m.ex[s.id]||MR_.wHo)),hz=(c,a)=>{if(inn)return;/* nothing to see here in the middle */ctx.globalAlpha=a;const x0=max(0,VX0),x1=min(MRW,VX1),y0=max(160,VY0),y1=min(3000,VY1);if(y1>y0)ctx.drawImage(c,x0/16,y0/16,(x1-x0)/16,(y1-y0)/16,x0,y0,x1-x0,y1-y0)};hz(MR_.wH,1);if(MR_.wHo)hz(MR_.wHo,1-ease(MR_.wHf/2.4));
  const pf=mrwPuff(P.dust,2),pl=mrwPuff(mrwMix(P.dust,'#ffffff',.35),3);
