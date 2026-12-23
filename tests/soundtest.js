@@ -16,7 +16,7 @@ await p.addInitScript(()=>{window.__an={n:0,by:{}};const P=(window.AudioContext|
 await p.goto('file://'+PG);await p.waitForTimeout(800);
 try{await p.getByText('Start',{exact:true}).click({timeout:3000})}catch(e){}
 await p.waitForTimeout(300);await p.keyboard.press('KeyQ');/* a key press starts the sound (initAudio), like the first tap */await p.waitForTimeout(300);
-const setup=await p.evaluate(()=>{const W=window.__smelt;try{W.endIntro()}catch(e){}W.S.moved=true;W.S.endSeen=1;W.S.mute=false;
+const setup=await p.evaluate(()=>{const W=window.__smelt;try{W.endIntro()}catch(e){}/* (23.12) cards that pause the game are closed: on a slow machine the start card came after the click above, and since 19.12 the route card */W.S.introSeen=2;W.S.rtSeen=new Proxy({},{get:()=>1});W.G.modal&&W.closeModal();W.S.moved=true;W.S.endSeen=1;W.S.mute=false;
  W.toEra(3);W.build('vv');W.S.money=0;W.rebuildSolids&&W.rebuildSolids();W.P.x=330;W.P.y=700;W.cam.x=330;W.cam.y=700;W.G.free=false;
  /* keep the furnace melting and the mill rolling while we walk (the economy itself is not under test) */
  window.__keep=setInterval(()=>{const F=W.F;if(F.state==='melt'&&F.solid<5)F.solid=20;const n=W.NODE.vv;if(n.in.length<2)n.in.push({k:'billet',t:1.2,q:1})},200);
