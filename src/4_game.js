@@ -212,12 +212,18 @@ function hud(){if(G.mars){mrHud();return}const mvT=NO_()?fmt(S.money):'$'+fmt(S.
  const cz=craneHere(),k=!cz&&ctlHere(),on=cz?G.crane===cz.id:k?G.ctl===k:false;const cb=$('craneBtn');const ct=cz?t_(on?'Slipp {0}':'Styr {0}',t_(cz.n)):k?t_(on?'Slipp {0}':'Styr {0}',t_(CTLN[k])):'';
  if(lastHud.cb!==ct){lastHud.cb=ct;cb.hidden=!ct;cb.textContent=ct;cb.classList.toggle('on',on);cb.setAttribute('aria-pressed',on?'true':'false')}}
 /* construction-site order card (Phase 3): what is ordered, how much is delivered, time left and the bonus */
+/* (23.12, Ørjan: the card hid the pads behind it) a small pill – number, time left and how much is delivered – that opens and closes with a tap.
+   A new order shows the whole card for a few seconds, until the player has closed one himself; then it always starts as a pill. */
+const ORDC={open:false,n:-1,t:0,own:false};try{ORDC.own=localStorage.getItem('molten.ordmin')==='1'}catch(e){}
 function ordCard(){const o=S.ord,on=!!o&&ordOn()&&G.mode==='play';let h='';
- if(on){const mm=Math.max(0,Math.ceil(o.left)),tl=floor(mm/60)+':'+String(mm%60).padStart(2,'0');
-  h='<div class="oh"><span>'+t_('Byggeplassordre #{0}',o.n||1)+'</span><span>'+(o.done===1?'✓':o.done===2?'—':tl)+'</span></div>';
-  for(const c of OCK){if(o.q[c]==null)continue;const g2=min(o.q[c],o.g[c]||0),ok=g2>=o.q[c]-1e-6;h+='<div class="or'+(ok?' ok':'')+'"><span>'+t_(ONAME[c])+'</span><span>'+t_('{0}/{1} t',fmt(g2),fmt(o.q[c]))+'</span></div><div class="ob"><i style="width:'+Math.round(g2/o.q[c]*100)+'%"></i></div>'}
-  h+='<small>'+(o.done===1?t_('Levert! +{0}',kr(o.bonus)):o.done===2?t_('Gikk ut – ingen straff'):t_('Bonus {0}',kr(o.bonus)))+'</small>'}
- if(lastHud.ord!==h){lastHud.ord=h;const e=$('ord');e.innerHTML=h;e.classList.toggle('on',on);e.classList.toggle('done',on&&o.done===1);e.classList.toggle('exp',on&&o.done===2);stage.classList.toggle('ordon',on)}}
+ if(on){if(ORDC.n!==o.n){ORDC.n=o.n;ORDC.open=!ORDC.own;ORDC.t=ORDC.open?T+7:0}if(ORDC.t&&T>ORDC.t){ORDC.t=0;ORDC.open=false}
+  const mm=Math.max(0,Math.ceil(o.left)),tl=floor(mm/60)+':'+String(mm%60).padStart(2,'0'),end=o.done===1?'✓':o.done===2?'—':tl;let sum=0,n=0,rows='';
+  for(const c of OCK){if(o.q[c]==null)continue;const g2=min(o.q[c],o.g[c]||0),ok=g2>=o.q[c]-1e-6;sum+=g2/o.q[c];n++;if(ORDC.open)rows+='<div class="or'+(ok?' ok':'')+'"><span>'+t_(ONAME[c])+'</span><span>'+t_('{0}/{1} t',fmt(g2),fmt(o.q[c]))+'</span></div><div class="ob"><i style="width:'+Math.round(g2/o.q[c]*100)+'%"></i></div>'}
+  const pc=Math.floor(sum/max(1,n)*100);
+  h=ORDC.open?'<div class="oh"><span>'+t_('Byggeplassordre #{0}',o.n||1)+'</span><span>'+end+' <em>▾</em></span></div>'+rows+'<small>'+(o.done===1?t_('Levert! +{0}',kr(o.bonus)):o.done===2?t_('Gikk ut – ingen straff'):t_('Bonus {0}',kr(o.bonus)))+'</small>'
+   :'<div class="oh"><span>'+t_('Byggeplassordre #{0}',o.n||1)+'</span><span>'+(o.done===1?'+'+kr(o.bonus):o.done===2?'—':pc+' % · '+end)+' <em>▴</em></span></div><div class="ob"><i style="width:'+pc+'%"></i></div>'}
+ if(lastHud.ord!==h){lastHud.ord=h;const e=$('ord');e.innerHTML=h;e.classList.toggle('on',on);e.classList.toggle('mini',on&&!ORDC.open);e.classList.toggle('done',on&&o.done===1);e.classList.toggle('exp',on&&o.done===2);stage.classList.toggle('ordon',on&&ORDC.open);stage.classList.toggle('ordmini',on&&!ORDC.open)}}
+$('ord').addEventListener('click',e=>{e.stopPropagation();ORDC.open=!ORDC.open;ORDC.t=0;ORDC.own=!ORDC.open;try{localStorage.setItem('molten.ordmin',ORDC.own?'1':'0')}catch(x){}ordCard();sfx('tick',200)});
 /* control desks (automated eras): the scrap-crane pulpit, the magnet-crane pulpit and, in the control room, the furnace,
    ladle-crane and caster desks. Before that a crane is taken over anywhere in its zone. */
 const CTLN={furnace:'ovnen',caster:'strengen',dri:'sjaktovnen',moe:'cellehallen',pls:'plasmareaktoren',ew:'karhallen'};

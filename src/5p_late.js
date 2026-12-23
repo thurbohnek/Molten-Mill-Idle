@@ -582,3 +582,6 @@ DPG.push(A=>{if(!LOOK||!FUT()||!FUTOK||!NE_ON)return;const L=NEG.L,yb=L.y+54;
  if(B_('lpad')){const p=NEG.pad,t=NEG.tower;A(dpCyl(p.x,p.y+2,p.r-3,8));A(dpBox(t.x,t.y+t.h-26,t.w,22,190))}
  for(const[id,h]of[['moon',NEG.holoM],['ast',NEG.holoA]])if(B_(id)){A(dpCyl(h.x,h.y+22,h.r-22,40));for(const s of[-1,1])A(dpBox(s<0?h.x-h.r-72:h.x+h.r+32,h.y+16,40,16,72))}
  if(B_('mag')){const h=NEG.hall;A(dpBox(h.x0+6,h.y0+30,h.x1-h.x0-12,h.y1-h.y0-36,30))}});
+/* (23.12) the electrolysis hall is built while the old works still runs (era 7, waiting for the holding furnace): it is a new plant, so it
+   already has its new drawing then – it was the last machine in the old flat look (seen in Ørjan's screenshot) */
+{const p=LK.drawMOE;LK.drawMOE=()=>{if(!FUT()&&B_('moe')&&mbSt('moe')!=='gone')return LK.futMOE();return p?p():lkOld('drawMOE',drawMOE)}}

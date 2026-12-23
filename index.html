@@ -71,12 +71,12 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 #toast.big{border-color:var(--good);font-size:20px}
 #stage.intro .hud,#stage.intro #goal,#stage.intro #stat,#stage.intro #ord{opacity:0}
 /* construction-site order card: bottom-left above the status chip, never takes input */
-#ord{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 54px);width:min(186px,46%);box-sizing:border-box;background:var(--panel2);border:1.5px solid rgba(255,159,69,.75);border-radius:14px;padding:7px 10px 8px;font-size:11px;font-weight:700;line-height:1.25;pointer-events:none;display:none;z-index:3;font-variant-numeric:tabular-nums}
-#ord.on{display:block}#ord .oh{display:flex;justify-content:space-between;gap:6px;color:#ffb36b;font-weight:800;font-size:11.5px;margin-bottom:3px}
+#ord{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 54px);width:min(186px,46%);box-sizing:border-box;background:var(--panel2);border:1.5px solid rgba(255,159,69,.75);border-radius:14px;padding:7px 10px 8px;font-size:11px;font-weight:700;line-height:1.25;cursor:pointer;display:none;z-index:3;font-variant-numeric:tabular-nums}
+#ord.on{display:block}#ord em{font-style:normal;opacity:.75;margin-left:2px}#ord.mini{width:auto;min-width:172px;max-width:62%;padding:8px 11px 7px;border-radius:13px}#ord.mini .oh{margin-bottom:4px;white-space:nowrap}#ord.mini .ob{margin:0}#ord .oh{display:flex;justify-content:space-between;gap:6px;color:#ffb36b;font-weight:800;font-size:11.5px;margin-bottom:3px}
 #ord .or{display:flex;justify-content:space-between;gap:6px;color:var(--ui)}#ord .or span:last-child{color:var(--uidim)}#ord .or.ok span:last-child{color:var(--good)}
 #ord .ob{height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin:2px 0 4px;overflow:hidden}#ord .ob i{display:block;height:100%;background:#ffb36b}#ord .or.ok+.ob i{background:var(--good)}
 #ord small{display:block;color:var(--coin);font-size:10.5px;font-weight:800}#ord.done{border-color:var(--good)}#ord.exp{border-color:rgba(167,173,183,.6);opacity:.85}
-#stage.ordon #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}
+#stage.ordon #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}#stage.ordmini #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 @media (max-height:520px){#ord{width:min(168px,40%);font-size:10px;padding:5px 8px 6px;line-height:1.15;bottom:calc(env(safe-area-inset-bottom,0px) + 50px)}#ord .oh{font-size:10.5px;margin-bottom:1px}#ord .ob{height:3px;margin:1px 0 2px}#ord small{font-size:10px}#stage.ordon #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 130px)}}
 #menu{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);right:12px;width:min(290px,calc(100% - 24px));box-sizing:border-box;background:#10131a;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:6px 14px 12px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;z-index:5;font-size:14px}
 #menu.on{display:block}
@@ -3416,7 +3416,7 @@ function updPads(dt){let onPres=false;layoutPads();
   if(G.crane||G.mars/* he is away: no paying on the pad he left from */||!near(P,d.x,d.y,34)||hyp(P.vx,P.vy)>70||d.lock||goAway(d.x,d.y,34)){d.dw=0;continue}d.dw=(d.dw||0)+dt;
   if(d.kind==='restart'&&!restartOK(d.u)){if(d.dw>.3&&T-(G.rstHint||-9)>3){G.rstHint=T;ftext(t_('Låst – en senere ovn trenger den'),d.x,d.y-70,C.uidim)}continue}/* walking across a pad never pays; stop on it to buy */
   const key=paidKey(d),c0=cost(d);if(c0-(S.paid[key]||0)<=.5){buy(d);d.lock=true;continue}
-  if(d.dw>.3&&S.money>.001){const c=cost(d),paid=S.paid[key]||0,need=c-paid;let amt=min(need,S.money,max(40,c*.85)*dt);if(need-amt<.5&&S.money>=need)amt=need;S.paid[key]=paid+amt;S.money-=amt;
+  if(d.dw>.3&&S.money>.001){const c=cost(d),paid=S.paid[key]||0,need=c-paid;let amt=min(need,S.money,max(40,c*.85)*dt);if(need-amt<.5&&S.money>=need)amt=need;S.paid[key]=paid+amt;S.money-=amt;G.payAt=performance.now();
    if(Math.random()<dt*14){sfx('tick',(paid/c)*400);if(flyers.length<80)flyers.push({it:null,x0:P.x,y0:P.y-30,tg:{x:d.x,y:d.y},i:0,t:0,d:.25})}
    if(S.paid[key]>=c-.01){buy(d);d.lock=true}}}
  if(!onPres){G.presT=0;G.presShown=false}
@@ -3946,12 +3946,18 @@ function hud(){if(G.mars){mrHud();return}const mvT=NO_()?fmt(S.money):'$'+fmt(S.
  const cz=craneHere(),k=!cz&&ctlHere(),on=cz?G.crane===cz.id:k?G.ctl===k:false;const cb=$('craneBtn');const ct=cz?t_(on?'Slipp {0}':'Styr {0}',t_(cz.n)):k?t_(on?'Slipp {0}':'Styr {0}',t_(CTLN[k])):'';
  if(lastHud.cb!==ct){lastHud.cb=ct;cb.hidden=!ct;cb.textContent=ct;cb.classList.toggle('on',on);cb.setAttribute('aria-pressed',on?'true':'false')}}
 /* construction-site order card (Phase 3): what is ordered, how much is delivered, time left and the bonus */
+/* (23.12, Ørjan: the card hid the pads behind it) a small pill – number, time left and how much is delivered – that opens and closes with a tap.
+   A new order shows the whole card for a few seconds, until the player has closed one himself; then it always starts as a pill. */
+const ORDC={open:false,n:-1,t:0,own:false};try{ORDC.own=localStorage.getItem('molten.ordmin')==='1'}catch(e){}
 function ordCard(){const o=S.ord,on=!!o&&ordOn()&&G.mode==='play';let h='';
- if(on){const mm=Math.max(0,Math.ceil(o.left)),tl=floor(mm/60)+':'+String(mm%60).padStart(2,'0');
-  h='<div class="oh"><span>'+t_('Byggeplassordre #{0}',o.n||1)+'</span><span>'+(o.done===1?'✓':o.done===2?'—':tl)+'</span></div>';
-  for(const c of OCK){if(o.q[c]==null)continue;const g2=min(o.q[c],o.g[c]||0),ok=g2>=o.q[c]-1e-6;h+='<div class="or'+(ok?' ok':'')+'"><span>'+t_(ONAME[c])+'</span><span>'+t_('{0}/{1} t',fmt(g2),fmt(o.q[c]))+'</span></div><div class="ob"><i style="width:'+Math.round(g2/o.q[c]*100)+'%"></i></div>'}
-  h+='<small>'+(o.done===1?t_('Levert! +{0}',kr(o.bonus)):o.done===2?t_('Gikk ut – ingen straff'):t_('Bonus {0}',kr(o.bonus)))+'</small>'}
- if(lastHud.ord!==h){lastHud.ord=h;const e=$('ord');e.innerHTML=h;e.classList.toggle('on',on);e.classList.toggle('done',on&&o.done===1);e.classList.toggle('exp',on&&o.done===2);stage.classList.toggle('ordon',on)}}
+ if(on){if(ORDC.n!==o.n){ORDC.n=o.n;ORDC.open=!ORDC.own;ORDC.t=ORDC.open?T+7:0}if(ORDC.t&&T>ORDC.t){ORDC.t=0;ORDC.open=false}
+  const mm=Math.max(0,Math.ceil(o.left)),tl=floor(mm/60)+':'+String(mm%60).padStart(2,'0'),end=o.done===1?'✓':o.done===2?'—':tl;let sum=0,n=0,rows='';
+  for(const c of OCK){if(o.q[c]==null)continue;const g2=min(o.q[c],o.g[c]||0),ok=g2>=o.q[c]-1e-6;sum+=g2/o.q[c];n++;if(ORDC.open)rows+='<div class="or'+(ok?' ok':'')+'"><span>'+t_(ONAME[c])+'</span><span>'+t_('{0}/{1} t',fmt(g2),fmt(o.q[c]))+'</span></div><div class="ob"><i style="width:'+Math.round(g2/o.q[c]*100)+'%"></i></div>'}
+  const pc=Math.floor(sum/max(1,n)*100);
+  h=ORDC.open?'<div class="oh"><span>'+t_('Byggeplassordre #{0}',o.n||1)+'</span><span>'+end+' <em>▾</em></span></div>'+rows+'<small>'+(o.done===1?t_('Levert! +{0}',kr(o.bonus)):o.done===2?t_('Gikk ut – ingen straff'):t_('Bonus {0}',kr(o.bonus)))+'</small>'
+   :'<div class="oh"><span>'+t_('Byggeplassordre #{0}',o.n||1)+'</span><span>'+(o.done===1?'+'+kr(o.bonus):o.done===2?'—':pc+' % · '+end)+' <em>▴</em></span></div><div class="ob"><i style="width:'+pc+'%"></i></div>'}
+ if(lastHud.ord!==h){lastHud.ord=h;const e=$('ord');e.innerHTML=h;e.classList.toggle('on',on);e.classList.toggle('mini',on&&!ORDC.open);e.classList.toggle('done',on&&o.done===1);e.classList.toggle('exp',on&&o.done===2);stage.classList.toggle('ordon',on&&ORDC.open);stage.classList.toggle('ordmini',on&&!ORDC.open)}}
+$('ord').addEventListener('click',e=>{e.stopPropagation();ORDC.open=!ORDC.open;ORDC.t=0;ORDC.own=!ORDC.open;try{localStorage.setItem('molten.ordmin',ORDC.own?'1':'0')}catch(x){}ordCard();sfx('tick',200)});
 /* control desks (automated eras): the scrap-crane pulpit, the magnet-crane pulpit and, in the control room, the furnace,
    ladle-crane and caster desks. Before that a crane is taken over anywhere in its zone. */
 const CTLN={furnace:'ovnen',caster:'strengen',dri:'sjaktovnen',moe:'cellehallen',pls:'plasmareaktoren',ew:'karhallen'};
@@ -9789,7 +9795,7 @@ function mrPads(dt){const p=MR_.P,m=mrS();const on=mrPadList().find(d=>hyp(p.x-d
  if(on.rare){if(!MR_.used&&m.rare>=on.cost&&MR_.dw>.8){MR_.used=true;m.rare-=on.cost;const t=mrTech(m.lab++);toast(t.n+': '+dsep(String(t.mul))+'× '+MRKN[t.k],true);sfx('level');buzz(20);mrBurst(on.x,on.y);save()}return}
  /* steel: the longer you stand, the faster it goes. A building stops the buying */
  if(MR_.used)return;/* after a level the next one only starts if it can be paid at once; otherwise the pad stops, so saving for something else always works */if(MR_.buyN>0&&!m.paid[on.id]&&m.bank<on.cost){MR_.used=true;MR_.buyN=0;return}
- const c=on.cost,pd=m.paid[on.id]||0,pay=min(c-pd,m.bank,max(1,c*dt*(1.8+MR_.buyN*.9)));if(pay>0){m.bank-=pay;m.paid[on.id]=pd+pay;MR_.tk=(MR_.tk||0)+dt;if(MR_.tk>.07){MR_.tk=0;sfx('tick',200*(pd+pay)/c)}}
+ const c=on.cost,pd=m.paid[on.id]||0,pay=min(c-pd,m.bank,max(1,c*dt*(1.8+MR_.buyN*.9)));if(pay>0){G.payAt=performance.now();m.bank-=pay;m.paid[on.id]=pd+pay;MR_.tk=(MR_.tk||0)+dt;if(MR_.tk>.07){MR_.tk=0;sfx('tick',200*(pd+pay)/c)}}
  if((m.paid[on.id]||0)>=c*(1-1e-9)-.001){m.paid[on.id]=0;if(on.t==='build'){MR_.used=true;mrBuilt();return}const t0=mrTier(on.id);m.lv[on.id]=mrLv(on.id)+1;MR_.buyN=min(24,MR_.buyN+1);hudT=0;sfx('buy');if(MR_.buyN<4)buzz(12);mrTxt(on.n+' '+m.lv[on.id],on.x,on.y-60,C.good);
   if(on.u.line&&m.lv[on.id]===MRPIPE){toast(on.n+': everything flows by itself now!',true);sfx('level');save()}else if(!on.u.max&&!on.u.costs&&m.lv[on.id]%10===0){toast(on.n+' level '+m.lv[on.id]+': twice as much!',true);sfx('level');mrBurst(on.x,on.y);save()}}}
 function mrBurst(x,y){if(RM)return;for(let i=0;i<22;i++){const a=i/22*TAU;MR_.puff.push({x,y,vx:Math.cos(a)*rnd(50,120),vy:Math.sin(a)*rnd(30,80),l:1.1,c:i%2?'#ffe0b0':'#ffd76a'})}}
@@ -11738,7 +11744,10 @@ DPG.push(A=>{if(!LOOK||FUT())return;if(!rjGone()){const el=rjEra(),t=el?[RJX-30,
  else if(ET()==='conv'){const R=convR();A(dpBox(x-R*1.36,y-R*.62,R*2.72,R*1.5,10));A(dpBar(x-R*1.3,y-R*.7,R*1.28,x+R*1.3,y-R*.7,R*1.28,5));if(era()!==0)for(const s of[-1,1])A(dpCyl(x+s*R*.5,y-R*.7,4,R*3))}});
 
 /* ================= joining: another 5p file may take the same hook for its eras – eras 0–2 stay here ================= */
-queueMicrotask(()=>{for(const n in IR.own){const f=IR.own[n],o=LK[n];if(o&&o!==f)LK[n]=(...a)=>era()<=2?f(...a):o(...a)}});
+/* (23.12, Ørjan's screenshot) a ladle in the caster's turret or in the ladle furnace is always 5p_arc's: those stations are drawn there, and the
+   turret lifts it (eaRaise). With this file's ladle it hung below the fork in eras 0–2 */
+const irArm=(n,a)=>n==='drawLadle'&&a[0]&&(a[0].arm!=null&&a[0].state!=='carried'||a[0].state==='lf');
+queueMicrotask(()=>{for(const n in IR.own){const f=IR.own[n],o=LK[n];if(o&&o!==f)LK[n]=(...a)=>era()<=2&&!irArm(n,a)?f(...a):o(...a)}});
 /* ======================= 5p_arc – the electric steelworks (eras 3–5, and what still stands of it in 6–7) in the look of 5p_look =======================
    Everything keeps the old anchor points, because the glow pass, the sparks and the streams in 5_draw / 5c use them:
      furnace centre F · tap nose F.x+94 (bottom tap, eras 4–6) / F.x+134 (spout, era 3), turned by tilt·.25 round F · the arcs show at F.y−30 (roof centre)
@@ -12868,6 +12877,9 @@ DPG.push(A=>{if(!LOOK||!FUT()||!FUTOK||!NE_ON)return;const L=NEG.L,yb=L.y+54;
  if(B_('lpad')){const p=NEG.pad,t=NEG.tower;A(dpCyl(p.x,p.y+2,p.r-3,8));A(dpBox(t.x,t.y+t.h-26,t.w,22,190))}
  for(const[id,h]of[['moon',NEG.holoM],['ast',NEG.holoA]])if(B_(id)){A(dpCyl(h.x,h.y+22,h.r-22,40));for(const s of[-1,1])A(dpBox(s<0?h.x-h.r-72:h.x+h.r+32,h.y+16,40,16,72))}
  if(B_('mag')){const h=NEG.hall;A(dpBox(h.x0+6,h.y0+30,h.x1-h.x0-12,h.y1-h.y0-36,30))}});
+/* (23.12) the electrolysis hall is built while the old works still runs (era 7, waiting for the holding furnace): it is a new plant, so it
+   already has its new drawing then – it was the last machine in the old flat look (seen in Ørjan's screenshot) */
+{const p=LK.drawMOE;LK.drawMOE=()=>{if(!FUT()&&B_('moe')&&mbSt('moe')!=='gone')return LK.futMOE();return p?p():lkOld('drawMOE',drawMOE)}}
 /* ======================= 5p_mills – the look of the Moon and Mars for everything after the caster, all eras =======================
    Reheating furnace · rolling mill and cooling bed · water quench · wire-rod mill · mesh welding · cut & bend · endless line ·
    casting-tech cabinets · by-products · robot cells · scrap sorting. See 5p_look.js for the style.
@@ -14896,7 +14908,8 @@ let last=performance.now(),lastIn=performance.now();
 /* frame pacing (battery): at most 60 fps (120 Hz phones would run twice as often), 30 fps after 15 s without a touch or key while the camera
    is still, and the plant is not drawn while the opaque map covers it (the simulation keeps running) */
 for(const ev of['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(ev,()=>{lastIn=performance.now()},{capture:true,passive:true});
-const frameGap=now=>(now-lastIn>15000&&!G.fling&&!END.on&&!G.go)?1000/30-2:QL.hi?5:1000/60-2;
+/* (23.12, Ørjan: it lagged while a pad filled up) waiting on a pad that is being paid is not resting: the 30 fps step came right then */
+const frameGap=now=>(now-lastIn>15000&&now-(G.payAt||-1e9)>2500&&!G.fling&&!END.on&&!G.go)?1000/30-2:QL.hi?5:1000/60-2;
 function frame(now){requestAnimationFrame(frame);qRaf(now);const gap=frameGap(now),iv=now-last;if(iv<gap)return;const dt=min(.05,max(0,iv/1000));last=now;const t0=performance.now();let busy=!!FLJ.g||!!MR_.wJob||!!MR_.tr;
  try{if(G.mode==='intro'){flPump(9);if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}busy=true}
   else{if(!G.dbgPause&&dt>0)mrFrame(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}else busy=true}}catch(err){console.error(err)}

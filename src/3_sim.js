@@ -1043,7 +1043,7 @@ function updPads(dt){let onPres=false;layoutPads();
   if(G.crane||G.mars/* he is away: no paying on the pad he left from */||!near(P,d.x,d.y,34)||hyp(P.vx,P.vy)>70||d.lock||goAway(d.x,d.y,34)){d.dw=0;continue}d.dw=(d.dw||0)+dt;
   if(d.kind==='restart'&&!restartOK(d.u)){if(d.dw>.3&&T-(G.rstHint||-9)>3){G.rstHint=T;ftext(t_('Låst – en senere ovn trenger den'),d.x,d.y-70,C.uidim)}continue}/* walking across a pad never pays; stop on it to buy */
   const key=paidKey(d),c0=cost(d);if(c0-(S.paid[key]||0)<=.5){buy(d);d.lock=true;continue}
-  if(d.dw>.3&&S.money>.001){const c=cost(d),paid=S.paid[key]||0,need=c-paid;let amt=min(need,S.money,max(40,c*.85)*dt);if(need-amt<.5&&S.money>=need)amt=need;S.paid[key]=paid+amt;S.money-=amt;
+  if(d.dw>.3&&S.money>.001){const c=cost(d),paid=S.paid[key]||0,need=c-paid;let amt=min(need,S.money,max(40,c*.85)*dt);if(need-amt<.5&&S.money>=need)amt=need;S.paid[key]=paid+amt;S.money-=amt;G.payAt=performance.now();
    if(Math.random()<dt*14){sfx('tick',(paid/c)*400);if(flyers.length<80)flyers.push({it:null,x0:P.x,y0:P.y-30,tg:{x:d.x,y:d.y},i:0,t:0,d:.25})}
    if(S.paid[key]>=c-.01){buy(d);d.lock=true}}}
  if(!onPres){G.presT=0;G.presShown=false}

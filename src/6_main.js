@@ -120,7 +120,8 @@ let last=performance.now(),lastIn=performance.now();
 /* frame pacing (battery): at most 60 fps (120 Hz phones would run twice as often), 30 fps after 15 s without a touch or key while the camera
    is still, and the plant is not drawn while the opaque map covers it (the simulation keeps running) */
 for(const ev of['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(ev,()=>{lastIn=performance.now()},{capture:true,passive:true});
-const frameGap=now=>(now-lastIn>15000&&!G.fling&&!END.on&&!G.go)?1000/30-2:QL.hi?5:1000/60-2;
+/* (23.12, Ørjan: it lagged while a pad filled up) waiting on a pad that is being paid is not resting: the 30 fps step came right then */
+const frameGap=now=>(now-lastIn>15000&&now-(G.payAt||-1e9)>2500&&!G.fling&&!END.on&&!G.go)?1000/30-2:QL.hi?5:1000/60-2;
 function frame(now){requestAnimationFrame(frame);qRaf(now);const gap=frameGap(now),iv=now-last;if(iv<gap)return;const dt=min(.05,max(0,iv/1000));last=now;const t0=performance.now();let busy=!!FLJ.g||!!MR_.wJob||!!MR_.tr;
  try{if(G.mode==='intro'){flPump(9);if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}busy=true}
   else{if(!G.dbgPause&&dt>0)mrFrame(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}else busy=true}}catch(err){console.error(err)}

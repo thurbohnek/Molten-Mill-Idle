@@ -1,5 +1,11 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – three things from Ørjan's phone (branch `look`, NOT pushed)
+- Ladle in the caster's turret / ladle furnace in eras 0–2 hung below the fork: `irArm` in 5p_iron.js hands it to 5p_arc's ladle, which follows the turret's lift.
+- The game went down to 30 fps after 15 s without a touch, also while a pad was filling: `G.payAt` (3_sim updPads, 5n_mars mrPads) keeps 60 while paying. Measured 30.3 -> 60.3 pictures/s. Test: `tests/payfps.js`.
+- Site order card: shows for 7 s, then becomes a pill (number, % delivered, time left). Tap opens/closes; a player who has closed one gets only the pill for new orders (`molten.ordmin` on the device).
+- The electrolysis hall in era 7 (before the holding furnace) has the new drawing.
+
 ## 23.12.2026 – ytelse (gren r2-perf, ikke ute)
 - Gulvet males i små ruter over flere bilder (før: hele verket på én gang, opptil over ett sekund ved ny era). Skyggene ligger i små fliser.
 - Bildene av verket frigis på Mars og omvendt; mellomlagrene har et tak i MB.

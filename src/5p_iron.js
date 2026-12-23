@@ -417,4 +417,7 @@ DPG.push(A=>{if(!LOOK||FUT())return;if(!rjGone()){const el=rjEra(),t=el?[RJX-30,
  else if(ET()==='conv'){const R=convR();A(dpBox(x-R*1.36,y-R*.62,R*2.72,R*1.5,10));A(dpBar(x-R*1.3,y-R*.7,R*1.28,x+R*1.3,y-R*.7,R*1.28,5));if(era()!==0)for(const s of[-1,1])A(dpCyl(x+s*R*.5,y-R*.7,4,R*3))}});
 
 /* ================= joining: another 5p file may take the same hook for its eras – eras 0–2 stay here ================= */
-queueMicrotask(()=>{for(const n in IR.own){const f=IR.own[n],o=LK[n];if(o&&o!==f)LK[n]=(...a)=>era()<=2?f(...a):o(...a)}});
+/* (23.12, Ørjan's screenshot) a ladle in the caster's turret or in the ladle furnace is always 5p_arc's: those stations are drawn there, and the
+   turret lifts it (eaRaise). With this file's ladle it hung below the fork in eras 0–2 */
+const irArm=(n,a)=>n==='drawLadle'&&a[0]&&(a[0].arm!=null&&a[0].state!=='carried'||a[0].state==='lf');
+queueMicrotask(()=>{for(const n in IR.own){const f=IR.own[n],o=LK[n];if(o&&o!==f)LK[n]=(...a)=>era()<=2&&!irArm(n,a)?f(...a):o(...a)}});
