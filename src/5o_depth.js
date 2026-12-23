@@ -3,9 +3,8 @@
    slightly DOWN. Purely visual: no positions, hit areas, solids, saves or economy are read back from here.
    Three layers:
    1. STATIC SHADOWS + LIGHT. dpStatic() lists what stands still as simple solids (casters: circle, box, stack of rings, bar in the air)
-      with a height. The list becomes ONE path, so overlapping shadows never add up to a darker blot. It is rendered into one
-      off-screen canvas that covers the view and a margin (DPV), and is only rendered again when the camera leaves the margin, the zoom
-      changes a lot or something is built. It is drawn right after the floor and its dirt: under rings, machines, people and labels.
+      with a height. The list becomes ONE path, so overlapping shadows never add up to a darker blot. It is rendered into small
+      off-screen tiles (dpTiles), and a tile is only rendered again when something that throws a shadow on it is built or grows. It is drawn right after the floor and its dirt: under rings, machines, people and labels.
       (Not baked into the floor canvas on purpose: 5j reads the floor's colours to find where dirt may lie, and shadows would fool it.)
       In the early, dark halls the same canvas carries a weak warm light, and the shadows cut holes in it: the floor gets brighter
       where the light falls instead of only darker where it does not.
@@ -17,7 +16,7 @@
 var DPK=1;
 /* shadow of a point at height 1: px right, px down. Very tall things are shortened, or a blast furnace would shade half the yard */
 const DPX=.82,DPY=.31,dpH=z=>z<110?z:110+(z-110)*.45;
-const DPS={v:null,sig:'',t:-1,n:0,ms:0,list:null,cut:[],rec:[],now:[]};
+const DPS={v:null,t:-1,n:0,ms:0,list:null,cut:[],rec:[],now:[]};
 /* ---- casters: {p:[ring,ring,…]} – consecutive rings are joined (convex hull), each ring a list of floor points already moved by its height ---- */
 const dpU=[];for(let i=0;i<28;i++)dpU.push([Math.cos(i/28*TAU),Math.sin(i/28*TAU)]);
 const dpRing=(x,y,rx,ry,z)=>{const h=dpH(z);return dpU.map(u=>[x+u[0]*rx+h*DPX,y+u[1]*ry+h*DPY])};
@@ -88,29 +87,52 @@ DPG.push(A=>{if(!FUT())return;const p=POS.y0,q=POS.y1,x=p.x,y0=p.y-60;A(dpBox(x-
 /* ================= the static layer ================= */
 /* the look: shadow colour, and the light on the floor (early halls only). Nothing here is black: it is a roofed, warm hall */
 const dpLook=()=>FUT()?{sh:'rgba(34,52,84,.30)',pen:'rgba(34,52,84,.10)',mv:'rgba(34,52,84,.24)',cr:'rgba(34,52,84,.13)',lit:null}:{sh:'rgba(9,7,10,.46)',pen:'rgba(9,7,10,.16)',mv:'rgba(9,7,10,.38)',cr:'rgba(9,7,10,.24)',lit:'rgba(255,206,146,.03)',win:'rgba(255,206,140,.062)'};
-function dpSync(){/* twice a second: has anything been built, moved or piled up? */if(DPS.list&&Math.abs(T-DPS.t)<.5&&T>=DPS.t)return;DPS.t=T;DPS.cut=[];const L=[];for(const f of DPG)dpTry(c=>L.push(c),f);
- let s=era()+'|'+WXL+'|'+WH+'|'+L.length;for(const c of L){const a=c[0][0],b=c[c.length-1][0];s+=';'+(a[0]|0)+','+(a[1]|0)+','+(b[0]|0)+','+(b[1]|0)}
- if(s!==DPS.sig){DPS.sig=s;DPS.list=L;DPS.path=null;DPS.dirty=1}}
+/* hulls are kept per caster (by its shape), so a growing heap costs one hull and not two hundred */
+const dpHC=new Map();function dpHullsOf(c){let k='';for(const r of c){const p=r[0],q=r[r.length>>1];k+=(p[0]*8|0)+','+(p[1]*8|0)+','+(q[0]*8|0)+','+(q[1]*8|0)+','+r.length+';'}
+ let o=dpHC.get(k);if(o)return o;const H=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,h=17;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);
+ for(let i=1;i<c.length;i++){const P=dpHull(c[i-1].concat(c[i]));if(P.length<3)continue;H.push(P);for(const p of P){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}}
+ if(dpHC.size>900)dpHC.clear();dpHC.set(k,o={H,x0,y0,x1,y1,h});return o}
+/* one path for hulls (a Path2D where there is one, else straight on the canvas) */
+function dpHPath(q,L){for(const o of L)for(const H of o.H){q.moveTo(H[0][0],H[0][1]);for(let k=1;k<H.length;k++)q.lineTo(H[k][0],H[k][1]);q.closePath()}}
+function dpSync(){/* twice a second: has anything been built, moved or piled up? */if(DPS.list&&Math.abs(T-DPS.t)<.5&&T>=DPS.t)return;DPS.t=T;DPS.cut=[];const L=[];for(const f of DPG)dpTry(c=>L.push(dpHullsOf(c)),f);
+ DPS.list=L;DPS.n2=(DPS.n2|0)+1;const s=era()+'|'+WXL+'|'+WH+'|'+bandOn()+'|'+DPS.cut.join(';');let h=5381;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);DPS.gh=h}
 /* sunlight through the high windows of the old halls: slanted panes on the floor, long in the direction of the light */
 function dpWin(q,col){const v=DPS.v,GW=520,GH=370,pw=44,ph=30,gp=5,sl=DPY/DPX;q.fillStyle=col;q.beginPath();
  for(let j=floor((v.y-160)/GH);j*GH<v.y+v.h;j++)for(let i=floor((v.x-300)/GW)-1;i*GW<v.x+v.w;i++){const x0=i*GW+(j&1?GW/2:0)+60,y0=j*GH+70;
   for(let a=0;a<4;a++)for(let b=0;b<3;b++){const x=x0+a*(pw+gp),y=y0+b*(ph+gp)+a*(pw+gp)*sl;q.moveTo(x,y);q.lineTo(x+pw,y+pw*sl);q.lineTo(x+pw,y+pw*sl+ph);q.lineTo(x,y+ph);q.closePath()}}q.fill()}
-function dpRender(vw,vh,s){const v=DPS.v||(DPS.v={cv:document.createElement('canvas')}),mx=min(260,vw*.28),my=min(260,vh*.16);
- v.x=cam.x-vw/2-mx;v.y=cam.y-vh/2-my;v.w=vw+2*mx;v.h=vh+2*my;v.s=s;v.vw=vw;v.vh=vh;const W=Math.ceil(v.w*s),H=Math.ceil(v.h*s);if(v.cv.width!==W||v.cv.height!==H){v.cv.width=W;v.cv.height=H}
- const q=v.cv.getContext('2d');if(!q)return;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.setTransform(s,0,0,s,-v.x*s,-v.y*s);
- const K=dpLook(),x0=WXL,x1=WW,yb=min(WH,WHM);
+/* (23.12, performance) the still layer lives in square tiles of DPT px, a few sharpness levels, kept while they are used. Panning only
+   renders the new edge (one tile a frame ahead of the view), and a heap that grows only its own tiles; before, the whole view with a
+   margin was rendered again each time. A tile knows the hash of what falls on it. */
+const DPT=256,DPL=[1,.7,.5,.35,.25,.18],DPM=new Map();
+function dpTHash(t){let h=DPS.gh;const A=t.x-5,B=t.y-5,C1=t.x+t.w+5,D1=t.y+t.w+5;for(const o of DPS.list)if(o.x1>A&&o.x0<C1&&o.y1>B&&o.y0<D1)h=Math.imul(h^o.h,16777619);return h}
+function dpTRender(t,h){const s=t.s,v=DPS.v={x:t.x,y:t.y,w:t.w,h:t.w};if(!t.cv){t.cv=document.createElement('canvas');t.cv.width=t.cv.height=DPT}t.h=h;t.n2=DPS.n2;
+ const q=t.cv.getContext('2d');if(!q)return;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,DPT,DPT);q.setTransform(s,0,0,s,-v.x*s,-v.y*s);
+ const K=dpLook(),x0=WXL,x1=WW,yb=min(WH,WHM),L=DPS.list.filter(o=>o.x1>t.x-5&&o.x0<t.x+t.w+5&&o.y1>t.y-5&&o.y0<t.y+t.w+5);t.any=!!(K.lit||L.length);if(!t.any)return;
  /* only on the works' own floor */
  q.save();q.beginPath();q.rect(x0,0,x1-x0,yb);if(WH>WHM)q.rect(x0,yb-1,OUTX-x0,WH-yb+1);if(bandOn())q.rect(OUTX-1,WHM,WW-OUTX+1,NEG.y1-WHM);q.clip();
- if(!DPS.path&&typeof Path2D==='function'){DPS.path=new Path2D();for(const c of DPS.list)dpPath(DPS.path,c)}
- /* (no Path2D: the path is built on the canvas itself each time) */const pt=how=>{if(DPS.path)q[how](DPS.path);else{q.beginPath();for(const c of DPS.list)dpPath(q,c);q[how]()}};
+ let pa=null;if(L.length&&typeof Path2D==='function'){pa=new Path2D();dpHPath(pa,L)}
+ const pt=how=>{if(!L.length)return;if(pa)q[how](pa);else{q.beginPath();dpHPath(q,L);q[how]()}};
  if(K.lit){q.fillStyle=K.lit;q.fillRect(v.x,v.y,v.w,v.h);dpWin(q,K.win);q.globalCompositeOperation='destination-out';q.fillStyle='#000';pt('fill');q.globalCompositeOperation='source-over'}
  q.lineJoin='round';q.strokeStyle=K.pen;q.lineWidth=4.5;pt('stroke');q.globalCompositeOperation='destination-out';q.fillStyle='rgba(0,0,0,1)';pt('fill');q.globalCompositeOperation='source-over';q.fillStyle=K.sh;pt('fill');
- if(DPS.cut.length){q.globalCompositeOperation='destination-out';q.strokeStyle='#000';q.lineWidth=5;for(const c of DPS.cut){SK.rr(q,c[0]+2,c[1]+2,c[2]-c[0]-4,c[3]-c[1]-4,15);q.stroke()}q.globalCompositeOperation='source-over'}
- q.restore();DPS.dirty=0;DPS.n++}
+ if(DPS.cut.length){q.globalCompositeOperation='destination-out';q.strokeStyle='#000';q.lineWidth=5;for(const c of DPS.cut){if(c[2]<t.x-5||c[0]>t.x+t.w+5||c[3]<t.y-5||c[1]>t.y+t.w+5)continue;SK.rr(q,c[0]+2,c[1]+2,c[2]-c[0]-4,c[3]-c[1]-4,15);q.stroke()}q.globalCompositeOperation='source-over'}
+ q.restore();DPS.n++}
+function dpTGet(l,i,j){const k=l*1e6+(j+200)*1000+i+200;let t=DPM.get(k);if(!t){const s=DPL[l],w=DPT/s;t={k,l,s,w,x:i*w,y:j*w,h:null,n2:-1,u:0,cv:null,any:false};DPM.set(k,t)}return t}
+/* give back what has not been on screen for the longest time (cap in tiles; a tile is 1/4 MB) */
+function dpFree(cap){if(DPM.size<=cap)return;const L=[...DPM.values()].sort((a,b)=>a.u-b.u);for(const t of L){if(DPM.size<=cap||t.u>=DPS.fr-2)break;if(t.cv)t.cv.width=t.cv.height=1;DPM.delete(t.k)}}
+function dpTiles(vw,vh){const fr=DPS.fr=(DPS.fr|0)+1,want=clamp(zoom*dpr*.55,.18,1)*(typeof QL!=='undefined'?QL.sh:1);let l=DPL.length-1;while(l>0&&DPL[l]<want*.9)l--;
+ /* while a pinch is going on the level that is there stays, unless it is far too coarse */if(DPS.lv!=null&&DPS.lv!==l&&!zoomCalm()&&DPL[DPS.lv]>=want*.6&&DPL[DPS.lv]<=want*1.7)l=DPS.lv;DPS.lv=l;
+ const w=DPT/DPL[l],bx=Math.max(cam.x-vw/2-4,WXL),ex=Math.min(cam.x+vw/2+4,WW),by=Math.max(cam.y-vh/2-4,0),ey=Math.min(cam.y+vh/2+4,WH);if(ex<=bx||ey<=by)return;
+ const i0=floor(bx/w),i1=floor((ex-.01)/w),j0=floor(by/w),j1=floor((ey-.01)/w),tr=ctx.getTransform&&ctx.getTransform();
+ const chk=t=>{if(t.n2!==DPS.n2){t.n2=DPS.n2;t.nh=dpTHash(t)}return t.h==null||t.nh!==t.h};let late=2,n=0;
+ const sm=ctx.imageSmoothingEnabled;ctx.save();ctx.imageSmoothingEnabled=true;if(tr)ctx.setTransform(1,0,0,1,0,0);
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=dpTGet(l,i,j);t.u=fr;n++;if(chk(t)&&(t.h==null||late-->0))dpTRender(t,t.nh);if(!t.any)continue;
+  if(tr){/* whole device pixels: neighbouring tiles share their edge exactly */const X0=Math.round(tr.a*t.x+tr.e),Y0=Math.round(tr.d*t.y+tr.f),X1=Math.round(tr.a*(t.x+w)+tr.e),Y1=Math.round(tr.d*(t.y+w)+tr.f);ctx.drawImage(t.cv,X0,Y0,X1-X0,Y1-Y0)}else ctx.drawImage(t.cv,t.x,t.y,w,w)}
+ ctx.restore();ctx.imageSmoothingEnabled=sm;
+ /* one tile a frame just outside the view, so that a swipe finds them ready */
+ if(late===2&&zoomCalm()){const g=60/DPL[l]*.5,a0=floor(max(bx-g,WXL)/w),a1=floor((min(ex+g,WW)-.01)/w),b0=floor(max(by-g,0)/w),b1=floor((min(ey+g,WH)-.01)/w);out:for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++){if(i>=i0&&i<=i1&&j>=j0&&j<=j1)continue;const t=dpTGet(l,i,j);t.u=fr-1;if(t.h==null){chk(t);dpTRender(t,t.nh);break out}}}
+ if((fr&15)===0||DPM.size>n*2+24)dpFree(max(24,Math.round(n*1.5)))}
 function dpDraw(){if(!DPK)return;const t0=performance.now();try{dpDraw2()}catch(e){if(!DPS.err){DPS.err=1;console.error('depth',e)}}DPS.ms+=performance.now()-t0}
-function dpDraw2(){dpSync();const vw=cssW/zoom,vh=cssH/zoom,s=clamp(zoom*dpr*.55,.18,1),v=DPS.v;
- if(DPS.dirty||!v||v.s<s*.72||v.s>s*1.6||cam.x-vw/2<v.x||cam.x+vw/2>v.x+v.w||cam.y-vh/2<v.y||cam.y+vh/2>v.y+v.h)dpRender(vw,vh,s);
- {const v=DPS.v,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=true;ctx.drawImage(v.cv,v.x,v.y,v.cv.width/v.s,v.cv.height/v.s);ctx.imageSmoothingEnabled=sm}
+function dpDraw2(){dpSync();dpTiles(cssW/zoom,cssH/zoom);
  /* what moves: one path */
  const L=DPS.now=DPS.rec;DPS.rec=[];ctx.beginPath();
  const man=a=>{if(!inView(a.x,a.y,60))return;const n=a.stack?a.stack.length:0;dpPath(ctx,[dpRing(a.x,a.y+2,8,4,0),dpRing(a.x,a.y+2,8,6,30+min(60,n*5))])};

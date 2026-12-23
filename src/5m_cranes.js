@@ -245,7 +245,8 @@ function crnBakeTrolley(c,st,lvl,s){if(LOOK&&LK.crnBakeTrolley&&!LKX.crnBakeTrol
 function crnCache(c){if(LOOK&&LK.crnCache&&!LKX.crnCache)return LK.crnCache(c);const st=crnStyle(),V=CRV[c.id]||(CRV[c.id]={});
  /* resolution: one cache pixel per screen pixel (rounded to ½), never more: drawing a cache that is scaled down costs far more
     than its size suggests (measured: s=2 at zoom 0.8 added ~10 ms a frame, s=3 ~20 ms) */
- const need=clamp(Math.round(dpr*zoom*2)/2,1,4);if(V.s!==need)V.s=need;
+ /* (23.12) while the zoom changes the bridge keeps the resolution it has; then one crane is baked again per frame */
+ const need=clamp(Math.round(dpr*zoom*2)/2,1,4);if(V.s!==need&&(!V.B||zoomCalm()&&CRNC.fr!==ZC.f)){V.s=need;CRNC.fr=ZC.f}
  if(T-(V.dT==null?-99:V.dT)>3||V.dT>T){V.dT=T;V.lvl=crnDirtLvl(c)}
  const key=st+'|'+V.lvl+'|'+V.s+'|'+dirtSeed()+'|'+c.d.y0+','+c.d.y1;
  if(V.key!==key){const t0=performance.now();V.key=key;V.B=crnBakeBridge(c,st,V.lvl,V.s);V.Tr=crnBakeTrolley(c,st,V.lvl,V.s);CRNC.n++;CRNC.ms+=performance.now()-t0}

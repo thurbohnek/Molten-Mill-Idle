@@ -228,7 +228,7 @@ function debrisDraw(){if(DBX.off)return;const t0=performance.now();
  DBX.uT-=dt;if(DBX.uT<=0||DBX.force){DBX.uT=.3;DBX.force=0;dbCounts()}
  DBX.svT+=dt;if(DBX.svT>3){DBX.svT=0;dbSave()}
  /* bake resolution follows the zoom: sharp close up, light when the whole works is in view */
- const zd=zoom*dpr,want=[1,1.25,1.5,1.75,2,2.5,3].find(L=>L>=zd*.92)||3;if(want!==DBX.K){DBX.K=want;for(const t of DBX.tiles.values())t.full=true}
+ const zd=zoom*dpr,want=[1,1.25,1.5,1.75,2,2.5,3].find(L=>L>=zd*.92)||3;if(want!==DBX.K&&(zoomCalm()||want>DBX.K*2||want<DBX.K/2)){DBX.K=want;for(const t of DBX.tiles.values())t.full=true}
  /* baked at about the screen's own scale: blit without filtering (crisper, and much cheaper on a software renderer) */
  DBX.sm=Math.abs(DBX.K/max(.01,zd)-1)>.2;
  /* zoomed far out the bits are below a pixel: leave the look to the floor layer (and save the many tile blits) */
