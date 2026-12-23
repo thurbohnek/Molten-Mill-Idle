@@ -326,9 +326,12 @@ function mrCamTick(dt,MRW,MRH){/* follow the player, glide, stay inside the worl
  if(G.fling){if(cam.x===fx0)G.fling.vx=0;if(cam.y===fy0)G.fling.vy=0}
  MR_.cam.x=cam.x;MR_.cam.y=cam.y}
 /* ---------- drawing order ---------- */
+/* (23.12) behind the tall buildings that do not turn see-through the player shows faintly through them, so he is never lost */
+const MRBEH=[['furn',46,150],['gas',86,230],['hab',80,190],['wat',50,150],['gar',54,90],['lab',54,110],['mir',50,120],['shl',54,130]];
+function mrBehind(){const p=MR_.P;for(const[id,f,h]of MRBEH){const q=MQ[id];if(!mrHas(id)||Math.abs(p.x-q.x)>q.r+4||p.y>=q.y+f||p.y<q.y+f-h)continue;g.globalAlpha=.42;mrMan();g.globalAlpha=1;return}}
 function mrDraw(){if(G.av){avDraw();return}VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;const m=mrS();
  ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the ground does not cover the whole screen */if(!MR_.bg||VX0<0||VX1>MRW||VY0<0&&!MR_.bg){ctx.fillStyle='#2a1410';ctx.fillRect(0,0,cssW,cssH)}ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);LBL.length=0;LOBS.length=0;
- mrDrawGround();const E=[];mrDrawBuild(E);mrDrawLife(E);avMarsDraw(E);E.push([MR_.P.y,mrMan]);E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();
+ mrDrawGround();const E=[];mrDrawBuild(E);mrDrawLife(E);avMarsDraw(E);E.push([MR_.P.y,mrMan]);E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();mrBehind();
  if(MR_.go){g.strokeStyle='rgba(255,240,215,.8)';g.lineWidth=2;circ(MR_.go.x,MR_.go.y,9);g.stroke();g.setLineDash([3,9]);g.beginPath();g.moveTo(MR_.P.x,MR_.P.y);g.lineTo(MR_.go.x,MR_.go.y);g.stroke();g.setLineDash([])}
  for(const q of MR_.puff){g.globalAlpha=clamp(q.l,0,1)*.7;g.fillStyle=q.c||'#d99a6c';circ(q.x,q.y,q.c?3:2+(1-q.l)*6);g.fill()}g.globalAlpha=1;
  mrDrawOver();for(const f of MR_.fx){g.globalAlpha=clamp(1.3-f.a,0,1);txt(f.t,f.x,f.y,15,f.c,800,'center',4)}g.globalAlpha=1;
