@@ -76,7 +76,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 .plist{font-size:12px;color:var(--uidim);display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:4px 0 6px;font-variant-numeric:tabular-nums}.plist b{color:var(--ui);font-weight:700;text-align:right}.plist .lk{opacity:.45}
 /* (18.12) the menu ends above the bottom edge on every phone: its top sits under the safe area + 62px, so the height leaves room for both safe areas (on iPhone the last rows were below the screen and bounced back up) */
 #menu{max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 62px - 14px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.mrow .tg{min-width:96px}
+.mrow .tg{min-width:96px}.mnote2{display:block;font-size:11px;line-height:1.3;color:var(--uidim);margin-top:2px}
 #stats{font-size:12px;color:var(--uidim);line-height:1.6;padding:4px 0 6px}
 #stats b{color:var(--ui);font-weight:700}
 #modal{position:absolute;inset:0;background:rgba(5,7,10,.6);display:none;align-items:center;justify-content:center;z-index:6;padding:16px;box-sizing:border-box}
@@ -287,6 +287,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span data-i="Maskinlyd og skritt">Maskinlyd og skritt</span><button class="mbtn" id="mAmb" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow"><span><span data-i="Strømsparing">Strømsparing</span><small class="mnote2" data-i="30 bilder i sekundet og litt mindre skarpt bilde. Batteriet varer lenger.">30 bilder i sekundet og litt mindre skarpt bilde. Batteriet varer lenger.</small></span><button class="mbtn" id="mSave" type="button" aria-pressed="false">Av</button></div>
     <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
     <div class="mrow" id="mCloudRow" hidden><span>Backup &amp; restore code</span><button class="mbtn" id="mCloud" type="button">Open</button></div>
     <div class="mrow" id="mFbRow" hidden><span data-i="Tilbakemelding">Tilbakemelding</span><button class="mbtn" id="mFb" type="button" data-i="Send">Send</button></div>

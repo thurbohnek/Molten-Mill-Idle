@@ -1,4 +1,4 @@
-// frame pacing and coming back (browser): ~60 draws/s while playing, ~30 after 15 s without input, none under the map;
+// frame pacing and coming back (browser): ~60 draws/s while playing, ~30 after 6 s without input, none under the map;
 // coming back after more than a minute in the background pays the offline earnings; resize without a size change keeps the canvas
 // usage: node tests/pacingtest.js
 const {chromium}=require('playwright'),path=require('path');
@@ -9,7 +9,7 @@ try{await p.getByText('Start',{exact:true}).click({timeout:3000})}catch(e){}
 await p.evaluate(()=>{const W=window.__smelt;if(W.G.mode!=='play')W.endIntro();W.S.heats=9;W.S.moved=true});
 const rate=async ms=>{const a=await p.evaluate(()=>window.__smelt.G.drawN||0);await p.waitForTimeout(ms);const b2=await p.evaluate(()=>window.__smelt.G.drawN||0);return (b2-a)/(ms/1000)};
 await p.mouse.move(200,400);await p.mouse.move(210,410);const r1=await rate(2000);ok(r1>45&&r1<=63,'about 60 draws per second while playing ('+r1.toFixed(1)+')');
-await p.evaluate(()=>{const W=window.__smelt;W.G.go=null;W.G.fling=null});await p.waitForTimeout(16000);const r2=await rate(3000);ok(r2>22&&r2<=33,'about 30 per second after 15 s without input ('+r2.toFixed(1)+')');
+await p.evaluate(()=>{const W=window.__smelt;W.G.go=null;W.G.fling=null});await p.waitForTimeout(7000);const r2=await rate(3000);ok(r2>22&&r2<=33,'about 30 per second after 6 s without input ('+r2.toFixed(1)+')');
 await p.mouse.move(100,300);await p.waitForTimeout(300);const r3=await rate(1500);ok(r3>45,'back to 60 on input ('+r3.toFixed(1)+')');
 await p.evaluate(()=>window.__smelt.openMap(true));await p.waitForTimeout(300);const h0=await p.evaluate(()=>window.__smelt.S.heats);const r4=await rate(1500);ok(r4===0,'nothing is drawn under the map ('+r4+')');
 await p.evaluate(()=>window.__smelt.openMap(false));await p.waitForTimeout(300);ok((await rate(1000))>20,'drawing resumes when the map closes');
