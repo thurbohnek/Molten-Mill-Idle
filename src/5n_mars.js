@@ -117,7 +117,7 @@ function mrStep(dt,R){const m=mrS();if(!mrHas('furn')){m.crate=min(30,m.crate+dt
  const T=mrPopT(R);if(m.pop<T.t)m.pop=min(T.t,m.pop+(max(.05,(T.t-m.pop)/150)+(mrHas('port')?T.t/900:0))*dt);
  if(R.gas>0){m.gas+=R.gas*dt}
  m.boost=max(0,m.boost-dt);if(m.rov)m.rov.t+=dt*(1+.0*0);
- MR_.run.furn=s>0;MR_.run.wat=w>0;MR_.run.food=m.food>0}
+ MR_.run.furn=s>0;MR_.run.wat=w>0;MR_.run.food=m.food>0||mrHas('green')&&mrLv('ln_food')>=MRPIPE/* the tube leaves no pile */}
 /* how many can live here, and what is short: homes, water or food */
 function mrPopT(R){const m=mrS(),a=[['dome',R.house],['wat',mrHas('wat')?6+m.fw*9:4],['green',mrHas('green')?10+m.ff*16:mrHas('wat')?10:4]];let b=a[0];for(const q of a)if(q[1]<b[1])b=q;return{t:floor(b[1]),lim:b[0]}}
 /* what holds the steel back */
@@ -301,7 +301,7 @@ function mrInfo(h){if(G.av||h.id==='pad:yard'||h.id==='yard')return avInfo(h);co
 /* ---------- events: only good ones ---------- */
 function mrEvents(dt){const m=mrS();if(!mrHas('furn'))return;
  if(m.met){if(m.met.t>0){m.met.t-=dt;if(m.met.t<=0){shake=RM?0:9;sfx('clank');buzz(30);mrBurst(m.met.x,m.met.y);toast('A meteorite has landed! Fetch the rare metal')}}}
- else if(mrHas('gar')){MR_.metT-=dt;if(MR_.metT<=0){MR_.metT=rnd(200,340);for(let i=0;i<40;i++){const x=rnd(300,MRW-300),y=rnd(MRSKY+150,MRH-150);if((MR_.water||[]).some(w=>hyp((x-w.x)/(w.rx+70),(y-w.y)/(w.ry+70))<1)||mrSol().some(o=>hyp(o.x-x,o.y-y)<o.r+70)||mrPadList().some(d=>hyp(d.x-x,d.y-y)<100)||x<1080&&y<1320&&y>500||hyp(x-MR_.P.x,y-MR_.P.y)>1100||hyp(x-MR_.P.x,y-MR_.P.y)<220)continue;m.met={x,y,t:2.6};break}}}
+ else if(mrHas('gar')){MR_.metT-=dt;if(MR_.metT<=0){MR_.metT=rnd(200,340);for(let i=0;i<90;i++){const x=rnd(300,MRW-300),y=rnd(MRSKY+150,MRH-150);if((MR_.water||[]).some(w=>hyp((x-w.x)/(w.rx+70),(y-w.y)/(w.ry+70))<1)||mrSol().some(o=>hyp(o.x-x,o.y-y)<o.r+70)||mrPadList().some(d=>hyp(d.x-x,d.y-y)<100)||(MR_.homes||[]).some(h=>hyp(h.x-x,h.y-y)<h.r+48)||mrRoad(x,y)||x<1080&&y<1320&&y>500||hyp(x-MR_.P.x,y-MR_.P.y)>1100||hyp(x-MR_.P.x,y-MR_.P.y)<220)continue;m.met={x,y,t:2.6};break}}}
  if(MR_.storm){MR_.storm.t+=dt;if(MR_.storm.t>MR_.storm.d){MR_.storm=null;MR_.dusty=true;toast('The storm is over. Sweep the panels for 2× speed')}}
  else if(m.stage<5&&mrHas('wat')&&!MR_.dusty){MR_.stormT-=dt;if(MR_.stormT<=0){MR_.stormT=rnd(420,640);MR_.storm={t:0,d:22};toast('A dust storm is coming!')}}}
 /* ---------- frame: wraps update() ---------- */
