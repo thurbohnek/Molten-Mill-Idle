@@ -52,13 +52,21 @@ const QDPR=[2,1.7,1.45,1.25],QKEY='molten.q';
 /* rs 0–3 resolution, fx 0–2 effects; puff = share of the smoke puffs, sh = sharpness of the shadow layer, bk = share of the time for baking dirt */
 const QL={rs:0,fx:0,puff:1,sh:1,bk:1,per:16.7,exp:16.7,js:0,slow:0,fps:60,n:0,wait:60,good:0,trial:null,stuck:0,hold:0,I:[],W:[],raf:0,fr:0,hi:false};
 try{const o=JSON.parse(localStorage.getItem(QKEY)||'null');if(o){QL.rs=clamp(o.rs|0,0,3);QL.fx=clamp(o.fx|0,0,2);QL.wait=clamp(+o.w||60,60,1800);QL.stuck=o.s&&Date.now()-o.s<864e5?o.s:0}}catch(e){}
-const qCap=()=>QDPR[QL.rs];
+/* Battery saver (Settings; a choice for this phone, localStorage 'molten.saver', never in the save): 30 fps (frameGap in 6_main), a smaller
+   canvas and the fewest effects. The automatic choice above is kept as it was and comes back when the saver is switched off. */
+const QSV={on:false};try{QSV.on=localStorage.getItem('molten.saver')==='1'}catch(e){}
+function qSaver(on){on=!!on;if(on===QSV.on)return;QSV.on=on;try{if(on)localStorage.setItem('molten.saver','1');else localStorage.removeItem('molten.saver')}catch(e){}
+ qApply();QL.I.length=QL.W.length=0;QL.hold=performance.now()+1500;resize();if(G.mode==='play'&&!G.mapOn)try{draw()}catch(e){}qSaverUi()}
+function qSaverUi(){const b=$('mSave');if(!b)return;b.setAttribute('aria-pressed',QSV.on?'true':'false');b.textContent=t_(QSV.on?'På':'Av')}
+Object.assign(EN,{'Strømsparing':'Battery saver','30 bilder i sekundet og litt mindre skarpt bilde. Batteriet varer lenger.':'30 frames per second and a slightly less sharp picture. The battery lasts longer.'});
+$('mSave').addEventListener('click',()=>{qSaver(!QSV.on);sfx('tick',300)});qSaverUi();
+const qCap=()=>QSV.on?min(QDPR[2],QDPR[QL.rs]):QDPR[QL.rs];
 function qSet(rs,fx){rs=clamp(rs,0,3);fx=clamp(fx,0,2);const r=rs!==QL.rs;QL.rs=rs;QL.fx=fx;qApply();if(r){resize();/* a new size empties the canvas: paint it again before it is shown */if(G.mode==='play'&&!G.mapOn)try{draw()}catch(e){}}QL.I.length=QL.W.length=0;QL.hold=performance.now()+1500;try{localStorage.setItem(QKEY,JSON.stringify({rs,fx,w:QL.wait,s:QL.stuck}))}catch(e){}}
-function qApply(){QL.puff=[1,.7,.45][QL.fx];QL.sh=[1,.75,.6][QL.fx];QL.bk=[1,.6,.4][QL.fx]}qApply();
+function qApply(){const f=QSV.on?2:QL.fx;QL.puff=[1,.7,.45][f];QL.sh=[1,.75,.6][f];QL.bk=[1,.6,.4][f]}qApply();
 /* every animation frame, also the ones that are skipped: how fast is the screen really? */
-function qRaf(now){const d=now-QL.raf;QL.raf=now;if(d>3&&d<40){const P=QL.P||(QL.P=[]);P.push(d);if(P.length>=90){P.sort((a,b)=>a-b);QL.per=P[18];QL.P=[];const p=QL.per;
+function qRaf(now){const d=QL.raf?now-QL.raf:0;QL.raf=now;if(d>3&&d<40){const P=QL.P||(QL.P=[]);P.push(d);if(P.length>=90){P.sort((a,b)=>a-b);QL.per=P[18];QL.P=[];const p=QL.per;
   /* a 90 Hz screen: every second picture is only 45 a second. A phone with time to spare shows them all */
-  QL.hi=p>9.5&&p<13.6&&QL.rs===0&&QL.fx===0&&QL.js>0&&QL.js<(QL.hi?6:4.5)&&QL.slow<.1;QL.exp=QL.hi?p:p*Math.ceil((1000/60-2)/p-.02)}}}
+  QL.hi=!QSV.on&&p>9.5&&p<13.6&&QL.rs===0&&QL.fx===0&&QL.js>0&&QL.js<(QL.hi?6:4.5)&&QL.slow<.1;QL.exp=QL.hi?p:p*Math.ceil((1000/60-2)/p-.02)}}}
 /* a picture was drawn: iv = ms since the last one, js = ms it took. quiet = nothing to learn from it (30 fps rest, cards, baking) */
 function qFrame(iv,js,quiet){const now=performance.now();if(quiet||iv>400||now<QL.hold||document.hidden){if(iv>400||document.hidden)QL.hold=now+3000;return}QL.I.push(iv);QL.W.push(js);if(QL.I.length<240)return;
  const n=QL.I.length,sl=QL.I.filter(v=>v>QL.exp*1.4).length/n,W=QL.W.sort((a,b)=>a-b),md=W[n>>1];QL.slow=sl;QL.js=md;QL.fps=1000*n/QL.I.reduce((a,b)=>a+b,0);QL.I=[];QL.W=[];qStep(sl,md,n)}

@@ -1,4 +1,4 @@
-// the 30 fps rest (15 s without a touch) must not come while a pad is being paid: node tests/payfps.js
+// the 30 fps rest (6 s without a touch) must not come while a pad is being paid: node tests/payfps.js
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:700}});const er=[];p.on('pageerror',e=>er.push(e.message));await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForTimeout(2500);try{await p.getByText('Start',{exact:true}).click({timeout:3000})}catch(e){}
 await p.waitForTimeout(17500);
 const n=pay=>p.evaluate(pay=>new Promise(r=>{const G=window.__smelt.G,g=CanvasRenderingContext2D.prototype,o=g.setTransform;let k=0,f=0,hit=0;g.setTransform=function(){hit=1;return o.apply(this,arguments)};const t0=performance.now();(function q(){if(pay)G.payAt=performance.now();f++;if(hit){k++;hit=0}if(performance.now()-t0<3000)requestAnimationFrame(q);else{g.setTransform=o;r([+(k/3).toFixed(1),+(f/3).toFixed(1)])}})()}),pay);

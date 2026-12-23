@@ -83,7 +83,7 @@ function update(dt){
  setLoops();
  if(tOn>0){tOn-=dt;if(tOn<=0)$('toast').classList.remove('on')}else if(qT.length&&tOn<=0&&!G.modal&&!(ecT>0)){const e=$('toast'),[m,b]=qT.shift();e.textContent=m;e.classList.toggle('big',b);e.classList.add('on');tOn=b?2.6:2.2}
  if(ecT>0){ecT-=dt;if(ecT<=0){ecT=0;$('eracard').classList.remove('on')}}
- hud();if(G.mapOn){G.mapT=(G.mapT||0)+dt;if(G.mapT>1){G.mapT=0;renderMap()}}
+ hud(1);if(G.mapOn){G.mapT=(G.mapT||0)+dt;if(G.mapT>1){G.mapT=0;renderMap()}}
  if(INFO.on){INFO.t+=dt;if(INFO.t>1){INFO.t=0;refreshInfo()}}
 }
 function checkLevel(){let n=0;while(S.lvE>=LVL_T(S.lvl)&&n<5){const b=dfl(Math.round(LVL_T(S.lvl)*.1));S.lvl++;n++;S.money+=b;
@@ -196,7 +196,9 @@ function goal(skipStand){const pg=phaseGoal();if(!skipStand&&S.ph>=BUILDS.length
 let gCache={},lastHud={},hudT=0;
 function setT(id,v,html){if(lastHud[id]===v)return;lastHud[id]=v;if(html)$(id).innerHTML=v;else $(id).textContent=v}
 const focusName=()=>{const k=S.ph?BUILDS[S.ph-1].sn:'Masovn og Bessemer';return t_(EN['fase§'+k]!=null?'fase§'+k:k)};/* the phase chip may use a shorter English name */
-function hud(){if(G.mars){mrHud();return}const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
+/* live = called every frame: the money figure is then written at most 15 times a second (each new text makes the browser lay out and paint the chip) */
+let mvAt=0;
+function hud(live){if(G.mars){mrHud();return}const pn=performance.now(),keep=live&&pn-mvAt<65&&lastHud.mv!=null&&lastHud.mv!=='';if(!keep)mvAt=pn;const mvT=keep?lastHud.mv:NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
  /* a long money figure must not squeeze the phase chip into "…": shrink the money chip instead */
  if(hudT<=1){const cvE=$('cv');try{if(cvE.scrollWidth>cvE.clientWidth+1&&!lastHud.tight){lastHud.tight=mvT.length;$('money').classList.add('tight')}else if(lastHud.tight&&mvT.length<lastHud.tight){lastHud.tight=0;$('money').classList.remove('tight')}}catch(e){}}
  const a=S.lvl?LVL_T(S.lvl-1):0,b=LVL_T(S.lvl),pr=clamp((S.lvE-a)/(b-a),0,1);const w=Math.round(pr*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
@@ -502,7 +504,7 @@ function endShowCard(){if(END.card)return;END.card=true;try{
  $('enKeep').textContent=t_('Fortsett');$('enNew').textContent=t_('Nytt verk');$('enNew').disabled=g<1;
  $('enSkip').style.visibility='hidden';$('enCard').classList.add('on');$('ending').classList.add('card')}catch(e){}}
 function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on','card');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
-function endTick(dt){try{$('mEndRow').hidden=!S.endSeen}catch(e){}
+function endTick(dt){if(lastHud.en!==!!S.endSeen){lastHud.en=!!S.endSeen;try{$('mEndRow').hidden=!S.endSeen}catch(e){}}
  if(!END.on){if(endDone()&&!S.endSeen&&!G.mars&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
    if(!busy){G.endW=(G.endW||0)+dt;if(G.endW>40)startEnding()}}return}
  END.t+=dt;const i=min(ERA.length-1,floor(END.t/END_ERA));
