@@ -226,30 +226,36 @@ function lkPut0(){}
 function eaTrun(x,y,sc,th,i){const px=x+Math.cos(th)*i*30*sc,py=y+1+Math.sin(th)*i*30*.34*sc;lkBox(g,px-5.5*sc,py-1,11*sc,6*sc,11*sc,'#59616c',{r:2});g.fillStyle='#cdd3da';g.beginPath();g.arc(px,py-.5,2.8*sc,0,TAU);g.fill()}
 /* how high a ladle stands in the turret's fork (the arm lifts it, so the shroud and the tundish get room under it) */
 const EALIFT=36;
-function eaRaise(L){const c=CRm.ose,car_=L.state==='carried',on=car_?(c.state==='lower'&&L.next==='tur'?1:0):L.arm!=null?1:0,t=T;if(L.eaZ==null||L.eaT==null||t<L.eaT||t-L.eaT>1)L.eaZ=on;else{const d=(t-L.eaT)*2.6;L.eaZ+=clamp(on-L.eaZ,-d,d)}L.eaT=t;return ease(L.eaZ)*EALIFT}
-function eaLadle(L){if(!inView(L.x,L.y,110))return;const car_=L.state==='carried',up=eaRaise(L),x=L.x,y=L.y-up,sc=car_?1+.12*ease(clamp(CRm.ose.h,0,1)):1,f=L.sm>0?clamp(L.steel/L.sm,0,1):0,has=L.steel>.01;
- if(car_)dpC(x+44,y+28,27,2);else dpC(x,L.y+12,25,up>4?70:42);
- if(!carOn()&&(L.state==='park'||L.state==='filling'||(L.state==='await'&&hyp(x-POS.tap.x,L.y-POS.tap.y)<30)))lkPut(eaC('lcar0',x,y,-40,-14,80,62,q=>{lkBox(q,-34,4,68,34,14,'#5c646e',{r:4});eaHaz(q,-33,32,66,4);for(const w of[-24,24]){lkBallT(q,w,40,0,5,'#3a3f46')}}),x,L.y);
+function eaRaise(L){const c=CRm.ose,car_=L.state==='carried',on=car_?(c.state==='lower'&&L.next==='tur'||c.state==='up'&&L.eaZ>.5/* lifted out of the fork first, then down to travelling height */?1:0):L.arm!=null?1:0,t=T;if(L.eaZ==null||L.eaT==null||t<L.eaT||t-L.eaT>1)L.eaZ=on;else{const d=(t-L.eaT)*2.6;L.eaZ+=clamp(on-L.eaZ,-d,d)}L.eaT=t;return ease(L.eaZ)*EALIFT}
+/* the low car under a ladle by the tap (before the ladle car): it stays on the floor and fades when the crane takes the ladle, and is there when one is set down */
+function eaTapCar(L,car_,hk,ir){const put=(x,y,a)=>{g.save();g.globalAlpha*=a;if(ir)irCar(x,y,66,52,irD('lad'+L.i,990+L.i*40,700,50,50));else lkPut(eaC('lcar0',x,y,-40,-14,80,62,q=>{lkBox(q,-34,4,68,34,14,'#5c646e',{r:4});eaHaz(q,-33,32,66,4);for(const w of[-24,24]){lkBallT(q,w,40,0,5,'#3a3f46')}}),x,y);g.restore()};
+ if(carOn()){L.eaCar=null;return}if(!car_){const on=L.state==='park'||L.state==='filling'||L.state==='await'&&hyp(L.x-POS.tap.x,L.y-POS.tap.y)<30;L.eaCar=on?[L.x,L.y]:null;if(on)put(L.x,L.y,1);return}
+ if(hk>.98)return;const c=CRm.ose,to=c.job&&c.job.to;if(c.state==='lower'){if(L.next==='park'&&to)put(to.x,to.y,1-hk)}else if(L.eaCar)put(L.eaCar[0],L.eaCar[1],1-hk)}
+function eaLadle(L){if(!inView(L.x,L.y,110))return;const car_=L.state==='carried',up=eaRaise(L),x=L.x,y=L.y-up,hk=car_?ease(clamp(CRm.ose.h,0,1)):0/* 0 standing … 1 high in the crane: size, shadow and light follow it, nothing jumps */,sc=1+.12*hk,ir=era()<3,f=L.sm>0?clamp(L.steel/L.sm,0,1):0,has=L.steel>.01;
+ dpC(x+44*hk,lerp(L.y+12,y+28,hk),25+2*hk,lerp(42+28*up/EALIFT,2,hk));
+ eaTapCar(L,car_,hk,ir);if(ir&&L.steel>.05)irGlow(x,L.y+22,70,26,C.moltend,.3*f*(1-hk));
  /* the crane's trunnions sit left and right; the turret carries it by two seats of their own that lie across the arm */
  const th=L.arm!=null&&!car_?armA(L.arm)+PI/2:0,s0=Math.sin(th)>=0?-1:1,two=Math.abs(Math.sin(th))>.3;if(two)eaTrun(x,y,sc,th,s0);
- const ir=era()<3;/* the ironworks' riveted ladle stays itself in the ladle furnace and in the turret */if(ir)irLadle(x,y,26*sc,has?max(.15,f):0,L.i,irD('lad'+L.i,L.x,L.y,50,50));else{g.save();g.translate(x,y);g.scale(sc,sc);lkPut(eaC('ladle'+L.i%3,990+L.i*40,700,-34,-20,68,52,eaLadleQ,{rust:1.4,soot:[[0,-6,26]]}),0,0);
+ /* the ironworks' riveted ladle stays itself everywhere; its dirt belongs to the ladle, not to the place it is at */if(ir)irLadle(x,y,26*sc,has?max(.15,f):0,L.i,irD('lad'+L.i,990+L.i*40,700,50,50));else{g.save();g.translate(x,y);g.scale(sc,sc);lkPut(eaC('ladle'+L.i%3,990+L.i*40,700,-34,-20,68,52,eaLadleQ,{rust:1.4,soot:[[0,-6,26]]}),0,0);
  if(has){const k=max(.2,f),yy=-3.6-4*k,q=g.createRadialGradient(-6,yy-1,1,0,yy,22);q.addColorStop(0,'#fff4c8');q.addColorStop(.5,'#ffb23c');q.addColorStop(1,'#d8480e');g.save();g.beginPath();g.ellipse(0,-7.4,22.6,7.2,0,0,TAU);g.clip();g.fillStyle=q;g.beginPath();g.ellipse(0,yy,22.4,7,0,0,TAU);g.fill();
   /* slag skin drifting, the bright eye where the gas comes up */for(let i=0;i<7;i++){const a=i*.9+(RM?0:T*.14),r=.35+.55*hsh(i+2);g.fillStyle=`rgba(104,66,44,${.42+.2*hsh(i)})`;g.beginPath();g.ellipse(Math.cos(a)*r*19,yy+Math.sin(a)*r*5.6,4.6,1.7,0,0,TAU);g.fill()}
   if(L.state==='lf'||L.state==='cast'){const p=RM?.8:.7+.3*Math.sin(T*3.2);g.fillStyle=rgba('#fffbe6',.9*p);g.beginPath();g.ellipse(5,yy-1,5*p+1,2,0,0,TAU);g.fill()}g.restore();
   /* the light on the lip */g.strokeStyle='rgba(255,196,110,.75)';g.lineWidth=1.5;g.beginPath();g.ellipse(0,-7.6,24.6,8.4,0,PI*1.02,PI*1.98);g.stroke()}
  g.restore();eaTrun(x,y,sc,0,-1);eaTrun(x,y,sc,0,1)}if(two)eaTrun(x,y,sc,th,-s0);
- if(L.steel>.05&&L.state!=='filling'){const t=tf(L.steel)+' t';ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+8;LBL.push({k:'L'+L.i,x:x-w/2,y:y-(L.state==='lf'?96:42),w,h:16,pr:0,f:(lx,ly)=>txt(t,lx+w/2,ly+8,11,C.moltenhi,800,'center',3)})}}
-eaTake('drawLadle',drawLadle,L=>eaOn()||era()<3&&(L.arm!=null&&L.state!=='carried'||L.state==='lf'),eaLadle);
+ if(L.steel>.05&&L.state!=='filling'){const t=tf(L.steel)+' t';ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+8;LBL.push({k:'L'+L.i,x:x-w/2,y:y-(L.state==='lf'?96:ir?50:42),w,h:16,pr:0,f:(lx,ly)=>txt(t,lx+w/2,ly+8,11,C.moltenhi,800,'center',3)})}}
+eaTake('drawLadle',drawLadle,()=>eaOn(),L=>{if(!eaWaitLF(L))eaLadle(L)});
 
 /* =================================== LADLE FURNACE =================================== */
 function eaLFbins(q,nb){const cols=['#8f99a6','#d3dae1','#6f7a86','#45484e','#e6eaee','#c2b79f'];/* a steel stage with the alloy bins, a weigh hopper under it */
  for(const x of[-74,-26,24,72])if(x<-70+nb*24+6||x<0){q.fillStyle='#4a515a';q.fillRect(x,-24,4,30);q.fillStyle='rgba(255,255,255,.25)';q.fillRect(x,-24,1.2,30)}
  lkBox(q,-76,-22,nb*24+8,24,5,'#6a737d',{z:20,r:2});for(let i=0;i<nb;i++){lkBox(q,-70+i*24,-17,20,16,26,cols[i],{z:26,r:3});q.fillStyle='rgba(20,22,26,.35)';lkRR(q,-66+i*24,-29,12,8,1.5);q.fill();q.fillStyle='#ffd879';q.fillRect(-64+i*24,-27.4,3,2)}
  lkCone(q,0,14,5,13,24,'#7d8791',{k:.4,z:4})}
+/* treated, waiting for the crane on the station's own rails: drawn there, or the rails lay across it */
+const eaWaitLF=l=>l.state==='await'&&!carOn()&&B_('lf')&&hyp(l.x-POS.lf.x,l.y-POS.lf.y)<4;
 function eaLF(){if(!B_('lf')||!inView(POS.lf.x,POS.lf.y,220))return;const cx=POS.lf.x,cy=POS.lf.y,L=LADLES.find(l=>l.state==='lf'),P_=eaP(),nb=2+min(4,floor(lv('lfq')/3)),yb=POS.bins.y,fl=RM?.8:.55+.45*Math.abs(Math.sin(T*17)*Math.cos(T*5.3));
  if(!carOn())SK.rail(g,cx-70,cx+70,cy,40);
  lkTall(yb+4,[cx-76,yb-46,cx+76,yb+6],()=>lkPut(eaC('lfb'+nb,cx,yb,-82,-50,166,76,q=>eaLFbins(q,nb)),cx,yb));
- if(L)eaLadle(L);
+ if(L)eaLadle(L);else{const w=LADLES.find(eaWaitLF);if(w)eaLadle(w)}
  /* the roof comes down on the ladle; without one, and when the crane comes for it, it hangs well above */
  const oc=CRm.ose,lift=L&&oc.job&&oc.job.L===L&&(oc.state==='down'||oc.state==='toPick'&&hyp(oc.x-cx,oc.y-cy)<150),h=EALFH.v=lerp(EALFH.v,L&&!lift?0:30,min(1,abs0(T-EALFH.t)*(lift?12:7)));EALFH.t=T;const ry=cy-2-h;
  if(L&&h<4){g.strokeStyle=rgba('#ffc46a',.5+.5*fl);g.lineWidth=3;g.beginPath();g.ellipse(cx,cy+1.6,31,11.4,0,.02*PI,.98*PI);g.stroke()}

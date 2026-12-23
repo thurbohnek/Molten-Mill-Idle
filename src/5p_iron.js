@@ -209,11 +209,8 @@ function irLadle(x,y,r,fill,id,l,rot){const s=r/26,ry=-7.5*s,B=()=>irB('lad|'+l+
   irGlow(x,y+ry,34*s,24*s,C.molten,(.35+.3*f)*irFl(id*3,.1))}}
 /* a low rail car: footprint w×h round x,y */
 function irCar(x,y,w,h,l){irB('car|'+w+'|'+h+'|'+l+irRailC(),x,y,[w/2+8,h/2+6,w/2+8,h/2+8],q=>{for(const a of[-1,1])for(const b of[-1,1]){q.fillStyle='#161413';SK.rr(q,a*w*.34-7,b*(h/2-1)-4+(b>0?2:0),14,8,3);q.fill();q.fillStyle='#8f857b';q.fillRect(a*w*.34-4,b*(h/2-1)-2+(b>0?2:0),8,2)}lkBox(q,-w/2,-h/2+4,w,h-10,12,irOld()?'#6a5a4f':'#5c646c',{r:3});SK.hazardBar(q,-w/2+2,h/2-6-5.4,w-4,4);irDirt(q,-w/2,-h/2-4,w,h,l,37)})}
-irReg('drawLadle',L=>{if(FUT())return lkOld('drawLadle',drawLadle,L);if(!inView(L.x,L.y,60))return;const ca=L.state==='carried';if(ca)dpC(L.x+44,L.y+24,27,2);else dpC(L.x,L.y+12,22,40);const f=L.sm>0?clamp(L.steel/L.sm,0,1):0,l=irD('lad'+L.i,L.x,L.y,50,50),
-  car=!carOn()&&(L.state==='park'||L.state==='filling'||(L.state==='await'&&hyp(L.x-POS.tap.x,L.y-POS.tap.y)<30));
- if(car)irCar(L.x,L.y,66,52,l);if(!ca&&L.steel>.05)irGlow(L.x,L.y+22,70,26,C.moltend,.3*f);
- irLadle(L.x,L.y,26*(ca?1.12:1),L.steel>.01?max(.15,f):0,L.i,l);
- if(L.steel>.05&&L.state!=='filling'){const t=tf(L.steel)+' t';ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+8;LBL.push({k:'L'+L.i,x:L.x-w/2,y:L.y-50,w,h:16,pr:0,f:(lx,ly)=>txt(t,lx+w/2,ly+8,11,C.moltenhi,800,'center',3)})}});
+/* one ladle all the way – tap, crane, ladle furnace, turret, pit: eaLadle (5p_arc) moves it and draws irLadle in eras 0–2 */
+irReg('drawLadle',L=>FUT()?lkOld('drawLadle',drawLadle,L):eaWaitLF(L)?0:eaLadle(L));
 /* the ladle itself with its hook: at rest it stands on its car; in the air it is drawn after the furnace (drawHMPour), or the gallery cut it off */
 function irHML(p,hot,f,l){
  if(p.lift>0){for(const s of[-1,1])irChain(p.x+s*8,p.y-170,p.x+s*8,p.y-44);irB('hook',p.x,p.y,[36,56,36,10],q=>{for(const s of[-1,1]){q.strokeStyle='#2a2421';q.lineWidth=4;q.beginPath();q.moveTo(s*26,-38);q.lineTo(s*28,2);q.stroke();q.strokeStyle='#8f7d6e';q.lineWidth=2;q.stroke()}lkBox(q,-31,-44,62,6,10,irOld()?'#8a5a34':'#d8a71e',{r:2});irRivL(q,-26,-40,26,-40,8)})}
@@ -372,7 +369,7 @@ function irHeap(q,rx,ry,h,n,kind,seed){const scr=kind==='scrap',col=scr?'#6b4a38
 irReg('drawYard',s=>{if(FUT())return lkOld('drawYard',drawYard,s);if(!s.open()||!inView(s.x,s.y,170))return;const ore=s.kind==='ore',n=min(170,Math.round(yardT(s)*(ore?1.6:2.2))),Q=n<20?n:Math.round(n/6)*6;
  if(Q>0){const k=min(1,.42+Q/155),h=(ore?62:64)*min(1,.25+Q/150),id=s.id;let c=IR['y'+id];if(!c||c.Q!==Q){c=IR['y'+id]=c||{cv:document.createElement('canvas')};c.cv.width=440;c.cv.height=560;c.Q=Q;const q=c.cv.getContext('2d');q.setTransform(2,0,0,2,220,300);irHeap(q,84*k,100*k,h,ore?Math.round(Q*2.6):Math.round(Q*2.4),ore?'ore':'scrap',(s.x*.07+s.y*.013)%7)}
   g.drawImage(c.cv,s.x-110,s.y-150,220,280)}
- txt(tf(yardT(s))+' t',s.x,s.y+112,10,C.ui,800,'center',3);LOBS.push({x:s.x-26,y:s.y+105,w:52,h:14})});
+ /* the ore crane's runway hid the number: with the labels, over it */const t=tf(yardT(s))+' t';if(ore)LBL.push({k:'yd'+s.id,x:s.x-26,y:s.y+105,w:52,h:14,pr:0,f:(lx,ly)=>txt(t,lx+26,ly+7,10,C.ui,800,'center',3)});else{txt(t,s.x,s.y+112,10,C.ui,800,'center',3);LOBS.push({x:s.x-26,y:s.y+105,w:52,h:14})}});
 /* charging box seen from the front: 56 wide, n pieces in it */
 function irSBox(q,n,w){w=w||56;const h=w/2;lkBox(q,-w/2,-14,w,14,22,irOld()?'#7a5f4c':'#66707a',{r:2,top:'#241c18'});for(let i=0;i<n;i++)irBit(q,-w/2+7+(i%4)*(w-14)/3.4,-24+floor(i/4)*5+hsh(i)*3,4.4,hsh(i*3),i*7+2);const c=irOld()?'#7a5f4c':'#66707a',k=q.createLinearGradient(-h,0,h,0);k.addColorStop(0,lkL(c,.3));k.addColorStop(.5,c);k.addColorStop(1,lkL(c,-.4));q.fillStyle=k;lkRR(q,-h,-14.5,w,14.5,2);q.fill();q.fillStyle='rgba(255,236,208,.5)';q.fillRect(-h+1,-14.5,w-2,1.3);irRivL(q,-h+4,-11,h-4,-11,7);irRivL(q,-h+4,-3,h-4,-3,7)}
 function irRail(q,x0,x1,y,ga){for(let x=x0;x<x1;x+=9){q.fillStyle='#2f2218';q.fillRect(x+.8,y-ga/2-4,4.6,ga+10);q.fillStyle='#7a5b3c';q.fillRect(x,y-ga/2-5,4.6,ga+9);q.fillStyle='rgba(255,226,190,.25)';q.fillRect(x,y-ga/2-5,4.6,1)}for(const s of[-1,1]){const Y=y+s*ga/2;q.fillStyle='#2a2421';q.fillRect(x0,Y,x1-x0,3);q.fillStyle='#cfc3b5';q.fillRect(x0,Y-1,x1-x0,1.8)}}
@@ -472,10 +469,4 @@ DPG.push(A=>{if(!LOOK||FUT())return;if(!rjGone()){const el=rjEra(),t=el?[RJX-30,
  if(ET()==='conv'){const R=convR();A(dpBox(x-R*1.36,y-R*.62,R*2.72,R*1.5,10));A(dpBar(x-R*1.3,y-R*.7,R*1.28,x+R*1.3,y-R*.7,R*1.28,5));if(era()!==0)for(const s of[-1,1])A(dpCyl(x+s*R*.5,y-R*.7,4,R*3))}});
 
 /* ================= joining: another 5p file may take the same hook for its eras – eras 0–2 stay here ================= */
-/* (23.12, Ørjan's screenshot) a ladle in the caster's turret or in the ladle furnace is always 5p_arc's: those stations are drawn there, and the
-   turret lifts it (eaRaise). With this file's ladle it hung below the fork in eras 0–2 */
-const irArm=(n,a)=>n==='drawLadle'&&a[0]&&(a[0].arm!=null&&a[0].state!=='carried'||a[0].state==='lf');
-queueMicrotask(()=>{for(const n in IR.own){const f=IR.own[n],o=LK[n];if(o&&o!==f)LK[n]=(...a)=>era()<=2&&!irArm(n,a)?f(...a):o(...a)}});
-/* a stream that has run out: canvas ignores a line width of 0 and kept the last one, so a thin thread hung from the upright converter
-   (and every other furnace) at the end of a tap */
-{const s0=stream;stream=function(a,b,c,d,w){if(w>.03)s0(a,b,c,d,w)}}
+queueMicrotask(()=>{for(const n in IR.own){const f=IR.own[n],o=LK[n];if(o&&o!==f)LK[n]=(...a)=>era()<=2?f(...a):o(...a)}});
