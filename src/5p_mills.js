@@ -87,7 +87,7 @@ LK.drawGjv=()=>{if(!B_('vv')||!inView(POS.gjv.x,POS.gjv.y,200))return;const{x0,x
  g.fillStyle='#4a2013';g.fillRect(x0,yb-9,x1-x0,3);g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0,yb-9,x1-x0,1);if(walk){g.fillStyle='#6b4a3c';g.fillRect(x0,yb-13-up*2.6,x1-x0,3.4);g.fillStyle='rgba(255,214,150,.5)';g.fillRect(x0,yb-13-up*2.6,x1-x0,1)}
  const ly=yb-12-(walk?up*2.6:0);
  for(let i=0;i<q;i++){const x=x1-14-i*16-(walk?0:pp*6);if(x<x0+4)break;const k=clamp((x-x0)/(x1-x0)*.9+.05,0,1);g.fillStyle=SK.heat(max(.12,k-.1));g.fillRect(x-.5,ly-26,9,16);g.fillStyle='rgba(30,4,0,.2)';g.fillRect(x+5.5,ly-26,3,16);g.fillStyle=SK.heat(min(1,k+.04));g.fillRect(x-.5,ly-10,9,10);g.fillStyle='rgba(255,250,220,.4)';g.fillRect(x-.5,ly-10,9,1.4)}
- mlB('gjf',2028,564,2284,634,mlGjvFront,{rust:.3});
+ mlB('gjf',2028,540,2284,638,mlGjvFront,{rust:.3});
  /* burners */
  for(let i=0;i<10;i++){const bx=x0+12+i*24,k=busy?(RM?.8:.6+.4*Math.sin(T*9+i*1.7)):.22,by=P.f?654:659.5;g.fillStyle=rgba('#ff9a3a',k);circ(bx,by,P.f?5:3.6);g.fill();if(busy){g.fillStyle=rgba('#fff0b8',k*.9);circ(bx,by,1.8);g.fill()}}
  for(let i=0;busy&&i<5;i++)mlGlow(x0+4+i*48,yb-6,x0+44+i*48,yb+16,.3);
@@ -208,7 +208,7 @@ LK.drawNett=()=>{if(!B_('nett')||!inView(POS.nett.x,POS.nett.y,200))return;const
  g.fillStyle='rgba(0,0,0,.28)';for(const y of ys)g.fillRect(3244,y+2,168,1.6);for(let x=3330+(off%step);x<3412;x+=step)g.fillRect(x+1,ys[0]-3,2,ys[7]-ys[0]+10);
  for(const y of ys){g.fillStyle='#b98358';g.fillRect(3244,y-1.2,168,2.6);g.fillStyle='rgba(255,232,204,.6)';g.fillRect(3244,y-1.2,168,.9)}
  for(let x=3330+(off%step);x<3412;x+=step){g.fillStyle='#c9976b';g.fillRect(x-1.2,ys[0]-6,2.6,ys[7]-ys[0]+12);g.fillStyle='rgba(255,238,214,.65)';g.fillRect(x-1.2,ys[0]-6,.9,ys[7]-ys[0]+12)}
- mlB('netg',3296,82,3344,256,mlNetG,{rust:.4});
+ mlB('netg',3296,56,3344,260,mlNetG,{rust:.4});
  const fl=busy&&f>.4&&f<.8;if(fl){for(const y of ys){mlGlow(3307,y-13,3333,y+13,.95,'#bfe0ff');g.fillStyle='#ffffff';circ(3320,y,2);g.fill()}mlGlow(3290,90,3350,250,.22,'#bfe0ff');if(!RM)SK.parts(12,3.4,51,T,(u,a,b)=>{const y=ys[floor(b*7.99)];g.fillStyle=`rgba(255,226,150,${1-u})`;g.fillRect(3320+(a-.5)*26*u,y+u*u*14-3*u,1.6,1.6)})}
  mlLamp(3311,236,busy)};
 

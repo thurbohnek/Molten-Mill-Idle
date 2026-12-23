@@ -1,5 +1,11 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 23.12.2026 – graphics error hunt in the whole game (branch `voyage`, NOT pushed)
+- Ørjan's film: the converter tipped, its dirt stood still. Dirt, rivets and light now belong to the turning shell (5p_iron.js). This error is in v7.17.0 and 7.17.1.
+- About 80 more errors fixed in eras 0–14, people, floor, vehicles, cranes, Mars, ship and planets: streams that missed, loads that popped, parts in the air, wrong order, cut pictures.
+- One ladle drawing (`eaLadle`, 5p_arc.js) in all eras up to 7. `stream()` draws nothing at width 0. The player shows faintly through tall Mars buildings (`mrBehind`).
+- Left: sweeper drives through furnaces, carts wait inside each other, settlers off the crossings still overlap cars. Not looked at: reduced motion, real phones.
+
 ## 23.12.2026 – the city ship and the voyage (branch `voyage`, NOT pushed)
 - Mars city grows over the map with the people (new quarters, skyline, harbour, elevated track); cars, buses and trucks in the right size. `5n_mars_build/world/life.js`.
 - After stage 7 and 10 million people: shipyard on Mars, a city ship in 12 sections, launch, six planets (dig, melt, form, load), finale at the new home, then endless made-up planets. Core `5r_ark.js`, ship and films `5r_ark_ship.js`, planets `5r_ark_planet.js`. State `S.mars.ark`.
