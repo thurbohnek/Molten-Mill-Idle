@@ -137,11 +137,11 @@ let FLPLT=null,FLPK='';
 function flowPulse(){FLOW.chk-=1/60;if(FLOW.chk<=0){FLOW.chk=1;if(flowKey()!==FLOW.key){FLOW.key='';bakeFloor()}}
  if(!(FUT()&&FUTOK)||RM||END.on)return;const g=ctx;
  const pk=FLOW.key+':'+(S.clr?Object.keys(S.clr).join(''):'');if(pk!==FLPK){FLPK=pk;FLPLT=[];for(const z of ZONES)if(zoneShown(z)){const p=zonePlate0(z);FLPLT.push([p.x-8,p.y-8,p.x+plateW(p)+8,p.y+p.h+8])}}
- g.save();g.globalCompositeOperation='lighter';
+ const Q=[];
  for(const f of FLOW.paths){if(!f.m)continue;const sp=240,v=110,n=Math.ceil(f.L/sp);for(let i=0;i<n;i++){const d=((T*v)+i*sp)%(n*sp);if(d>f.L)continue;const q=flowAt(f,d);if(!q||!inView(q.x,q.y,20))continue;
   let hid=false;for(const r of FLPLT)if(q.x>r[0]&&q.x<r[2]&&q.y>r[1]&&q.y<r[3]){hid=true;break}if(hid)continue;
-  g.fillStyle='rgba(79,216,255,.28)';SK.circ(g,q.x,q.y,9);g.fill();g.fillStyle='rgba(220,250,255,.85)';SK.circ(g,q.x,q.y,3.2);g.fill()}}
- g.restore()}
+  Q.push(q)}}
+ if(Q.length)gbLate(Q.map(q=>[q.x-10,q.y-10,q.x+10,q.y+10]),()=>{g.save();g.globalCompositeOperation='lighter';for(const q of Q){g.fillStyle='rgba(79,216,255,.28)';SK.circ(g,q.x,q.y,9);g.fill();g.fillStyle='rgba(220,250,255,.85)';SK.circ(g,q.x,q.y,3.2);g.fill()}g.restore()})}
 Object.assign(EN,{'RYDDET TOMT':'CLEARED SITE','Ryddet tomt':'Cleared site',
  'Her sto et gammelt anlegg. Det er revet og tomta er ryddet – gress, trær og benker i stålverkets tid, et solcellefelt i framtida. Ingenting går her nå.':'An old plant stood here. It was taken down and the plot tidied up – lawn, trees and benches in the steelworks days, a solar field in the future. Nothing runs here now.',
  'De gamle ovnene er demontert – tomtene er ryddet · +{0} t skrap':'The old furnaces were dismantled – the plots are now cleared sites · +{0} t scrap',

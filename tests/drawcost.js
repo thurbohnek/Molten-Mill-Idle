@@ -1,0 +1,63 @@
+/* What does a picture cost to draw? node tests/drawcost.js page.html outdir eras views [frames]
+   eras: 0,5,14,m (m = Mars) · views: near,far,mill,pan (the camera moves all the time). The page runs on a virtual clock with seeded randomness, so two builds show the
+   same moment and their pictures can be compared pixel by pixel (tests/drawdiff.js). Counted on the 2D context, per picture:
+   calls, images, pixels (device pixels on the screen canvas as a multiple of the screen; the box of each path, so an upper estimate),
+   gradients made, shadowBlur, blend modes, clips, text, canvases painted. ms = real time in the picture's JavaScript, not the GPU. */
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+const SHIM=()=>{let vt=0,sd=1;const rn=performance.now.bind(performance),Q=[];let raf=[],id=1;const D0=1766000000000;window.__rn=rn;
+ performance.now=()=>vt;Date.now=()=>D0+Math.round(vt);Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};window.__seed=v=>{sd=v};
+ window.requestAnimationFrame=f=>{raf.push([++id,f]);return id};window.cancelAnimationFrame=i=>{raf=raf.filter(a=>a[0]!==i)};
+ window.setTimeout=(f,ms,...a)=>{Q.push({id:++id,t:vt+(+ms||0),f,a});return id};window.setInterval=(f,ms,...a)=>{Q.push({id:++id,t:vt+(+ms||1),f,a,ev:+ms||1});return id};
+ window.clearTimeout=window.clearInterval=i=>{const k=Q.findIndex(q=>q.id===i);if(k>=0)Q.splice(k,1)};
+ window.__step=(n,ms)=>{ms=ms||1000/60;for(let i=0;i<n;i++){vt+=ms;if(window.__pan)window.__smelt.cam.x+=1.3*Math.sin(vt/900);for(let g=0;g<500;g++){let b=null;for(const q of Q)if(q.t<=vt&&(!b||q.t<b.t))b=q;if(!b)break;if(b.ev)b.t+=b.ev;else Q.splice(Q.indexOf(b),1);try{typeof b.f==='function'&&b.f(...b.a)}catch(e){console.error(e)}}
+  const r=raf;raf=[];for(const a of r)a[1](vt)}}};
+const COUNT=()=>{const PR=CanvasRenderingContext2D.prototype,O={},cv=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0],SC=cv.width*cv.height,R={calls:0,by:{},fn:{},gr:{},px:0,pxI:0,pxF:0,pxS:0,pxB:0,off:0,offPx:0,cvs:new Set(),upl:0,glow:0,text:0,str:0};
+ const names=['drawImage','fill','stroke','fillRect','strokeRect','clearRect','fillText','strokeText','save','restore','clip','getImageData','putImageData','createLinearGradient','createRadialGradient','createPattern','measureText','beginPath','translate','rotate','scale','setTransform','getTransform','setLineDash','moveTo','lineTo','arc','arcTo','ellipse','rect','closePath','quadraticCurveTo','bezierCurveTo','fillPath'];
+ const st=new WeakMap(),S=c=>{let s=st.get(c);if(!s)st.set(c,s={sub:[],cur:null,len:0,p:null});return s};
+ const add=(c,x,y)=>{const s=S(c);if(!s.cur)s.sub.push(s.cur=[1e9,1e9,-1e9,-1e9]);const b=s.cur;if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y;if(s.p)s.len+=Math.hypot(x-s.p[0],y-s.p[1]);s.p=[x,y]};
+ const area=(c,x0,y0,x1,y1)=>{const m=O.getTransform.call(c),W=c.canvas.width,H=c.canvas.height;let a=1e9,b=1e9,d=-1e9,e=-1e9;for(const[x,y]of[[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const X=m.a*x+m.c*y+m.e,Y=m.b*x+m.d*y+m.f;a=Math.min(a,X);d=Math.max(d,X);b=Math.min(b,Y);e=Math.max(e,Y)}
+  /* turned boxes: the true area, cut by the share that is on the screen */const bb=(d-a)*(e-b);if(!(bb>0))return[0,0];const k=S(c).clip||[0,0,W,H],v=Math.max(0,Math.min(W,d,k[2])-Math.max(0,a,k[0]))*Math.max(0,Math.min(H,e,k[3])-Math.max(0,b,k[1])),tr=Math.abs((m.a*m.d-m.b*m.c)*(x1-x0)*(y1-y0));return[v*Math.min(1,tr/bb),tr]};
+ const who=()=>{const L=(new Error().stack||'').split('\n').slice(3).map(s=>(s.match(/at (?:Object\.|Window\.|Array\.)?([\w.$<>]+)/)||[])[1]).filter(Boolean);let i=L.findIndex(n=>n==='draw'||n==='mrDraw');if(i<0)i=L.length;let k=i-1;while(k>0&&/anonymous|forEach|^HTML|^fn$/.test(L[k]))k--;return L[Math.max(0,k)]||'draw'};
+ const reg=(c,m,kind,x0,y0,x1,y1,img)=>{const[v,t]=area(c,x0,y0,x1,y1);if(c.canvas!==cv){R.off++;R.offPx+=v;R.cvs.add(c.canvas);if(!R.dirty)R.dirty=new Set();R.dirty.add(c.canvas);return}
+  R.px+=v;R['px'+kind]+=v;if(c.globalCompositeOperation!=='source-over')R.pxB+=v;const n=who(),f=R.fn[n]||(R.fn[n]={n:0,px:0,off:0,b:0});f.n++;f.px+=v;if(v===0){f.off++;R.offs=(R.offs||0)+1}if(c.globalCompositeOperation!=='source-over')f.b+=v;
+  if(c.shadowBlur>0)R.blur=(R.blur||0)+1;const fs_=kind==='S'?c.strokeStyle:c.fillStyle;if((kind==='F'||kind==='S')&&typeof fs_==='object')R.gfill=(R.gfill||0)+1;
+  if(img&&R.dirty&&R.dirty.has(img)){R.upl++;R.uplPx=(R.uplPx||0)+img.width*img.height;R.dirty.delete(img)}};
+ for(const n of names){const o=PR[n];if(!o)continue;O[n]=o;PR[n]=function(...a){if(!R.on)return o.apply(this,a);R.on=0;try{
+   if(n!=='getTransform'){R.calls++;R.by[n]=(R.by[n]||0)+1;if(/Gradient$/.test(n)){const w=who();R.gr[w]=(R.gr[w]||0)+1}}const s=S(this);
+   switch(n){case'save':(s.stk||(s.stk=[])).push(s.clip);break;case'restore':if(s.stk&&s.stk.length)s.clip=s.stk.pop();break;
+    case'clip':{/* the box of the clip path */const m=O.getTransform.call(this);let q=[1e9,1e9,-1e9,-1e9];for(const b of s.sub)for(const[x,y]of[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]]){const X=m.a*x+m.c*y+m.e,Y=m.b*x+m.d*y+m.f;q=[Math.min(q[0],X),Math.min(q[1],Y),Math.max(q[2],X),Math.max(q[3],Y)]}const o=s.clip||[0,0,this.canvas.width,this.canvas.height];if(!(a[0]instanceof Path2D))s.clip=[Math.max(o[0],q[0]),Math.max(o[1],q[1]),Math.min(o[2],q[2]),Math.min(o[3],q[3])];break}
+    case'beginPath':s.sub=[];s.cur=null;s.len=0;s.p=null;break;case'moveTo':s.cur=null;s.p=null;add(this,a[0],a[1]);break;case'lineTo':add(this,a[0],a[1]);break;case'quadraticCurveTo':add(this,a[2],a[3]);break;case'bezierCurveTo':add(this,a[4],a[5]);break;case'arcTo':add(this,a[0],a[1]);add(this,a[2],a[3]);break;
+    case'arc':{const l=s.len;add(this,a[0]-a[2],a[1]-a[2]);add(this,a[0]+a[2],a[1]+a[2]);s.len=l+Math.abs(a[4]-a[3])*a[2];s.p=null;break}case'ellipse':{const l=s.len,r=a[4]?Math.max(a[2],a[3]):0,rx=r||a[2],ry=r||a[3];add(this,a[0]-rx,a[1]-ry);add(this,a[0]+rx,a[1]+ry);s.len=l+Math.abs(a[6]-a[5])*(a[2]+a[3])/2;s.p=null;break}
+    case'rect':s.cur=null;s.p=null;add(this,a[0],a[1]);add(this,a[0]+a[2],a[1]+a[3]);break;
+    case'fill':if(!(a[0]instanceof Path2D))for(const b of s.sub)reg(this,n,'F',b[0],b[1],b[2],b[3]);break;case'fillRect':case'clearRect':reg(this,n,'F',a[0],a[1],a[0]+a[2],a[1]+a[3]);break;
+    case'stroke':{if(a[0]instanceof Path2D)break;R.str++;const x0=Math.min(...s.sub.map(b=>b[0]),1e9),y0=Math.min(...s.sub.map(b=>b[1]),1e9),x1=Math.max(...s.sub.map(b=>b[2]),-1e9),y1=Math.max(...s.sub.map(b=>b[3]),-1e9);const w=this.lineWidth,[v]=area(this,x0-w/2,y0-w/2,x1+w/2,y1+w/2),sh=Math.min(1,s.len*w/Math.max(1,(x1-x0+w)*(y1-y0+w)));const q=R.px,k=R.pxS,b=R.pxB;reg(this,n,'S',x0-w/2,y0-w/2,x1+w/2,y1+w/2);if(this.canvas===cv){R.px=q+v*sh;R.pxS=k+v*sh;if(R.pxB>b)R.pxB=b+v*sh;const f=R.fn[who()];if(f)f.px-=v*(1-sh)}break}
+    case'strokeRect':R.str++;break;
+    case'fillText':case'strokeText':{R.text++;const fs=parseFloat((this.font.match(/([\d.]+)px/)||[0,10])[1]),w=O.measureText.call(this,a[0]).width;reg(this,n,'F',a[1]-w/2,a[2]-fs/2,a[1]+w/2,a[2]+fs/2);break}
+    case'drawImage':{const i=a[0];let x,y,w,h;if(a.length>=9){x=a[5];y=a[6];w=a[7];h=a[8]}else{x=a[1];y=a[2];w=a[3]==null?i.width:a[3];h=a[4]==null?i.height:a[4]}reg(this,n,'I',x,y,x+w,y+h,i)}}
+  }finally{R.on=1}return o.apply(this,a)}}
+ const gc=Object.getOwnPropertyDescriptor(PR,'globalCompositeOperation');Object.defineProperty(PR,'globalCompositeOperation',{configurable:true,get:gc.get,set(v){if(R.on&&v!==gc.get.call(this)&&this.canvas===cv)R.sw=(R.sw||0)+1;gc.set.call(this,v)}});
+ const wd=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'width');Object.defineProperty(HTMLCanvasElement.prototype,'width',{configurable:true,get:wd.get,set(v){if(R.on)R.newcv=(R.newcv||0)+1;wd.set.call(this,v)}});
+ window.__C={R,SC,start(){for(const k of Object.keys(R))if(typeof R[k]==='number')R[k]=0;R.by={};R.fn={};R.gr={};R.cvs=new Set();R.dirty=new Set();R.on=1},stop(n){R.on=0;const f=v=>+(v/n).toFixed(1),x=v=>+(v/n/SC).toFixed(2),b=R.by;
+  return{calls:f(R.calls),img:f(b.drawImage||0),fills:f((b.fill||0)+(b.fillRect||0)),strokes:f(R.str),text:f(R.text),meas:f(b.measureText||0),over:x(R.px),overI:x(R.pxI),overF:x(R.pxF),overS:x(R.pxS),overB:x(R.pxB),sw:f(R.sw||0),grad:f((b.createLinearGradient||0)+(b.createRadialGradient||0)),gfill:f(R.gfill||0),blur:f(R.blur||0),clip:f(b.clip||0),save:f(b.save||0),gid:f(b.getImageData||0),offscr:f(R.offs||0),bakeOps:f(R.off),bakePx:x(R.offPx),cvs:R.cvs.size,upl:f(R.upl),uplPx:x(R.uplPx||0),newcv:f(R.newcv||0),
+   gr:Object.entries(R.gr).map(([k,v])=>k+' '+f(v)).join(', '),fn:Object.entries(R.fn).map(([k,v])=>[k,f(v.n),x(v.px),f(v.off),x(v.b)]).sort((a,b)=>b[2]-a[2])}}}};
+const SETUP=e=>{const W=window.__smelt,S=W.S;S.moved=true;S.infoHint=1;S.introSeen=2;S.wn='x';if(W.G.mode==='intro')W.endIntro();S.rtSeen=new Proxy({},{get:()=>1,ownKeys:()=>[]});
+ const mars=e==='m';if(mars&&!W.mrOpen)return false;W.toEra(mars?14:+e);S.money=1e30;S.endSeen=1;
+ for(let i=0;i<3;i++){S.money=1e30;W.devMax()}W.G.modal&&W.closeModal();
+ if(!mars){for(let i=0;i<30*90;i++){if(i%30===0){S.money=1e6;S.dust=S.dust}W.update(1/30)}W.G.modal&&W.closeModal()}
+ else{for(let i=0;i<9&&!W.mrOpen();i++){S.money=1e30;W.devBuild();W.G.modal&&W.closeModal()}W.mrTravel(true);__step(400);const m=W.mrS();m.b=11;m.bank=5e4;m.rare=20;m.lv={mine:12,furn:14,pow:10,dome:12,drill:5,wat:6,green:8,gas:6,ln_ore:2,ln_fe:5,ln_ice:3};m.pop=240;m.ex={cliff:1};W.MR_.P.x=1250;W.MR_.P.y=1330}
+ S.money=1e6;return true};
+const VIEW=v=>{const W=window.__smelt,F=W.F;W.G.modal&&W.closeModal();W.G.free=true;W.G.fling=null;if(W.G.mars){W.setUZ(v==='far'?.45:1);W.cam.x=1250;W.cam.y=1330;return}
+ if(v==='near'||v==='pan'){W.setUZ(1);W.cam.x=F.x;W.cam.y=F.y+60}else if(v==='far'){W.setUZ(.45);W.cam.x=F.x+250;W.cam.y=F.y+120}else{W.setUZ(1);W.cam.x=2350;W.cam.y=640}};
+(async()=>{const[page,out,er,vw,nf]=process.argv.slice(2),E=(er||'0,5').split(','),V=(vw||'near,far').split(','),N=+nf||20;fs.mkdirSync(out,{recursive:true});const LOOK=process.env.LOOK,b=await chromium.launch(),res={};
+ for(const e of E){const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});const errs=[];p.on('pageerror',x=>errs.push(x.message));p.on('console',m=>m.type()==='error'&&!/vibrate|ERR_|net::/.test(m.text())&&errs.push(m.text().slice(0,200)));
+  await p.addInitScript(SHIM);await p.goto('file://'+path.resolve(page));await p.waitForTimeout(500);await p.addStyleTag({content:'#eracard,#toast,#modal{display:none!important}'});await p.evaluate(()=>__step(30));
+  const ok=await p.evaluate(SETUP,e);if(!ok){await p.close();continue}if(LOOK==='0')await p.evaluate(()=>window.__smelt.setLook&&window.__smelt.setLook(0));
+  for(const v of V){if(e==='m'&&v==='mill')continue;await p.evaluate(VIEW,v);await p.evaluate(v=>{window.__pan=v==='pan'},v);await p.evaluate(()=>__step(150));
+   /* the pictures: five moments, half a second apart, before anything is wrapped */
+   if(!process.env.NOPIC)for(let k=0;k<3;k++){const d=await p.evaluate(()=>{const c=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0];return c.toDataURL('image/png')});fs.writeFileSync(`${out}/e${e}_${v}_${k}.png`,Buffer.from(d.split(',')[1],'base64'));await p.evaluate(()=>__step(31))}
+   const ms=await p.evaluate(()=>{const W=window.__smelt,a=[];for(let i=0;i<40;i++){const t=__rn();W.draw();a.push(__rn()-t)}a.sort((x,y)=>x-y);return+(a[20]).toFixed(2)});
+   let prof=null;if(process.env.PROF){const c=await p.context().newCDPSession(p);await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:200});await c.send('Profiler.start');await p.evaluate(()=>__step(150));const{profile}=await c.send('Profiler.stop');const self={};const dt=profile.timeDeltas,ix=new Map(profile.nodes.map(n=>[n.id,n]));profile.samples.forEach((s,i)=>{const n=ix.get(s);if(n)self[n.callFrame.functionName||'(anon)']=(self[n.callFrame.functionName||'(anon)']||0)+dt[i]/1000/150});prof=Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,22).map(a=>[a[0],+a[1].toFixed(3)]);await c.detach()}
+   await p.evaluate(()=>{if(!window.__C)return 0;});await p.evaluate('window.__C||('+COUNT.toString()+')()');
+   const r=await p.evaluate(n=>{__C.start();__step(n);return __C.stop(n)},N);r.ms=ms;if(prof)r.prof=prof;res[e+'_'+v]=r;const{fn,prof:pp,...q}=r;console.log(e+'_'+v,JSON.stringify(q));if(process.env.FN)console.log('   '+fn.slice(0,+process.env.FN).map(a=>a.join(' ')).join(' | '));if(pp)console.log('   PROF '+pp.map(a=>a.join(' ')).join(' | '))}
+  if(errs.length)console.log('ERR',e,errs.slice(0,4));await p.close()}
+ fs.writeFileSync(out+'/cost.json',JSON.stringify(res));await b.close()})();

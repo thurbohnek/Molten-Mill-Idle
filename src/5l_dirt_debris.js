@@ -222,7 +222,9 @@ function dxBake(t,full){const K=DBX.K,W=Math.ceil(DBX.TS*K);if(!t.cv||t.cv.width
  t.pend.clear();t.any=t.cls.some(c=>c.nl||c.ns);
  /* hand the tile to the GPU once as an ImageBitmap (a plain canvas would be uploaded again on every blit) */
  t.ver=(t.ver||0)+1;if(t.any&&typeof createImageBitmap==='function'){const v=t.ver;try{createImageBitmap(t.cv).then(bm=>{if(t.ver!==v||!t.cv){bm.close&&bm.close();return}if(t.bm&&t.bm.close)t.bm.close();t.bm=bm;t.bmv=v}).catch(()=>{})}catch(_){}}}
-function debrisDraw(){if(DBX.off)return;const t0=performance.now();
+function dbHot1(h,a){ctx.fillStyle=SK.heat(.95-a*.8);ctx.globalAlpha=1-a*a;ctx.beginPath();ctx.arc(h.x,h.y,h.s,0,TAU);ctx.fill();if(a<.4){ctx.globalAlpha=.25*(1-a/.4);ctx.beginPath();ctx.arc(h.x,h.y,h.s*3,0,TAU);ctx.fill()}}
+function dbHotDraw(){for(const h of DBX.hot){const a=(T-h.t)/7;if(a<1&&a>=0&&inView(h.x,h.y,10))dbHot1(h,a)}ctx.globalAlpha=1}
+function debrisDraw(){const hot=[];if(DBX.off)return;const t0=performance.now();
  if(DBX.S!==S||DBX.sig!==dbSig()){DBX.S=S;DBX.sig=dbSig();DBX.prev={};DBX.hot.length=0;dbBuild();DBX.perf.builds=(DBX.perf.builds||0)+1}
  const dt=DBX.lastT==null?0:clamp(T-DBX.lastT,0,.5);DBX.lastT=T;if(dt>0&&G.mode==='play')dbTick(dt);
  DBX.uT-=dt;if(DBX.uT<=0||DBX.force){DBX.uT=.3;DBX.force=0;dbCounts()}
@@ -237,8 +239,8 @@ function debrisDraw(){if(DBX.off)return;const t0=performance.now();
  if((DBX.gcT=(DBX.gcT||0)+dt)>2){DBX.gcT=0;const L=[...DBX.tiles.values()].filter(t=>t.cv);for(const t of L)if(T-t.seen>30)dbFree(t);
   const M=L.filter(t=>t.cv).sort((a,b)=>a.seen-b.seen);let by=0;for(const t of M)by+=t.cv.width*t.cv.height*4;for(const t of M){if(by<=DBX.CAP)break;if(t.seen>=T)continue;by-=t.cv.width*t.cv.height*4;dbFree(t)}}
  /* hot beads */
- if(DBX.hot.length){for(let i=DBX.hot.length-1;i>=0;i--){const h=DBX.hot[i],a=(T-h.t)/7;if(a>=1||a<0){DBX.hot.splice(i,1);continue}if(!inView(h.x,h.y,10))continue;
-  ctx.fillStyle=SK.heat(.95-a*.8);ctx.globalAlpha=1-a*a;ctx.beginPath();ctx.arc(h.x,h.y,h.s,0,TAU);ctx.fill();if(a<.4){ctx.globalAlpha=.25*(1-a/.4);ctx.beginPath();ctx.arc(h.x,h.y,h.s*3,0,TAU);ctx.fill()}}ctx.globalAlpha=1}
+ if(DBX.hot.length){for(let i=DBX.hot.length-1;i>=0;i--){const h=DBX.hot[i],a=(T-h.t)/7;if(a>=1||a<0){DBX.hot.splice(i,1);continue}if(!inView(h.x,h.y,10))continue;if(GB.L){hot.push([h.x-8,h.y-8,h.x+8,h.y+8]);continue}dbHot1(h,a)}
+  if(hot.length)gbLate(hot,dbHotDraw);ctx.globalAlpha=1}
  const ms=performance.now()-t0;DBX.perf.n++;DBX.perf.ms+=ms;DBX.perf.max=max(DBX.perf.max,ms)}
 function dbFree(t){if(t.bm&&t.bm.close)t.bm.close();t.bm=null;t.cv=null;t.full=true;t.drawn.clear()}
 function dbLayer(ly){const TS=DBX.TS,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=!!DBX.sm;try{dbLayer2(ly,TS)}finally{ctx.imageSmoothingEnabled=sm}}
@@ -247,7 +249,7 @@ function dbLayer2(ly,TS){
   if(t.full||t.pend.size){if(!t.cv&&!t.cls.some(c=>c.nl||c.ns)){t.full=false;t.pend.clear();t.any=false;continue}
    if(performance.now()<DBX.bud||!t.cv){const b0=performance.now();dxBake(t,t.full);DBX.perf.bakes++;DBX.perf.bakeMs+=performance.now()-b0}}
   if(t.cv&&t.any){t.seen=T;const src=t.bm&&t.bmv===t.ver?t.bm:t.cv,b=t.bb,x0=max(t.x0,floor(b[0])),y0=max(t.y0,floor(b[1])),x1=min(t.x0+TS,Math.ceil(b[2])),y1=min(t.y0+TS,Math.ceil(b[3])),k=src.width/TS;
-   /* only the part of the tile that has something on it */if(x1>x0&&y1>y0)try{ctx.drawImage(src,(x0-t.x0)*k,(y0-t.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)}catch(_){}}}}
+   /* only the part of the tile that has something on it */if(x1>x0&&y1>y0)if(GB.L)gbPut(src,t.ver,0,DBX.sm?1:0,(x0-t.x0)*k,(y0-t.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0);else try{ctx.drawImage(src,(x0-t.x0)*k,(y0-t.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)}catch(_){}}}}
 const dbSig=()=>{let s=era()+'|'+FLOW.key+'|'+E_().ch+'|'+(B_('strang')?nStr()+':'+CUTX():'')+'|'+(lv('kalk')>0)+(lv('kull')>0)+'|'+['vv','tc','stel','h2','esf'].map(k=>B_(k)?1:0).join('');try{s+='|'+SRC.filter(q=>q.yard).map(q=>q.id+q.x+','+q.y).join(';')}catch(_){}return s};
 /* ---------- the sweeper picks the loose debris up; burns and rings fade only partly ---------- */
 CLEANCB.push((x,y,R)=>{for(const c of DBX.cl){if(hyp(c.x-x,c.y-y)>R+max(c.rx,c.ry))continue;c.L*=.06;c.P*=.8}DBX.force=1});

@@ -815,17 +815,57 @@ function drawTwin(){if(LOOK&&LK.drawTwin&&!LKX.drawTwin)return LK.drawTwin();if(
 /* is a pinch / wheel zoom going on? (sprites that depend on the zoom wait until it stands still) */
 const PLR={t:-1e9,r:null,c:null};
 const ZC={z:0,t:0};const zoomCalm=()=>performance.now()-ZC.t>250;
-function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4);else if(MR_.tr&&!MR_.tr.to)flPump(12);if(zoom!==ZC.z){ZC.z=zoom;ZC.t=performance.now()}if(G.mars){mrDraw();return}
+/* (23.12, battery) THE GROUND IN ONE PICTURE. Floor, dirt, debris and the still shadows are three to four pictures as big as the screen on
+   top of each other. While GB.L is a list, those layers put their blits in it (gbPut) instead of drawing; gbFlush() draws them. When two
+   frames in a row ask for exactly the same (the camera stands, nothing was baked), they are pressed into one canvas of the screen's
+   size, and from then on that one is drawn. Any other picture, version, place or zoom = the layers are drawn one by one again.
+   What moves between the layers (puddles, wet floor, hot beads, the flow line's pulses) is handed over with gbLate(boxes, fn): it is drawn
+   at its place in the order. Over the finished picture only its boxes are painted anew, layer by layer from the floor up.
+   item: [image|null, version, 1 = device pixels, smoothing, sx,sy,sw,sh, dx,dy,dw,dh, colour] */
+const GB={L:null,D:[],P:null,tr:null,cv:null,q:null,op:0,k:0,ok:0,hit:0,miss:0,off:0};
+function gbPut(im,ver,dev,sm,sx,sy,sw,sh,dx,dy,dw,dh,col){if(sw>0&&sh>0||!im)GB.L.push([im,ver,dev,sm,sx,sy,sw,sh,dx,dy,dw,dh,col])}
+/* D: what was handed over, H: only this box (device pixels) */
+function gbRun(q,L,t,D,H){let dev=0,d=0;const sm=q.imageSmoothingEnabled,W=()=>{q.setTransform(t.a,t.b,t.c,t.d,t.e,t.f);dev=0};W();
+ for(let i=0;i<=L.length;i++){if(D)while(d<D.length&&D[d].m<=i){W();q.imageSmoothingEnabled=sm;D[d++].f()}if(i===L.length)break;const a=L[i];
+  if(H){const k=a[2]?1:t.a,X=a[2]?a[8]:a[8]*k+t.e,Y=a[2]?a[9]:a[9]*k+t.f;if(X>H[2]||Y>H[3]||X+a[10]*k<H[0]||Y+a[11]*k<H[1])continue}
+  if(a[2]!==dev){if(a[2]){q.setTransform(1,0,0,1,0,0);dev=1}else W()}
+  if(!a[0]){q.fillStyle=a[12];q.fillRect(a[8],a[9],a[10],a[11]);continue}q.imageSmoothingEnabled=!!a[3];try{q.drawImage(a[0],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11])}catch(e){}}
+ q.imageSmoothingEnabled=sm;W()}
+/* op: the list starts with the floor and covers the whole screen; else it is a see-through layer over what is drawn already */
+const gbStart=op=>{GB.L=[];GB.op=op;GB.D.length=0};
+function gbLate(H,f){if(!GB.L){f();return}if(!GB.op){gbFlush();f();return}GB.D.push({m:GB.L.length,H,f})}
+function gbFlush(){const L=GB.L;if(!L)return;GB.L=null;const D=GB.D.length?GB.D.splice(0):null;if(!L.length||!ctx.getTransform)return;const t=ctx.getTransform();if(!t||t.a==null)return;const p=GB.P,o=GB.tr,op=GB.op,r=v=>Math.round(v*16),W=cv.width,Hh=cv.height;
+ let same=!GB.off&&!!p&&p.length===L.length&&o.op===op&&o.a===t.a&&r(o.e)===r(t.e)&&r(o.f)===r(t.f)&&o.w===W&&o.h===Hh;
+ for(let i=0;same&&i<L.length;i++){const a=L[i],b=p[i];for(let k=0;k<13;k++)if(a[k]!==b[k]){same=false;break}}
+ if(!same){GB.P=L;GB.tr={a:t.a,e:t.e,f:t.f,op,w:W,h:Hh};GB.k=GB.ok=0;GB.miss++;gbRun(ctx,L,t,D);return}
+ /* the boxes to paint anew; many or big ones: then rather everything */let B=[],ar=0;if(D){for(const e of D){let q=e.H.map(h=>[max(0,floor(h[0]*t.a+t.e)),max(0,floor(h[1]*t.a+t.f)),min(W,Math.ceil(h[2]*t.a+t.e)),min(Hh,Math.ceil(h[3]*t.a+t.f))]).filter(h=>h[2]>h[0]&&h[3]>h[1]);
+   if(q.length>8)q=[q.reduce((a,b)=>[min(a[0],b[0]),min(a[1],b[1]),max(a[2],b[2]),max(a[3],b[3])])];B=B.concat(q)}for(const b of B)ar+=(b[2]-b[0])*(b[3]-b[1]);if(ar>W*Hh*.35){gbRun(ctx,L,t,D);return}}
+ if(!GB.ok){if(++GB.k<2){gbRun(ctx,L,t,D);return}
+  if(!GB.cv||GB.cv.width!==W||GB.cv.height!==Hh||GB.cop!==op){if(GB.cv)GB.cv.width=GB.cv.height=1;const c=GB.cv=document.createElement('canvas');c.width=W;c.height=Hh;GB.cop=op;GB.q=c.getContext('2d',{alpha:!op})}
+  const q=GB.q;if(!q){GB.off=1;gbRun(ctx,L,t,D);return}q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,Hh);gbRun(q,L,t);GB.ok=1}
+ GB.hit++;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(GB.cv,0,0);ctx.restore();
+ for(const b of B){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);ctx.clip();gbRun(ctx,L,t,D,b);ctx.restore()}}
+function gbFree(){if(GB.cv){GB.cv.width=GB.cv.height=1;GB.cv=GB.q=null}GB.P=null;GB.k=GB.ok=0}
+try{window.__ground=GB}catch(e){}/* test hook: .off = 1 draws the layers one by one, .hit / .miss count */
+/* what lies outside the works' floor (and a hair under its edge) */
+function gbBack(put){const m=12/zoom,x0=cam.x-cssW/2/zoom-m,x1=cam.x+cssW/2/zoom+m,y0=cam.y-cssH/2/zoom-m,y1=cam.y+cssH/2/zoom+m,yb=min(WH,WHM);
+ if(x0<WXL)put(x0,y0,min(x1,WXL+4)-x0,y1-y0);if(x1>WW)put(max(x0,WW-4),y0,x1-max(x0,WW-4),y1-y0);if(y0<0)put(x0,y0,x1-x0,min(y1,4)-y0);if(y1>yb)put(x0,max(y0,yb-4),x1-x0,y1-max(y0,yb-4))}
+/* the floor's cells (5q) as blits; the same rule for the extra pixel as in flDraw */
+function gbFloor(x0,y0,x1,y1){if(!FLJ.ready||!LFT[lfMat()]&&FLC.size===0)return false;const C1=flCells().filter(a=>a[1]<x1&&a[1]+a[3]>x0&&a[2]<y1&&a[2]+a[4]>y0);for(const a of C1)if(!FLC.get(a[0]))return false;
+ for(const a of C1){const c=FLC.get(a[0]),w=a[3]<FLW||a[1]+a[3]===WW?a[3]:c.w,h=a[4]<FLH||a[2]+a[4]===WHM||a[2]+a[4]===WH?a[4]:c.h;gbPut(c.cv,c.gen,0,1,0,0,w,h,a[1],a[2],w,h)}
+ if(WXL>x0)gbPut(null,0,0,1,0,0,0,0,x0,y0,min(x1,WXL)-x0,y1-y0,'#14181f');return true}
+function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4);else if(MR_.tr&&!MR_.tr.to)flPump(12);if(zoom!==ZC.z){ZC.z=zoom;ZC.t=performance.now()}if(G.mars){if(GB.cv)gbFree();mrDraw();return}
  VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
- ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the floor does not cover the whole screen */if(!LOOK||VX0<WXL||VX1>WW||VY0<0||VY1>min(WH,WHM)){ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the floor does not cover the whole screen */if(!LOOK){ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH)}
  ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);DIRT_W=1;/* 5k: world pass */
  const sx0=clamp(VX0,WX0,WW),sy0=clamp(VY0,0,WH),sx1=clamp(VX1,WX0,WW),sy1=clamp(VY1,0,WH);
- {const ya=min(sy1,WHM);if(LOOK){if(sx1>sx0&&sy1>sy0)flDraw(sx0,sy0,sx1,sy1)}else if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
+ {const ya=min(sy1,WHM);if(LOOK){const on=sx1>sx0&&sy1>sy0;GB.L=null;if(on&&(!FUT()||VY1<WHM)){/* (the future eras too, where the band below the works is out of sight) */gbStart(1);gbBack((x,y,w,h)=>gbPut(null,0,0,1,0,0,0,0,x,y,w,h,C.frame));if(!gbFloor(sx0,sy0,sx1,sy1))GB.L=null}
+   if(!GB.L){gbBack((x,y,w,h)=>{ctx.fillStyle=C.frame;ctx.fillRect(x,y,w,h)});if(on)flDraw(sx0,sy0,sx1,sy1)}}else if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
   /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(!LOOK&&WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';if(LOOK)lkFrame();
- neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
+ if(!GB.L)neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
  flowPulse();/* (5h) light pulses along the flow line (future eras), under machines, pads and labels */
- drawGrimeFloor();if(DPK)dpDraw();/* 5o: light and cast shadows, under everything that stands on the floor */if(LOOK)lkPrints();drawSweeper();
+ if(LOOK&&!GB.L&&FUT())gbStart(0);drawGrimeFloor();if(DPK)dpDraw();gbFlush();/* 5o: light and cast shadows, under everything that stands on the floor */if(LOOK)lkPrints();drawSweeper();
  const wm=qWarm();if(wm){VX0-=wm;VX1+=wm;VY0-=wm;VY1+=wm}/* 5q: now and then the machines just outside the screen are drawn too, so that their pictures are ready before they come into view */
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
@@ -863,7 +903,7 @@ function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4
  /* glow pass */
  /* (23.12) where the banner is, is read from the page five times a second, not every frame (each read makes the browser lay the page out) */PLB=null;try{const n0=performance.now();if(!(n0-PLR.t<200)){PLR.t=n0;PLR.r=null;const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null;if(r&&r.height>0){const cs=getComputedStyle(gb);if(cs.visibility!=='hidden'&&+cs.opacity>.1){PLR.r=r;PLR.c=cv.getBoundingClientRect()}}}const r=PLR.r,c=PLR.c;if(r)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  DIRT_W=0;/* 5k: no dirt on the overlay pass */ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
- drawEmissions();drawDrones();
+ smBegin();drawEmissions();smEnd();drawDrones();
  ctx.globalCompositeOperation='lighter';drawLifeGlow();
  {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1,av=arcVis(),fk=ET()==='conv'?(convBlow()?F.flick:1):isEAF()?(av>0?F.flick:1):F.flick;glowC(F.x,F.y,170*fk,C.molten,.22*heatK);
   if(av>0&&inView(F.x,F.y,120)){glowC(F.x,F.y,60,C.arc,.2*av*F.flick)}
@@ -1314,10 +1354,24 @@ const SMOKES={};function smokeSpr(col,v){const key=col+'|'+v;let c=SMOKES[key];i
   for(let i=0;i<7;i++){const a=rnd()*PI*2,d=i?14+rnd()*16:0,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=i?22+rnd()*16:34;
    const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,.55));gr.addColorStop(.45,rgba(col,.32));gr.addColorStop(.75,rgba(col,.1));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,128,128)}}
  return SMOKES[key]=c}
+/* (23.12, battery) SMOKE IN A SMALL PICTURE. The puffs are big, soft and lie many deep: two to three times the screen in pixels. They are
+   drawn in a canvas of a quarter (zoomed out: half) of the screen's resolution, with the haze under them, and laid over the picture once. */
+const SM={on:0,L:[],hz:null,cv:null,q:null};try{window.__smoke=SM}catch(e){}
+function smBegin(){SM.on=LOOK&&!SM.off?1:0;SM.L.length=0;SM.hz=null}
+function smEnd(){if(!SM.on)return;SM.on=0;const L=SM.L,z=SM.hz,W=cv.width,H=cv.height,k=zoom*dpr,X=x=>(x-cam.x)*k+cssW/2*dpr,Y=y=>(y-cam.y)*k+cssH/2*dpr;
+ const haze=()=>{if(z){ctx.fillStyle=z;ctx.fillRect(WXL,0,WW-WXL,WH)}},full=z&&X(WXL)<=0&&X(WW)>=W&&Y(0)<=0&&Y(WH)>=H;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,ar=0;for(const p of L){const a=X(p[1]),b=Y(p[2]),r=p[3]*k*1.42;if(a+r<0||a-r>W||b+r<0||b-r>H){p[3]=0;continue}ar+=4*p[3]*p[3]*k*k;x0=min(x0,a-r);x1=max(x1,a+r);y0=min(y0,b-r);y1=max(y1,b+r)}
+ const one=(q,o)=>{for(const p of L){if(!p[3])continue;const r=p[3];q.globalAlpha=p[5];q.save();q.translate(p[1],p[2]);q.rotate(p[4]);q.drawImage(p[0],-r,-r,r*2,r*2);q.restore()}q.globalAlpha=1};
+ if(full){x0=y0=0;x1=W;y1=H}else{haze();x0=max(0,floor(x0));y0=max(0,floor(y0));x1=min(W,Math.ceil(x1));y1=min(H,Math.ceil(y1))}
+ /* few or small puffs: straight on the screen */if(!ar||ar<(x1-x0)*(y1-y0)*.8){if(full)haze();one(ctx);return}
+ const s=k>=1.2?.25:.5,bw=Math.ceil((x1-x0)*s)+2,bh=Math.ceil((y1-y0)*s)+2,cw=Math.ceil(W*s)+4,ch=Math.ceil(H*s)+4;
+ if(!SM.cv||SM.cv.width!==cw||SM.cv.height!==ch){const c=SM.cv||(SM.cv=document.createElement('canvas'));c.width=cw;c.height=ch;SM.q=c.getContext('2d')}const q=SM.q;if(!q){if(full)haze();one(ctx);return}
+ q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,cw,ch);if(full){q.fillStyle=z;q.fillRect(0,0,bw,bh)}q.setTransform(k*s,0,0,k*s,(X(0)-x0)*s+1,(Y(0)-y0)*s+1);one(q);
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(SM.cv,0,0,bw,bh,x0-1/s,y0-1/s,bw/s,bh/s);ctx.restore()}
 function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const ga=ctx.globalAlpha,t=RM?0:T,N=Math.round(n*2*QL.puff);if(QL.puff<1)amt=min(1,amt*(1+(1-QL.puff)*.6));
  for(let k=0;k<N;k++){const hk=hsh(x*3.1+k*7.7),hk2=hsh(y+k*13.3),lf=life*(.75+.5*hk),ph=(t/lf+hk2)%1,
    px=x+(wind||28)*ph*h/100+Math.sin(t*(.4+.5*hk)+k*2.3)*(8+14*hk)*ph,py=y-ph*h*(.85+.3*hk2),r=(12+ph*h*.5)*(.75+.5*hk);
-  ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.1?ph/.1:1)*.6);const sp=smokeSpr(col,k&3);
+  ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.1?ph/.1:1)*.6);const sp=smokeSpr(col,k&3);if(SM.on){SM.L.push([sp,px,py,r,hk*6.28+t*.15*(hk-.5),ctx.globalAlpha]);continue}
   ctx.save();ctx.translate(px,py);ctx.rotate(hk*6.28+t*.15*(hk-.5));ctx.drawImage(sp,-r,-r,r*2,r*2);ctx.restore()}ctx.globalAlpha=ga}
 /* (19.12, Ørjan: "strange smoke stripes and that spark on top – was it like that?") a converter only throws sparks and the big
    brown fume while the oxygen (or air) is actually blowing. Standing charged but waiting for hot metal or scrap it is quiet:
@@ -1330,7 +1384,7 @@ function convBlow(){return ET()==='conv'&&!F.stop&&!F.ch&&F.state==='melt'&&F.so
 function furnAct(){if(F.stop)return 0;if(ET()==='conv'&&(F.state==='melt'||F.state==='refine'))return convBlow()?1:.12;if(isEAF()&&E_().ch!=='belt'&&(F.state==='melt'||F.state==='refine'))return arcVis()>0?1:.15;return F.state==='melt'||F.state==='refine'?1:F.state==='tapping'?.7:.35}
 function drawEmissions(){if(LOOK&&LK.drawEmissions&&!LKX.drawEmissions)return LK.drawEmissions();const e=era(),d=dirt();
  /* haze over the works in the smoky eras */
- if(d>=.4){ctx.fillStyle=rgba('#6a5038',.11*d);ctx.fillRect(WXL,0,WW-WXL,WH)}
+ if(d>=.4){const c=rgba('#6a5038',.11*d);if(SM.on)SM.hz=c;else{ctx.fillStyle=c;ctx.fillRect(WXL,0,WW-WXL,WH)}}
  /* the steelworks: brown Bessemer smoke, black open-hearth smoke, red-brown LD fume, grey arc-furnace dust; none from 2040 */
  if(e<=7){const a=furnAct()*d*(e===0?1.3:1),col=e===0?SMK.brown:e===1?SMK.black:e===2?SMK.rust:e<=6?SMK.grey:SMK.light;plume(F.x,F.y-90,col,a,e<=2?520:340,e<=2?16:9,e<=2?6:7)}
  /* the ironworks: blast furnace top gas and coke ovens, while it runs */

@@ -320,7 +320,7 @@ function mrFrame(dt){const on=!!G.mars;let mc=null,fl=null,fr=false;
  MR_.cam.x=cam.x;MR_.cam.y=cam.y}
 /* ---------- drawing order ---------- */
 function mrDraw(){VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;const m=mrS();
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#2a1410';ctx.fillRect(0,0,cssW,cssH);ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);LBL.length=0;LOBS.length=0;
+ ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the ground does not cover the whole screen */if(!MR_.bg||VX0<0||VX1>MRW||VY0<0&&!MR_.bg){ctx.fillStyle='#2a1410';ctx.fillRect(0,0,cssW,cssH)}ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);LBL.length=0;LOBS.length=0;
  mrDrawGround();const E=[];mrDrawBuild(E);mrDrawLife(E);E.push([MR_.P.y,mrMan]);E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();
  if(MR_.go){g.strokeStyle='rgba(255,240,215,.8)';g.lineWidth=2;circ(MR_.go.x,MR_.go.y,9);g.stroke();g.setLineDash([3,9]);g.beginPath();g.moveTo(MR_.P.x,MR_.P.y);g.lineTo(MR_.go.x,MR_.go.y);g.stroke();g.setLineDash([])}
  for(const q of MR_.puff){g.globalAlpha=clamp(q.l,0,1)*.7;g.fillStyle=q.c||'#d99a6c';circ(q.x,q.y,q.c?3:2+(1-q.l)*6);g.fill()}g.globalAlpha=1;
