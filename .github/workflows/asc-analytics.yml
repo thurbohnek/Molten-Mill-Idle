@@ -1,0 +1,72 @@
+# (24.12) Apple's own numbers for all Studio.grane iPhone apps: page views and sources, downloads, deletions, sessions.
+# The first run asks Apple to start the reports (ONGOING, plus one snapshot of the past); they appear 1-2 days later.
+# After that it only reads. No game or store change.
+name: App Store analytics (all apps)
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'How many days back'
+        default: '14'
+
+permissions: {}
+
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask App Store Connect
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 - <<'PY'
+          import os,time,jwt,requests,gzip,datetime,collections
+          API='https://api.appstoreconnect.apple.com/v1'
+          APPS={'Molten':'6840620942','Crusher':'6840621440','Dirtshot':'6840620487','Quack':'6840620999','Stable':'6821459880'}
+          tok=jwt.encode({'iss':os.environ['ISSUER_ID'],'iat':int(time.time()),'exp':int(time.time())+1100,'aud':'appstoreconnect-v1'},
+                         os.environ['KEY_P8'],algorithm='ES256',headers={'kid':os.environ['KEY_ID'],'typ':'JWT'})
+          H={'Authorization':'Bearer '+tok}
+          def get(url,params=None):
+            out=[]
+            while url:
+              r=requests.get(url if url.startswith('http') else API+url,headers=H,params=params,timeout=60);params=None
+              if r.status_code!=200: print('::warning::GET %s -> %s %s'%(url[:80],r.status_code,r.text[:300])); return out
+              j=r.json(); out+=j.get('data',[]); url=(j.get('links') or {}).get('next')
+            return out
+          since=(datetime.date.today()-datetime.timedelta(days=int(os.environ.get('DAYS') or 14))).isoformat()
+          WANT=('App Store Discovery and Engagement Standard','App Downloads Standard','App Store Installation and Deletion Standard','App Sessions Standard')
+          for name,app in APPS.items():
+            reqs=[q for q in get('/apps/%s/analyticsReportRequests'%app) if not q['attributes'].get('stoppedDueToInactivity')]
+            have={q['attributes'].get('accessType') for q in reqs}
+            for t in ('ONGOING','ONE_TIME_SNAPSHOT'):
+              if t in have: continue
+              r=requests.post(API+'/analyticsReportRequests',headers=H,timeout=60,json={'data':{'type':'analyticsReportRequests',
+                'attributes':{'accessType':t},'relationships':{'app':{'data':{'type':'apps','id':app}}}}})
+              print('::notice::%s: asked for %s (HTTP %s) %s'%(name,t,r.status_code,'' if r.status_code<300 else r.text[:300]))
+            seen=set()
+            for q in reqs:
+              for rep in get('/analyticsReportRequests/%s/reports'%q['id']):
+                rn=rep['attributes']['name']
+                if rn not in WANT: continue
+                tot=collections.Counter()
+                for i in get('/analyticsReports/%s/instances'%rep['id'],{'filter[granularity]':'DAILY'}):
+                  for s in get('/analyticsReportInstances/%s/segments'%i['id']):
+                    b=requests.get(s['attributes']['url'],timeout=120).content
+                    try: b=gzip.decompress(b)
+                    except Exception: pass
+                    L=b.decode('utf-8','replace').splitlines()
+                    if len(L)<2: continue
+                    hd=L[0].split('\t'); ix={h:k for k,h in enumerate(hd)}; c=ix.get('Counts',ix.get('Count',ix.get('Sessions')))
+                    if c is None: print('::notice::%s %s columns: %s'%(name,rn,hd)); continue
+                    for line in L[1:]:
+                      f=line.split('\t')
+                      if len(f)<len(hd) or f[ix['Date']]<since or (rn,line) in seen: continue
+                      seen.add((rn,line)); tot[' / '.join(f[ix[k]] for k in ('Event','Download Type','Source Type') if k in ix) or 'sum']+=int(float(f[c] or 0))
+                if tot: print('::notice::%s – %s (%s) since %s: %s'%(name,rn,q['attributes'].get('accessType'),since,', '.join('%s %d'%x for x in tot.most_common(14))))
+            if not seen: print('::notice::%s: no report rows yet'%name)
+          PY
