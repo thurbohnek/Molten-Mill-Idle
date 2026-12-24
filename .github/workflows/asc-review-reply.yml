@@ -1,0 +1,42 @@
+# Public answer to ONE written App Store review, picked by app name and reviewer nickname. Only after Ørjan's yes to the exact text.
+# Never overwrites an answer that is already there. Send with: app, nickname, text.
+name: App Store review reply
+
+on:
+  workflow_dispatch:
+    inputs:
+      app: { description: 'Start of the app name, e.g. Crusher Run', required: true }
+      nickname: { description: 'Reviewer nickname, exact', required: true }
+      text: { description: 'The answer (public)', required: true }
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Answer
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APP: ${{ inputs.app }}
+          NICK: ${{ inputs.nickname }}
+          TEXT: ${{ inputs.text }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 - <<'PY'
+          import os,sys,time,jwt,requests
+          tok=jwt.encode({'iss':os.environ['ISSUER_ID'],'iat':int(time.time()),'exp':int(time.time())+900,'aud':'appstoreconnect-v1'},
+                         os.environ['KEY_P8'],algorithm='ES256',headers={'kid':os.environ['KEY_ID'],'typ':'JWT'})
+          H={'Authorization':'Bearer '+tok}; B='https://api.appstoreconnect.apple.com/v1/'
+          def stop(m): print('::error::'+m); sys.exit(1)
+          apps=[a for a in requests.get(B+'apps?limit=50&fields[apps]=name',headers=H,timeout=60).json()['data'] if a['attributes']['name'].startswith(os.environ['APP'])]
+          if len(apps)!=1: stop('apps that match: %d'%len(apps))
+          j=requests.get(B+'apps/%s/customerReviews'%apps[0]['id'],headers=H,timeout=60,params={'limit':100,'sort':'-createdDate','include':'response'}).json()
+          rv=[r for r in j.get('data',[]) if r['attributes'].get('reviewerNickname')==os.environ['NICK']]
+          if len(rv)!=1: stop('reviews that match: %d of %d'%(len(rv),len(j.get('data',[]))))
+          r=rv[0]; t=r['attributes']; print('::notice::review: %s★ %s: %s – %s'%(t['rating'],t['reviewerNickname'],t['title'],(t['body'] or '')[:200]))
+          if ((r.get('relationships') or {}).get('response') or {}).get('data'): stop('already answered')
+          p=requests.post(B+'customerReviewResponses',headers=H,timeout=60,json={'data':{'type':'customerReviewResponses','attributes':{'responseBody':os.environ['TEXT']},'relationships':{'review':{'data':{'type':'customerReviews','id':r['id']}}}}})
+          if p.status_code!=201: stop('HTTP %s %s'%(p.status_code,p.text[:300]))
+          a=p.json()['data']['attributes']; print('::notice::answer sent, state %s: %s'%(a.get('state'),a.get('responseBody')))
+          PY
