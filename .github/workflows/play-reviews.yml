@@ -31,7 +31,7 @@ jobs:
             L=r.json().get('reviews',[]) if r.status_code==200 else []
             print('::notice::%s – API (last 7 days, with text): %s'%(n,len(L) if r.status_code==200 else 'HTTP %s %s'%(r.status_code,r.text[:140].replace('\n',' '))))
             for v in L:
-              c=v['comments'][0]['userComment']; print('::notice::  %s %s★ [%s] v%s: %s%s'%(n,c.get('starRating'),c.get('reviewerLanguage'),c.get('appVersionName'),c.get('text','').strip()[:400],' (answered)' if len(v['comments'])>1 else ''))
+              c=v['comments'][0]['userComment']; print('::notice::  %s %s★ [%s] v%s: %s%s'%(n,c.get('starRating'),c.get('reviewerLanguage'),c.get('appVersionName'),c.get('text','').strip()[:400],' (answered)' if len(v['comments'])>1 else ' (NOT answered)'))
             last=None; why=[]
             for m in ms:
               R,e=rows('stats/ratings/ratings_%s_%s_overview.csv'%(pk,m)); why.append(m+':'+(e or str(len(R))))

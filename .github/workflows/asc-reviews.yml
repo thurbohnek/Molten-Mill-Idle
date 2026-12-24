@@ -33,11 +33,11 @@ jobs:
                 if n: tot+=n; s+=n*(r.get('averageUserRating') or 0); per.append('%s %d×%.1f'%(c.upper(),n,r.get('averageUserRating') or 0))
               except Exception as e: pass
             rv=requests.get('https://api.appstoreconnect.apple.com/v1/apps/%s/customerReviews'%aid,headers=H,timeout=60,
-                            params={'limit':50,'sort':'-createdDate'})
+                            params={'limit':50,'sort':'-createdDate','include':'response'})
             if rv.status_code!=200: print('::warning::%s reviews HTTP %s %s'%(name,rv.status_code,rv.text[:150])); data=[]
             else: data=rv.json().get('data',[])
             print('::notice::%s – ratings: %s; written reviews: %d'%(name,('%d, avg %.2f (%s)'%(tot,s/tot,', '.join(per))) if tot else '0',len(data)))
             for d in data:
               t=d['attributes']
-              print('::notice::  %s %s★ %s [%s] %s: %s'%(name[:12],t.get('rating'),t.get('createdDate','')[:10],t.get('territory'),(t.get('title') or '')[:60],(t.get('body') or '').replace('\n',' ')[:400]))
+              ans=bool(((d.get('relationships') or {}).get('response') or {}).get('data')); print('::notice::  %s %s★ %s [%s] by %s: %s: %s%s'%(name[:12],t.get('rating'),t.get('createdDate','')[:10],t.get('territory'),t.get('reviewerNickname'),(t.get('title') or '')[:60],(t.get('body') or '').replace('\n',' ')[:400],' (answered)' if ans else ' (NOT answered)'))
           PY
