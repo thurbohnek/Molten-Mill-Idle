@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 24.12.2026 – v7.18.3: the furnace could stop for good after a restart (shared chat)
+- A player (6 h played, "Machines are paused") had no income: furnace at 183/184 t. The load cut a full bath to capacity - 1 t while the scrap count stayed full, and the self-heal only took more than 1 t. Closing the app with a full bath did it, in eras 1, 3-6 and 10-14.
+- Load keeps the full bath; `updFurnace` heals saves that are already stuck (checked with a copy of that save: runs again).
+- New test `tests/fullbath.js`: all 15 eras, full bath and old save (20 failures on 7.18.2, 0 now). Not checked on a real phone.
+
 ## 24.12.2026 – v7.18.2: full-screen ads on good moments are back (shared chat, Ørjan: "do what you think is best")
 - They were blocked by the same rule as the offer and the rating box (once in the stats, 12.12). Now one may come after a build: never before 20 min of play, at least 4 min apart, never for 2x buyers, never over a card, the menu or a video, and never right after the 2x offer or the rating box.
 - To switch it off again: remove `G.adAsk=true;` in `adMoment` (src/6b_money.js).
