@@ -1,0 +1,43 @@
+# Google Play ratings and written reviews for ALL Studio.grane apps (read only).
+name: Play reviews
+on:
+  workflow_dispatch:
+jobs:
+  reviews:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ratings and reviews
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SA_JSON }}
+        run: |
+          pip install -q google-cloud-storage google-auth requests >/dev/null 2>&1
+          python3 - <<'PY'
+          import os,json,csv,io,datetime as dt
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          from google.cloud import storage
+          info=json.loads(os.environ['PLAY_SA_JSON'],strict=False)
+          S=AuthorizedSession(service_account.Credentials.from_service_account_info(info,scopes=['https://www.googleapis.com/auth/androidpublisher']))
+          bk=storage.Client(credentials=service_account.Credentials.from_service_account_info(info,scopes=['https://www.googleapis.com/auth/devstorage.read_only']),project=info.get('project_id')).bucket('pubsite_prod_4911869765848059249')
+          t=dt.date.today(); ms=[]
+          for k in range(3):
+            ms.append(t.strftime('%Y%m')); t=t.replace(day=1)-dt.timedelta(days=1)
+          def rows(p):
+            try: return list(csv.DictReader(io.StringIO(bk.blob(p).download_as_bytes().decode('utf-16')))),''
+            except Exception as e: return [],str(getattr(e,'code',''))+' '+type(e).__name__
+          for pk in ['app.grane.crusherrun','app.grane.molten','app.grane.dirtshot','app.grane.quackpocalypse','io.github.thurbohnek.twa']:
+            n=pk.split('.')[-1] if pk!='io.github.thurbohnek.twa' else 'stable'
+            r=S.get('https://androidpublisher.googleapis.com/androidpublisher/v3/applications/%s/reviews?maxResults=100'%pk,timeout=60)
+            L=r.json().get('reviews',[]) if r.status_code==200 else []
+            print('::notice::%s – API (last 7 days, with text): %s'%(n,len(L) if r.status_code==200 else 'HTTP %s %s'%(r.status_code,r.text[:140].replace('\n',' '))))
+            for v in L:
+              c=v['comments'][0]['userComment']; print('::notice::  %s %s★ [%s] v%s: %s%s'%(n,c.get('starRating'),c.get('reviewerLanguage'),c.get('appVersionName'),c.get('text','').strip()[:400],' (answered)' if len(v['comments'])>1 else ''))
+            last=None; why=[]
+            for m in ms:
+              R,e=rows('stats/ratings/ratings_%s_%s_overview.csv'%(pk,m)); why.append(m+':'+(e or str(len(R))))
+              for x in R:
+                if x.get('Total Average Rating') not in (None,'','NA') and (last is None or x['Date']>last['Date']): last=x
+              Q,e2=rows('reviews/reviews_%s_%s.csv'%(pk,m))
+              for x in Q: print('::notice::  %s file %s: %s★ %s %s'%(n,(x.get('Review Submit Date and Time') or '')[:10],x.get('Star Rating'),x.get('Review Title') or '',(x.get('Review Text') or '')[:400]))
+            print('::notice::%s – average rating: %s (files %s)'%(n,('%s on %s'%(last['Total Average Rating'],last['Date'])) if last else 'none yet',', '.join(why)))
+          PY
