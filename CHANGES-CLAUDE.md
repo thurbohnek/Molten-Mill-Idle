@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 24.12.2026 – v7.18.1: the rating box and the 2x offer come again (shared chat)
+- Since 7.14.1 (14.12) the kit saw the game as "playing" nearly all the time, so `Studio.goodMoment` never showed the 2x offer (0 in the stats) and hardly ever the rating box (3 of 84 app players). `adMoment` now opens the door for just these questions (`G.calm`), and waits until the new-furnace card is gone.
+- Full-screen ads are unchanged: they are still blocked by the same rule and are not switched back on here.
+- New test `tests/asktest.js` (fails on 7.18.0, passes now). Not checked on a real phone.
+
 ## 23.12.2026 – new store pictures, preview film and texts, app 1.0.11 (shared chat)
 - App Store + Google Play: 8 new pictures, feature graphic, tablet pictures, preview film and texts (15 eras, Mars, city ship). Only pictures and version: the game code is v7.18.0.
 - How they were filmed: scripts in `thurbohnek/Stable`, branch `promo-tools`, folder `m3/`.
