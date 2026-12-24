@@ -1,7 +1,7 @@
 
 /* ---------- studio kit hooks (stats: what counts as playing, small progress snapshot) ---------- */
 {const sk=KIT();if(sk){KIT_ERA=era();
- sk.hooks.isPlaying=()=>G.mode==='play'&&!G.calm&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');sk.hooks.canReload=()=>!G.adBusy&&!G.modal;/* (18.12) nor while a card (the double-it offer, What's new) is open *//* never swap the game while a video ad is up */
+ sk.hooks.isPlaying=()=>G.adAsk?!!(G.modal||G.mapOn||G.adBusy||menu.classList.contains('on')):G.mode==='play'&&!G.calm&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');sk.hooks.canReload=()=>!G.adBusy&&!G.modal;/* (18.12) nor while a card (the double-it offer, What's new) is open *//* never swap the game while a video ad is up */
  sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG,life:Math.round(S.life||0)});
  sk.hooks.compareMetrics=()=>{const t=(sk.play&&sk.play.sec&&sk.play.sec())||0;return[{key:'total',label:'Time played',value:t,text:t>=3600?Math.floor(t/3600)+'h '+Math.floor(t%3600/60)+'m':Math.floor(t/60)+'m'},{key:'era',label:'Era reached',value:era(),text:String(era()+1)},{key:'heats',label:'Heats cast',value:S.heats||0,text:String(S.heats||0)},{key:'life',label:'Money earned in total',value:Math.round(S.life||0),text:kr(S.life||0)}]}}}
 /* ---------- start: the game's title card ----------

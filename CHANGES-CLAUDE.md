@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 24.12.2026 – v7.18.2: full-screen ads on good moments are back (shared chat, Ørjan: "do what you think is best")
+- They were blocked by the same rule as the offer and the rating box (once in the stats, 12.12). Now one may come after a build: never before 20 min of play, at least 4 min apart, never for 2x buyers, never over a card, the menu or a video, and never right after the 2x offer or the rating box.
+- To switch it off again: remove `G.adAsk=true;` in `adMoment` (src/6b_money.js).
+- `tests/asktest.js` covers all of this. Not checked on a real phone.
+
 ## 24.12.2026 – v7.18.1: the rating box and the 2x offer come again (shared chat)
 - Since 7.14.1 (14.12) the kit saw the game as "playing" nearly all the time, so `Studio.goodMoment` never showed the 2x offer (0 in the stats) and hardly ever the rating box (3 of 84 app players). `adMoment` now opens the door for just these questions (`G.calm`), and waits until the new-furnace card is gone.
 - Full-screen ads are unchanged: they are still blocked by the same rule and are not switched back on here.

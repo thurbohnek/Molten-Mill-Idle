@@ -78,11 +78,12 @@ sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1'
 function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.adWait||G.mode!=='play'||G.adBusy||(s.ads&&s.ads.busy))return;/* never right on top of a video */
  if($('eracard').classList.contains('on')){adMoment(kind,1500);return}/* wait until the new-furnace card is gone */
  /* (24.12) the kit asks nothing while hooks.isPlaying() is true, and here that is nearly always (since 7.14.1, 14.12): the offer
-  never came and the rating box hardly ever. G.calm opens the door for just these questions; full-screen ads stay as they were. */
+  never came and the rating box hardly ever. G.calm opens the door for just these questions; G.adAsk (v7.18.2,
+  Ørjan 24.12) does the same for the full-screen ad while the kit looks for one, unless a card, the menu or a video came up meanwhile. */
  let ask=null;G.calm=true;try{const sa=s.ui&&s.ui.statsAskDue&&s.ui.statsAskDue(kind);
-  if(sa)s.ui.statsAsk();else if(s.offerDue&&s.offerDue(kind))ask=s.offer();else if(s.rateMoment)ask=s.rateMoment(kind);
+  if(sa)s.ui.statsAsk();else if(s.offerDue&&s.offerDue(kind))ask=Promise.resolve(s.offer()).then(()=>true,()=>true)/* never an ad right after the offer, also on No thanks */;else if(s.rateMoment)ask=s.rateMoment(kind);
   if(sa)ask=true}catch(e){}G.calm=false;
- G.adWait=true;Promise.resolve(ask).then(r=>r?0:s.goodMoment(kind)).catch(()=>{}).finally(()=>{G.adWait=false})},delay||0)}/* (14.12) was G.modal=true: input was locked for seconds while the kit only looked for an ad; the kit's own dialogs and native ads lie on top and catch taps themselves */
+ G.adWait=true;Promise.resolve(ask).then(r=>{if(r||G.modal||G.mapOn||G.adBusy||menu.classList.contains('on'))return;G.adAsk=true;return s.goodMoment(kind)}).catch(()=>{}).finally(()=>{G.adWait=G.adAsk=false})},delay||0)}/* (14.12) was G.modal=true: input was locked for seconds while the kit only looked for an ad; the kit's own dialogs and native ads lie on top and catch taps themselves */
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
 $('mPriv').addEventListener('click',()=>{const s=KIT();if(adChoices())Promise.resolve(s.ads.privacy()).then(monMenu,monMenu)});
