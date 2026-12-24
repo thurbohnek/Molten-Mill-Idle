@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       app: { description: 'Start of the app name, e.g. Crusher Run', required: true }
-      nickname: { description: 'Reviewer nickname, exact', required: true }
+      nickname: { description: 'Reviewer nickname or review title, exact', required: true }
       text: { description: 'The answer (public)', required: true }
 
 jobs:
@@ -32,7 +32,7 @@ jobs:
           apps=[a for a in requests.get(B+'apps?limit=50&fields[apps]=name',headers=H,timeout=60).json()['data'] if a['attributes']['name'].startswith(os.environ['APP'])]
           if len(apps)!=1: stop('apps that match: %d'%len(apps))
           j=requests.get(B+'apps/%s/customerReviews'%apps[0]['id'],headers=H,timeout=60,params={'limit':100,'sort':'-createdDate','include':'response'}).json()
-          rv=[r for r in j.get('data',[]) if r['attributes'].get('reviewerNickname')==os.environ['NICK']]
+          rv=[r for r in j.get('data',[]) if os.environ['NICK'] in (r['attributes'].get('reviewerNickname'),r['attributes'].get('title'))]
           if len(rv)!=1: stop('reviews that match: %d of %d'%(len(rv),len(j.get('data',[]))))
           r=rv[0]; t=r['attributes']; print('::notice::review: %s★ %s: %s – %s'%(t['rating'],t['reviewerNickname'],t['title'],(t['body'] or '')[:200]))
           if ((r.get('relationships') or {}).get('response') or {}).get('data'): stop('already answered')

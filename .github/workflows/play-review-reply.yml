@@ -1,0 +1,47 @@
+# Public answer to ONE written Google Play review, picked by package and the start of its text. Only after Ørjan's yes to the exact text.
+# Never overwrites an answer that is already there. Max 350 characters.
+name: Play review reply
+on:
+  workflow_dispatch:
+    inputs:
+      package: { description: 'Package name', required: true }
+      starts: { description: 'How the review text starts, exact', required: true }
+      text: { description: 'The answer (public, max 350 characters)', required: true }
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Answer
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SA_JSON }}
+          PKG: ${{ inputs.package }}
+          STARTS: ${{ inputs.starts }}
+          TEXT: ${{ inputs.text }}
+        run: |
+          pip install -q google-cloud-storage google-auth requests >/dev/null 2>&1
+          python3 - <<'PY'
+          import os,sys,json,csv,io,datetime as dt,urllib.parse as up
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          from google.cloud import storage
+          def stop(m): print('::error::'+m); sys.exit(1)
+          P=os.environ['PKG']; T=os.environ['TEXT'].strip(); W=os.environ['STARTS'].strip()
+          if len(T)>350: stop('too long: %d'%len(T))
+          info=json.loads(os.environ['PLAY_SA_JSON'],strict=False); C=service_account.Credentials.from_service_account_info
+          S=AuthorizedSession(C(info,scopes=['https://www.googleapis.com/auth/androidpublisher'])); B='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/%s/reviews'%P
+          r=S.get(B+'?maxResults=100',timeout=60)
+          if r.status_code!=200: stop('list HTTP %s %s'%(r.status_code,r.text[:200]))
+          ids={v['reviewId']:len(v['comments'])>1 for v in r.json().get('reviews',[]) if v['comments'][0]['userComment'].get('text','').strip().startswith(W)}
+          if not ids:   # older than a week: the monthly file has the id in the review's link
+            bk=storage.Client(credentials=C(info,scopes=['https://www.googleapis.com/auth/devstorage.read_only']),project=info.get('project_id')).bucket('pubsite_prod_4911869765848059249')
+            for x in csv.DictReader(io.StringIO(bk.blob('reviews/reviews_%s_%s.csv'%(P,dt.date.today().strftime('%Y%m'))).download_as_bytes().decode('utf-16'))):
+              if (x.get('Review Text') or '').strip().startswith(W):
+                u=up.urlparse(x.get('Review Link') or ''); q=up.parse_qs(u.query); q.update(up.parse_qs(u.fragment.split('?')[-1])); i=(q.get('reviewId') or q.get('reviewid') or [None])[0]
+                if i: ids[i]=bool((x.get('Developer Reply Text') or '').strip())
+          if len(ids)!=1: stop('reviews that match: %d'%len(ids))
+          i,done=list(ids.items())[0]
+          if done: stop('already answered')
+          p=S.post(B+'/%s:reply'%up.quote(i,safe=''),json={'replyText':T},timeout=60)
+          if p.status_code!=200: stop('HTTP %s %s'%(p.status_code,p.text[:300]))
+          print('::notice::answer sent on "%s…": %s'%(W[:40],p.json().get('result',{}).get('replyText')))
+          PY
