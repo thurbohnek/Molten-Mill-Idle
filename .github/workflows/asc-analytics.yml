@@ -53,7 +53,7 @@ jobs:
               for rep in get('/analyticsReportRequests/%s/reports'%q['id']):
                 rn=rep['attributes']['name']
                 if rn not in WANT: continue
-                tot=collections.Counter()
+                tot=collections.Counter(); byday=collections.defaultdict(collections.Counter)
                 for i in get('/analyticsReports/%s/instances'%rep['id'],{'filter[granularity]':'DAILY'}):
                   for s in get('/analyticsReportInstances/%s/segments'%i['id']):
                     b=requests.get(s['attributes']['url'],timeout=120).content
@@ -67,6 +67,11 @@ jobs:
                       f=line.split('\t')
                       if len(f)<len(hd) or f[ix['Date']]<since or (rn,line) in seen: continue
                       seen.add((rn,line)); tot[' / '.join(f[ix[k]] for k in ('Event','Download Type','Source Type') if k in ix) or 'sum']+=int(float(f[c] or 0))
+                      if 'Deletion' in rn: byday[f[ix['Date']]][f[ix['Event']]+(' new' if f[ix['Download Type']].startswith('First') else '')]+=int(float(f[c] or 0))
+                      if 'Sessions' in rn:
+                        for k,lab in ((c,'sessions'),(ix.get('Total Session Duration'),'seconds'),(ix.get('Unique Devices'),'devices')):
+                          if k is not None: byday[f[ix['Date']]][lab]+=int(float(f[k] or 0))
+                if byday: print('::notice::BYDAY %s – %s (%s): %s'%(name,rn,q['attributes'].get('accessType'),' | '.join('%s %s'%(d,', '.join('%s %d'%x for x in byday[d].items())) for d in sorted(byday))))
                 if tot: print('::notice::%s – %s (%s) since %s: %s'%(name,rn,q['attributes'].get('accessType'),since,', '.join('%s %d'%x for x in tot.most_common(14))))
             if not seen: print('::notice::%s: no report rows yet'%name)
           PY
