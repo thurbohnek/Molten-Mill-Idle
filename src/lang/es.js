@@ -2073,7 +2073,7 @@ I18N.add('es',{name:'Español',beta:true,dec:'.',tho:',',plural:'one',forms:{},t
 'Space':'Espacio',
 'Shuttles, landers and tugs travel between the spaceport, the Moon and the asteroid.':'Naves, módulos de carga y remolcadores viajan entre el puerto espacial, la Luna y el asteroide.',
 // ---- the same English for two things ----
-'@Støping@Casting':'Colada', // the green switch and the route: Casting: Auto
+'@Støping@Casting':'Tipo de colada', // the green switch and the route: Casting: Auto
 '@TRYKK@TAP':'TOCA', // tap the pad
 // the phase chip at the top has room for about 13 letters
 '@fase§Holdeovn@Holding furnace':'H. de espera',
@@ -2154,7 +2154,7 @@ I18N.add('es',{name:'Español',beta:true,dec:'.',tho:',',plural:'one',forms:{},t
 '{0} needs {1} rare metal':'{0}: necesita {1} de metal raro',
 'Goal: <b>fly on</b>':'Meta: <b>sigue el viaje</b>',
 'Order: <b>{0} {1}</b>':'Pedido: <b>{0} {1}</b>',
-'Goal: build the <b>{0}</b>':'Meta: construye <b>{0}</b>',
+'Goal: build the <b>{0}</b>':'Próxima construcción: <b>{0}</b>',
 'Empty the backpack first':'Vacía primero la mochila',
 'Carry crates here · {0} to go':'Trae cajas aquí · faltan {0}',
 'Fetch crates at the shuttle':'Recoge cajas en el transbordador',
@@ -2178,12 +2178,12 @@ I18N.add('es',{name:'Español',beta:true,dec:'.',tho:',',plural:'one',forms:{},t
 'Dug out of the ground. Two loads become one ingot.':'Sacado del suelo. Dos cargas dan un lingote.',
 'Tip the ore in here.':'Echa aquí el mineral.',
 'Glowing ingots':'Lingotes al rojo',
-'{0}, fresh from the furnace. The press must have them while they glow.':'{0}, recién salido del horno. La prensa lo necesita mientras brilla.',
+'{0}, fresh from the furnace. The press must have them while they glow.':'{0}, directo del horno. La prensa necesita los lingotes mientras brillan.',
 'Into the press':'A la prensa',
 'Put the glowing ingots here.':'Pon aquí los lingotes al rojo.',
 'Shaped by the press. The ship needs them.':'Hecho en la prensa. La nave lo necesita.',
 'Loading ramp':'Rampa de carga',
-'Every form counts for the order, and gives you one {0} to build with here.':'Cada pieza cuenta para el pedido y además te da una para construir aquí: {0}.',
+'Every form counts for the order, and gives you one {0} to build with here.':'Cada pieza cuenta para el pedido y sirve para construir aquí: +1 {0}.',
 'The shuttle':'El transbordador',
 'It flies between the planet and the ship all day.':'Vuela entre el planeta y la nave todo el día.',
 'Up to the ship':'Subir a la nave',
