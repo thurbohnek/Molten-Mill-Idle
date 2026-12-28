@@ -205,7 +205,7 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'The furnace is waiting for scrap from the crane':'Il forno aspetta il rottame dalla gru',
 'Production':'Produzione', // tab§Produksjon
 '2× income':'2× entrate', // tab§2× inntekt
-'Stats':'Statistiche', // tab§Statistikk
+'Stats':'Dati', // tab§Statistikk
 'Settings':'Opzioni', // tab§Innstillinger
 'Pads':'Riquadri', // tab§Kjøpsruter
 'Carrying {0}/{1}: {2}':'Trasporti {0}/{1}: {2}', // Bærer {0}/{1}: {2}
@@ -529,7 +529,7 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'SCRAP PILE 2':'CUMULO 2', // SKRAPHAUG 2
 'BESSEMER':'BESSEMER', // kart§BESSEMER
 'OPEN HEARTH':'MARTIN', // SM-OVN / kart§SM
-'LD CONVERTER':'CONVERTITORE LD', // LD-KONVERTER
+'LD CONVERTER':'CONV. LD', // LD-KONVERTER
 'ARC FURNACE':'FORNO AD ARCO', // LYSBUEOVN
 'UHP ARC FURNACE':'FORNO UHP', // UHP-LYSBUEOVN
 'CONVEYOR EAF':'FORNO A NASTRO', // BÅNDOVN / kart§BÅNDOVN
@@ -591,7 +591,7 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'UHP furnace':'Forno UHP', // UHP-ovn
 'Quench line':'Tempra', // Bråkjøling
 'Mesh welding':'Reti saldate', // Nettverk
-'Conveyor charging':'Carica a nastro', // Båndchargering
+'Conveyor charging':'F. a nastro', // Båndchargering
 'Cut & bend':'Taglio e piega', // Klipp og bøy
 'Quay':'Molo', // Kai
 'Blast furnace & Bessemer':'Altoforno e Bessemer', // Masovn og Bessemer
@@ -642,7 +642,7 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'The numbers are tonnes per minute out of each station.':'I numeri sono le tonnellate al minuto in uscita da ogni stazione.',
 'Product or money':'Prodotto o soldi', // Produkt eller penger
 'Simple':'Semplice', // Enkel
-'Tiles':'Riquadri', // Fliser
+'Tiles':'Tessere', // Fliser
 'Works':'Mappa', // Verket
 'Line':'Linea', // Linje
 'Flow width':'Flusso', // Flytbredde
@@ -890,7 +890,7 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'Fully built! Earn as much as you can.':'Tutto costruito! Guadagna più che puoi.', // Fullt utbygd! Tjen mest mulig.
 'Phase {0} · Level {1}':'Fase {0} · Livello {1}', // Fase {0} · Nivå {1}
 'charging':'carica', // chargerer
-'blowing {0}%':'soffiaggio {0}%', // blåser {0} %
+'blowing {0}%':'soffia {0}%', // blåser {0} %
 'waiting for hot metal':'attende ghisa liquida', // venter på råjern
 'refining':'affinazione', // raffinerer
 'tapping soon':'presto si spilla', // tapper snart
@@ -1067,8 +1067,8 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'MELTING':'FUSIONE', // SMELTER
 'IRON?':'GHISA?', // RÅJERN?
 'LOADING':'CARICO', // LADER
-'Iron & Bessemer':'Ghisa e Bessemer', // fase§Masovn og Bessemer
-'LD converter':'Convertitore LD', // fase§LD-konverter
+'Iron & Bessemer':'Bessemer', // fase§Masovn og Bessemer
+'LD converter':'Conv. LD', // fase§LD-konverter
 'El. smelter':'F. ghisa el.', // fase§El-råjernsovn
 'next: {0}':'prossimo: {0}', // neste: {0}
 '{0} of {1} t/min':'{0} di {1} t/min', // {0} av {1} t/min
@@ -1536,7 +1536,7 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'Warm ground':'Terreno caldo',
 'Heat from deep down that can be turned into power.':'Calore dalle profondità che può diventare energia.',
 'Meteorite field':'Campo di meteoriti',
-'Hundreds of iron meteorites lie on the sand.':'Centinaia di meteoriti ferrose sparse sulla sabbia.',
+'Hundreds of iron meteorites lie on the sand.':'Centinaia di meteoriti ferrosi sparsi sulla sabbia.',
 'Salt flats':'Distese di sale',
 'Minerals the plants need.':'Minerali che servono alle piante.',
 'Polar ice':'Ghiaccio polare',
@@ -1883,7 +1883,7 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'Transport car':'Carro di trasporto',
 'A driverless transport car takes finished products from the pile to the buyer or to the next station. The money comes in at once.':'Un carro senza conducente porta i prodotti finiti dalla pila al cliente o alla stazione successiva. I soldi arrivano subito.',
 'Furnace desk':'Console del forno',
-'The furnace is run from here. Tap the desk (or TAKE OVER) to take control: +10 % power, and it taps as soon as the steel is ready. Walk away and the automation takes over again.':'Il forno si comanda da qui. Tocca la console (o PRENDI IL CONTROLLO) per manovrarlo: +10% potenza, e spilla appena l\'acciaio è pronto. Se te ne vai, l\'automazione riprende il controllo.',
+'The furnace is run from here. Tap the desk (or TAKE OVER) to take control: +10 % power, and it taps as soon as the steel is ready. Walk away and the automation takes over again.':'Il forno si comanda da qui. Tocca la console per prenderne il controllo: +10% potenza, e spilla appena l\'acciaio è pronto. Se te ne vai, l\'automazione riprende il controllo.',
 'Caster desk':'Console della colata',
 'The continuous caster is run from here. Take over for +15 % casting speed while you sit here.':'La colata continua si comanda da qui. Prendi il controllo per +15% velocità di colata finché resti seduto qui.',
 'Ladle-crane desk':'Console gru siviere',
@@ -2171,7 +2171,7 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'Put the glowing ingots here.':'Metti qui i lingotti roventi.',
 'Shaped by the press. The ship needs them.':'Formati dalla pressa. Servono alla nave.',
 'Loading ramp':'Rampa di carico',
-'Every form counts for the order, and gives you one {0} to build with here.':'Ogni pezzo conta per l\'ordine e ti dà 1 {0} con cui costruire qui.',
+'Every form counts for the order, and gives you one {0} to build with here.':'Ogni pezzo conta per l\'ordine e ti dà anche materiale per costruire qui: {0}.',
 'The shuttle':'La navetta',
 'It flies between the planet and the ship all day.':'Vola tra il pianeta e la nave tutto il giorno.',
 'Up to the ship':'Su alla nave',
@@ -2400,4 +2400,11 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'Violet moss on every stone.':'Muschio viola su ogni pietra.',
 'Copper red canyons, one inside the other.':'Canyon rosso rame, uno dentro l\'altro.',
 'A sea of teal glass.':'Un mare di vetro turchese.',
+// ---- the same English text, two meanings ----
+'@TRYKK@TAP':'TOCCA', // tap the pad
+'@Strang@Caster':'Colata continua',
+'@fase§Holdeovn@Holding furnace':'F. di attesa',
+'@fase§Plasmareaktor@Plasma reactor':'Plasma',
+'@fase§Endeløs valsing@Endless rolling':'Laminazione',
+'@fase§Solspeil@Solar mirrors':'Specchi',
 }});
