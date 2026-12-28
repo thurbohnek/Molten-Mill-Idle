@@ -286,7 +286,7 @@ function mrDrawOver(){const n=MR_.wN||0,P=MRWP[n],t=RM?0:T,p=MR_.P,m=mrS();if(!M
  const pf=mrwPuff(P.dust,2),pl=mrwPuff(mrwMix(P.dust,'#ffffff',.35),3);
  for(const s of MRSITES){if(m.ex[s.id]||!inView(s.x,s.y,260))continue;const i=MRSITES.indexOf(s);for(let q=0;q<5;q++){const a=t*(.16+q*.03)*(q%2?1:-1)+q*1.256+i,w=230+q*22;ctx.globalAlpha=.5;ctx.drawImage(q%2?pf:pl,s.x+Math.cos(a)*68-w/2,s.y+Math.sin(a)*34-w*.3,w,w*.6)}
   /* the radio signal */ctx.globalAlpha=1;const h=max(0,Math.sin(t*2.6+i));glowC(s.x,s.y,54,'#ffd9a0',.35+.4*h);ctx.lineWidth=2.4;for(let q=0;q<3;q++){const f=RM?.3+q*.25:(t*.42+q/3+i*.13)%1;ctx.strokeStyle='rgba(120,46,22,'+.75*(1-f)*min(1,f*5)+')';ctx.beginPath();ctx.ellipse(s.x,s.y,10+f*92,6+f*50,0,0,TAU);ctx.stroke()}
-  ctx.fillStyle='#fff7e8';circ(s.x,s.y,4+h*1.6);ctx.fill();txt('Signal '+(i+1),s.x,s.y+27,12,'#fff1de',800,'center',3.5)}
+  ctx.fillStyle='#fff7e8';circ(s.x,s.y,4+h*1.6);ctx.fill();txt(tx('Signal {0}',i+1),s.x,s.y+27,12,'#fff1de',800,'center',3.5)}
  ctx.globalAlpha=1;if(MR_.wClr){const c=MR_.wClr,f=c.t/2.4;for(let i=0;i<12;i++){const a=i/12*TAU+.2,d=30+ease(f)*230,w=190+f*150;ctx.globalAlpha=.7*(1-f);ctx.drawImage(i%2?pf:pl,c.x+Math.cos(a)*d*1.3-w/2,c.y+Math.sin(a)*d*.7-w*.3,w,w*.6)}ctx.globalAlpha=1}
  /* steam from the warm ground */
  if(m.ex.spring){const s=MRSm.spring;if(inView(s.x,s.y,180)){const c=mrwPuff('#ffffff',4);for(let i=0;i<8;i++){const f=(t*.16+i/8)%1,o=[[-6,0],[92,-18],[-94,16]][i%3],w=36+f*92;ctx.globalAlpha=.32*Math.sin(f*PI);ctx.drawImage(c,s.x+o[0]+Math.sin(f*5+i)*9+f*20-w/2,s.y+o[1]-f*108-w*.35,w,w*.7)}ctx.globalAlpha=1}}
