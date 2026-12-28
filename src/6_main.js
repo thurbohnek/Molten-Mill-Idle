@@ -167,7 +167,7 @@ window.__smelt={/* every English text of the tables, for tests/langkeys.js */lxT
 const WN_ID='7.19.0',WN_LINES=['Now in 8 more languages (Beta).','You can change the language in Settings.']
 function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
  let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
-  S.wn=WN_ID;save();showModal(tx("What's new"),'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+tx(l)+'</li>').join('')+'</ul>','OK',()=>{},true);$('modal').classList.remove('start')};
+  showModal(tx("What's new"),'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+tx(l)+'</li>').join('')+'</ul>','OK',()=>{S.wn=WN_ID;save()}/* seen = OK was pressed */,true,true);$('modal').classList.remove('start')};
  setTimeout(go,2500)}
 /* the test hook stays out of the published game and the apps: only file:, localhost (not the apps' own localhost) or Studio.dev(true) */
 try{const l=window.location,nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());

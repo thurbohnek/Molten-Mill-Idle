@@ -1,5 +1,9 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 28.12.2026 – What's new could be closed unseen (NOT pushed)
+- A player did not see What's new for 7.19.0 although his save said it was shown. It opens 2.5 s after the start, and a tap beside a card closed it: whoever was already tapping in the game closed it in the same moment (`tests/wntest.js`: open for 2 ms).
+- What's new now closes only with OK and counts as seen only then. Other cards ignore a tap beside them for the first 0.8 s.
+
 ## 28.12.2026 – v7.19.0: eight languages (Beta), released (live + main) with What's new
 - Portuguese (Brazil), German, Spanish, French, Italian, Polish, Russian, Turkish: 2,371 texts each, also Mars, the city ship, the voyage and the kit's own windows. How it works: `docs/LANGUAGES.md`; texts in `src/lang/`.
 - Settings > Language. The phone's language is followed the first time, the choice stays on the phone (`molten.lng`). No Norwegian: those phones get English.

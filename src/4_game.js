@@ -308,14 +308,16 @@ $('mReset').addEventListener('click',()=>{$('resetRow').hidden=true;$('resetConf
 $('mResetNo').addEventListener('click',()=>{$('resetRow').hidden=false;$('resetConf').hidden=true});
 $('mResetYes').addEventListener('click',()=>{doReset();openMenu(false)});
 function toggleMute(){S.mute=!S.mute;if(AU.m)AU.m.gain.value=S.mute?0:.7;syncMenu();save()}
-function showModal(title,html,yes,onYes,start){hideInfo();G.modal=onYes||(()=>{});$('mdT').textContent=title;$('mdP').innerHTML=html;$('mdYes').textContent=yes;$('mdNo').hidden=!!start;$('modal').classList.toggle('start',!!start);$('modal').classList.add('on');J.on=false;try{$('mdYes').focus()}catch(e){}}
+/* a card can open under a finger that is tapping in the game: a touch in the first moment does not close it; keep = only its button closes it */
+let _mdAt=0,_mdKeep=false;
+function showModal(title,html,yes,onYes,start,keep){_mdAt=performance.now();_mdKeep=!!keep;hideInfo();G.modal=onYes||(()=>{});$('mdT').textContent=title;$('mdP').innerHTML=html;$('mdYes').textContent=yes;$('mdNo').hidden=!!start;$('modal').classList.toggle('start',!!start);$('modal').classList.add('on');J.on=false;try{$('mdYes').focus()}catch(e){}}
 /* the start card: what the game is and the year it starts in; shown once on a new game, and again from the menu */
 function showStart(){const y=ERA[0].yr;showModal(t_('Slik spiller du'),'<b>'+t_('{0}. Du overtar et lite jernverk: en koksmasovn og en Bessemer-konverter.',y)+'</b><br>'+t_('Bær malm og skrap, stå på rutene for å kjøpe oppgraderinger og ansette hjelpere.')+'<br>'+t_('Bygg verket ut gjennom over to hundre år med stålproduksjon – fra 1880 til Månen og asteroidene.'),t_('Start'),()=>{},true);if(!S.introSeen){S.introSeen=1;save()}}
 $('mHow').addEventListener('click',()=>{openMenu(false);showStart()});
 /* a press outside the box dismisses the card / cancels the question */
-$('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeModal()});
+$('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal')&&!_mdKeep&&performance.now()-_mdAt>800)closeModal()});
 function closeModal(){G.modal=null;try{$('mdNo').textContent=t_('Avbryt')}catch(e){}$('modal').classList.remove('on');try{cv.focus({preventScroll:true})}catch(e){}/* a waiting offer to double comes right after the card */try{if(typeof offerOffline==='function')setTimeout(offerOffline,400)}catch(e){}}
-$('mdYes').addEventListener('click',()=>{const f=G.modal;closeModal();if(f)f()});
+$('mdYes').addEventListener('click',e=>{if(_mdKeep&&e&&e.isTrusted&&performance.now()-_mdAt<400)return;const f=G.modal;closeModal();if(f)f()});
 $('mdNo').addEventListener('click',closeModal);
 function openPresModal(){const g=presGain();if(g<1){showModal(t_('Nytt verk'),t_('Du trenger mer inntekt i dette verket. Tjen <b>{0}</b> totalt for første ekspertisepoeng.',kr(presNeed())),'OK',null);return}
  showModal(t_('Start nytt verk?'),t_('Du bygger et nytt stålverk fra bunnen. Du får <b>+{0} ekspertise</b> – all inntekt blir <b>×{1}</b> for alltid.<br>Penger, stasjoner og oppgraderinger nullstilles.',g,L1(1+.5*(S.pres.pts+g))),t_('Start nytt verk'),doPrestige)}
