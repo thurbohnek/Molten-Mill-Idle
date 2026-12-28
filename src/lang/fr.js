@@ -1496,9 +1496,8 @@ texts:{
 'Zoomed far out':'Vue très éloignée',
 'Pads close to each other are shown as one tile with +2, +3 … Zoom in to see them all.':'Les cases proches sont réunies en une seule avec +2, +3… Zoome pour les voir toutes.',
 // ---- what's new ----
-'A new look: depth, light and shadows.':'Un nouveau look\u00a0: profondeur, lumière et ombres.',
-'Smoother play and bug fixes.':'Jeu plus fluide et bugs corrigés.',
-'Finished the works? There is more to do now.':'Usine terminée\u00a0? Il y a maintenant plus à faire.',
+ 'Now in 8 more languages (Beta).':'Maintenant en 8 langues de plus (Beta).',
+ 'You can change the language in Settings.':'Tu peux changer la langue dans Réglages.',
 // ---- Mars, the ship and the planets: names and descriptions ----
 'Habitat':'Habitat',
 'The first dome: air, beds and a kitchen for four people.':'Le premier dôme\u00a0: de l’air, des lits et une cuisine pour quatre personnes.',

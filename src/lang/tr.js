@@ -1474,9 +1474,8 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'Zoomed far out':'Çok uzaktan bakınca',
 'Pads close to each other are shown as one tile with +2, +3 … Zoom in to see them all.':'Birbirine yakın kareler +2, +3 … yazan tek bir karo olarak görünür. Hepsini görmek için yakınlaştır.',
 // ---- what's new ----
-'A new look: depth, light and shadows.':'Yeni bir görünüm: derinlik, ışık ve gölgeler.',
-'Smoother play and bug fixes.':'Daha akıcı oyun ve hata düzeltmeleri.',
-'Finished the works? There is more to do now.':'Fabrikayı bitirdin mi? Artık yapacak daha çok şey var.',
+ 'Now in 8 more languages (Beta).':'Artık 8 dilde daha (Beta).',
+ 'You can change the language in Settings.':'Dili Ayarlar bölümünden değiştirebilirsin.',
 // ---- Mars, the ship and the planets: names and descriptions ----
 'Habitat':'Yaşam alanı',
 'The first dome: air, beds and a kitchen for four people.':'İlk kubbe: dört kişi için hava, yatak ve bir mutfak.',

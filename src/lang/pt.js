@@ -1338,9 +1338,8 @@ I18N.add('pt',{name:'Português (Brasil)',beta:true,dec:',',tho:'.',plural:'one'
 'Zoomed far out':'Zoom bem afastado',
 'Pads close to each other are shown as one tile with +2, +3 … Zoom in to see them all.':'Quadrados próximos aparecem como um só com +2, +3 … Aproxime o zoom para ver todos.',
 // ---- what's new ----
-'A new look: depth, light and shadows.':'Um visual novo: profundidade, luz e sombras.',
-'Smoother play and bug fixes.':'Jogo mais fluido e correções de erros.',
-'Finished the works? There is more to do now.':'Terminou a usina? Agora há mais para fazer.',
+ 'Now in 8 more languages (Beta).':'Agora em mais 8 idiomas (Beta).',
+ 'You can change the language in Settings.':'Você pode mudar o idioma em Ajustes.',
 // ---- explanations (hold a finger on a thing) ----
 'You carry more items at a time, so every trip moves more.':'Você carrega mais itens de cada vez, então cada viagem rende mais.',
 'You walk faster between the stations.':'Você anda mais rápido entre as estações.',

@@ -1477,9 +1477,8 @@ I18N.add('pl',{name:'Polski',beta:true,dec:',',tho:'\u00a0',plural:'pl',forms:{g
 'Zoomed far out':'Duże oddalenie',
 'Pads close to each other are shown as one tile with +2, +3 … Zoom in to see them all.':'Pola blisko siebie widać jako jeden kafelek z +2, +3 … Przybliż, żeby zobaczyć wszystkie.',
 // ---- what's new ----
-'A new look: depth, light and shadows.':'Nowy wygląd: głębia, światło i cienie.',
-'Smoother play and bug fixes.':'Płynniejsza gra i poprawki błędów.',
-'Finished the works? There is more to do now.':'Huta ukończona? Teraz jest jeszcze co robić.',
+ 'Now in 8 more languages (Beta).':'Teraz w 8 kolejnych językach (Beta).',
+ 'You can change the language in Settings.':'Język możesz zmienić w zakładce Ustawienia.',
 // ---- Mars, the ship and the planets: names and descriptions ----
 'Habitat':'=',
 'The first dome: air, beds and a kitchen for four people.':'Pierwsza kopuła: powietrze, łóżka i kuchnia dla czterech osób.',

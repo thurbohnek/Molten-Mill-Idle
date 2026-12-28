@@ -1482,9 +1482,8 @@ forms:{
 'Zoomed far out':'Сильно отдалено',
 'Pads close to each other are shown as one tile with +2, +3 … Zoom in to see them all.':'Близкие плитки показаны как одна с +2, +3 … Приблизь, чтобы увидеть все.',
 // ---- what's new ----
-'A new look: depth, light and shadows.':'Новый вид: глубина, свет и тени.',
-'Smoother play and bug fixes.':'Игра идёт плавнее, ошибки исправлены.',
-'Finished the works? There is more to do now.':'Завод уже построен? Теперь есть чем заняться дальше.',
+ 'Now in 8 more languages (Beta).':'Теперь ещё на 8 языках (Beta).',
+ 'You can change the language in Settings.':'Язык можно сменить в разделе «Настройки».',
 // ---- Mars, the ship and the planets: names and descriptions ----
 'Habitat':'Жилой купол',
 'The first dome: air, beds and a kitchen for four people.':'Первый купол: воздух, кровати и кухня на четверых.',

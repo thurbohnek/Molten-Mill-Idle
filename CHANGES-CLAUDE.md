@@ -1,6 +1,6 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
-## 28.12.2026 – eight languages (Beta) (branch `lang`, NOT pushed, waits for Ørjan's yes)
+## 28.12.2026 – v7.19.0: eight languages (Beta), released (live + main) with What's new
 - Portuguese (Brazil), German, Spanish, French, Italian, Polish, Russian, Turkish: 2,371 texts each, also Mars, the city ship, the voyage and the kit's own windows. How it works: `docs/LANGUAGES.md`; texts in `src/lang/`.
 - Settings > Language. The phone's language is followed the first time, the choice stays on the phone (`molten.lng`). No Norwegian: those phones get English.
 - English is unchanged: `LD` is null and every text is returned as before. Compared old and new build: canvas and page texts in all 15 eras, the whole menu in all 15 eras, Mars and the voyage. Only new text: "Language".

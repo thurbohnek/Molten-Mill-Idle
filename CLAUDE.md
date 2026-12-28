@@ -29,7 +29,7 @@ Denne fila leses av alle Claude-chatter som jobber i repoet. Svar Ørjan på nor
 Nye native plugins, ikon, nye kjøp/produkter, tillatelser, appnavn. Alt annet kan gå ut via `live`.
 
 ## Spillregler
-- Bare engelsk i spillet, ingen referanser til Norge eller stålverket.
+- Engelsk er grunnspråket. Nye tekster skrives på engelsk og oversettes til de 8 språkene i `src/lang/` (se `docs/LANGUAGES.md`; `tests/langtest.js` stopper på tekster som mangler). Ingen norsk i spillet, ingen referanser til Norge eller stålverket.
 - Utviklerverktøy bare på file:/localhost eller med `Studio.dev(true)`.
 - Statistikk sendes bare etter at spilleren har sagt ja (studio-kit 1.4).
 - Ikke påstå hvordan koden virker uten å ha lest den.
