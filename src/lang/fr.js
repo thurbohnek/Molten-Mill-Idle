@@ -56,7 +56,7 @@ texts:{
 'More moulds':'Plus de lingotières', // Flere kokiller
 'Bigger moulds':'Plus grosses lingotières', // Større kokiller
 'Faster solidi\u00adfication':'Solidifi\u00adcation rapide', // Raskere størkning
-'Faster mould crane':'Pont à lingotières rapide', // Raskere kokillekran
+'Faster mould crane':'Pont lingotières rapide', // Raskere kokillekran
 'Runner-brick store':'Stock de briques', // Kanalsteinlager
 'Hot-top compound':'Poudre exothermique', // Varmholdsmasse
 'More strands':'Plus de brins', // Flere strenger
@@ -75,7 +75,7 @@ texts:{
 'Hot charging':'Enfourne\u00adment à chaud', // Varminnsetting
 'Rolling speed':'Vitesse de laminage', // Valsefart
 'Slit rolling':'Laminage fendu', // Splittvalsing
-'Roller table to cut & bend':'Rouleaux vers coupe-pliage', // Rullebane til klipp og bøy
+'Roller table to cut & bend':'Rouleaux à coupe-pliage', // Rullebane til klipp og bøy
 'Quench capacity':'Capacité de trempe', // Bråkjølingskapasitet
 'Finishing-block speed':'Bloc finisseur rapide', // Finverksfart
 'Cooling fans':'Ventilateurs', // Kjølevifter
@@ -105,13 +105,13 @@ texts:{
 'Pellet supply':'Plus de boulettes', // Pellettilførsel
 'DRI conveyor':'Convoyeur DRI', // DRI-bånd
 'More power (MW)':'Plus de puissance (MW)', // Mer effekt (MW)
-'Bigger torpedo cars':'Plus gros wagons-torpilles', // Større torpedovogner
+'Bigger torpedo cars':'Gros wagons-torpilles', // Større torpedovogner
 'More cells':'Plus de cellules', // Flere celler
 'Rectifier':'Redresseur', // Likeretter
 'Anode robot':'Robot à anodes', // Anoderobot
 'O₂ compressor':'Compresseur O₂', // O₂-kompressor
-'Bigger transfer ladle':'Plus grosse poche de transfert', // Større overføringsøse
-'Extra transfer car':'Chariot de transfert en plus', // Ekstra overføringsvogn
+'Bigger transfer ladle':'Grosse poche de transfert', // Større overføringsøse
+'Extra transfer car':'Chariot en plus', // Ekstra overføringsvogn
 'Induction power':'Puissance d’induction', // Induksjonseffekt
 'Plasma power (MW)':'Puissance du plasma (MW)', // Plasmaeffekt (MW)
 'More plasma torches':'Plus de torches à plasma', // Flere plasmabrennere
@@ -149,7 +149,7 @@ texts:{
 'Car speed':'Vitesse des wagons', // Vognfart
 'Car capacity':'Capacité des wagons', // Vognkapasitet
 'Faster conveyor':'Convoyeur plus rapide', // Raskere bånd
-'Bigger plate wagons':'Plus gros wagons à plaques', // Større platevogner
+'Bigger plate wagons':'Gros wagons à plaques', // Større platevogner
 'Extra plate wagon':'Wagon à plaques en plus', // Ekstra platevogn
 'Ore helper':'Aide minerai', // Malmhjelper
 'Scrap helper':'Aide ferraille', // Skraphjelper
@@ -594,7 +594,9 @@ texts:{
 'Electric iron smelter':'Bas fourneau électrique', // Elektrisk råjernsovn
 'Open hearth':'Four Martin', // SM-ovn
 'Ladle furnace':'Four-poche', // Øseovn
-'Caster':'Coulée continue', // Strang / Streng / kart§Stranggjuting
+'Caster':'Billettes', // Strang / Streng / kart§Stranggjuting
+'@Strang@Caster':'Coulée continue',
+'@kart§Stranggjuting@Caster':'Coulée continue',
 '@Streng@Caster':'Billettes',
 'Continuous caster':'Coulée continue', // Stranggjuting
 'Rolling mill':'Laminoir', // Valseverk
@@ -604,7 +606,7 @@ texts:{
 'Conversion: arc furnace':'Reconversion\u00a0: four à arc', // Omlegging: lysbueovn
 'UHP furnace':'Four UHP', // UHP-ovn
 'Quench line':'Trempe', // Bråkjøling
-'Mesh welding':'Treillis soudé', // Nettverk
+'Mesh welding':'Treillis', // Nettverk
 'Conveyor charging':'Convoyeur', // Båndchargering
 'Cut & bend':'Coupe-pliage', // Klipp og bøy
 'Quay':'Quai', // Kai
@@ -906,12 +908,12 @@ texts:{
 'Fully built! Earn as much as you can.':'Tout est construit\u00a0! Gagne le plus possible.', // Fullt utbygd! Tjen mest mulig.
 'Phase {0} · Level {1}':'Phase {0} · Niveau {1}', // Fase {0} · Nivå {1}
 'charging':'chargement', // chargerer
-'blowing {0}%':'soufflage {0}\u00a0%', // blåser {0} %
+'blowing {0}%':'souffle {0}\u00a0%', // blåser {0} %
 'waiting for hot metal':'attend la fonte liquide', // venter på råjern
 'refining':'affinage', // raffinerer
 'tapping soon':'coulée bientôt', // tapper snart
 'tapping':'coulée', // tapper
-'hot metal {0} t':'fonte liquide {0} t', // råjern {0} t
+'hot metal {0} t':'fonte {0} t', // råjern {0} t
 'Release {0}':'Lâcher {0:le}', // Slipp {0}
 'Drive {0}':'Piloter {0:le}', // Styr {0}
 'scrap crane':'pont à ferraille', // skrapkran
@@ -2126,7 +2128,7 @@ texts:{
 'On the way to {0}':'En route vers {0}',
 'At {0}':'Ici\u00a0: {0}',
 'Ready to leave':'Prêt à partir',
-'{0} of 12 sections':'{0} sections sur 12',
+'{0} of 12 sections':'{0} {0|section|sections} sur 12',
 'The city ship':'Le vaisseau-ville',
 '{0} is ready!':'{0}\u00a0: c’est prêt\u00a0!',
 '{0} comes up from the ground':'{0}\u00a0: ça sort du sol',
@@ -2241,7 +2243,7 @@ texts:{
 '{0}<br>Mars steel':'{0}<br>acier de Mars',
 '{0} {1}<br>you have {2}':'{0} {1}<br>tu as {2}',
 'Section {0} of 12: <b>{1}</b>':'Section {0} sur 12\u00a0: <b>{1}</b>',
-'{0} of 12 sections are finished':'{0} sections sur 12 terminées',
+'{0} of 12 sections are finished':'{0} {0|section terminée|sections terminées} sur 12',
 'In line: <b>{0}</b>':'En attente\u00a0: <b>{0}</b>',
 'Next: <b>{0}</b> · {1} steel and {2} rare metal, paid at the shipyard on Mars':'Ensuite\u00a0: <b>{0}</b> · {1} acier et {2} {2|métal rare|métaux rares}, à payer au chantier spatial sur Mars',
 'The ship is finished!':'Le vaisseau est terminé\u00a0!',
