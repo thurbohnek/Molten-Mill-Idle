@@ -21,11 +21,10 @@ const HX={};const hx=c=>{if(HX[c])return HX[c];let h=c.replace('#','');if(h.leng
 const MIXC=new Map(),RGBC=new Map();
 const mix=(a,b,t)=>{const q=Math.round(t*64),k=a+b+q;let s=MIXC.get(k);if(s)return s;const A=hx(a),B=hx(b),f=q/64;s='rgb('+Math.round(A[0]+(B[0]-A[0])*f)+','+Math.round(A[1]+(B[1]-A[1])*f)+','+Math.round(A[2]+(B[2]-A[2])*f)+')';if(MIXC.size>20000)MIXC.clear();MIXC.set(k,s);return s};
 const rgba=(c,a)=>{const q=Math.round(a*200),k=c+q;let s=RGBC.get(k);if(s)return s;const A=hx(c);s=`rgba(${A[0]},${A[1]},${A[2]},${q/200})`;if(RGBC.size>20000)RGBC.clear();RGBC.set(k,s);return s};
-/* language: the game is English only (Studio.grane games are for an international audience). The Norwegian texts
-   stay in the code as the keys of the English dictionary (i18n), but players never see them: no language choice,
-   and an old saved choice (molten.lang='no' from earlier versions) is ignored and removed. setLang() is only used
-   by the developer tests. */
-let LANG='en';try{localStorage.removeItem('molten.lang')}catch(e){}
+/* language: English, and since 28.12.2026 the languages in src/lang/ (docs/LANGUAGES.md). The Norwegian texts stay in the code as
+   the keys of the English dictionary (1i_i18n); the other languages are keyed by the ENGLISH text. LD = the dictionary in use, null
+   in English: then nothing below does anything else than before. An old saved choice (molten.lang='no') is ignored and removed. */
+let LANG='en',LD=null;try{localStorage.removeItem('molten.lang')}catch(e){}
 const NO_=()=>LANG==='no';
 /* studio kit (studio-kit/runtime): anonymous play stats + Send feedback. Only when the kit is in the page – the Node
    test harness and game.html have no window.Studio, and then this does nothing. */
@@ -45,10 +44,10 @@ function kitTick(dt){if(!KIT())return;KIT_T+=dt;if(KIT_T<2)return;KIT_T=0;
  const e=era();if(KIT_ERA<0)KIT_ERA=e;else if(e>KIT_ERA){KIT_ERA=e;kitProg('era',{era:e})}
  const h=S.heats||0;if(KIT_H>=0&&h>KIT_H)for(const m of [1,10,50])if(KIT_H<m&&h>=m)kitProg('heats',{n:m});KIT_H=h}
 /* number format — Norwegian: 9 999 · 12,5k · 3,2 mill · 1,1 mrd · English: 9,999 · 12.5k · 3.2M · 1.1B */
-const dsep=s=>NO_()?s.replace('.',','):s;
+const dsep=s=>NO_()?s.replace('.',','):LD?s.replace('.',LD.dec):s;
 const dec=v=>{let s=v>=100?floor(v)+'':v>=10?(floor(v*10)/10).toFixed(1):(floor(v*100)/100).toFixed(2);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return dsep(s)};
 const fmt=n=>{n=floor(+n||0);const a=Math.abs(n),sg=n<0?'−':'',no=NO_();
- if(a<1e4)return sg+(''+a).replace(/\B(?=(\d{3})+(?!\d))/g,no?' ':',');if(a<1e6)return sg+dec(a/1e3)+'k';if(a<1e9)return sg+dec(a/1e6)+(no?' mill':'M');if(a<1e12)return sg+dec(a/1e9)+(no?' mrd':'B');
+ if(a<1e4)return sg+(''+a).replace(/\B(?=(\d{3})+(?!\d))/g,no?' ':LD?LD.tho:',');if(a<1e6)return sg+dec(a/1e3)+'k';if(a<1e9)return sg+dec(a/1e6)+(no?' mill':'M');if(a<1e12)return sg+dec(a/1e9)+(no?' mrd':'B');
  /* late eras and New Mill multipliers pass $1T: short-scale suffixes on (it used to stay on T: "$1000000T"), then e-notation */
  if(!isFinite(a))return sg+'∞';const SU=no?[' bill',' brd',' trill',' trd',' kvadr',' kvd',' kvint',' kvintd']:['T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
  let i=max(0,floor(Math.log10(a)/3)-4),m=a/Math.pow(10,12+3*i);if(m>=1000){m/=1000;i++}else if(m<1&&i>0){m*=1000;i--}if(i<SU.length)return sg+dec(m)+SU[i];
@@ -808,7 +807,7 @@ const PN={tapauto:'Tappe\u00ADautomatikk',elyz:'Elektro\u00ADlysører',pellet:'P
 const padTitleNo=u=>{const n=upRaw(u);if(u.id==='ltc')return era()>=10?'Større plate\u00ADvogner':'Større over\u00ADføringsøse';if(u.id==='ltcn')return era()>=10?'Ekstra plate\u00ADvogn':'Ekstra over\u00ADføringsvogn';if(u.id==='hcap'&&AUTO())return'Vogn\u00ADkapasitet';if(u.id==='hspeed'&&AUTO())return'Vognfart';if(u.id==='lans')return lv('lans')?'Vegg\u00ADinjektorer':'Dørlanse';if(u.id==='charge'&&era()===1)return'Flere kasser';if(u.id==='charge'&&CS())return'Raskere bånd';if(u.id==='skip'&&rjEra())return'Større bånd';
  if(u.id==='power'&&era()===0)return'Sterkere blåse\u00ADmaskin';return PN[u.id]||n};
 /* English pad titles come from the dictionary (keyed by the Norwegian text without soft hyphens) */
-const padTitle=u=>{const n=padTitleNo(u);return NO_()?n:t_(n.replace(/\u00AD/g,''))};
+const padTitle=u=>{const n=padTitleNo(u);return NO_()?n:thy(n.replace(/\u00AD/g,''))};
 const upName=u=>t_(upRaw(u).replace(/\u00AD/g,'')).replace(/\u00AD/g,'');
 const hName=h=>t_(AUTO()&&h.op?h.op:h.n);
 /* a station shows an upgrade when its era/building gate holds; during the first two heats (tutorial) only the intro ones */

@@ -103,7 +103,7 @@ function dirtiest(n){grimeInit();const seen=new Set();return GZ.filter(L=>zoneBu
  .map(L=>({L,g:max(zoneGrime(L),dbZone(L.z))})).filter(o=>o.g>.08).sort((a,b)=>b.g-a.g).slice(0,n).map(o=>o.L.z)}
 function sweepPath(z){const pts=[],m=40,step=86;let k=0;for(let y=z.y0+m;y<=z.y1-m+1;y+=step,k++){const a=k%2?z.x1-m:z.x0+m,b=k%2?z.x0+m:z.x1-m;pts.push([a,y],[b,y])}return pts}
 function startSweep(zs,paid){if(!zs.length)return false;SWEEP.q.push(...zs.filter(z=>!SWEEP.q.includes(z)&&SWEEP.z!==z));if(!SWEEP.on)nextSweep();
- S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(zs.length>3?t_('Vaskelaget vasker {0} haller',zs.length):t_('Vaskelaget rydder: {0}',zs.map(z=>t_(z.n).toLowerCase()).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}
+ S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(zs.length>3?t_('Vaskelaget vasker {0} haller',zs.length):t_('Vaskelaget rydder: {0}',zs.map(z=>lc(t_(z.n))).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}
 function nextSweep(){const z=SWEEP.q.shift();if(!z){SWEEP.on=false;SWEEP.z=null;return}const p=sweepPath(z);let len=0;for(let i=1;i<p.length;i++)len+=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
  Object.assign(SWEEP,{on:true,z,path:p,i:1,x:p[0][0],y:p[0][1],a:0,fade:0,v:clamp(len/13,160,420)})}
 function cleanAt(x,y){const R=58;for(const f of CLEANCB)f(x,y,R);for(let yy=y-R;yy<=y+R;yy+=GC)for(let xx=x-R;xx<=x+R;xx+=GC){if(hyp(xx-x,yy-y)>R)continue;const c=gcell(xx,yy);if(c<0)continue;

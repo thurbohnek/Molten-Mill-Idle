@@ -339,10 +339,10 @@ function p3Hit(wx,wy){const o=(id,x,y)=>({type:'p3',key:'p3:'+id,id,x,y});
  if(AUTO()&&lv('sort')&&inR(wx,wy,SORTG.x0,SORTG.y-22,SORTG.x1-SORTG.x0,44))return o('sort',(SORTG.x0+SORTG.x1)/2,SORTG.y);
  if(AUTO()&&lv('twin')&&hyp(wx-TWINP.x,wy-TWINP.y)<28)return o('twin',TWINP.x,TWINP.y);
  return null}
-const ixs=o=>o?(NO_()?o[0]:o[1]):'';
-const ix4=o=>o?(NO_()?[o[0],o[1]]:[o[2],o[3]]):['',''];
-const cap1=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
-const scase=s=>s?s.charAt(0)+s.slice(1).toLowerCase():s;
+const ixs=o=>o?(NO_()?o[0]:tx(o[1])):'';
+const ix4=o=>o?(NO_()?[o[0],o[1]]:[tx(o[2]),tx(o[3])]):['',''];
+const cap1=s=>s?uc(s.charAt(0))+s.slice(1):s;
+const scase=s=>s?s.charAt(0)+(LD?s.slice(1).toLocaleLowerCase(LANG):s.slice(1).toLowerCase()):s;
 /* ---- what is at a world point: pads first (buying keeps priority over the bubble in pUp), then switches, rings and stores,
    ladles / torpedo cars / cranes, the two furnaces, plant equipment, and finally the station zone itself ---- */
 const inR=(wx,wy,x,y,w,h)=>wx>=x&&wx<=x+w&&wy>=y&&wy<=y+h;

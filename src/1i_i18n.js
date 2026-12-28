@@ -4,10 +4,39 @@
    {0},{1}… in a key are filled with the args. "ctx§text" keys disambiguate words that translate differently
    (Norwegian shows the part after §). Keys that are missing in English are collected in I18N_MISS (tests check it). */
 const I18N_MISS=new Set();
-function t_(s,...a){let o=s==null?'':''+s;
- if(!NO_()){const e=EN[o];if(e!=null)o=e;else{if(/[A-Za-zÆØÅæøå]/.test(o))I18N_MISS.add(o);const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}}
+function t_(s,...a){return thy(s,...a,SHY)}
+/* the same, but keeps the soft hyphens a language may have in long words (names on the pads, which break there) */
+const SHY={};
+function thy(s,...a){const cut=a[a.length-1]===SHY;if(cut)a.pop();let o=s==null?'':''+s;
+ if(!NO_()){const e=EN[o];if(e!=null){if(LD){const v=LD.k[o]!=null?LD.k[o]:LD.t[e];if(v!=null)o=cut?v.replace(/\u00AD/g,''):v;else{lxMiss(e);o=e}}else o=e}
+  else{if(/[A-Za-zÆØÅæøå]/.test(o))I18N_MISS.add(o);const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}}
  else{const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}
- return a.length?o.replace(/\{(\d)\}/g,(m,i)=>a[+i]):o}
+ return a.length?lxFill(o,a):o}
+/* ---------- other languages (28.12.2026: a Brazilian player asked for Portuguese) ----------
+   tx(english,…args) is t_() for texts that are written in English in the code (Mars, the city ship, the video offers …). In English it
+   gives the text back unchanged. The languages: src/lang/<code>.js, packed by tools-lang.mjs into LX_PACK(); how to write one:
+   docs/LANGUAGES.md. A text without a translation is shown in English and collected in LX_MISS.
+   {0} an argument · {0|day|days} the word that goes with the number in argument 0 · {0:gen} argument 0 in another case (LD.forms) */
+const LX_MISS=new Set(),lxMiss=s=>{if(/[A-Za-z]{2}/.test(s))LX_MISS.add(s)};
+const slav=n=>n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14);
+const LXPL={one:n=>n===1?0:1,one2:n=>n<2?0:1,none:()=>0,pl:n=>n===1?0:slav(n)?1:2,ru:n=>n%10===1&&n%100!==11?0:slav(n)?1:2};
+/* a number as the game writes it (1.234, 12,5k, $3.2M) → its value; big ones with a letter count as "many" */
+function lxNum(v){if(typeof v==='number')return v;let q=String(v).replace(/<[^>]*>/g,'');if(/\d\s?[A-Za-z]/.test(q))return 5;if(LD){q=q.split(LD.tho).join('').replace(LD.dec,'.')}return Math.abs(parseFloat(q.replace(/[^\d.]/g,'')))||0}
+function lxFill(o,a){return o.replace(/\{(\d)(?::(\w+))?(\|[^{}]*)?\}/g,(m,i,c,F)=>{const v=a[+i];if(F){const f=F.slice(1).split('|'),n=lxNum(v);return n%1&&f.length>2?f[3]||f[1]:f[min(f.length-1,(LXPL[LD&&LD.plural]||LXPL.one)(n))]}
+ if(c&&LD&&LD.forms&&LD.forms[c]){const w=LD.forms[c][v];if(w!=null)return w}return v})}
+function tx(s,...a){let o=s==null?'':''+s;if(LD&&o){const v=LD.t[o];if(v!=null)o=v.replace(/\u00AD/g,'');else lxMiss(o)}return a.length?lxFill(o,a):o}
+/* names inside a sentence and in capitals, by the rules of the language (German nouns keep their capital, Turkish i → İ) */
+const lc=s=>LD?LD.keepCaps?s:s.toLocaleLowerCase(LANG):s.toLowerCase(),uc=s=>LD?s.toLocaleUpperCase(LANG):s.toUpperCase();
+/* data tables written in English: langTab(MRB,'n','d') – the fields are swapped when the language changes, so the code that uses them stays as it is */
+const LTAB=[];
+function langTab(o,...f){const L=Array.isArray(o)?o:f.length&&f.some(k=>typeof o[k]==='string')?[o]:Object.values(o);for(const r of L)for(const k of f.length?f:Object.keys(r))if(r&&typeof r[k]==='string')LTAB.push([r,k,r[k]])}
+function langTabs(){for(const[r,k,en]of LTAB)r[k]=tx(en)}
+const LANGS=[['en','English']],LX_={};
+function LX_PACK(keys,L){for(const[code,h,vals]of L){LANGS.push([code,h.name+(h.beta?' (Beta)':'')]);LX_[code]={h,keys,vals}}}
+function lxLoad(code){const q=LX_[code];if(!q)return null;if(!q.d){const K=q.keys.split('\n'),V=q.vals.split('\n'),t={},k={};K.forEach((x,i)=>{const v=V[i];if(!v)return;const w=v==='='?x.replace(/^@[^@]*@/,''):v;if(x[0]==='@')k[x.slice(1,x.indexOf('@',1))]=w;else t[x]=w});q.d=Object.assign({dec:'.',tho:',',plural:'one'},q.h,{t,k})}return q.d}
+/* the player's choice on this phone, or else the phone's own language when the game has it */
+function lxPick(){let v=null;try{v=localStorage.getItem('molten.lng')}catch(e){}if(v==='en'||LX_[v])return v;
+ let n='en';try{n=(navigator.languages&&navigator.languages[0])||navigator.language||'en'}catch(e){}n=String(n).slice(0,2).toLowerCase();return LX_[n]?n:'en'}
 const EN={
  'Ovnen venter på skrap fra kranen':'The furnace is waiting for scrap from the crane',
  'tab§Produksjon':'Production','tab§2× inntekt':'2× income','tab§Statistikk':'Stats','tab§Innstillinger':'Settings','tab§Kjøpsruter':'Pads',
@@ -326,10 +355,16 @@ const EN={
  'i øseovnen':'in the ladle furnace','på øsetårnet':'on the ladle turret','støper':'casting',
  'Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring.':'Molten Mill play area. Drag or use the arrow keys to walk. Stand on the pads to buy. Tap things for an explanation.'
 };
-/* static DOM text (data-i = text key, data-ia = aria-label key) */
+/* static DOM text (data-i = text key, data-ia = aria-label key; data-x / data-xa = the same, written in English) */
 function applyLangDom(){try{for(const e of document.querySelectorAll('[data-i]'))e.textContent=t_(e.dataset.i);for(const e of document.querySelectorAll('[data-ia]'))e.setAttribute('aria-label',t_(e.dataset.ia));
- document.documentElement.lang=NO_()?'nb':'en';$('cur').hidden=!NO_()}catch(e){}}
-/* switch language at once: DOM, HUD caches, cached canvas labels, the baked floor (zone plates), menu, map, info bubble */
-function setLang(l){if(l!=='en'&&l!=='no')return;LANG=l;/* tests only: not remembered, players always get English */
- applyLangDom();for(const k in lastHud)delete lastHud[k];gCache={};hudT=0;for(const k in LABC)delete LABC[k];
- try{bakeFloor()}catch(e){}syncMenu();if(G.mapOn)renderMap();refreshInfo();sfx('tick',300)}
+ for(const e of document.querySelectorAll('[data-x]'))e.textContent=tx(e.dataset.x);for(const e of document.querySelectorAll('[data-xa]'))e.setAttribute('aria-label',tx(e.dataset.xa));
+ document.documentElement.lang=NO_()?'nb':LANG==='pt'?'pt-BR':LANG;$('cur').hidden=!NO_()}catch(e){}}
+/* switch language at once: DOM, HUD caches, cached canvas labels and pictures, the baked floor (zone plates), menu, map, info bubble.
+   keep = the player chose it: remembered on this phone (localStorage 'molten.lng', not in the save) */
+function setLang(l,keep){if(l!=='en'&&l!=='no'&&!LX_[l])return;LANG=l;LD=lxLoad(l);if(keep)try{localStorage.setItem('molten.lng',l)}catch(e){}
+ langTabs();langFlush();lxFonts();if(typeof kitTexts==='function')kitTexts();sfx('tick',300)}
+function langFlush(){applyLangDom();for(const k in lastHud)delete lastHud[k];gCache={};hudT=0;for(const k in LABC)delete LABC[k];try{lkTrim(0)}catch(e){}try{for(const k in _avPl)delete _avPl[k];AV_.html=''}catch(e){}
+ try{bakeFloor()}catch(e){}syncMenu();if(G.mapOn)renderMap();refreshInfo();try{langUi()}catch(e){}}
+/* text on a canvas does not wait for its font: the Polish, Turkish and Russian letters are decoded first, then everything painted is made again */
+function lxFonts(){const d=LD;if(!d||!document.fonts||!document.fonts.load)return;const t=[...new Set(Object.values(d.t).join(''))].filter(c=>c>'\u00ff'&&/\p{L}/u.test(c)).join('');if(!t)return;
+ const F=[500,700,800].map(w=>w+' 16px Rubik').filter(f=>!document.fonts.check(f,t));if(F.length)Promise.all(F.map(f=>document.fonts.load(f,t))).then(()=>{if(LD===d)langFlush()},()=>{})}

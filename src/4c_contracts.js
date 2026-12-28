@@ -123,7 +123,7 @@ function ctCamDy(){return CT.extra>0?CT.extra/2/zoom:0}
 function ctLabelRect(){const u=CT.ui;if(!u||!u.side||G.mode!=='play'||G.mars)return null;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return null;
  try{const c=cv.getBoundingClientRect(),r=e.getBoundingClientRect();if(!(r.height>0))return null;return{x:cam.x+(r.left-c.left-cssW/2)/zoom-4/zoom,y:cam.y+(r.top-c.top-cssH/2)/zoom-4/zoom,w:(r.width+8)/zoom,h:(r.height+8)/zoom,hud:1}}catch(e2){return null}}
 function ctHudBottom(){const u=CT.ui;if(!u||G.mode!=='play'||u.side||G.mars)return 0;const e=CT.card?u.card:S.ct?u.pill:null;if(!e)return 0;try{const s=stage.getBoundingClientRect(),r=e.getBoundingClientRect();return r.height>0?r.bottom-s.top:0}catch(e2){return 0}}
-const ctDesc=o=>o.kind==='sea'?t_('Skip {0} t sjøveien innen {1} min',fmt(o.n),Math.round(o.dur/60)):o.kind==='rush'?t_('Hastejobb: {0} t {1} på {2} min',fmt(o.n),t_(PR[o.k].n).toLowerCase(),Math.round(o.dur/60)):t_('Lever {0} t {1} innen {2} min',fmt(o.n),t_(PR[o.k].n).toLowerCase(),Math.round(o.dur/60));
+const ctDesc=o=>o.kind==='sea'?t_('Skip {0} t sjøveien innen {1} min',fmt(o.n),Math.round(o.dur/60)):o.kind==='rush'?t_('Hastejobb: {0} t {1} på {2} min',fmt(o.n),lc(t_(PR[o.k].n)),Math.round(o.dur/60)):t_('Lever {0} t {1} innen {2} min',fmt(o.n),lc(t_(PR[o.k].n)),Math.round(o.dur/60));
 function ctUI(now){CT.uiT=.25;const u=ctBuild();if(!u)return;const play=G.mode==='play'&&!END.on&&!G.mars;/* (23.12) the works' contract cards are put away on Mars, like the order card */
  const sl=ctSlot(),key=sl.side+':'+sl.top+':'+(sl.w||0);if(key!==u.slot){u.slot=key;for(const e of[u.card,u.pill]){e.style.top=sl.top+'px';e.classList.toggle('side',!!sl.side);e.style.width=sl.side?sl.w+'px':''}u.side=!!sl.side}
  /* the card */
