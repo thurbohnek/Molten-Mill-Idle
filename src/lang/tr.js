@@ -1476,6 +1476,7 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 // ---- what's new ----
  'Now in 8 more languages (Beta).':'Artık 8 dilde daha (Beta).',
  'You can change the language in Settings.':'Dili Ayarlar bölümünden değiştirebilirsin.',
+ 'Bug fixes.':'Hata düzeltmeleri.',
 // ---- Mars, the ship and the planets: names and descriptions ----
 'Habitat':'Yaşam alanı',
 'The first dome: air, beds and a kitchen for four people.':'İlk kubbe: dört kişi için hava, yatak ve bir mutfak.',

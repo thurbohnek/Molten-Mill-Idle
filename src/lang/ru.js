@@ -1484,6 +1484,7 @@ forms:{
 // ---- what's new ----
  'Now in 8 more languages (Beta).':'Теперь ещё на 8 языках (Beta).',
  'You can change the language in Settings.':'Язык можно сменить в разделе «Настройки».',
+ 'Bug fixes.':'Исправления ошибок.',
 // ---- Mars, the ship and the planets: names and descriptions ----
 'Habitat':'Жилой купол',
 'The first dome: air, beds and a kitchen for four people.':'Первый купол: воздух, кровати и кухня на четверых.',

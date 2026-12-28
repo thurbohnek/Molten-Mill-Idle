@@ -1340,6 +1340,7 @@ I18N.add('pt',{name:'Português (Brasil)',beta:true,dec:',',tho:'.',plural:'one'
 // ---- what's new ----
  'Now in 8 more languages (Beta).':'Agora em mais 8 idiomas (Beta).',
  'You can change the language in Settings.':'Você pode mudar o idioma em Ajustes.',
+ 'Bug fixes.':'Correções de erros.',
 // ---- explanations (hold a finger on a thing) ----
 'You carry more items at a time, so every trip moves more.':'Você carrega mais itens de cada vez, então cada viagem rende mais.',
 'You walk faster between the stations.':'Você anda mais rápido entre as estações.',

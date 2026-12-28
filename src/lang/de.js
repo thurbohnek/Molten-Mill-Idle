@@ -1479,6 +1479,7 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 // ---- what's new ----
  'Now in 8 more languages (Beta).':'Jetzt in 8 weiteren Sprachen (Beta).',
  'You can change the language in Settings.':'Die Sprache kannst du unter Optionen ändern.',
+ 'Bug fixes.':'Fehlerbehebungen.',
 // ---- Mars, the ship and the planets: names and descriptions ----
 'Habitat':'Wohnkuppel',
 'The first dome: air, beds and a kitchen for four people.':'Die erste Kuppel: Luft, Betten und eine Küche für vier Menschen.',

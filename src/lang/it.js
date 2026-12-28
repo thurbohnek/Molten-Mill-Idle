@@ -1476,6 +1476,7 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 // ---- what's new ----
  'Now in 8 more languages (Beta).':'Ora in altre 8 lingue (Beta).',
  'You can change the language in Settings.':'Puoi cambiare la lingua in Opzioni.',
+ 'Bug fixes.':'Correzioni di bug.',
 // ---- Mars, the ship and the planets: names and descriptions ----
 'Habitat':'Habitat',
 'The first dome: air, beds and a kitchen for four people.':'La prima cupola: aria, letti e una cucina per quattro persone.',

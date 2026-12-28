@@ -164,7 +164,7 @@ window.__smelt={/* every English text of the tables, for tests/langkeys.js */lxT
  /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard,ct:CTAPI});
 /* ---------- What's new (v7.15.0, 18.12 – short and without spoilers, as Ørjan wants) ---------- */
-const WN_ID='7.19.0',WN_LINES=['Now in 8 more languages (Beta).','You can change the language in Settings.']
+const WN_ID='7.19.1',WN_LINES=['Now in 8 more languages (Beta).','You can change the language in Settings.','Bug fixes.']
 function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
  let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
   showModal(tx("What's new"),'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+tx(l)+'</li>').join('')+'</ul>','OK',()=>{S.wn=WN_ID;save()}/* seen = OK was pressed */,true,true);$('modal').classList.remove('start')};

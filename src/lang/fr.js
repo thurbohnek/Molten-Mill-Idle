@@ -1498,6 +1498,7 @@ texts:{
 // ---- what's new ----
  'Now in 8 more languages (Beta).':'Maintenant en 8 langues de plus (Beta).',
  'You can change the language in Settings.':'Tu peux changer la langue dans Réglages.',
+ 'Bug fixes.':'Corrections de bugs.',
 // ---- Mars, the ship and the planets: names and descriptions ----
 'Habitat':'Habitat',
 'The first dome: air, beds and a kitchen for four people.':'Le premier dôme\u00a0: de l’air, des lits et une cuisine pour quatre personnes.',
