@@ -161,7 +161,7 @@ function rsGoal(){const u=B_('pls')&&era()===8?'dri':B_('esf')&&!ldRun()&&era()<
  return{m:S.money>=left?t_('Mål: <span>{0}</span> – gå på ruta',nm):t_('Mål: tjen {0} → <span>{1}</span>',kr(c),nm),p:goalProg('rs:'+u,c,S.money+paid),b:{id:'_rs',x:d.x,y:d.y,cost:left,d:u==='dri'?'Plasmareaktoren trenger hydrogen: start elektrolysørene i det gamle DRI-anlegget igjen.':'Den elektriske smelteovnen trenger konverteren: grønt råjern går med torpedovogn til LD-konverteren.'}}}
 function phaseGoal(){const b=nextBuild();if(!b){const rg=rsGoal();if(rg)return rg}if(!b)return S.ph>=BUILDS.length?{m:presGain()>0?t_('Mål: <span>Nytt verk</span> er klart'):t_('Mål: tjen {0} → <span>Nytt verk</span>',kr(presNeed())),p:clamp(S.lvE/PRES_NEED,0,1)}:null;
  const left=b.cost-(S.paid['b:'+b.id]||0);return{m:S.money>=left?t_('Mål: bygg <span>{0}</span> – gå på ruta',t_(b.n)):t_('Mål: tjen {0} → <span>{1}</span>',kr(b.cost),t_(b.n)),p:goalProg('b:'+b.id,b.cost,S.money+(S.paid['b:'+b.id]||0)),b}}
-function goal(skipStand){const pg=phaseGoal();if(!skipStand&&S.ph>=BUILDS.length&&mrOpen()&&S.endSeen&&!(S.mars&&S.mars.seen))return{m:'Goal: fly to <b>Mars</b>',p:null,x:MRPORT.x,y:MRPORT.y,sub:'The ship is ready at the spaceport'};let x=null,y=null,sub='';
+function goal(skipStand){const pg=phaseGoal();if(!skipStand&&S.ph>=BUILDS.length&&mrOpen()&&S.endSeen&&!(S.mars&&S.mars.seen))return{m:tx('Goal: fly to <b>Mars</b>'),p:null,x:MRPORT.x,y:MRPORT.y,sub:tx('The ship is ready at the spaceport')};let x=null,y=null,sub='';
  if(S.heats<2&&!S.pres.n){const t=tutor();return{m:t.m,x:t.x,y:t.y,sub:'',p:null}}
  const L=tapLadle();
  if(!lv('operator')&&F.state==='ready'&&L)return{m:pg?pg.m:'',p:pg&&pg.p,x:POS.tapPad.x,y:POS.tapPad.y,sub:t_('Ovnen er klar – gå på TAPP')};

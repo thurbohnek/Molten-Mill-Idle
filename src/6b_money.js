@@ -31,9 +31,9 @@ function monMenu(){
  const ad=kitAds(),iap=kitIap(),left=boostLeft();
  /* the boost card on the 2× income tab (the boost and the purchase are the same 2×, they don't stack) */
  const bx=$('mBoost');bx.hidden=own2x()||!(ad||left>0);
- if(!bx.hidden)bx.innerHTML='<h3>2× income while you play</h3>'+(left>0?'<div class="bt">'+mmss(left)+' left</div>':'')+
-  '<p>Watch a short video: <b>+10 minutes of 2× income</b>. Watch more to add more time – up to 2 hours.</p><p><b>The clock keeps running when the game is closed.</b> It doubles what you earn while playing – not the money earned while you are away (you get a separate video to double that when you come back).</p>'+
-  (ad?(left+MON.BOOST<=MON.BMAX+1000?'<button class="mbtn go" id="mAd" type="button">▶ Watch video (+10 min)</button>':'<p><b>Full – 2 hours saved up.</b></p>'):'<p>No video available right now.</p>');
+ if(!bx.hidden)bx.innerHTML='<h3>'+tx('2× income while you play')+'</h3>'+(left>0?'<div class="bt">'+tx('{0} left',mmss(left))+'</div>':'')+
+  '<p>'+tx('Watch a short video: <b>+10 minutes of 2× income</b>. Watch more to add more time – up to 2 hours.')+'</p><p>'+tx('<b>The clock keeps running when the game is closed.</b> It doubles what you earn while playing – not the money earned while you are away (you get a separate video to double that when you come back).')+'</p>'+
+  (ad?(left+MON.BOOST<=MON.BMAX+1000?'<button class="mbtn go" id="mAd" type="button">'+tx('▶ Watch video (+10 min)')+'</button>':'<p><b>'+tx('Full – 2 hours saved up.')+'</b></p>'):'<p>'+tx('No video available right now.')+'</p>');
  const ab=$('mAd');if(ab)ab.onclick=()=>{openMenu(false);watchBoost()};
  $('mTabInc').hidden=!(ad||iap||own2x()||left>0);
  const pr=iap&&iap.iap.price(MON.PID);
@@ -47,7 +47,7 @@ function monMenu(){
 async function adRun(s){G.adBusy=(G.adBusy||0)+1;const rem=boostLeft();try{return await s.ads.rewarded()}finally{bxResume(rem);_imT=0;G.hidAt=0;setTimeout(()=>{G.adBusy=Math.max(0,(G.adBusy||1)-1);G.hidAt=0},1500)}}
 function rewardCard(title,html){showModal(title,html,'OK',()=>{},true);$('modal').classList.remove('start')}
 async function watchBoost(){const s=kitAds();if(!s||own2x()||boostLeft()+MON.BOOST>MON.BMAX+1000)return;
- if(await adRun(s)){const L=min(MON.BMAX,boostLeft()+MON.BOOST);try{localStorage.setItem('molten.bx',String(Date.now()+L))}catch(e){}_imT=0;sfx('coin');kitEv('ad',{what:'boost'});bxHud(true);rewardCard('2× income: '+mmss(L),'You have <b>'+mmss(L)+'</b> of 2× income.<br>The time left is shown at the bottom right. The clock keeps running when the game is closed. It doubles what you earn while playing, not the money earned while you are away – that has its own video when you come back. Watch more videos to add more time (up to 2 hours).')}
+ if(await adRun(s)){const L=min(MON.BMAX,boostLeft()+MON.BOOST);try{localStorage.setItem('molten.bx',String(Date.now()+L))}catch(e){}_imT=0;sfx('coin');kitEv('ad',{what:'boost'});bxHud(true);rewardCard(tx('2× income: {0}',mmss(L)),tx('You have <b>{0}</b> of 2× income.<br>The time left is shown at the bottom right. The clock keeps running when the game is closed. It doubles what you earn while playing, not the money earned while you are away – that has its own video when you come back. Watch more videos to add more time (up to 2 hours).',mmss(L)))}
  monMenu()}
 /* (18.12, Ørjan) the offer to double what was earned away survives a quiet game update: the app often comes back from the
    background with an update ready and the kit swaps the page at once – the money was already paid, but the offer was lost.
@@ -66,9 +66,9 @@ function offerOffline(){if(!(G.offline>0)&&S.offPend&&Date.now()-S.offPend.t<15*
    if(await adRun(s)){S.money+=add;earnAway(add);sfx('coin');save();kitEv('ad',{what:'offline'});G.offline=0;rewardCard(t_('Doblet!'),t_('Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.',kr(add),kr(add*2)))}});}
 {const sk=KIT();if(sk){
  try{if(sk.cloud&&sk.cloud.skip)sk.cloud.skip.push('save6b','own2x','bx','grime','uz')}catch(e){}/* purchases come back from the store, not from a restore code; grime (~50 KB dust map) and uz (zoom) stay on this phone (11.12) */
- sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;toast('Double income – thank you!',true);sfx('coin');monMenu();save()}};
+ sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;toast(tx('Double income – thank you!'),true);sfx('coin');monMenu();save()}};
  /* (kit 1.4.12, Ørjan 14.12) double income offered now and then on a good moment (kit rules: hooked, once a day, max 5) */
-sk.hooks.offer=()=>own2x()?null:{product:MON.PID,title:'Double income forever',text:'Everything your works earns counts twice, for good – and no more full-screen ads. Bought once.'};
+sk.hooks.offer=()=>own2x()?null:{product:MON.PID,title:tx('Double income forever'),text:tx('Everything your works earns counts twice, for good – and no more full-screen ads. Bought once.')};
 sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;monMenu()}};
  sk.hooks.audioReset=()=>{try{if(AU.ac)AU.ac.close()}catch(e){}AU.ac=null;initAudio()};
  /* the offer comes when ads are ready (switches arrive a few seconds after start) */
@@ -92,13 +92,13 @@ setInterval(()=>{if(!document.hidden&&menu.classList.contains('on'))monMenu()},1
 /* the 2× button bottom right: ▶ 2× when a video is ready, the play time left while the boost runs; a tap opens the boost card */
 function bxHud(force){const b=$('bxBtn');if(!b)return;const left=boostLeft(),ad=kitAds(),show=!own2x()&&(left>0||!!ad)&&G.mode==='play';
  stage.classList.toggle('bxon',show);if(!show)return;b.classList.toggle('on',left>0);
- const h=left>0?'<b>2×</b><small>'+mmss(left)+'</small>':'<b>▶ 2×</b><small>income</small>';if(force||b.innerHTML!==h)b.innerHTML=h}
+ const h=left>0?'<b>2×</b><small>'+mmss(left)+'</small>':'<b>▶ 2×</b><small>'+tx('income')+'</small>';if(force||b.innerHTML!==h)b.innerHTML=h}
 function showBoostCard(){openMenu(true);setTab('inc');syncMenu()}
 $('bxBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();$('bxBtn').classList.remove('pulse');showBoostCard()});
-function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;const mu=G.mrMute;G.mrMute=false;/* also heard on Mars, where it counts too */if(kitAds())toast('2× income has ended – tap ▶ 2× for more');else toast('2× income has ended');G.mrMute=mu}_bxWas=L;
+function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;const mu=G.mrMute;G.mrMute=false;/* also heard on Mars, where it counts too */if(kitAds())toast(tx('2× income has ended – tap ▶ 2× for more'));else toast(tx('2× income has ended'));G.mrMute=mu}_bxWas=L;
  _bxUi+=dt;if(_bxUi>.25){_bxUi=0;bxHud()}
  /* tips that the boost exists: once a session after a few minutes of play, a card the very first time, a pulse and a toast after */
  _bxSess+=dt;if(!_bxTipT&&!G.mars&&_bxSess>240&&!own2x()&&boostLeft()<=0&&kitAds()&&!G.modal&&!G.adBusy&&!menu.classList.contains('on')&&!(typeof ecT!=='undefined'&&ecT>0)){_bxTipT=1;
-  if(!S.bxTip){S.bxTip=1;save();showModal('Tip: 2× income','Watch a short video to get <b>2× income for 10 minutes</b>. Watch more to add more time – up to 2 hours.<br>It doubles what you earn while playing. The clock keeps running when you close the game.<br><br>Tap <b>▶ 2×</b> at the bottom right any time.','▶ Watch video',()=>{closeModal();watchBoost()});$('mdNo').textContent='Later'}
-  else{toast('Tip: tap ▶ 2× for double income while you play')}
+  if(!S.bxTip){S.bxTip=1;save();showModal(tx('Tip: 2× income'),tx('Watch a short video to get <b>2× income for 10 minutes</b>. Watch more to add more time – up to 2 hours.<br>It doubles what you earn while playing. The clock keeps running when you close the game.<br><br>Tap <b>▶ 2×</b> at the bottom right any time.'),tx('▶ Watch video'),()=>{closeModal();watchBoost()});$('mdNo').textContent=tx('Later')}
+  else{toast(tx('Tip: tap ▶ 2× for double income while you play'))}
   $('bxBtn').classList.add('pulse')}}

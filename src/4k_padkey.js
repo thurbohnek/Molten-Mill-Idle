@@ -13,7 +13,7 @@ function pkDraw(cv,o){const dpr=Math.min(2,window.devicePixelRatio||1),W=64;cv.w
  if(o.urg){q.strokeStyle=C.danger;q.lineWidth=3;R(-s,-s,2*s,2*s,rd);q.stroke();q.fillStyle=C.danger;q.beginPath();q.arc(s-2,-s+2,6,0,TAU);q.fill();q.fillStyle='#fff';q.fillRect(s-3,-s-1.5,2,5);q.fillRect(s-3,-s+4.5,2,2)}
  else{q.setLineDash([6,4]);q.strokeStyle=o.aff?C.hazard:o.bld?'rgba(111,183,255,.75)':'rgba(244,241,234,.5)';q.lineWidth=2.5;R(-s,-s,2*s,2*s,rd);q.stroke();q.setLineDash([])}
  q.save();q.translate(0,-6);q.strokeStyle=q.fillStyle=C.hazard;q.lineWidth=2.2;q.lineCap='round';q.lineJoin='round';
- if(o.next)T('NEXT',0,0,9.5,C.good);
+ if(o.next){const n=tx('NEXT');T(n,0,0,min(9.5,60/n.length),C.good)}
  else if(o.hire){for(let i=0;i<3;i++){const hx=-10+i*10;if(i<1){q.fillStyle='#e84d3a';q.beginPath();q.arc(hx,-3,3,0,TAU);q.fill();R(hx-4,1,8,6,2);q.fill()}else{q.strokeStyle='rgba(244,241,234,.6)';q.lineWidth=1.2;q.setLineDash([2,2]);q.beginPath();q.arc(hx,-3,3,0,TAU);q.stroke();R(hx-4,1,8,6,2);q.stroke();q.setLineDash([])}}}
  else if(o.bld){q.strokeStyle=C.prem;q.lineWidth=2;q.strokeRect(-9,-7,18,14);q.beginPath();q.moveTo(0,-4);q.lineTo(0,4);q.moveTo(-4,0);q.lineTo(4,0);q.stroke()}
  else if(o.pres){q.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,r=i%2?4.5:10;q.lineTo(Math.cos(a)*r,Math.sin(a)*r)}q.closePath();q.fill()}
@@ -23,7 +23,7 @@ function pkDraw(cv,o){const dpr=Math.min(2,window.devicePixelRatio||1),W=64;cv.w
  else{q.beginPath();q.moveTo(-8,-6);q.lineTo(-2,0);q.lineTo(-8,6);q.moveTo(1,-6);q.lineTo(7,0);q.lineTo(1,6);q.stroke()}
  q.restore();
  if(o.plus){q.fillStyle=C.hazard;R(s-14,-s-8,22,14,6);q.fill();T('+2',s-3,-s-1,9,'#111')}
- const pt=o.price==null?(o.next?'$1.2K':'$850'):o.price;if(pt)T(pt,0,11,pt.length>5?9:10.5,o.priceCol||(o.aff?C.hazard:C.ui))}
+ const pt=o.price==null?(o.next?'$1.2K':'$850'):tx(o.price);if(pt)T(pt,0,11,pt.length>7?6.5:pt.length>5?9:10.5,o.priceCol||(o.aff?C.hazard:C.ui))}
 const PK=[
  [{},'Not enough money yet','Grey dashed frame and a white price. You can still stop on it: the money you have goes in and is kept (green fill).'],
  [{aff:1,ring:1},'You can buy it','Yellow frame, yellow price and a pulsing yellow ring. Stop on the pad and stand still to buy.'],
@@ -38,7 +38,7 @@ const PK=[
  [{maks:1},'Maxed','A small tile with a check mark: nothing more to buy there.'],
  [{aff:1,plus:1},'Zoomed far out','Pads close to each other are shown as one tile with +2, +3 … Zoom in to see them all.']];
 function padKeyMenu(){const L=$('mPadList');if(!L)return;L.innerHTML='';
- for(const[o,h,t]of PK){const r=document.createElement('div');r.className='pk';const cv=document.createElement('canvas');r.appendChild(cv);const d=document.createElement('div');d.innerHTML='<b>'+h+'</b><span>'+t+'</span>';r.appendChild(d);L.appendChild(r);try{pkDraw(cv,o)}catch(e){}}
- const n=document.createElement('p');n.className='pknote';n.textContent='What moves: the dashed frame creeps slowly round every pad that is not finished. Only the yellow ring (you can buy) pulses, and NEXT blinks softly. A pad with nothing moving except the frame cannot be bought yet.';L.appendChild(n)}
+ for(const[o,h,t]of PK){const r=document.createElement('div');r.className='pk';const cv=document.createElement('canvas');r.appendChild(cv);const d=document.createElement('div');d.innerHTML='<b>'+tx(h)+'</b><span>'+tx(t)+'</span>';r.appendChild(d);L.appendChild(r);try{pkDraw(cv,o)}catch(e){}}
+ const n=document.createElement('p');n.className='pknote';n.textContent=tx('What moves: the dashed frame creeps slowly round every pad that is not finished. Only the yellow ring (you can buy) pulses, and NEXT blinks softly. A pad with nothing moving except the frame cannot be bought yet.');L.appendChild(n)}
 /* (19.12, Ørjan) its own tab between Stats and Settings */
 for(const b of qa('.mtabs button[data-tab="pads"]'))b.addEventListener('click',padKeyMenu);

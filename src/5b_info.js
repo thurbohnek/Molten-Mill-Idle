@@ -423,7 +423,7 @@ function furnNums(){const E=E_(),st=status('ovn');return Math.round(F.temp)+' °
 function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
  switch(h.type){
  case'mr':return G.mars?mrInfo(h):null;
- case'marsring':return{t:'To Mars',d:'Stand still on the ring and the ship takes you to Mars, where you build a city of your own. The works here keeps running while you are away.',n:''};
+ case'marsring':return{t:tx('To Mars'),d:tx('Stand still on the ring and the ship takes you to Mars, where you build a city of your own. The works here keeps running while you are away.'),n:''};
  case'pad':{const d=h.d;if(!d)return null;
   if(d.kind==='up'){const u=d.u;let n=upNums(u);if(['kalk','o2','kull'].indexOf(u.id)>=0&&lv(u.id))n+=' · '+t_('{0} av {1} t/min',tf(supCap(u.id)*60),tf(F.rp*60));if(['koks','cowper'].indexOf(u.id)>=0&&lv(u.id))n+=' · '+t_('{0} av {1} t/min',tf(rjSupCap(u.id)*60),tf(RJ.rp*60));
    return{t:upName(u),d:ixs(IX.up[u.id]),n}}

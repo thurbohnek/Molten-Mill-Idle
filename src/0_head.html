@@ -260,14 +260,14 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <button id="craneBtn" type="button" hidden>Styr kranen</button>
   <div id="stat" class="chip"><i id="sdot"></i><span id="st"></span></div>
   <div id="ord" role="status" aria-live="polite"></div>
-  <button id="marsBtn" type="button" hidden><i></i><small>MARS</small></button>
-  <div id="avgo" role="menu" aria-label="Travel" hidden></div>
-  <div id="avp" role="region" aria-label="City ship" hidden></div>
-  <button id="bxBtn" type="button" aria-label="2× income"><b>▶ 2×</b><small>income</small></button>
+  <button id="marsBtn" type="button" hidden><i></i><small data-x="MARS">MARS</small></button>
+  <div id="avgo" role="menu" aria-label="Travel" data-xa="Travel" hidden></div>
+  <div id="avp" role="region" aria-label="City ship" data-xa="City ship" hidden></div>
+  <button id="bxBtn" type="button" aria-label="2× income" data-xa="2× income"><b>▶ 2×</b><small data-x="income">income</small></button>
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
     <div class="mtabs" role="tablist"><button type="button" role="tab" data-tab="prod" data-i="tab§Produksjon">Produksjon</button><button type="button" role="tab" data-tab="inc" id="mTabInc" data-i="tab§2× inntekt">2× inntekt</button><button type="button" role="tab" data-tab="stat" data-i="tab§Statistikk">Statistikk</button><button type="button" role="tab" data-tab="pads" data-i="tab§Kjøpsruter">Kjøpsruter</button><button type="button" role="tab" data-tab="set" data-i="tab§Innstillinger">Innstillinger</button></div>
     <div class="mpane" data-pane="prod">
-    <h2>Production route</h2><p class="mhelp" id="mRouteHelp"></p>
+    <h2 data-x="Production route">Production route</h2><p class="mhelp" id="mRouteHelp"></p>
     <div id="mRoute"></div>
     <h2 data-i="Hjelpere leverer til">Hjelpere leverer til</h2>
     <div class="dest" id="mDest" role="radiogroup" aria-label="Hjelpere leverer til" data-ia="Hjelpere leverer til">
@@ -281,22 +281,23 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div id="prices" class="plist"></div>
     </div>
     <div class="mpane" data-pane="pads" hidden>
-    <h2>Buy pads – what they mean</h2>
+    <h2 data-x="Buy pads – what they mean">Buy pads – what they mean</h2>
     <div id="mPadList"></div>
     </div>
     <div class="mpane" data-pane="inc" hidden>
     <div id="mBoost"></div>
-    <div class="mrow" id="mBuyRow" hidden><span>Double income forever</span><button class="mbtn go" id="mBuy" type="button">Buy</button></div>
-    <div class="mrow" id="mOwnRow" hidden><span>Double income forever</span><span>✓ Owned</span></div>
-    <div class="mrow" id="mRestRow" hidden><span>Restore purchases</span><button class="mbtn" id="mRest" type="button">Restore</button></div>
-    <div class="mrow" id="mPrivRow" hidden><span>Privacy choices (ads)</span><button class="mbtn" id="mPriv" type="button">Open</button></div>
+    <div class="mrow" id="mBuyRow" hidden><span data-x="Double income forever">Double income forever</span><button class="mbtn go" id="mBuy" type="button" data-x="Buy">Buy</button></div>
+    <div class="mrow" id="mOwnRow" hidden><span data-x="Double income forever">Double income forever</span><span data-x="✓ Owned">✓ Owned</span></div>
+    <div class="mrow" id="mRestRow" hidden><span data-x="Restore purchases">Restore purchases</span><button class="mbtn" id="mRest" type="button" data-x="Restore">Restore</button></div>
+    <div class="mrow" id="mPrivRow" hidden><span data-x="Privacy choices (ads)">Privacy choices (ads)</span><button class="mbtn" id="mPriv" type="button" data-x="Open">Open</button></div>
     </div>
     <div class="mpane" data-pane="stat" hidden>
     <div id="stats"></div>
-    <div class="mrow" id="mYouRow" hidden><span>Your stats</span><button class="mbtn" id="mYou" type="button">Open</button></div>
+    <div class="mrow" id="mYouRow" hidden><span data-x="Your stats">Your stats</span><button class="mbtn" id="mYou" type="button" data-x="Open">Open</button></div>
     </div>
     <div class="mpane" data-pane="set" hidden>
-    <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
+    <div class="mrow"><span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-3px;margin-right:7px;opacity:.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span data-x="Language">Language</span></span><select id="mLang" class="mbtn" aria-label="Language" data-xa="Language"></select></div>
+    <div class="mrow"><span data-x="Zoom">Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
     <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow" id="mEndRow" hidden><span data-i="Avslutningen">Avslutningen</span><button class="mbtn" id="mEnd" type="button" data-i="Vis">Vis</button></div>
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
@@ -304,7 +305,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span><span data-i="Strømsparing">Strømsparing</span><small class="mnote2" data-i="30 bilder i sekundet og litt mindre skarpt bilde. Batteriet varer lenger.">30 bilder i sekundet og litt mindre skarpt bilde. Batteriet varer lenger.</small></span><button class="mbtn" id="mSave" type="button" aria-pressed="false">Av</button></div>
     <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
-    <div class="mrow" id="mCloudRow" hidden><span>Backup &amp; restore code</span><button class="mbtn" id="mCloud" type="button">Open</button></div>
+    <div class="mrow" id="mCloudRow" hidden><span data-x="Backup &amp; restore code">Backup &amp; restore code</span><button class="mbtn" id="mCloud" type="button" data-x="Open">Open</button></div>
     <div class="mrow" id="mFbRow" hidden><span data-i="Tilbakemelding">Tilbakemelding</span><button class="mbtn" id="mFb" type="button" data-i="Send">Send</button></div>
     <div class="mrow" id="resetRow"><span data-i="Nullstill spillet">Nullstill spillet</span><button class="mbtn warn" id="mReset" type="button" data-i="Nullstill">Nullstill</button></div>
     <div class="mrow" id="resetConf" hidden><span data-i="Slette alt?">Slette alt?</span><span style="display:flex;gap:6px"><button class="mbtn warnf" id="mResetYes" type="button" data-i="Ja, slett">Ja, slett</button><button class="mbtn" id="mResetNo" type="button" data-i="Avbryt">Avbryt</button></span></div>

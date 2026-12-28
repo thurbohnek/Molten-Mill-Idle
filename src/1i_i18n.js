@@ -34,6 +34,7 @@ function langTabs(){for(const[r,k,en]of LTAB)r[k]=tx(en)}
 const LANGS=[['en','English']],LX_={};
 function LX_PACK(keys,L){for(const[code,h,vals]of L){LANGS.push([code,h.name+(h.beta?' (Beta)':'')]);LX_[code]={h,keys,vals}}}
 function lxLoad(code){const q=LX_[code];if(!q)return null;if(!q.d){const K=q.keys.split('\n'),V=q.vals.split('\n'),t={},k={};K.forEach((x,i)=>{const v=V[i];if(!v)return;const w=v==='='?x.replace(/^@[^@]*@/,''):v;if(x[0]==='@')k[x.slice(1,x.indexOf('@',1))]=w;else t[x]=w});q.d=Object.assign({dec:'.',tho:',',plural:'one'},q.h,{t,k})}return q.d}
+/*@LANGS*/
 /* the player's choice on this phone, or else the phone's own language when the game has it */
 function lxPick(){let v=null;try{v=localStorage.getItem('molten.lng')}catch(e){}if(v==='en'||LX_[v])return v;
  let n='en';try{n=(navigator.languages&&navigator.languages[0])||navigator.language||'en'}catch(e){}n=String(n).slice(0,2).toLowerCase();return LX_[n]?n:'en'}
@@ -362,7 +363,7 @@ function applyLangDom(){try{for(const e of document.querySelectorAll('[data-i]')
 /* switch language at once: DOM, HUD caches, cached canvas labels and pictures, the baked floor (zone plates), menu, map, info bubble.
    keep = the player chose it: remembered on this phone (localStorage 'molten.lng', not in the save) */
 function setLang(l,keep){if(l!=='en'&&l!=='no'&&!LX_[l])return;LANG=l;LD=lxLoad(l);if(keep)try{localStorage.setItem('molten.lng',l)}catch(e){}
- langTabs();langFlush();lxFonts();if(typeof kitTexts==='function')kitTexts();sfx('tick',300)}
+ langTabs();langFlush();lxFonts();if(typeof kitTexts==='function')kitTexts();if(keep)sfx('tick',300)}
 function langFlush(){applyLangDom();for(const k in lastHud)delete lastHud[k];gCache={};hudT=0;for(const k in LABC)delete LABC[k];try{lkTrim(0)}catch(e){}try{for(const k in _avPl)delete _avPl[k];AV_.html=''}catch(e){}
  try{bakeFloor()}catch(e){}syncMenu();if(G.mapOn)renderMap();refreshInfo();try{langUi()}catch(e){}}
 /* text on a canvas does not wait for its font: the Polish, Turkish and Russian letters are decoded first, then everything painted is made again */
