@@ -25,7 +25,7 @@ export function check(code){const d=load(code),K=keys(),E=[],W=[];
  const have=new Set(K.map(k=>k.by||k.en));for(const k in d.texts)if(!have.has(k))W.push('not a text of the game (any more): '+k);return{E,W}}
 if(a[0]==='--check'){let bad=0;for(const c of a[1]?[a[1]]:codes()){const{E,W}=check(c);if(E.length)bad=1;console.log(c+': '+E.length+' errors, '+W.length+' notes');for(const e of E.slice(0,a[1]?400:8))console.log('  ERROR '+e);if(a[1])for(const w of W)console.log('  note  '+w)}process.exit(bad)}
 else if(a[0]==='--new'){const c=a[1],f=path.join(L,c+'.js'),K=keys(),q=s=>"'"+s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\u00ad/g,'\\u00ad')+"'";
- const has=fs.existsSync(f)?load(c).texts:null;let out=has?fs.readFileSync(f,'utf8').replace(/\n?\}\s*\}\);?\s*$/,''):`/* ${c}. How to: docs/LANGUAGES.md · check: node tools-lang.mjs --check ${c} */\nI18N.add('${c}',{name:'',beta:true,dec:',',tho:'.',plural:'one',forms:{},texts:{`;let sec='',n=0;
+ fs.mkdirSync(L,{recursive:true});const has=fs.existsSync(f)?load(c).texts:null;let out=has?fs.readFileSync(f,'utf8').replace(/\n?\}\s*\}\);?\s*$/,''):`/* ${c}. How to: docs/LANGUAGES.md · check: node tools-lang.mjs --check ${c} */\nI18N.add('${c}',{name:'',beta:true,dec:',',tho:'.',plural:'one',forms:{},texts:{`;let sec='',n=0;
  for(const k of K){const id=k.by||k.en;if(k.by||has&&has[id]!=null)continue;if(k.at!==sec){sec=k.at;out+=`\n// ---- ${sec} ----`}out+='\n'+(k.max?`/* max ${k.max} */ `:'')+q(id)+":'',"+(k.note?' // '+k.note:'');n++}
  fs.writeFileSync(f,out+'\n}});\n');console.log(f+': '+n+' texts to translate')}
 else if(a[0]==='--keys')console.log(JSON.stringify(keys(),null,1));

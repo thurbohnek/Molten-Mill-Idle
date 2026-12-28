@@ -29,7 +29,7 @@ function tx(s,...a){let o=s==null?'':''+s;if(LD&&o){const v=LD.t[o];if(v!=null)o
 const lc=s=>LD?LD.keepCaps?s:s.toLocaleLowerCase(LANG):s.toLowerCase(),uc=s=>LD?s.toLocaleUpperCase(LANG):s.toUpperCase();
 /* data tables written in English: langTab(MRB,'n','d') – the fields are swapped when the language changes, so the code that uses them stays as it is */
 const LTAB=[];
-function langTab(o,...f){const L=Array.isArray(o)?o:f.length&&f.some(k=>typeof o[k]==='string')?[o]:Object.values(o);for(const r of L)for(const k of f.length?f:Object.keys(r))if(r&&typeof r[k]==='string')LTAB.push([r,k,r[k]])}
+function langTab(o,...f){const L=Array.isArray(o)?o:(f.length?f:Object.keys(o)).some(k=>typeof o[k]==='string')?[o]:Object.values(o);for(const r of L)for(const k of f.length?f:Object.keys(r))if(r&&typeof r[k]==='string')LTAB.push([r,k,r[k]])}
 function langTabs(){for(const[r,k,en]of LTAB)r[k]=tx(en)}
 const LANGS=[['en','English']],LX_={};
 function LX_PACK(keys,L){for(const[code,h,vals]of L){LANGS.push([code,h.name+(h.beta?' (Beta)':'')]);LX_[code]={h,keys,vals}}}
