@@ -892,11 +892,11 @@ I18N.add('es',{name:'Español',beta:true,dec:'.',tho:',',plural:'one',forms:{},t
 'Phase {0} · Level {1}':'Fase {0} · Nivel {1}', // Fase {0} · Nivå {1}
 'charging':'cargando', // chargerer
 'blowing {0}%':'soplando {0}%', // blåser {0} %
-'waiting for hot metal':'esperando arrabio líquido', // venter på råjern
+'waiting for hot metal':'esperando arrabio', // venter på råjern
 'refining':'afinando', // raffinerer
 'tapping soon':'vaciado en breve', // tapper snart
 'tapping':'vaciando', // tapper
-'hot metal {0} t':'arrabio líquido {0} t', // råjern {0} t
+'hot metal {0} t':'arrabio {0} t', // råjern {0} t
 'Release {0}':'Soltar: {0}', // Slipp {0}
 'Drive {0}':'Manejar: {0}', // Styr {0}
 'scrap crane':'grúa de chatarra', // skrapkran
@@ -1648,7 +1648,7 @@ I18N.add('es',{name:'Español',beta:true,dec:'.',tho:',',plural:'one',forms:{},t
 'Powdered coal is injected into the slag. The gas makes a foaming slag that shields the arc, so more of the energy goes into the steel.':'Se inyecta carbón en polvo en la escoria. El gas forma una escoria espumosa que cubre el arco, así llega más energía al acero.',
 'A bigger blast furnace makes more hot metal per minute – with the electric smelter each level adds transformer power (MVA).':'Un alto horno más grande da más arrabio líquido por minuto. En el horno eléctrico de reducción, cada nivel suma potencia de transformador (MVA).',
 'More ore trains to the ore yard: it refills faster and holds more.':'Más trenes de mineral al patio: se rellena más rápido y le cabe más.',
-'A grab crane moves ore from the ore yard to the skip by itself. Each level gives a bigger grab and a faster crane.':'Una grúa de cuchara bivalva lleva el mineral del patio al skip por sí sola. Cada nivel da una cuchara bivalva mayor y una grúa más rápida.',
+'A grab crane moves ore from the ore yard to the skip by itself. Each level gives a bigger grab and a faster crane.':'Una grúa con garra lleva el mineral del patio al skip por sí sola. Cada nivel da una garra mayor y una grúa más rápida.',
 'The skip is the car that hauls ore up the incline to the top of the blast furnace. A bigger skip (or charging belt) holds more ore.':'El skip es el carro que sube el mineral por la rampa hasta la boca del alto horno. En un skip mayor (o una cinta de carga mayor) cabe más mineral.',
 'Torpedo cars carry liquid hot metal from the blast furnace to the melt shop. A bigger car takes more per trip and runs a little faster.':'Los vagones torpedo llevan arrabio líquido del alto horno a la acería. Un vagón mayor lleva más por viaje y va un poco más rápido.',
 'One more torpedo car, so one can fill while another empties at the melt shop.':'Un vagón torpedo más: uno puede llenarse mientras otro se vacía en la acería.',
@@ -1844,7 +1844,7 @@ I18N.add('es',{name:'Español',beta:true,dec:'.',tho:',',plural:'one',forms:{},t
 'A chute onto the charging section: scrap carried here ends up on the charging conveyor. The charging crane does this job by itself.':'Una tolva hacia la zona de carga: la chatarra que se trae aquí termina en la cinta de carga. La grúa de carga hace este trabajo sola.',
 'Charging is resting: the steel arrives liquid from the new plant, so no scrap is charged here.':'La carga descansa: el acero llega líquido de la planta nueva, así que aquí no se carga chatarra.',
 'Charging is resting: the induction furnace gets its iron plates by plate wagon, so no scrap is charged here.':'La carga descansa: el horno de inducción recibe sus placas de hierro en carros de placas, así que aquí no se carga chatarra.',
-'Stand here when the furnace is ready and the steel is tapped into the ladle.':'Párate aquí cuando el horno esté listo y el acero se vacía en la cuchara.',
+'Stand here when the furnace is ready and the steel is tapped into the ladle.':'Párate aquí cuando el horno esté listo: el acero se vacía en la cuchara.',
 'The skip hauls ore up the incline to the top of the blast furnace. Drop ore here.':'El skip sube el mineral por la rampa hasta la boca del alto horno. Deja el mineral aquí.',
 'Sale at the ore train':'Venta en el tren de mineral',
 'Pig iron is sold here.':'Aquí se vende el arrabio.',
@@ -1975,7 +1975,7 @@ I18N.add('es',{name:'Español',beta:true,dec:'.',tho:',',plural:'one',forms:{},t
 'Charging crane':'Grúa de carga',
 'An overhead crane with a big lifting magnet. It takes scrap from the yard and lays the lifts evenly along the charging section – nobody needs to carry scrap.':'Un puente grúa con un gran imán. Toma chatarra del patio y la reparte por igual en la zona de carga: nadie tiene que llevarla a mano.',
 'An overhead crane with a lifting magnet that fetches scrap by itself.':'Un puente grúa con imán que recoge la chatarra por sí solo.',
-'A grab crane that moves ore to the skip by itself.':'Una grúa de cuchara bivalva que lleva el mineral al skip por sí sola.',
+'A grab crane that moves ore to the skip by itself.':'Una grúa con garra que lleva el mineral al skip por sí sola.',
 'The ladle crane lifts full ladles from the tap to the ladle furnace and casting, and empty ones back.':'La grúa de cuchara lleva las cucharas llenas de la piquera al horno cuchara y a la colada, y devuelve las vacías.',
 'A magnet crane that lifts billets from the cooling bed to the reheating furnace.':'Una grúa de imán que lleva palanquillas del lecho de enfriamiento al horno de recalentamiento.',
 'Electrolyser hall':'Sala de electrolizadores',
