@@ -417,7 +417,7 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'Finds and grinds defects':'Kusurları bulur ve taşlar', // Finner og sliper feil
 'Green price +{0} %':'Yeşil fiyat +%{0}', // Grønn pris +{0} %
 'Cast straight to rebar':'Doğrudan inşaat demirine döküm', // Støp rett til armering
-'Bends and welds cages':'Kafes büker ve kaynatır', // Bøyer og sveiser kurver
+'Bends and welds cages':'Kafes büker ve kaynaklar', // Bøyer og sveiser kurver
 'Slag price ×{0}':'Cüruf fiyatı ×{0}', // Slaggpris ×{0}
 'Furnace heat becomes income':'Ocak ısısı gelire dönüşür', // Varme fra ovnen blir inntekt
 't CO₂/t':'=',
@@ -895,7 +895,7 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'refining':'arıtılıyor', // raffinerer
 'tapping soon':'döküm yakında', // tapper snart
 'tapping':'döküm alınıyor', // tapper
-'hot metal {0} t':'ham demir {0} t', // råjern {0} t
+'hot metal {0} t':'demir {0} t', // råjern {0} t
 'Release {0}':'Bırak: {0}', // Slipp {0}
 'Drive {0}':'Devral: {0}', // Styr {0}
 'scrap crane':'hurda vinci', // skrapkran
@@ -937,7 +937,7 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'train':'tren', // tog
 'quay':'rıhtım', // kai
 'Play time':'Oyun süresi', // Spilletid
-'Furnace':'Ocak', // Ovn
+'Furnace':'Fırın', // Ovn
 '{0} t made':'{0} t üretildi', // {0} t laget
 'Heats tapped':'Alınan döküm', // Charger tappet
 'Scrap melted':'Ergitilen hurda', // Skrap smeltet
@@ -1067,7 +1067,7 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'MELTING':'ERGİTME', // SMELTER
 'IRON?':'DEMİR?', // RÅJERN?
 'LOADING':'YÜKLEME', // LADER
-'Iron & Bessemer':'Demir+Bessemer', // fase§Masovn og Bessemer
+'Iron & Bessemer':'Bessemer', // fase§Masovn og Bessemer
 'LD converter':'LD konverteri', // fase§LD-konverter
 'El. smelter':'Elek. fırın', // fase§El-råjernsovn
 'next: {0}':'sırada: {0}', // neste: {0}
@@ -1293,7 +1293,7 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'LANDING SITE':'İNİŞ ALANI',
 '{0} crates':'{0} sandık',
 '2× {0} s':'2× {0} sn',
-'TRAVEL':'YOLCULUK',
+'TRAVEL':'UÇUŞ',
 'EARTH':'DÜNYA',
 'Fly to Earth':'Dünya\'ya uç',
 'Fly to Mars':'Mars\'a uç',
@@ -1734,7 +1734,7 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'Lower pressure in the tube means less air drag: more pods an hour for the same power.':'Tüpte daha düşük basınç daha az hava direnci demek: aynı güçle saatte daha çok kapsül.',
 'The spaceport launches and receives shuttles more often: cargo landers and return tugs get more capacity.':'Uzay limanı mekikleri daha sık fırlatır ve karşılar: kargo iniş araçlarının ve dönüş römorkörlerinin kapasitesi artar.',
 'Bigger solar arrays on the Moon give the reactors more power, so they melt and split more regolith.':'Ay\'da daha büyük güneş panelleri reaktörlere daha çok güç verir, onlar da daha çok regoliti ergitip ayrıştırır.',
-'More and bigger excavators bring regolith from the pit. Only about a fifth of the rock becomes iron.':'Daha çok ve daha büyük kazıcı, ocaktan regolit getirir. Kayanın yalnızca beşte biri kadarı demir olur.',
+'More and bigger excavators bring regolith from the pit. Only about a fifth of the rock becomes iron.':'Daha çok ve daha büyük kazıcı, çukurdan regolit getirir. Kayanın yalnızca beşte biri kadarı demir olur.',
 'One more reactor for molten regolith electrolysis: iron at the cathode, oxygen at the anode.':'Ergimiş regolit elektrolizi için bir reaktör daha: demir katotta, oksijen anotta.',
 'Bigger cargo landers fly more space-grade steel from the Moon to the spaceport.':'Daha büyük kargo iniş araçları Ay\'dan uzay limanına daha çok uzay sınıfı çelik uçurur.',
 'Stronger cutting lasers on the drones round the asteroid cut loose more iron-nickel.':'Asteroitin çevresindeki dronlarda daha güçlü kesici lazerler: daha çok demir-nikel koparır.',
@@ -2073,6 +2073,7 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'Shuttles, landers and tugs travel between the spaceport, the Moon and the asteroid.':'Mekikler, iniş araçları ve römorkörler uzay limanı, Ay ve asteroit arasında gidip gelir.',
 // ---- the same English for two things ----
 '@TRYKK@TAP':'DOKUN', // tap the pad
+'@Ovn@Furnace':'Ocak', // the steel furnace in the works; the plain key is the one on Mars and the planets
 // the phase chip at the top has room for about 13 letters
 '@fase§Holdeovn@Holding furnace':'Bekletme',
 '@fase§Cellehall@Cell hall':'Hücreler',
@@ -2236,7 +2237,7 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 '{0} people have moved aboard of {1}':'Gemiye taşınan: {0} / {1} kişi',
 '{0} people have moved aboard':'Gemiye {0} kişi taşındı',
 'Launch the ship':'Gemiyi fırlat',
-'To the shipyard':'Tersaneye',
+'To the shipyard':'Tersaneye git',
 'Tap a part of the ship to see what it is.':'Ne olduğunu görmek için geminin bir parçasına dokun.',
 'Arrives in {0}':'Varışa {0}',
 'Blue seas, green land, and the first lights along the shore.':'Mavi denizler, yeşil toprak ve kıyı boyunca ilk ışıklar.',
@@ -2306,27 +2307,27 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'The ship is ready to leave':'Gemi kalkışa hazır',
 'Titanium sand':'Titan kumu',
 'Titanium':'Titan',
-'Hull plates':'Gövde levhaları',
+'Hull plates':'Gövde levhası',
 'Grey dunes under two moons.':'İki ayın altında gri kumullar.',
 'Green copper ore':'Yeşil bakır cevheri',
 'Copper':'Bakır',
-'Cooling coils':'Soğutma bobinleri',
+'Cooling coils':'Soğutma bobini',
 'Green cliffs and warm rain.':'Yeşil kayalıklar ve ılık yağmur.',
 'Lithium ice':'Lityum buzu',
 'Lithium':'Lityum',
-'Power cells':'Güç hücreleri',
+'Power cells':'Güç hücresi',
 'An ocean under a roof of ice.':'Buzdan bir çatının altında bir okyanus.',
 'Tungsten rock':'Volfram kayası',
 'Tungsten':'Volfram',
-'Engine bells':'Motor lüleleri',
+'Engine bells':'Motor lülesi',
 'Rivers of lava. Only tungsten stays solid here.':'Lav nehirleri. Burada yalnızca volfram katı kalır.',
 'Crystal sand':'Kristal kumu',
 'Star glass':'Yıldız camı',
-'Star windows':'Yıldız pencereleri',
+'Star windows':'Yıldız penceresi',
 'Crystal forests that sing in the wind.':'Rüzgârda şarkı söyleyen kristal ormanları.',
 'Gold gravel':'Altın çakılı',
 'Gold':'Altın',
-'Sun sails':'Güneş yelkenleri',
+'Sun sails':'Güneş yelkeni',
 'A small world that glitters in the light of three suns.':'Üç güneşin ışığında parıldayan küçük bir dünya.',
 'New home':'Yeni yuva',
 'Blue seas, green land, and nobody there yet.':'Mavi denizler, yeşil toprak ve henüz kimse yok.',
@@ -2371,34 +2372,34 @@ I18N.add('tr',{name:'Türkçe',beta:true,dec:',',tho:'.',plural:'none',forms:{},
 'Robots and machines come down with you and are ready when you land.':'Robotlar ve makineler seninle iner, sen indiğinde hazırdır.',
 'Cobalt rock':'Kobalt kayası',
 'Cobalt':'Kobalt',
-'Drill heads':'Matkap uçları',
+'Drill heads':'Matkap ucu',
 'Silver gravel':'Gümüş çakılı',
 'Silver':'Gümüş',
-'Mirrors':'Aynalar',
+'Mirrors':'Ayna',
 'Nickel sand':'Nikel kumu',
 'Nickel':'Nikel',
-'Heat pipes':'Isı boruları',
+'Heat pipes':'Isı borusu',
 'Chrome ore':'Krom cevheri',
 'Chrome':'Krom',
 'Bright armour':'Parlak zırh',
 'Tin stone':'Kalay taşı',
 'Tin':'Kalay',
-'Organ pipes':'Org boruları',
+'Organ pipes':'Org borusu',
 'Platinum grains':'Platin taneleri',
 'Platinum':'Platin',
-'Sensors':'Sensörler',
+'Sensors':'Sensör',
 'Bismuth crystals':'Bizmut kristalleri',
 'Bismuth':'Bizmut',
-'Rainbow panels':'Gökkuşağı panelleri',
+'Rainbow panels':'Gökkuşağı paneli',
 'Magnesium salt':'Magnezyum tuzu',
 'Magnesium':'Magnezyum',
-'Light frames':'Hafif iskeletler',
+'Light frames':'Hafif iskelet',
 'Iridium dust':'İridyum tozu',
 'Iridium':'İridyum',
-'Star anchors':'Yıldız çapaları',
+'Star anchors':'Yıldız çapası',
 'Zinc bloom':'Çinko çiçeği',
 'Zinc':'Çinko',
-'Roof plates':'Çatı levhaları',
+'Roof plates':'Çatı levhası',
 'Red plains and slow storms.':'Kızıl ovalar ve ağır fırtınalar.',
 'Blue sand under a green sun.':'Yeşil bir güneşin altında mavi kum.',
 'Black rock and white rivers of cloud.':'Kara kaya ve bembeyaz bulut nehirleri.',
