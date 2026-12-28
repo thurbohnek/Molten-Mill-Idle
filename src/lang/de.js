@@ -65,7 +65,7 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 'Night shift':'Nachtschicht', // Nattskift
 'Cleaning contract':'Reinigungs\u00advertrag', // Renholdsavtale
 'Shift supervisor':'Schichtleiter', // Skiftleder
-'Furnace capacity':'Größerer Ofenraum', // Ovnskapasitet
+'Furnace capacity':'Größerer Wärmofen', // Ovnskapasitet
 'Walking-beam furnace':'Hubbalken\u00adofen', // Bjelkeovn
 'Magnet crane':'Magnetkran', // Magnetkran
 'Hot charging':'Heißeinsatz', // Varminnsetting
@@ -106,8 +106,8 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 'Rectifier':'Gleichrichter', // Likeretter
 'Anode robot':'Anoden\u00adroboter', // Anoderobot
 'O₂ compressor':'O₂-Verdichter', // O₂-kompressor
-'Bigger transfer ladle':'Größere Transport\u00adpfanne', // Større overføringsøse
-'Extra transfer car':'Extra-Transport\u00adwagen', // Ekstra overføringsvogn
+'Bigger transfer ladle':'Größere Wagen\u00adpfanne', // Større overføringsøse
+'Extra transfer car':'Extra-Wagen', // Ekstra overføringsvogn
 'Induction power':'Induktions\u00adleistung', // Induksjonseffekt
 'Plasma power (MW)':'Plasma\u00adleistung (MW)', // Plasmaeffekt (MW)
 'More plasma torches':'Mehr Plasma\u00adbrenner', // Flere plasmabrennere
@@ -540,7 +540,7 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 'Pig iron':'Masseln', // Masseljern
 'Ingot':'Block', // Støpeblokk
 'Billet':'Knüppel', // Emne
-'Rebar':'Betonstahl', // Armeringsstål / Armering
+'Rebar':'Stäbe', // Armeringsstål / Armering
 'Quenched rebar':'Vergüteter Betonstahl', // Bråkjølt armering
 'Wire rod':'Walzdraht', // Valstråd
 'Rebar mesh':'Betonstahlmatten', // Armeringsnett
@@ -584,7 +584,7 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 'Electric iron smelter':'Elektrischer Reduktionsofen', // Elektrisk råjernsovn
 'Open hearth':'SM-Ofen', // SM-ovn
 'Ladle furnace':'Pfannenofen', // Øseovn
-'Caster':'Strangguss', // Strang / Streng / kart§Stranggjuting
+'Caster':'Strang', // Strang / Streng / kart§Stranggjuting
 'Continuous caster':'Stranggießanlage', // Stranggjuting
 'Rolling mill':'Walzwerk', // Valseverk
 'Electric smelter':'Reduktionsofen', // El-råjernsovn
@@ -799,7 +799,7 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 'No moulds!':'Keine Kokillen!', // Mangler kokiller!
 'Bottleneck: ingot casting':'Engpass: Blockguss', // Flaskehals: blokkstøping
 'Bottom pouring':'Steigender Guss', // Stigstøper
-'The switch is set to Caster':'Der Schalter steht auf Strangguss', // Bryteren står på Streng
+'The switch is set to Caster':'Der Schalter steht auf Strang', // Bryteren står på Streng
 'Auto: the steel goes to the caster':'Auto: Der Stahl geht zum Strangguss', // Auto: stålet går til strengen
 'Auto: takes the surplus':'Auto: nimmt den Überschuss', // Auto: tar overskuddet
 'ladle car':'Pfannenwagen', // øsevogn
@@ -1070,7 +1070,7 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 'MELTING':'SCHMILZT', // SMELTER
 'IRON?':'ROHEISEN?', // RÅJERN?
 'LOADING':'LÄDT', // LADER
-'Iron & Bessemer':'Eisen & Bessemer', // fase§Masovn og Bessemer
+'Iron & Bessemer':'Bessemer', // fase§Masovn og Bessemer
 'LD converter':'LD-Konverter', // fase§LD-konverter
 'El. smelter':'Red.-Ofen', // fase§El-råjernsovn
 'next: {0}':'danach: {0}', // neste: {0}
@@ -2075,6 +2075,9 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 'Space':'Weltraum',
 'Shuttles, landers and tugs travel between the spaceport, the Moon and the asteroid.':'Raumfähren, Lander und Schlepper pendeln zwischen Raumhafen, Mond und Asteroid.',
 // ---- the same English words, other German ones ----
+'@Strang@Caster':'Strangguss',
+'@Armeringsstål@Rebar':'Betonstahl',
+'@Armering@Rebar':'Betonstahl',
 '@TRYKK@TAP':'TIPPEN',
 '@Støper@Casting':'Gießt',
 '@fase§Holdeovn@Holding furnace':'Warmhalten',
