@@ -456,7 +456,7 @@ function zonePlate0(z){if(zoneClr(z))return clrPlate(z);const nb=nextBuild(),bui
  if(z.mbu&&mbOn(z.mbu))return{t:t_('LAGT NED')+' · '+t_(z.n),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#8d96a3'};
  if(z.mbp){const u=MBK.find(k=>mbOn(k)&&S.mb[k].p===z.id);return{t:t_('LAGT NED')+' · '+(u?uc(mbName(u)):''),x:z.x0+12,y:z.y0+12,h:20,w:0,col:'#8d96a3'}}
  if(z.cr)return{t:t_('KONTROLLROM'),x:z.x0+12,y:z.y0+12,h:20,w:0,col:z.col};
- if(!built)t=t_('TOMT')+' · '+(nb?t_(nb.n).toUpperCase():t_(z.n));
+ if(!built)t=t_('TOMT')+' · '+(nb?uc(t_(nb.n)):t_(z.n));
  /* the endless line's plate sits right of the magnet crane's parking spot and the strand coming down from the caster */
  if(z.id==='endl'&&!lv('endless'))t=t_('TOMT')+' · '+t_(z.n);if(z.id==='rob'&&!lv('robot'))t=t_('TOMT')+' · '+t_(z.n);
  return{t,x:z.x0+12+(z.id==='endl'?210:0),y:z.y0+12,h:20,w:0,col:built?z.col:'#7d8590'}}

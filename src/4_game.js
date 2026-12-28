@@ -189,7 +189,7 @@ function goal(skipStand){const pg=phaseGoal();if(!skipStand&&S.ph>=BUILDS.length
  const cz=TG.filter(z=>z.cash>=10&&z.open()).sort((a,b)=>b.cash-a.cash)[0],rc=recommend();
  if(cz&&(!rc||cz.cash+S.money>=rc.left||cz.cash>=rc.left*.15)){const cp=cashAt(cz);return{m:pg?pg.m:'',p:pg&&pg.p,x:cp.x,y:cp.y,k:'cash',sub:t_('Hent {0} ved {1}',kr(cz.cash),t_(TNAME[cz.id]))}}
  const bn=bottlenecks()[0];
- const t=carryTask();if(t){x=t.x;y=t.y;sub=t.m}else if(bn){const zn=t_(ZN[bn[0]].n);sub=zn.charAt(0)+zn.slice(1).toLowerCase()+': '+bn[1]}
+ const t=carryTask();if(t){x=t.x;y=t.y;sub=t.m}else if(bn){const zn=t_(ZN[bn[0]].n);sub=zn.charAt(0)+lc(zn.slice(1))+': '+bn[1]}
  else if(AUTO()&&!G.ctl&&!G.crane){const d=ctlDesk('furnace');x=d.x;y=d.y;sub=t_('Gå til kontrollrommet og styr ovnen selv (+10 % effekt)')}
  else{const nx=recommend();sub=nx?t_('Neste: {0} – {1}',padName(nx.d),kr(Math.ceil(nx.left))):''}
  return{m:pg?pg.m:t_('Fullt utbygd! Tjen mest mulig.'),p:pg&&pg.p,x,y,sub}}

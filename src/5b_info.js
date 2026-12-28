@@ -458,7 +458,7 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
    robot:()=>(TROB.n?t_('Siste måling: {0} °C',TROB.val)+' · '+t_('{0} målinger',TROB.n):t_('Venter på første måling'))}[h.id]();
   return{t:ti,d:tx,n}}
  case'carry':{const o=[],c={};let tt=0;for(const it of P.stack){if(c[it.k]==null){c[it.k]=0;o.push(it.k)}c[it.k]++;tt+=it.t||0}
-  const nm=k=>{const s=KNAME[k]?t_(KNAME[k]):k;return s.charAt(0).toUpperCase()+s.slice(1)};
+  const nm=k=>{const s=KNAME[k]?t_(KNAME[k]):k;return uc(s.charAt(0))+s.slice(1)};
   return{t:t_('Du bærer {0} av {1}',P.stack.length,capCarry()),d:o.map(k=>c[k]+' × '+nm(k)+(IX.kind[k]?': '+ixs(IX.kind[k]):'')).join('\n\n'),n:tt>0?t_('{0} t til sammen',tf(tt)):''}}
  case'boss':{/* (19.12, Ørjan) two of the four bosses have names */const nm=['Breen','Tustervatn'][+String(h.key).split(':')[1]];return{t:nm?t_('Sjef')+' '+nm:t_('Sjef'),d:t_('Sjefene går runden i verket med skriveplata. De gjør ingen jobb selv, men følger med på at alt går som det skal.')}}
  case'helper':{const r=h.h.r,hi=HIRE[r];if(AUTO()&&IX.op[r])return{t:hName(hi),d:ixs(IX.op[r]),n:t_('Operatører {0} av {1}',lv(hi.id),hi.costs.length)};return{t:hName(hi),d:ixs(IX.hire[r])+' '+ixs(IX.hire.all),n:t_('Hjelpere {0} av {1}',lv(hi.id),hi.costs.length)}}
