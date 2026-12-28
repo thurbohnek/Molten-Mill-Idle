@@ -540,7 +540,7 @@ forms:{
 'LD CONVERTER':'КОНВЕРТЕР', // LD-KONVERTER
 'ARC FURNACE':'ДУГОВАЯ ПЕЧЬ', // LYSBUEOVN
 'UHP ARC FURNACE':'СВЕРХМОЩНАЯ ПЕЧЬ', // UHP-LYSBUEOVN
-'CONVEYOR EAF':'ПЕЧЬ С КОНВЕЙЕРОМ', // BÅNDOVN / kart§BÅNDOVN
+'CONVEYOR EAF':'КОНВЕЙЕР-ПЕЧЬ', // BÅNDOVN / kart§BÅNDOVN
 'ELECTRIC SMELTER':'ЭЛЕКТРОДОМНА', // EL-RÅJERNSOVN
 'Pig iron':'Чугун в чушках', // Masseljern
 'Ingot':'Слиток', // Støpeblokk
@@ -896,14 +896,14 @@ forms:{
 'Collect {0} at {1}':'Забери {0} {1:at}', // Hent {0} ved {1}
 'Next: {0} – {1}':'Дальше: {0} – {1}', // Neste: {0} – {1}
 'Fully built! Earn as much as you can.':'Всё построено! Зарабатывай сколько сможешь.', // Fullt utbygd! Tjen mest mulig.
-'Phase {0} · Level {1}':'Фаза {0} · Уровень {1}', // Fase {0} · Nivå {1}
+'Phase {0} · Level {1}':'Фаза {0} · Ур. {1}', // Fase {0} · Nivå {1}
 'charging':'загрузка', // chargerer
 'blowing {0}%':'продувка {0}%', // blåser {0} %
 'waiting for hot metal':'ждём жидкий чугун', // venter på råjern
 'refining':'доводка', // raffinerer
 'tapping soon':'скоро выпуск', // tapper snart
 'tapping':'выпуск', // tapper
-'hot metal {0} t':'жидкий чугун {0} т', // råjern {0} t
+'hot metal {0} t':'чугун {0} т', // råjern {0} t
 'Release {0}':'Отпустить {0:acc}', // Slipp {0}
 'Drive {0}':'Взять {0:acc}', // Styr {0}
 'scrap crane':'кран для лома', // skrapkran
@@ -965,7 +965,7 @@ forms:{
 'Share anonymous play stats':'Делиться анонимной статистикой игры', // Del anonym spillstatistikk
 'Feedback':'Отзыв', // Tilbakemelding
 'Send':'Отправить',
-'{0}. You take over a small ironworks: a coke blast furnace and a Bessemer converter.':'{0}. Тебе достаётся маленький чугунолитейный завод: коксовая домна и бессемеровский конвертер.',
+'{0}. You take over a small ironworks: a coke blast furnace and a Bessemer converter.':'{0}. Тебе достаётся маленький чугуноплавильный завод: коксовая домна и бессемеровский конвертер.',
 'Carry ore and scrap, stand on the pads to buy upgrades and hire helpers.':'Носи руду и лом, вставай на плитки, чтобы покупать улучшения и нанимать помощников.',
 'Grow the works through more than two centuries of steelmaking – from 1880 all the way to the Moon and the asteroids.':'Развивай завод сквозь два с лишним века истории стали – от 1880 года до самой Луны и астероидов.',
 'MAP':'КАРТА', // KART
@@ -1075,7 +1075,7 @@ forms:{
 'MELTING':'ПЛАВКА', // SMELTER
 'IRON?':'ЧУГУН?', // RÅJERN?
 'LOADING':'ПОГРУЗКА', // LADER
-'Iron & Bessemer':'Чугун и бессемер', // fase§Masovn og Bessemer
+'Iron & Bessemer':'Бессемер', // fase§Masovn og Bessemer
 'LD converter':'Конвертер', // fase§LD-konverter
 'El. smelter':'Электродомна', // fase§El-råjernsovn
 'next: {0}':'далее: {0}', // neste: {0}
@@ -1913,7 +1913,7 @@ forms:{
 'A steel shell with a refractory lining. It takes the steel from the furnace, and the crane carries it to the ladle furnace and to casting.':'Стальной кожух с огнеупорной футеровкой. Он принимает сталь из печи, а кран несёт его к печи-ковшу и на разливку.',
 'Ladle car':'Сталевоз',
 'The ladle car rolls the ladle on rails from the tap under the furnace to the ladle furnace, where the steel is treated with the ladle still on the car. The ladle crane lifts the treated ladle on to casting and sets the empty one on the ladle stand, where the car picks it up and takes it back under the tap.':'Сталевоз везёт ковш по рельсам из-под выпуска к печи-ковшу, где сталь обрабатывают, не снимая ковш. Кран ковшей переносит обработанный ковш на разливку, а пустой ставит на стенд, откуда сталевоз забирает его обратно под выпуск.',
-'Hot-metal ladle':'Чугунный ковш',
+'Hot-metal ladle':'Ковш для чугуна',
 'The torpedo car pours its iron into this ladle, which then charges it into the furnace.':'Чугуновоз сливает в него чугун, а потом его заливают в печь.',
 'Pig casting machine':'Разливочная машина',
 'A chain of small moulds. Hot metal that doesn’t go to the melt shop is cast into pig iron here.':'Цепь из маленьких форм. Жидкий чугун, который не идёт в стальцех, здесь разливают в чушки.',
@@ -2129,7 +2129,7 @@ forms:{
 '{0} of 12 sections':'{0} из 12 секций',
 'The city ship':'Корабль-город',
 '{0} is ready!':'{0}: готово!',
-'{0} comes up from the ground':'Из земли добывают {0:acc}',
+'{0} comes up from the ground':'Теперь здесь добывают: {0}',
 'Carry the ore to the furnace':'Неси руду в печь',
 'Carry the glowing ingots to the press':'Неси раскалённые слитки к прессу',
 'Load the {0} on the shuttle':'Грузи {0:acc} на челнок',
@@ -2191,7 +2191,7 @@ forms:{
 'Put the glowing ingots here.':'Клади раскалённые слитки сюда.',
 'Shaped by the press. The ship needs them.':'Сделано прессом. Это нужно кораблю.',
 'Loading ramp':'Погрузочная рампа',
-'Every form counts for the order, and gives you one {0} to build with here.':'Каждая деталь идёт в счёт заказа и даёт тебе 1 {0:gen} для стройки здесь.',
+'Every form counts for the order, and gives you one {0} to build with here.':'Каждая деталь идёт в счёт заказа и приносит металл для стройки здесь: {0}.',
 'The shuttle':'Челнок',
 'It flies between the planet and the ship all day.':'Весь день летает между планетой и кораблём.',
 'Up to the ship':'Наверх, на корабль',
