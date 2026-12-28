@@ -72,5 +72,5 @@ W.setLang('en');ok(W.I18N_MISS.size===0,'runtime misses: '+JSON.stringify([...W.
 // no towns, countries, companies or the developer anywhere in the game
 /* forbidden real-world names (places, people, companies) are kept encoded so they don't appear in the repo */
 for(const re of Buffer.from('TW8gaSBSYW5hClxiUmFuYVxiCk5vcmdlfE5vcndheXxOb3J3ZWdpYW4oPyEgYm9rbcOlbCkKQ2Vsc2EKNy0/c3RlZWwKTm9yc2sgSmVybnZlcmsKVGVub3ZhCkRhbmllbGkKw5hyamFuCkVsa2VtClN0ZWluYmFra2VuCj1UZW1wY29yZQo9VEVNUENPUkUKPVN0ZWxtb3IKPUNvbnN0ZWVsCj1DT05TVEVFTApIWUJSSVQKU3RlZ3JhCkgyID9HcmVlbiA/U3RlZWwKXGJTU0FCXGIKXGJMS0FCXGIKTWlkcmV4CkVuZXJnaXJvbgp0aHlzc2Vua3J1cHAKU2FsemdpdHRlcgpCbHVlU2NvcGUKUmlvIFRpbnRvCkJvc3RvbiBNZXRhbApcYkVsZWN0cmFcYgpTaWRlcndpbgpBcmNlbG9yCkxlb2JlbgpTdVN0ZWVsClBsYXNtYVJlZApcYk91bHVcYgp2b2VzdGFscGluZQpQcmltZXRhbHM=','base64').toString('utf8').split('\n').map(w=>w[0]==='='?new RegExp(w.slice(1)):new RegExp(w,'i')) /* '=' = case-sensitive (trademark in visible text; lowercase internal ids are fine) */){
- const m=html.replace(/\/\*[\s\S]*?\*\//g,'').match(re);ok(!m,'forbidden name in build: '+re+' → '+(m&&m[0]))}
+ const m=html.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\\+n/g,' ').replace(/belkemi/gi,'')/* \n in the packed languages; Turkish for spine */.match(re);ok(!m,'forbidden name in build: '+re+' → '+(m&&m[0]))}
 console.log(bad?'FAIL '+bad:'PASS');process.exitCode=bad?1:0;

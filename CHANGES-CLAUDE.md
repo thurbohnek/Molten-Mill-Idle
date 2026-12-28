@@ -1,5 +1,15 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 28.12.2026 – eight languages (Beta) (branch `lang`, NOT pushed, waits for Ørjan's yes)
+- Portuguese (Brazil), German, Spanish, French, Italian, Polish, Russian, Turkish: 2,371 texts each, also Mars, the city ship, the voyage and the kit's own windows. How it works: `docs/LANGUAGES.md`; texts in `src/lang/`.
+- Settings > Language. The phone's language is followed the first time, the choice stays on the phone (`molten.lng`). No Norwegian: those phones get English.
+- English is unchanged: `LD` is null and every text is returned as before. Compared old and new build: canvas and page texts in all 15 eras, the whole menu in all 15 eras, Mars and the voyage. Only new text: "Language".
+- Stats: `statsInfo.lang`, and the event `lang` {lang, phone, picked} at every start and change.
+- Letters: Cyrillic part of Rubik added (3 × 7 KB). Polish and Turkish were already there.
+- The page grows from 2.78 to 3.85 MB (1.07 to 1.42 MB packed). The kit fetches the whole page to look for updates: worth knowing.
+- New texts: write them in English with `tx()` or in EN as before, then `node tools-lang.mjs --new <code>` and translate; `--check` finds what is missing. `tests/langtest.js` stops on missing texts.
+- Not checked: native speakers, real phones, iPhone. English "Tap the desk (or TAKE OVER)" names a button that is called "Drive"; left as it was.
+
 ## 24.12.2026 – v7.18.3: the furnace could stop for good after a restart (shared chat)
 - A player (6 h played, "Machines are paused") had no income: furnace at 183/184 t. The load cut a full bath to capacity - 1 t while the scrap count stayed full, and the self-heal only took more than 1 t. Closing the app with a full bath did it, in eras 1, 3-6 and 10-14.
 - Load keeps the full bath; `updFurnace` heals saves that are already stuck (checked with a copy of that save: runs again).

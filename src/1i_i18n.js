@@ -364,7 +364,7 @@ function applyLangDom(){try{for(const e of document.querySelectorAll('[data-i]')
    keep = the player chose it: remembered on this phone (localStorage 'molten.lng', not in the save) */
 function setLang(l,keep){if(l!=='en'&&l!=='no'&&!LX_[l])return;LANG=l;LD=lxLoad(l);if(keep)try{localStorage.setItem('molten.lng',l)}catch(e){}
  langTabs();langFlush();lxFonts();if(typeof kitTexts==='function')kitTexts();if(keep)sfx('tick',300)}
-function langFlush(){applyLangDom();for(const k in lastHud)delete lastHud[k];gCache={};hudT=0;for(const k in LABC)delete LABC[k];try{lkTrim(0)}catch(e){}try{for(const k in _avPl)delete _avPl[k];AV_.html=''}catch(e){}
+function langFlush(){applyLangDom();try{if($('eracard').classList.contains('on')&&G.eraCard)eraCard();fitTabs()}catch(e){}for(const k in lastHud)delete lastHud[k];gCache={};hudT=0;for(const k in LABC)delete LABC[k];try{lkTrim(0)}catch(e){}try{for(const k in _avPl)delete _avPl[k];AV_.html=''}catch(e){}
  try{bakeFloor()}catch(e){}syncMenu();if(G.mapOn)renderMap();refreshInfo();try{langUi()}catch(e){}}
 /* text on a canvas does not wait for its font: the Polish, Turkish and Russian letters are decoded first, then everything painted is made again */
 function lxFonts(){const d=LD;if(!d||!document.fonts||!document.fonts.load)return;const t=[...new Set(Object.values(d.t).join(''))].filter(c=>c>'\u00ff'&&/\p{L}/u.test(c)).join('');if(!t)return;

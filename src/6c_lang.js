@@ -35,5 +35,8 @@ function lxUnits(){_un.clear();if(!LD||!LD.units||_unOn||typeof CanvasRenderingC
  const P=CanvasRenderingContext2D.prototype;for(const k of['fillText','strokeText','measureText']){const f=P[k];P[k]=function(t,...a){return f.call(this,LD&&LD.units?unTr(t):t,...a)}}
  const walk=n=>{if(n.nodeType===3){const t=unTr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName))for(const c of n.childNodes)walk(c)};
  new MutationObserver(R=>{if(!LD||!LD.units)return;for(const r of R)if(r.type==='characterData')walk(r.target);else for(const n of r.addedNodes)walk(n)}).observe($('stage'),{childList:true,subtree:true,characterData:true});walk($('stage'))}
+/* five tabs in long words (Polish, Russian): less air first, then smaller letters, until the row fits */
+function fitTabs(){const m=document.querySelector&&document.querySelector('.mtabs');if(!m||!m.querySelectorAll)return;const B=[...m.querySelectorAll('button')],set=(f,p)=>{for(const b of B){b.style.fontSize=f;b.style.padding=p}};
+ set('','');if(!LD)return;for(let f=10.5;m.scrollWidth>m.clientWidth&&f>=8;f-=.25)set(f+'px','0 2px')}
 function lxStart(){const l=lxPick();langUi();if(l!=='en')setLang(l);
  /* once per start, so the numbers show what is used (statsInfo.lang also goes with every start and minute) */setTimeout(()=>kitEv('lang',{lang:LANG,phone:String(navigator.language||''),picked:(()=>{try{return localStorage.getItem('molten.lng')?1:0}catch(e){return 0}})()}),4000)}
