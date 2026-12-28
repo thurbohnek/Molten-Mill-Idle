@@ -438,7 +438,7 @@ function neGlow(){if(!NE_ON||!bandOn())return;const L=NEG.L;
 function neDrawOver(){if(LOOK&&LK.neDrawOver&&!LKX.neDrawOver)return LK.neDrawOver();if(!NE_ON||!spaceOn())return;const tag=(x,y,t,col,sub)=>{if(!inView(x+120,y,300))return;ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+18;SK.box(ctx,x,y,w,20,col,null,10);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111';ctx.fillText(t,x+w/2,y+10.5);
   if(sub){ctx.font=`700 11px ${FONT}`;const w2=ctx.measureText(sub).width+14;ctx.fillStyle='rgba(16,19,26,.9)';SK.rr(ctx,x+w+6,y,w2,20,7);ctx.fill();ctx.fillStyle=C.ui;ctx.fillText(sub,x+w+6+w2/2,y+10.5)}LOBS.push({x,y,w:w+300,h:20})};
  const nb=nextBuild(),M=NEG.moon,A=NEG.ast;
- tag(M.x0+40,NEG.sy0+30,B_('moon')?t_('MÅNEBASE')+' · '+(NO_()?'384 000':'384,000')+' km':t_('TOMT')+' · '+t_('MÅNEBASE'),B_('moon')?'#dfe5f0':'#7d8590',B_('moon')?neStatus('moon').t:nb&&nb.id==='moon'?t_('neste · {0}',kr(nb.cost)):'');
+ tag(M.x0+40,NEG.sy0+30,B_('moon')?t_('MÅNEBASE')+' · '+(NO_()?'384 000':LD?'384'+LD.tho+'000':'384,000')+' km':t_('TOMT')+' · '+t_('MÅNEBASE'),B_('moon')?'#dfe5f0':'#7d8590',B_('moon')?neStatus('moon').t:nb&&nb.id==='moon'?t_('neste · {0}',kr(nb.cost)):'');
  if(B_('moon'))tag(1700,NEG.sy0+30,B_('ast')?t_('ASTEROIDERAFFINERI'):t_('TOMT')+' · '+t_('ASTEROIDERAFFINERI'),B_('ast')?'#ffb86b':'#7d8590',B_('ast')?neStatus('ast').t:nb&&nb.id==='ast'?t_('neste · {0}',kr(nb.cost)):'')}
 /* ---------- tap-to-explain: things in the space area and on the new lines ---------- */
 function neHit(wx,wy){if(!NE_ON||!bandOn())return null;const o=(id,x,y)=>({type:'ne',key:'ne:'+id,id,x,y}),L=NEG.L;
