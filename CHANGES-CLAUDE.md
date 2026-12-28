@@ -3,6 +3,10 @@
 ## 28.12.2026 – v7.19.1: What's new could be closed unseen (live + main, What's new shown once more)
 - A player did not see What's new for 7.19.0 although his save said it was shown. It opens 2.5 s after the start, and a tap beside a card closed it: whoever was already tapping in the game closed it in the same moment (`tests/wntest.js`: open for 2 ms).
 - What's new now closes only with OK and counts as seen only then. Other cards ignore a tap beside them for the first 0.8 s.
+## 28.12.2026 – studio-kit 1.4.15: ads wait until they are closed (shared chat; live + main)
+- The ad plugin answers when a full-screen ad OPENS and when a video's reward is EARNED, so sound and game went on behind the ad. The kit now waits until it is closed. A video closed too early says so (8 languages).
+- Also 1.4.14: looking for updates no longer downloads the whole page when nothing is new.
+- Tested with a faked ad plugin (iPhone and Android answers), `asktest`, `langtest`. Not on a real phone.
 
 ## 28.12.2026 – v7.19.0: eight languages (Beta), released (live + main) with What's new
 - Portuguese (Brazil), German, Spanish, French, Italian, Polish, Russian, Turkish: 2,371 texts each, also Mars, the city ship, the voyage and the kit's own windows. How it works: `docs/LANGUAGES.md`; texts in `src/lang/`.

@@ -1624,6 +1624,7 @@
 {"en":"This screen is too small for {0}","at":"small windows (feedback, cloud save, updates)"},
 {"en":"Your ad choices cannot be changed right now. Try again later.","at":"small windows (feedback, cloud save, updates)"},
 {"en":"No video is ready right now. Try again in a moment.","at":"small windows (feedback, cloud save, updates)"},
+{"en":"The video was closed too early, so there is no reward.","at":"small windows (feedback, cloud save, updates)"},
 {"en":"Purchases restored","at":"small windows (feedback, cloud save, updates)"},
 {"en":"This item is not available right now.","at":"small windows (feedback, cloud save, updates)"},
 {"en":"Your purchase is safe. It is added when you are back online.","at":"small windows (feedback, cloud save, updates)"},

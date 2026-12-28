@@ -1419,6 +1419,7 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 'Open your phone to play':'Klapp dein Handy auf, um zu spielen',
 'This screen is too small for {0}':'Dieser Bildschirm ist zu klein für {0}',
 'Your ad choices cannot be changed right now. Try again later.':'Deine Werbe-Auswahl lässt sich gerade nicht ändern. Versuch es später noch einmal.',
+'The video was closed too early, so there is no reward.':'Das Video wurde zu früh geschlossen, daher gibt es keine Belohnung.',
 'No video is ready right now. Try again in a moment.':'Gerade ist kein Video bereit. Versuch es gleich noch einmal.',
 'Purchases restored':'Käufe wiederhergestellt',
 'This item is not available right now.':'Dieser Artikel ist gerade nicht verfügbar.',

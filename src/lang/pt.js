@@ -1280,6 +1280,7 @@ I18N.add('pt',{name:'Português (Brasil)',beta:true,dec:',',tho:'.',plural:'one'
 'Open your phone to play':'Desdobre o celular para jogar',
 'This screen is too small for {0}':'Esta tela é pequena demais para {0}',
 'Your ad choices cannot be changed right now. Try again later.':'Não dá para mudar suas opções de anúncios agora. Tente de novo mais tarde.',
+'The video was closed too early, so there is no reward.':'O vídeo foi fechado cedo demais, então não há recompensa.',
 'No video is ready right now. Try again in a moment.':'Nenhum vídeo pronto agora. Tente de novo daqui a pouco.',
 'Purchases restored':'Compras restauradas',
 'This item is not available right now.':'Este item não está disponível agora.',

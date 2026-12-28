@@ -1424,6 +1424,7 @@ forms:{
 'Open your phone to play':'Раскрой телефон, чтобы играть',
 'This screen is too small for {0}':'Этот экран слишком мал для {0}',
 'Your ad choices cannot be changed right now. Try again later.':'Сейчас нельзя изменить выбор по рекламе. Попробуй позже.',
+'The video was closed too early, so there is no reward.':'Видео закрыто слишком рано, поэтому награды нет.',
 'No video is ready right now. Try again in a moment.':'Видео пока не готово. Попробуй через минуту.',
 'Purchases restored':'Покупки восстановлены',
 'This item is not available right now.':'Этот товар сейчас недоступен.',
