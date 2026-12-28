@@ -1,5 +1,10 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 28.12.2026 – studio-kit 1.4.15: ads wait until they are closed (shared chat; live + main)
+- The ad plugin answers when a full-screen ad OPENS and when a video's reward is EARNED, so sound and game went on behind the ad. The kit now waits until it is closed. A video closed too early says so (8 languages).
+- Also 1.4.14: looking for updates no longer downloads the whole page when nothing is new.
+- Tested with a faked ad plugin (iPhone and Android answers), `asktest`, `langtest`. Not on a real phone.
+
 ## 28.12.2026 – v7.19.0: eight languages (Beta), released (live + main) with What's new
 - Portuguese (Brazil), German, Spanish, French, Italian, Polish, Russian, Turkish: 2,371 texts each, also Mars, the city ship, the voyage and the kit's own windows. How it works: `docs/LANGUAGES.md`; texts in `src/lang/`.
 - Settings > Language. The phone's language is followed the first time, the choice stays on the phone (`molten.lng`). No Norwegian: those phones get English.

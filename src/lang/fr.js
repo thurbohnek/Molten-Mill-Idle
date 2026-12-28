@@ -1438,6 +1438,7 @@ texts:{
 'Open your phone to play':'Ouvre ton téléphone pour jouer',
 'This screen is too small for {0}':'Cet écran est trop petit pour {0}',
 'Your ad choices cannot be changed right now. Try again later.':'Tes choix de pubs ne peuvent pas être modifiés maintenant. Réessaie plus tard.',
+'The video was closed too early, so there is no reward.':'La vidéo a été fermée trop tôt : pas de récompense.',
 'No video is ready right now. Try again in a moment.':'Aucune vidéo prête. Réessaie dans un instant.',
 'Purchases restored':'Achats restaurés',
 'This item is not available right now.':'Cet article n’est pas disponible pour l’instant.',
