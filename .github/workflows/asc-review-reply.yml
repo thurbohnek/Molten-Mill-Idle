@@ -1,5 +1,5 @@
 # Public answer to ONE written App Store review, picked by app name and reviewer nickname. Only after Ørjan's yes to the exact text.
-# Never overwrites an answer that is already there. Send with: app, nickname, text.
+# Never overwrites an answer that is already there, unless replace=yes (Apple then swaps the old answer for the new one). Send with: app, nickname, text.
 name: App Store review reply
 
 on:
@@ -8,6 +8,7 @@ on:
       app: { description: 'Start of the app name, e.g. Crusher Run', required: true }
       nickname: { description: 'Reviewer nickname or review title, exact', required: true }
       text: { description: 'The answer (public)', required: true }
+      replace: { description: 'yes = replace the answer that is already there', required: false, default: 'no' }
 
 jobs:
   reply:
@@ -21,6 +22,7 @@ jobs:
           APP: ${{ inputs.app }}
           NICK: ${{ inputs.nickname }}
           TEXT: ${{ inputs.text }}
+          REPLACE: ${{ inputs.replace }}
         run: |
           pip install -q pyjwt cryptography requests
           python3 - <<'PY'
@@ -35,7 +37,7 @@ jobs:
           rv=[r for r in j.get('data',[]) if os.environ['NICK'] in (r['attributes'].get('reviewerNickname'),r['attributes'].get('title'))]
           if len(rv)!=1: stop('reviews that match: %d of %d'%(len(rv),len(j.get('data',[]))))
           r=rv[0]; t=r['attributes']; print('::notice::review: %s★ %s: %s – %s'%(t['rating'],t['reviewerNickname'],t['title'],(t['body'] or '')[:200]))
-          if ((r.get('relationships') or {}).get('response') or {}).get('data'): stop('already answered')
+          if ((r.get('relationships') or {}).get('response') or {}).get('data') and os.environ.get('REPLACE')!='yes': stop('already answered')
           p=requests.post(B+'customerReviewResponses',headers=H,timeout=60,json={'data':{'type':'customerReviewResponses','attributes':{'responseBody':os.environ['TEXT']},'relationships':{'review':{'data':{'type':'customerReviews','id':r['id']}}}}})
           if p.status_code!=201: stop('HTTP %s %s'%(p.status_code,p.text[:300]))
           a=p.json()['data']['attributes']; print('::notice::answer sent, state %s: %s'%(a.get('state'),a.get('responseBody')))
