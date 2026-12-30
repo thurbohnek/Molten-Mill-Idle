@@ -1,5 +1,8 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 30.12.2026 – web page: Google Play button (shared chat; live `a25559e` + main)
+- `android.playLive` is now true in `studio.config.json`: the page on studio.grane.app links to Google Play instead of "Android: coming soon". Nothing changes in the game or the apps.
+
 ## 28.12.2026 – v7.19.1: What's new could be closed unseen (live + main, What's new shown once more)
 - A player did not see What's new for 7.19.0 although his save said it was shown. It opens 2.5 s after the start, and a tap beside a card closed it: whoever was already tapping in the game closed it in the same moment (`tests/wntest.js`: open for 2 ms).
 - What's new now closes only with OK and counts as seen only then. Other cards ignore a tap beside them for the first 0.8 s.
