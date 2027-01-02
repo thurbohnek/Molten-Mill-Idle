@@ -69,6 +69,7 @@
   "modules": [
     "intro",
     "stats",
+    "replies",
     "cloud",
     "cloud-ui",
     "flags",

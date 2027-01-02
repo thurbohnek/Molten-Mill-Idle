@@ -2,6 +2,8 @@
 /* ---------- studio kit hooks (stats: what counts as playing, small progress snapshot) ---------- */
 {const sk=KIT();if(sk){KIT_ERA=era();
  sk.hooks.isPlaying=()=>G.adAsk?!!(G.modal||G.mapOn||G.adBusy||menu.classList.contains('on')):G.mode==='play'&&!G.calm&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');sk.hooks.canReload=()=>!G.adBusy&&!G.modal;/* (18.12) nor while a card (the double-it offer, What's new) is open *//* never swap the game while a video ad is up */
+ /* (2.1.2027, kit 1.4.17) isPlaying is nearly always true here, so a reply to the player's feedback has its own rule: in the plant, with no card, map, menu or video up */
+ sk.hooks.canShowReply=()=>G.mode==='play'&&!G.modal&&!G.mapOn&&!G.adBusy&&!G.adWait&&!menu.classList.contains('on')&&!$('eracard').classList.contains('on');
  sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG,life:Math.round(S.life||0)});
  sk.hooks.compareMetrics=()=>{const t=(sk.play&&sk.play.sec&&sk.play.sec())||0;return[{key:'total',label:tx('Time played'),value:t,text:t>=3600?Math.floor(t/3600)+'h '+Math.floor(t%3600/60)+'m':Math.floor(t/60)+'m'},{key:'era',label:tx('Era reached'),value:era(),text:String(era()+1)},{key:'heats',label:tx('Heats cast'),value:S.heats||0,text:String(S.heats||0)},{key:'life',label:tx('Money earned in total'),value:Math.round(S.life||0),text:kr(S.life||0)}]}}}
 /* ---------- start: the game's title card ----------

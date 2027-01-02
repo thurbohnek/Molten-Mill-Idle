@@ -6,7 +6,8 @@ for(const t of['pointerdown','click'])$('mLang').addEventListener(t,e=>e.stopPro
 /* the kit (studio-kit/runtime, shared by all games, English) lets a game replace some of its texts; the rest of its small windows and
    messages lie straight in <body> and are translated as they appear. In English nothing is replaced and nothing is watched. */
 const KX={ask:{title:tx('Help us make the game better?'),text:tx('Share anonymous play stats – how long you play, how far you get and crash reports. No name, no ad ID. You can change this any time in Settings.'),yes:tx('Yes, share'),no:tx('No thanks'),privacy:tx('Privacy policy'),compare:tx('Players who share can see how they compare with other players.')},
- fb:{title:tx('Send feedback'),hint:tx('What did you like? What was hard, slow or broken? (Please no personal information.)'),send:tx('Send'),cancel:tx('Cancel'),thanks:tx('Thanks! Your feedback was sent.'),empty:tx('Write a few words first.'),stats:tx('Share anonymous play stats')},
+ fb:{title:tx('Send feedback'),hint:tx('What did you like? What was hard, slow or broken? (Please no personal information.)'),send:tx('Send'),cancel:tx('Cancel'),thanks:tx('Thanks! Your feedback was sent.'),empty:tx('Write a few words first.'),reply:tx('We may reply here in the game.'),stats:tx('Share anonymous play stats')},
+ rep:{title:tx('Reply from Studio.grane'),ok:tx('OK'),again:tx('Write back')},
  cloud:{title:tx('Cloud save'),yourCode:tx('Your restore code'),copy:tx('Copy code'),copied:tx('Code copied.'),writeDown:tx('Write it down: '),keep:tx('Keep this code somewhere safe. On a new phone, open the game, go to Settings, Backup and restore code, and type it in.'),
   moving:tx('Moving from another phone?'),movingNote:tx('Type the code from your other phone. This replaces the progress on this phone.'),restore:tx('Restore'),again:tx('Tap Restore again to replace the progress on this phone.'),working:tx('Restoring…'),ok:tx('Restored! Starting again…'),
   'bad-code':tx('The code has 12 letters and numbers.'),same:tx('That is the code for this phone.'),'not-found':tx('No save found with that code.'),offline:tx('Could not reach the server. Check your connection and try again.'),notOnline:tx('Not online'),back:tx('Back')}};
@@ -20,7 +21,7 @@ function kitTr(s){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),q=m[2];if(!q||!LD)ret
 function kitWalk(n){if(n.nodeType===3){const t=kitTr(n.nodeValue);if(t!=null&&t!==n.nodeValue)n.nodeValue=t;return}if(n.nodeType!==1||/^(STYLE|SCRIPT|TEXTAREA)$/.test(n.tagName))return;for(const c of[...n.childNodes])kitWalk(c)}
 let _kitOb=null,_kitSet=false;const _kitIn=new WeakSet();
 function kitTexts(){const s=window.Studio;if(!s)return;const all=o=>{const r={};for(const k in o)r[k]=tx(o[k]);return r};
- if(LD||_kitSet){_kitSet=true;s.ui=s.ui||{};s.ui.statsAskTexts=all(KX.ask);s.ui.feedbackTexts=all(KX.fb);s.ui.texts=Object.assign(s.ui.texts||{},all(KX.cloud))}
+ if(LD||_kitSet){_kitSet=true;s.ui=s.ui||{};s.ui.statsAskTexts=all(KX.ask);s.ui.feedbackTexts=all(KX.fb);s.ui.replyTexts=all(KX.rep);s.ui.texts=Object.assign(s.ui.texts||{},all(KX.cloud))}
  if(!LD||typeof MutationObserver==='undefined'||!document.body){if(_kitOb){_kitOb.disconnect();_kitOb=null}return}
  if(_kitOb)return;const look=n=>{if(n.nodeType!==1||n.id==='app'||n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.contains($('stage')))return;kitWalk(n);if(!_kitIn.has(n)){_kitIn.add(n);_kitOb.observe(n,{childList:true,subtree:true,characterData:true})}};
  _kitOb=new MutationObserver(R=>{for(const r of R){if(r.type==='characterData')kitWalk(r.target);else for(const n of r.addedNodes)if(r.target===document.body)look(n);else kitWalk(n)}});

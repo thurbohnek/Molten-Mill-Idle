@@ -1,5 +1,11 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2.1.2027 – svar til spillere, studio-kit 1.4.17 (felles chat, bare main/beta – IKKE live)
+- «Send feedback» sender med en tilfeldig kode som også ligger på telefonen. Studio.grane kan svare på den, og spilleren ser svaret én gang i spillet («Reply from Studio.grane», OK / Write back). Ny modul `replies` i `studio.config.json`.
+- `hooks.isPlaying()` er nesten alltid sann i Molten, så kortet har sin egen regel, `hooks.canShowReply` (`src/6_main.js`): ikke over kort, kart, meny eller video. Tekstene er på alle ni språk.
+- Personvernsiden har fått et punkt om koden. Testet i nettleser med etterlignet server på 360×640: sendt, vist, lukket, ikke vist igjen.
+- **Må ikke til `live` før databasedelen er lagt inn** (`studio-kit/supabase/migrations/2027-01-02-replies.sql`) og Ørjan har prøvd på beta.
+
 ## 30.12.2026 – web page: Google Play button (shared chat; live `a25559e` + main)
 - `android.playLive` is now true in `studio.config.json`: the page on studio.grane.app links to Google Play instead of "Android: coming soon". Nothing changes in the game or the apps.
 
