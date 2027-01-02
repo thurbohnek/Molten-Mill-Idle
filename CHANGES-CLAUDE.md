@@ -1,5 +1,9 @@
 # Endringer gjort av Claude-chatter (nyeste øverst)
 
+## 2.1.2027 – svarene kan leses igjen, studio-kit 1.4.18 (felles chat, bare main/beta – IKKE live)
+- De 10 siste svarene ligger på telefonen. Kortet sier «You can read this again under Send feedback», og meldingsboksen har knappen «Replies from Studio.grane» når det finnes svar.
+- Databasen for svar er lagt inn 2.1, og et ekte svar er sett på Ørjans telefon (Crusher beta).
+
 ## 2.1.2027 – svar til spillere, studio-kit 1.4.17 (felles chat, bare main/beta – IKKE live)
 - «Send feedback» sender med en tilfeldig kode som også ligger på telefonen. Studio.grane kan svare på den, og spilleren ser svaret én gang i spillet («Reply from Studio.grane», OK / Write back). Ny modul `replies` i `studio.config.json`.
 - `hooks.isPlaying()` er nesten alltid sann i Molten, så kortet har sin egen regel, `hooks.canShowReply` (`src/6_main.js`): ikke over kort, kart, meny eller video. Tekstene er på alle ni språk.

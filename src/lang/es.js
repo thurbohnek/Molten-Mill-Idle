@@ -1385,6 +1385,8 @@ I18N.add('es',{name:'Español',beta:true,dec:'.',tho:',',plural:'one',forms:{},t
 'Send feedback':'Enviar comentarios',
 'What did you like? What was hard, slow or broken? (Please no personal information.)':'¿Qué te gustó? ¿Qué fue difícil, lento o no funcionó? (Sin datos personales, por favor.)',
 'Thanks! Your feedback was sent.':'¡Gracias! Tus comentarios se enviaron.',
+'You can read this again under Send feedback.':'Puedes volver a leerla en «Enviar comentarios».',
+'Replies from Studio.grane':'Respuestas de Studio.grane',
 'Reply from Studio.grane':'Respuesta de Studio.grane',
 'Write back':'Responder',
 'We may reply here in the game.':'Puede que te respondamos aquí, en el juego.',
