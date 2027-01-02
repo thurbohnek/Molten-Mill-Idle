@@ -4,6 +4,7 @@
  sk.hooks.isPlaying=()=>G.adAsk?!!(G.modal||G.mapOn||G.adBusy||menu.classList.contains('on')):G.mode==='play'&&!G.calm&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');sk.hooks.canReload=()=>!G.adBusy&&!G.modal;/* (18.12) nor while a card (the double-it offer, What's new) is open *//* never swap the game while a video ad is up */
  /* (2.1.2027, kit 1.4.17) isPlaying is nearly always true here, so a reply to the player's feedback has its own rule: in the plant, with no card, map, menu or video up */
  sk.hooks.canShowReply=()=>G.mode==='play'&&!G.modal&&!G.mapOn&&!G.adBusy&&!G.adWait&&!menu.classList.contains('on')&&!$('eracard').classList.contains('on');
+ sk.hooks.replyHold=v=>{G.hold=!!v};/* the plant stands still behind the card */
  sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG,life:Math.round(S.life||0)});
  sk.hooks.compareMetrics=()=>{const t=(sk.play&&sk.play.sec&&sk.play.sec())||0;return[{key:'total',label:tx('Time played'),value:t,text:t>=3600?Math.floor(t/3600)+'h '+Math.floor(t%3600/60)+'m':Math.floor(t/60)+'m'},{key:'era',label:tx('Era reached'),value:era(),text:String(era()+1)},{key:'heats',label:tx('Heats cast'),value:S.heats||0,text:String(S.heats||0)},{key:'life',label:tx('Money earned in total'),value:Math.round(S.life||0),text:kr(S.life||0)}]}}}
 /* ---------- start: the game's title card ----------
@@ -136,7 +137,7 @@ const askFrame=()=>requestAnimationFrame(frame);
 function nextFrame(now,gap){const w=gap>30?now+22-performance.now():0;if(w>3){QL.raf=0;/* (the screen's speed is only measured when every refresh is seen) */setTimeout(askFrame,w)}else askFrame()}
 function frame(now){qRaf(now);let gap=GAP30;try{gap=frameGap(now)}catch(e){console.error(e)}const iv=now-last;if(iv<gap){askFrame();return}nextFrame(now,gap);const dt=min(.05,max(0,iv/1000));last=now;const t0=performance.now();let busy=!!FLJ.g||!!MR_.wJob||!!MR_.tr;
  try{if(G.mode==='intro'){flPump(9);if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}busy=true}
-  else{if(!G.dbgPause&&dt>0)mrFrame(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}else busy=true}}catch(err){console.error(err)}
+  else{if(!G.dbgPause&&!G.hold&&dt>0)mrFrame(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}else busy=true}}catch(err){console.error(err)}
  const js=performance.now()-t0;qFrame(iv,js,busy||gap>30||G.modal||G.dbgPause||END.on||iv>30&&frame.g>30||QL.hi&&gap>QL.per+1);frame.g=gap;qMeter(now,js,iv)}
 askFrame();
 /* test hook (harmless in production) */
