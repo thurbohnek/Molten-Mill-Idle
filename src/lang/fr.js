@@ -1407,7 +1407,6 @@ texts:{
 'What did you like? What was hard, slow or broken? (Please no personal information.)':'Qu’est-ce qui t’a plu\u00a0? Qu’est-ce qui était dur, lent ou cassé\u00a0? (Pas d’informations personnelles, s’il te plaît.)',
 'Thanks! Your feedback was sent.':'Merci\u00a0! Ton avis est envoyé.',
 'You can read this again under Send feedback.':'Tu peux la relire dans « Donner ton avis ».',
-'Replies from Studio.grane':'Réponses de Studio.grane',
 'Reply from Studio.grane':'Réponse de Studio.grane',
 'Write back':'Répondre',
 'We may reply here in the game.':'Nous te répondrons peut-être ici, dans le jeu.',

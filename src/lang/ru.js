@@ -1393,7 +1393,6 @@ forms:{
 'What did you like? What was hard, slow or broken? (Please no personal information.)':'Что понравилось? Что было трудно, медленно или сломано? (Пожалуйста, без личных данных.)',
 'Thanks! Your feedback was sent.':'Спасибо! Отзыв отправлен.',
 'You can read this again under Send feedback.':'Его можно снова прочитать в разделе «Отправить отзыв».',
-'Replies from Studio.grane':'Ответы от Studio.grane',
 'Reply from Studio.grane':'Ответ от Studio.grane',
 'Write back':'Ответить',
 'We may reply here in the game.':'Мы можем ответить прямо здесь, в игре.',

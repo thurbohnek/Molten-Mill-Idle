@@ -1385,7 +1385,6 @@ I18N.add('it',{name:'Italiano',beta:true,dec:',',tho:'.',plural:'one',forms:{},t
 'What did you like? What was hard, slow or broken? (Please no personal information.)':'Cosa ti è piaciuto? Cosa era difficile, lento o non funzionava? (Niente dati personali, per favore.)',
 'Thanks! Your feedback was sent.':'Grazie! Il tuo feedback è stato inviato.',
 'You can read this again under Send feedback.':'Puoi rileggerla in «Invia feedback».',
-'Replies from Studio.grane':'Risposte di Studio.grane',
 'Reply from Studio.grane':'Risposta di Studio.grane',
 'Write back':'Rispondi',
 'We may reply here in the game.':'Potremmo risponderti qui, nel gioco.',

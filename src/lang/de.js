@@ -1388,7 +1388,6 @@ I18N.add('de',{name:'Deutsch',beta:true,dec:',',tho:'.',plural:'one',keepCaps:tr
 'What did you like? What was hard, slow or broken? (Please no personal information.)':'Was hat dir gefallen? Was war schwer, langsam oder kaputt? (Bitte keine persönlichen Daten.)',
 'Thanks! Your feedback was sent.':'Danke! Dein Feedback wurde gesendet.',
 'You can read this again under Send feedback.':'Du findest sie unter „Feedback senden“ wieder.',
-'Replies from Studio.grane':'Antworten von Studio.grane',
 'Reply from Studio.grane':'Antwort von Studio.grane',
 'Write back':'Zurückschreiben',
 'We may reply here in the game.':'Vielleicht antworten wir dir hier im Spiel.',
